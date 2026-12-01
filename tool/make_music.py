@@ -1,22 +1,25 @@
-"""Original background loop: oud-like plucks in maqam Hijaz on D, darbuka (maqsum), drone."""
-import sys
+"""Original menu loop: dark and slow, scary but easy to leave on.
+
+Low drone with slow beating, a dark pad drifting through Hijaz-on-D colours, sparse
+soft bells, a faint distant heartbeat and wind. Everything is low-passed and quiet:
+no sharp highs, nothing busy. 32 s, crossfaded so it loops without a seam.
+
+    python3 tool/make_music.py assets/music/bg.ogg      # needs numpy, scipy, ffmpeg
+"""
 import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
 SR = 32000
-BPM = 92
-BEAT = 60.0 / BPM
-BARS = 16
-LOOP = BARS * 4 * BEAT
-rng = np.random.default_rng(3)
-
-N = {
-    "C4": 261.63, "D3": 146.83, "Eb3": 155.56, "F#3": 185.0, "G3": 196.0, "A3": 220.0,
-    "Bb3": 233.08, "D4": 293.66, "Eb4": 311.13, "F#4": 369.99, "G4": 392.0, "A4": 440.0,
-    "Bb4": 466.16, "C5": 523.25, "D5": 587.33,
-}
+LOOP = 32.0
+TAIL = 4.0
+rng = np.random.default_rng(7)
+T = np.arange(int((LOOP + TAIL) * SR)) / SR
 
 
 def lowpass(x, f, order=2):
@@ -27,146 +30,105 @@ def bandpass(x, lo, hi, order=2):
     return signal.sosfilt(signal.butter(order, [lo, hi], btype="band", fs=SR, output="sos"), x)
 
 
-def pluck(f, dur, bright=0.5, decay=0.996):
-    """Karplus-Strong plucked string."""
-    n = int(dur * SR)
-    p = int(SR / f)
-    buf = rng.uniform(-1, 1, p)
-    buf = lowpass(buf, 1500 + 4000 * bright)
-    out = np.zeros(n)
-    idx = 0
-    for i in range(n):
-        out[i] = buf[idx]
-        nxt = (idx + 1) % p
-        buf[idx] = decay * 0.5 * (buf[idx] + buf[nxt])
-        idx = nxt
-    # body resonance
-    body = bandpass(out, 180, 420) * 0.6 + bandpass(out, 900, 2600) * 0.3
-    y = out * 0.7 + body
-    y *= np.exp(-np.arange(n) / SR / (dur * 0.9 + 0.2))
-    a = int(0.002 * SR)
-    y[:a] *= np.linspace(0, 1, a)
-    return y
+def saw(f, t):
+    return 2.0 * ((t * f) % 1.0) - 1.0
 
 
-def place(buf, x, at, gain=1.0):
-    i = max(0, int(round(at * SR)))
-    if i >= len(buf):
-        return
-    n = min(len(x), len(buf) - i)
-    buf[i:i + n] += x[:n] * gain
+def env(t, start, attack, hold, release):
+    """Smooth swell: attack, hold, release (cosine shaped)."""
+    e = np.zeros_like(t)
+    a = (t >= start) & (t < start + attack)
+    e[a] = 0.5 - 0.5 * np.cos(np.pi * (t[a] - start) / attack)
+    h = (t >= start + attack) & (t < start + attack + hold)
+    e[h] = 1.0
+    r0 = start + attack + hold
+    r = (t >= r0) & (t < r0 + release)
+    e[r] = 0.5 + 0.5 * np.cos(np.pi * (t[r] - r0) / release)
+    return e
 
 
-total = int((LOOP + 3.0) * SR)
-oud = np.zeros(total)
-perc = np.zeros(total)
-drone = np.zeros(total)
+# Hijaz on D
+D2, A2, D3, Eb3, Fs3, G3, A3, Bb3, C4, D4 = 73.42, 110.0, 146.83, 155.56, 185.0, 196.0, 220.0, 233.08, 261.63, 293.66
+BELL = [293.66, 311.13, 369.99, 392.0, 440.0, 466.16, 523.25, 587.33]
 
-phrases = [
-    [("D4", 1), ("Eb4", .5), ("F#4", .5), ("G4", 1), ("A4", 1),
-     ("G4", .5), ("F#4", .5), ("Eb4", .5), ("F#4", .5), ("D4", 2)],
-    [("A4", 1), ("Bb4", .5), ("A4", .5), ("G4", 1), ("F#4", 1),
-     ("G4", .5), ("F#4", .5), ("Eb4", .5), ("D4", .5), ("Eb4", 1), ("D4", 1)],
-    [("C5", 1), ("Bb4", .5), ("A4", .5), ("Bb4", 1), ("G4", 1),
-     ("A4", .5), ("G4", .5), ("F#4", .5), ("G4", .5), ("A4", 2)],
-    [("G4", 1), ("F#4", .5), ("G4", .5), ("Eb4", 1), ("F#4", 1),
-     ("Eb4", .5), ("D4", .5), ("C4", .5), ("Eb4", .5), ("D4", 2)],
-]
+# 1) drone: detuned pairs beat slowly; phone speakers still hear the harmonics
+drone = np.zeros_like(T)
+for f, g in ((D2, 0.9), (A2, 0.5), (D3, 0.35)):
+    for det in (-0.18, 0.21):
+        drone += g * (np.sin(2 * np.pi * (f + det) * T) + 0.35 * saw(f + det, T))
+drone = lowpass(drone, 420, 3)
+drone *= 0.75 + 0.25 * np.sin(2 * np.pi * T / 16.0)  # slow breathing
 
+# 2) dark pad: chords swell every 8 s
+pad = np.zeros_like(T)
+chords = [(D3, A3, Eb3 * 2), (D3, Fs3, A3), (Eb3, G3, Bb3), (D3, A3, C4)]
+for k, chord in enumerate(chords):
+    e = env(T, k * 8.0, 3.0, 3.5, 4.0)
+    for f in chord:
+        pad += e * (saw(f * 0.998, T) + saw(f * 1.003, T)) * 0.5
+pad = lowpass(pad, 700, 3)
 
-def play_phrase(ph, start_beat, octave_down=False, tremolo=False):
-    t = start_beat
-    for name, dur in ph:
-        f = N[name] / (2 if octave_down else 1)
-        at = t * BEAT
-        if tremolo and dur >= 2:
-            # oud "rish": fast repeated picking on long notes
-            k = int(dur * 4)
-            for j in range(k):
-                place(oud, pluck(f, BEAT * 0.5, 0.35), at + j * BEAT / 4, 0.45 + 0.1 * (j == 0))
-        else:
-            place(oud, pluck(f, max(0.35, dur * BEAT * 1.4), 0.55), at, 0.8)
-        t += dur
+# 3) sparse soft bells (inharmonic partials, long decay)
+bells = np.zeros_like(T)
+times = [1.5, 6.2, 9.8, 14.4, 18.1, 22.7, 26.3, 29.9]
+notes = [0, 2, 1, 4, 3, 5, 2, 0]
+for tt, n in zip(times, notes):
+    f = BELL[n]
+    i0 = int(tt * SR)
+    dur = int(3.5 * SR)
+    t = np.arange(dur) / SR
+    tone = (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 2.5)
+            + 0.15 * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 5))
+    tone *= np.exp(-t * 1.1) * np.minimum(1, t / 0.008)
+    seg = bells[i0:i0 + dur]
+    seg += tone[:len(seg)] * 0.5
+bells = lowpass(bells, 3000, 2)
 
+# 4) faint distant heartbeat (lub-dub), only from 8 s to 28 s, fading in/out
+heart = np.zeros_like(T)
+beat = 60.0 / 54.0
+for k in range(int(LOOP / beat)):
+    for off, g in ((0.0, 1.0), (0.28, 0.7)):
+        t0 = k * beat + off
+        i0 = int(t0 * SR)
+        n = int(0.22 * SR)
+        t = np.arange(n) / SR
+        thump = np.sin(2 * np.pi * (95 - 40 * t / 0.22) * t) * np.exp(-t * 18)
+        seg = heart[i0:i0 + n]
+        seg += g * thump[:len(seg)]
+heart = lowpass(heart, 300, 2) * env(T, 8.0, 5.0, 10.0, 5.0)
 
-beat = 0
-for rep in range(2):
-    for i, ph in enumerate(phrases):
-        play_phrase(ph, beat, octave_down=(rep == 1 and i % 2 == 1), tremolo=(rep == 1))
-        beat += 8
+# 5) wind: filtered noise with slow gusts
+noise = rng.standard_normal(len(T))
+wind = bandpass(noise, 250, 900, 2)
+wind *= 0.5 + 0.5 * np.sin(2 * np.pi * T / 11.0 + 1.0) ** 2
 
-# darbuka: maqsum  D T . T D . T .
-def doum():
-    n = int(0.35 * SR)
-    t = np.arange(n) / SR
-    f = 55 + 45 * np.exp(-t / 0.03)
-    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.14)
-    y += lowpass(rng.standard_normal(n), 400) * np.exp(-t / 0.02) * 0.3
-    return y
+mix = drone * 0.30 + pad * 0.16 + bells * 0.22 + heart * 0.55 + wind * 0.05
 
-
-def tek(level=1.0):
-    n = int(0.12 * SR)
-    t = np.arange(n) / SR
-    y = bandpass(rng.standard_normal(n), 2200, 6500) * np.exp(-t / 0.025)
-    y += np.sin(2 * np.pi * 1750 * t) * np.exp(-t / 0.03) * 0.5
-    return y * level
-
-
-def riq():
-    n = int(0.1 * SR)
-    t = np.arange(n) / SR
-    return bandpass(rng.standard_normal(n), 6000, 12000) * np.exp(-t / 0.035)
-
-
-pattern = [("D", 0), ("T", 1), ("k", 2), ("T", 3), ("D", 4), ("k", 5), ("T", 6), ("k", 7)]
-for bar in range(BARS):
-    base = bar * 4 * BEAT
-    for kind, pos in pattern:
-        at = base + pos * BEAT / 2 + rng.normal(0, 0.003)
-        if kind == "D":
-            place(perc, doum(), at, 0.9)
-        elif kind == "T":
-            place(perc, tek(), at, 0.55)
-        else:
-            place(perc, tek(0.5), at, 0.35)
-    for e in range(8):
-        if e % 2 == 1:
-            place(perc, riq(), base + e * BEAT / 2, 0.12)
-    if bar % 4 == 3:  # little fill
-        for j in range(4):
-            place(perc, tek(0.8), base + (3.0 + j * 0.25) * BEAT, 0.4)
-
-# drone: D2 + A2 with slow swell
-t = np.arange(total) / SR
-for f, a in [(73.42, 0.5), (110.0, 0.3), (146.83, 0.2)]:
-    tone = sum(np.sin(2 * np.pi * f * h * t) / h for h in (1, 2, 3))
-    drone += tone * a
-drone *= 0.55 + 0.45 * np.sin(2 * np.pi * t / (LOOP / 4))
-drone = lowpass(drone, 600)
-
-mix = oud * 0.62 + perc * 0.5 + drone * 0.12
-
-# reverb
-n = int(SR * 1.8)
+# reverb (long, dark)
+n = int(SR * 3.0)
 tt = np.arange(n) / SR
-ir = rng.standard_normal(n) * np.exp(-tt / 0.35)
-ir = lowpass(ir, 4500)
-ir[: int(0.015 * SR)] = 0
+ir = rng.standard_normal(n) * np.exp(-tt / 0.9)
+ir = lowpass(ir, 2500)
+ir[: int(0.03 * SR)] = 0
 ir /= np.sqrt(np.sum(ir ** 2))
 wet = signal.fftconvolve(mix, ir)[: len(mix)]
-mix = mix + 0.22 * wet
+mix = mix * 0.8 + wet * 0.35
+mix = lowpass(mix, 4000, 4)
 
-# seamless loop: fold the tail back to the start
+# seamless loop: equal-power crossfade of what follows the loop end into its start,
+# so the last sample flows into the first (no doubling, no step)
 L = int(LOOP * SR)
+F = len(mix) - L
 loop = mix[:L].copy()
-tail = mix[L:]
-loop[: len(tail)] += tail
-loop = np.tanh(loop / np.max(np.abs(loop)) * 1.2)
-loop = loop / np.max(np.abs(loop)) * 0.8
+ramp = np.linspace(0, np.pi / 2, F)
+loop[:F] = mix[:F] * np.sin(ramp) + mix[L:] * np.cos(ramp)
+loop = loop - np.mean(loop)
+loop = loop / np.max(np.abs(loop)) * 10 ** (-6 / 20)  # peak -6 dBFS
 
-out = sys.argv[1]
-wav = "/tmp/bg.wav"
-wavfile.write(wav, SR, (loop * 32767).astype(np.int16))
-subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "3", out], check=True)
+out = sys.argv[1] if len(sys.argv) > 1 else "assets/music/bg.ogg"
+with tempfile.TemporaryDirectory() as tmp:
+    wav = Path(tmp) / "bg.wav"
+    wavfile.write(wav, SR, (loop * 32767).astype(np.int16))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-c:a", "libvorbis", "-q:a", "3", out], check=True)
 print(f"loop {LOOP:.1f}s -> {out}")
