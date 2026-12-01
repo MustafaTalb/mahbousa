@@ -6,6 +6,7 @@ import 'package:mahbousa/game/match_controller.dart';
 import 'package:mahbousa/settings/saved_match.dart';
 import 'package:mahbousa/ui/character_picker_screen.dart';
 import 'package:mahbousa/ui/demon_pick_screen.dart';
+import 'package:mahbousa/ui/game_screen.dart';
 import 'package:mahbousa/ui/home_screen.dart';
 import 'package:mahbousa/ui/play_screen.dart';
 import 'package:mahbousa/ui/theme_picker_screen.dart';
@@ -97,5 +98,25 @@ void main() {
     expect(tester.takeException(), isNull);
     await _go(tester, 'play_demon');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('leaving a game started from the new flow goes back to the home menu', (tester) async {
+    await _pumpHome(tester);
+    await _go(tester, 'menu_play');
+    await _go(tester, 'play_demon');
+    await _go(tester, 'demon_hard');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(GameScreen), findsOneWidget);
+
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byKey(const Key('menu_play')), findsOneWidget);
+    expect(find.byType(DemonPickScreen), findsNothing);
+    expect(find.byType(PlayScreen), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
   });
 }

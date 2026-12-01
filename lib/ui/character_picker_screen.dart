@@ -77,7 +77,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
       characters[pick[0]],
       _vsComputer ? _demon : characters[pick[1]],
     ];
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+    // اللعبة فوق الشاشة الرئيسية مباشرة: الرجوع منها بيوصل عالقائمة.
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
       builder: (_) => GameScreen(
         mode: widget.mode,
         level: widget.level,
@@ -85,7 +86,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
         theme: widget.theme,
         players: players,
       ),
-    ));
+    ), (route) => route.isFirst);
   }
 
   @override
