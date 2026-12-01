@@ -34,6 +34,13 @@ Signing: the release APK is signed with the "debug" keystore `flutter create` wi
 Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
 Add `[skip ci]` to commit messages for docs-only changes.
 
+## In progress (update or remove when done)
+
+- **Gemini voices**: 32/94 clips made (hajji, fahad 8 of 13 on its pinned model, nimer 6). Run
+  `python3 tool/make_voices.py` once a day (free quotas reset at midnight Pacific) until it prints
+  `left 0`, commit `assets/voices/` on the branch, then push to `main`. Don't push to `main` before all
+  clips exist (CI no longer generates voices; missing clips would be silent).
+
 ## Architecture (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture)
 
 - **domain/**: pure Dart game (rules, AI) + data-only models. No Flutter imports.
