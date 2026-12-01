@@ -1,12 +1,14 @@
 # برومبتات Gemini لتصاميم الشخصيات
 
+الشخصيات خمسة: الحجّي، أبو فهد، نمر، أم العبد، وشيطان العتمة (الخصم الوحيد).
+
 **وين بتولّد:** تطبيق Gemini، أو موقع aistudio.google.com واختار موديل الصور (Nano Banana).
 البرومبتات بالإنجليزي لأنها بتعطي نتيجة أحسن. انسخ كل برومبت متل ما هو.
 
 ## الطريقة (مهم لتوحيد الأسلوب)
 
 1. **ابلش بالحجّي** (برومبت 1). ولّد كذا مرة لحتى تطلع صورة بتعجبك. هاي صورة **المرجع**.
-2. **باقي الشخصيات** (برومبتات 2 لـ 7): كل وحدة بمحادثة جديدة، وأرفق معها **صورة الحجّي المرجع**.
+2. **باقي الشخصيات** (برومبتات 2 لـ 5): كل وحدة بمحادثة جديدة، وأرفق معها **صورة الحجّي المرجع**.
 3. **التعابير:** لكل شخصية، أرفق صورتها الأساسية واستخدم برومبت التعابير بالآخر، تعبير تعبير.
 4. **ابعتلي** الصور بالدقة الكاملة. أنا بقصّها وبضغطها وبركّبها.
 
@@ -28,7 +30,7 @@ No text, letters, logos, frames, emoji or symbols. Original character, not resem
 
 ---
 
-## برومبتات 2 لـ 7: أرفق صورة الحجّي المرجع مع كل وحدة
+## برومبتات 2 لـ 5: أرفق صورة الحجّي المرجع مع كل وحدة
 
 ### 2) أبو فهد
 
@@ -66,31 +68,7 @@ BACKGROUND: Dark smoky radial gradient in the accent colour, nothing else.
 No text, letters, logos, frames, emoji or symbols. Original character, not resembling any real person.
 ```
 
-### 5) العفريت (سهل)
-
-```
-Square image (1:1). Use the attached image ONLY as the reference for art style, render quality, lighting, framing and background treatment. Create a DIFFERENT character:
-CHARACTER: Small mischievous imp demon, child-sized, shown as a head-and-shoulders bust. Burnt orange-red skin, big pointed ears, two short stubby horns, a messy dark tuft of hair, glowing yellow eyes, huge prankster grin with small sharp teeth. Playful and sneaky rather than scary. Accent colour: burnt orange.
-STYLE: Premium stylized 3D game character render, like a high-end mobile card game. Soft sculpted shapes, slightly stylized proportions, realistic skin texture. Not photorealistic, not 2D, no outlines.
-FRAMING: Same as the reference: head-and-shoulders bust, slight turn to the left, head about half the image height, eyes one-third from the top, centred.
-LIGHTING: Same warm candlelight from the upper left, plus a faint ember glow from below, thin rim light in the accent colour.
-BACKGROUND: Dark smoky radial gradient in the accent colour, nothing else.
-No text, letters, logos, frames, emoji or symbols. Original character.
-```
-
-### 6) المارد (متوسط)
-
-```
-Square image (1:1). Use the attached image ONLY as the reference for art style, render quality, lighting, framing and background treatment. Create a DIFFERENT character:
-CHARACTER: Huge, powerful male jinn with very broad shoulders and a thick neck, bald head. Deep crimson skin, two thick curled ram horns, heavy brow, burning orange glowing eyes, menacing grin with fangs, short black goatee, a gold cuff on one pointed ear. Wisps of smoke and small flames rising from the shoulders. Accent colour: crimson.
-STYLE: Premium stylized 3D game character render, like a high-end mobile card game. Soft sculpted shapes, slightly stylized proportions, realistic skin texture. Not photorealistic, not 2D, no outlines.
-FRAMING: Same as the reference: head-and-shoulders bust, slight turn to the left, head about half the image height, eyes one-third from the top, centred.
-LIGHTING: Same warm candlelight from the upper left, plus a strong ember glow from below, thin rim light in the accent colour.
-BACKGROUND: Dark smoky radial gradient in the accent colour, nothing else.
-No text, letters, logos, frames, emoji or symbols. Original character.
-```
-
-### 7) شيطان العتمة (صعب)
+### 5) شيطان العتمة (الخصم الوحيد)
 
 ```
 Square image (1:1). Use the attached image ONLY as the reference for art style, render quality, lighting, framing and background treatment. Create a DIFFERENT character:
@@ -104,23 +82,28 @@ No text, letters, logos, frames, emoji or symbols. Original character.
 
 ---
 
-## برومبت التعابير: أرفق الصورة الأساسية للشخصية
+## برومبت التعابير: كل التعابير بصورة وحدة
 
-بدّل `[EXPRESSION]` بسطر من الجدول، وولّد كل تعبير لحال. الصورة الأساسية نفسها هي تعبير **neutral**.
+أرفق الصورة الأساسية للشخصية وانسخ البرومبت متل ما هو، فبيطلعلك 6 تعابير بصورة وحدة. نفس البرومبت لكل الشخصيات.
+إذا في خيار دقة، اختار **الأعلى (2K أو 4K)** لحتى تطلع كل خانة واضحة.
 
 ```
-Edit the attached image. Keep the exact same character, face identity, clothes, accessories, camera angle, framing, lighting and background. Change ONLY the facial expression to: [EXPRESSION]. Same square size. No text, emoji or symbols (no sweat drops, no anger marks).
+Create an expression sheet of the character in the attached image: one square image divided into a grid of 3 columns and 2 rows, six equal square panels separated by thin dark gaps.
+Every panel shows the EXACT same character as the attached image: same face and identity, same clothes and accessories, same art style and render quality, same lighting, same background, and the same full head-and-shoulders framing as the attached image. Only the facial expression changes.
+Top row, left to right: 1) neutral, exactly like the attached image; 2) happy: a warm, pleased smile, eyes slightly squinted; 3) laughing out loud: mouth open, head tilted slightly back, eyes nearly closed.
+Bottom row, left to right: 4) shocked: eyes wide, eyebrows raised high, mouth open in surprise; 5) angry: brows lowered and pulled together, glaring, teeth clenched; 6) sad and defeated: brows raised in the middle, eyes looking down, mouth turned down.
+No text, labels, numbers, emoji or symbols anywhere (no sweat drops, no anger marks).
 ```
-
-| التعبير | السطر اللي بتحطه |
-|---|---|
-| happy (مبسوط) | `a warm, pleased smile, eyes slightly squinted` |
-| laugh (ضحك) | `laughing out loud, mouth open, head tilted slightly back, eyes nearly closed` |
-| shocked (مصدوم) | `shocked: eyes wide, eyebrows raised high, mouth open in surprise` |
-| angry (معصّب) | `angry: brows lowered and pulled together, glaring, teeth clenched` |
-| sad (زعلان) | `sad and defeated: brows raised in the middle, eyes looking down, mouth turned down` |
 
 **إضافات خاصة** (زيدها بآخر البرومبت):
-- **أبو فهد:** بكل التعابير زيد `He keeps his sunglasses on.`، إلا مع shocked زيد `His sunglasses have slid down his nose, showing his wide eyes above them.`
-- **الشياطين:** مع happy استعمل `a sinister, satisfied smile` بدل السطر العادي.
-- **شيطان العتمة:** زيد `The face stays hidden in shadow; show the expression only through the glowing eyes and the mouth.`
+- **أبو فهد:**
+
+```
+He keeps his sunglasses on in every panel, except panel 4 (shocked) where they have slid down his nose and his wide eyes show above them.
+```
+
+- **شيطان العتمة:**
+
+```
+His face stays hidden in the shadow of the hood in every panel; show each expression only through the glowing eyes and the mouth. In panel 2 the smile is sinister and satisfied.
+```
