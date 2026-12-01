@@ -1,0 +1,142 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/lines_repository.dart';
+import 'package:mahbousa/data/repositories/saved_match_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/services/audio_engine.dart';
+import 'package:mahbousa/data/services/key_value_store.dart';
+
+/// Records what the repository asked the engine to do.
+class RecordingAudioEngine implements AudioEngine {
+  final List<String> calls = <String>[];
+  bool musicPlaying = false;
+  double musicVolume = -1;
+
+  @override
+  Future<void> init(List<String> effectAssets) async => calls.add('init ${effectAssets.length}');
+
+  @override
+  void playEffect(String asset, double volume) => calls.add('effect $asset $volume');
+
+  @override
+  void playVoice(String asset, double volume) => calls.add('voice $asset $volume');
+
+  @override
+  Future<void> setMusic(String asset, {required bool playing, required double volume}) async {
+    musicPlaying = playing;
+    musicVolume = volume;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('SettingsRepository', () {
+    test('defaults, then persists audio settings and last picks', () async {
+      final store = InMemoryKeyValueStore();
+      final repo = SettingsRepository(store);
+      await repo.load();
+      expect(repo.audio.musicOn, isTrue);
+      expect(repo.audio.sfxVolume, 0.9);
+      expect(repo.lastTheme, 0);
+      expect(repo.lastPicks, <int>[0, 1]);
+
+      var notified = 0;
+      repo.addListener(() => notified++);
+      repo.updateAudio(repo.audio.copyWith(musicOn: false, voiceVolume: 0.4));
+      repo.lastTheme = 3;
+      repo.lastPicks = <int>[2, 1];
+      expect(notified, 1);
+
+      final again = SettingsRepository(store);
+      await again.load();
+      expect(again.audio.musicOn, isFalse);
+      expect(again.audio.voiceVolume, 0.4);
+      expect(again.lastTheme, 3);
+      expect(again.lastPicks, <int>[2, 1]);
+    });
+  });
+
+  group('SavedMatchRepository', () {
+    test('save, reload, summary only changes with what the home screen shows, clear', () async {
+      final store = InMemoryKeyValueStore();
+      final repo = SavedMatchRepository(store);
+      await repo.load();
+      expect(repo.data, isNull);
+      expect(repo.summary.value, isNull);
+
+      final snap = <String, dynamic>{'mode': 'vsComputer', 'level': 'easy', 'target': 5, 'score': <int>[1, 0], 'players': <String>['hajji', 'imp'], 'theme': 't', 'phase': 'roll'};
+      var changes = 0;
+      repo.summary.addListener(() => changes++);
+      repo.save(snap);
+      repo.save(<String, dynamic>{...snap, 'phase': 'turn'}); // same summary
+      expect(changes, 1);
+      await repo.flush();
+
+      final again = SavedMatchRepository(store);
+      await again.load();
+      expect(again.data?['phase'], 'turn');
+
+      again.clear();
+      await again.flush();
+      final third = SavedMatchRepository(store);
+      await third.load();
+      expect(third.data, isNull);
+    });
+  });
+
+  group('LinesRepository', () {
+    test('loads lines.json and picks a line for a character event', () async {
+      final repo = LinesRepository(rootBundle);
+      await repo.load();
+      final line = repo.pick('hajji', 'pinned');
+      expect(line, isNotNull);
+      expect(line!.id, startsWith('hajji_pinned'));
+      expect(repo.pick('nobody', 'pinned'), isNull);
+    });
+  });
+
+  group('AudioRepository', () {
+    late SettingsRepository settings;
+    late RecordingAudioEngine engine;
+    late AudioRepository audio;
+
+    setUp(() async {
+      settings = SettingsRepository(InMemoryKeyValueStore());
+      await settings.load();
+      engine = RecordingAudioEngine();
+      audio = AudioRepository(engine: engine, settings: settings);
+      await audio.init();
+    });
+
+    test('effects and voices follow the settings', () {
+      audio.play(Sound.click);
+      audio.voice('hajji_win_1');
+      expect(engine.calls, contains('effect sounds/click.wav 0.9'));
+      expect(engine.calls, contains('voice voices/hajji_win_1.ogg 1.0'));
+
+      engine.calls.clear();
+      settings.updateAudio(settings.audio.copyWith(sfxOn: false, voiceOn: false));
+      audio.play(Sound.click);
+      audio.voice('hajji_win_1');
+      expect(engine.calls, isEmpty);
+    });
+
+    test('menu music: plays on menus, pauses in game and when the app is paused, follows volume', () async {
+      expect(engine.musicPlaying, isTrue);
+      audio.setInGame(true);
+      expect(engine.musicPlaying, isFalse);
+      audio.setInGame(false);
+      expect(engine.musicPlaying, isTrue);
+      audio.appPaused();
+      expect(engine.musicPlaying, isFalse);
+      audio.appResumed();
+      expect(engine.musicPlaying, isTrue);
+      settings.updateAudio(settings.audio.copyWith(musicVolume: 0.2));
+      expect(engine.musicVolume, 0.2);
+      settings.updateAudio(settings.audio.copyWith(musicOn: false));
+      expect(engine.musicPlaying, isFalse);
+    });
+  });
+}

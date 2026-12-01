@@ -1,0 +1,96 @@
+// إعدادات اللاعب: الصوت، وآخر طاولة وشخصيات اختارها. بتنحفظ على الجوال.
+
+import 'package:flutter/foundation.dart';
+
+import '../services/key_value_store.dart';
+
+@immutable
+class AudioSettings {
+  final bool musicOn;
+  final double musicVolume;
+  final bool sfxOn;
+  final double sfxVolume;
+  final bool voiceOn;
+  final double voiceVolume;
+
+  const AudioSettings({
+    this.musicOn = true,
+    this.musicVolume = 0.35,
+    this.sfxOn = true,
+    this.sfxVolume = 0.9,
+    this.voiceOn = true,
+    this.voiceVolume = 1.0,
+  });
+
+  AudioSettings copyWith({
+    bool? musicOn,
+    double? musicVolume,
+    bool? sfxOn,
+    double? sfxVolume,
+    bool? voiceOn,
+    double? voiceVolume,
+  }) =>
+      AudioSettings(
+        musicOn: musicOn ?? this.musicOn,
+        musicVolume: musicVolume ?? this.musicVolume,
+        sfxOn: sfxOn ?? this.sfxOn,
+        sfxVolume: sfxVolume ?? this.sfxVolume,
+        voiceOn: voiceOn ?? this.voiceOn,
+        voiceVolume: voiceVolume ?? this.voiceVolume,
+      );
+}
+
+class SettingsRepository extends ChangeNotifier {
+  SettingsRepository(this._store);
+
+  final KeyValueStore _store;
+
+  AudioSettings _audio = const AudioSettings();
+  int _lastTheme = 0;
+  List<int> _lastPicks = const <int>[0, 1];
+
+  AudioSettings get audio => _audio;
+
+  /// آخر شكل طاولة (بين لاعبين).
+  int get lastTheme => _lastTheme;
+
+  /// آخر شخصيتين [الأبيض، الأسود].
+  List<int> get lastPicks => List<int>.unmodifiable(_lastPicks);
+
+  Future<void> load() async {
+    const d = AudioSettings();
+    _audio = AudioSettings(
+      musicOn: _store.getBool('musicOn') ?? d.musicOn,
+      musicVolume: _store.getDouble('musicVolume') ?? d.musicVolume,
+      sfxOn: _store.getBool('sfxOn') ?? d.sfxOn,
+      sfxVolume: _store.getDouble('sfxVolume') ?? d.sfxVolume,
+      voiceOn: _store.getBool('voiceOn') ?? d.voiceOn,
+      voiceVolume: _store.getDouble('voiceVolume') ?? d.voiceVolume,
+    );
+    _lastTheme = _store.getInt('lastTheme') ?? 0;
+    _lastPicks = <int>[_store.getInt('lastPickWhite') ?? 0, _store.getInt('lastPickBlack') ?? 1];
+  }
+
+  /// بيغيّر الإعدادات وبيبلّغ اللي سامعين (الموسيقى بتتأثر فورًا) وبيحفظ.
+  void updateAudio(AudioSettings value) {
+    _audio = value;
+    notifyListeners();
+    _store.setBool('musicOn', value.musicOn);
+    _store.setDouble('musicVolume', value.musicVolume);
+    _store.setBool('sfxOn', value.sfxOn);
+    _store.setDouble('sfxVolume', value.sfxVolume);
+    _store.setBool('voiceOn', value.voiceOn);
+    _store.setDouble('voiceVolume', value.voiceVolume);
+  }
+
+  set lastTheme(int value) {
+    _lastTheme = value;
+    _store.setInt('lastTheme', value);
+  }
+
+  set lastPicks(List<int> value) {
+    _lastPicks = List<int>.of(value);
+    _store.setInt('lastPickWhite', value[0]);
+    _store.setInt('lastPickBlack', value[1]);
+  }
+}
