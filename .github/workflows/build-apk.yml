@@ -115,7 +115,9 @@ jobs:
       - name: Rename APK
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk mahbousa.apk
-          keytool -printcert -jarfile mahbousa.apk | grep -E "Owner|SHA256"
+          # Show the signing cert (should start 64:1F:21:BC). Informational only.
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$signer" verify --print-certs mahbousa.apk | grep -E "DN|SHA-256" || true
 
       - uses: actions/upload-artifact@v4
         with:
