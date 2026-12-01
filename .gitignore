@@ -11,3 +11,4 @@ ios/
 *.keystore
 *.jks
 key.properties
+!tool/signing/mahbousa.keystore

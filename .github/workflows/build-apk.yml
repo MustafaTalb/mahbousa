@@ -90,20 +90,20 @@ jobs:
 
       # The release build is signed with the "debug" keystore that flutter create
       # sets up. A fresh one is made on every runner, so each APK had a different
-      # signature and could not update the installed app. With this secret, every
-      # build uses the same key. Keep a backup of the keystore: losing it means
-      # uninstalling the app once.
+      # signature and could not update the installed app. Now every build uses the
+      # same key: the MAHBOUSA_KEYSTORE secret (base64) if set, else the committed
+      # tool/signing/mahbousa.keystore.
       - name: Stable signing key
         env:
           KEYSTORE_B64: ${{ secrets.MAHBOUSA_KEYSTORE }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::MAHBOUSA_KEYSTORE secret is not set: this APK will not update the installed app"
-            exit 0
-          fi
           for dir in "$HOME/.android" ${ANDROID_USER_HOME:+"$ANDROID_USER_HOME"}; do
             mkdir -p "$dir"
-            echo "$KEYSTORE_B64" | base64 -d -i > "$dir/debug.keystore"
+            if [ -n "$KEYSTORE_B64" ]; then
+              echo "$KEYSTORE_B64" | base64 -d -i > "$dir/debug.keystore"
+            else
+              cp tool/signing/mahbousa.keystore "$dir/debug.keystore"
+            fi
           done
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | grep -i fingerprint
 

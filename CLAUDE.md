@@ -30,7 +30,7 @@ flutter build apk --release
 
 CI (`.github/workflows/build-apk.yml`) runs on every push to `main`: generates audio, copies `android_overlay/` (launcher icon) over the generated `android/`, builds the APK, and publishes a GitHub release.
 
-Signing: the release APK is signed with the "debug" keystore `flutter create` wires up. CI restores a fixed one from the repo secret `MAHBOUSA_KEYSTORE` (base64 PKCS12, alias `androiddebugkey`, password `android`) into `~/.android/debug.keystore`, so every build updates the installed app. Never commit the keystore (the repo is public). Cert SHA-256 starts `64:1F:21:BC`; CI prints it after the build.
+Signing: the release APK is signed with the "debug" keystore `flutter create` wires up. CI copies a fixed one into `~/.android/debug.keystore` (PKCS12, alias `androiddebugkey`, password `android`), so every build updates the installed app. It is committed at `tool/signing/mahbousa.keystore`: the owner chose this because the agent cannot set Actions secrets, knowing the repo is public. The secret `MAHBOUSA_KEYSTORE` (base64), if ever set, takes priority. Never change the key, or installed apps stop updating. Cert SHA-256 starts `64:1F:21:BC`; CI prints it after the build. For the Play Store, use Play App Signing (Google holds the app key).
 Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
 Add `[skip ci]` to commit messages for docs-only changes.
 
