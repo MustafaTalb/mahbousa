@@ -48,6 +48,11 @@ class Move {
   final int die;
 
   const Move(this.from, this.to, this.die);
+
+  List<int> toJson() => <int>[from, to, die];
+
+  factory Move.fromJson(List<dynamic> j) =>
+      Move(j[0] as int, j[1] as int, j[2] as int);
 }
 
 class Applied {
@@ -94,6 +99,28 @@ class BoardState {
         List<int>.of(pin),
         List<int>.of(off),
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'tc': tc,
+        'cnt': cnt,
+        'pin': pin,
+        'off': off,
+      };
+
+  factory BoardState.fromJson(Map<String, dynamic> j) {
+    List<int> ints(String k, int n) {
+      final l = (j[k] as List<dynamic>).cast<int>();
+      if (l.length != n) throw FormatException('bad $k');
+      return List<int>.of(l);
+    }
+
+    final s = BoardState._(ints('tc', 24), ints('cnt', 24), ints('pin', 24),
+        ints('off', 2));
+    if (s.total(white) != 15 || s.total(black) != 15) {
+      throw const FormatException('bad checker count');
+    }
+    return s;
+  }
 
   String get key =>
       '${tc.join(',')}|${cnt.join(',')}|${pin.join(',')}|${off.join(',')}';

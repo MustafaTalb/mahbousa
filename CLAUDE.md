@@ -28,7 +28,9 @@ flutter run             # on a USB-connected phone
 flutter build apk --release
 ```
 
-CI (`.github/workflows/build-apk.yml`) runs on every push to `main`: generates audio, builds the APK, and publishes a GitHub release.
+CI (`.github/workflows/build-apk.yml`) runs on every push to `main`: generates audio, copies `android_overlay/` (launcher icon) over the generated `android/`, builds the APK, and publishes a GitHub release.
+
+Signing: the release APK is signed with the "debug" keystore `flutter create` wires up. CI restores a fixed one from the repo secret `MAHBOUSA_KEYSTORE` (base64 PKCS12, alias `androiddebugkey`, password `android`) into `~/.android/debug.keystore`, so every build updates the installed app. Never commit the keystore (the repo is public). Cert SHA-256 starts `64:1F:21:BC`; CI prints it after the build.
 Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
 Add `[skip ci]` to commit messages for docs-only changes.
 
@@ -41,19 +43,24 @@ lib/
                                allTurns (max-dice rules), TurnRules (step-by-step legality for human input)
   game/ai.dart                 1-ply search over all turns + heuristic evaluate(); AiLevel easy/medium/hard = noise 35/12/0
   game/match_controller.dart   ChangeNotifier: phases, dice, human taps (incl. combined-dice paths 5+2=7),
-                               AI turns, scoring, emits GameEvent (dice/move/result) for sounds & animations
+                               AI turns, scoring, emits GameEvent (dice/move/result) for sounds & animations;
+                               toJson()/resume: snapshot = turn-start board + dice + human moves played
+                               (no re-roll on resume; AI turn restarts with the same dice)
   characters/characters.dart   4 human characters + 3 demons (imp/marid/shaitan by AI level), lines loader
   characters/avatar.dart       Avatar widget (pre-rendered webp per mood) + precache
   audio/sfx.dart               effects + character voice clips (audioplayers), global audio focus = none
   audio/music.dart             background loop, menus only (Music.setInGame)
   settings/app_settings.dart   music/sfx/voice on-off + volume (shared_preferences)
+  settings/saved_match.dart    unfinished match, saved on every change; home screen shows "كمّل الشوط"
   ui/board_painter.dart        BoardGeometry, BoardBackgroundPainter (static, per theme), BoardPainter
                                (checkers 3D, highlights, flight, sparks, chains on pinned checkers)
   ui/board_theme.dart          5 luxury themes (two-player) + 3 infernal themes (vs computer, by level)
   ui/dice.dart                 3D dice drawing + throw animation on the board
   ui/game_screen.dart          board + side panel (big character cards: white top, black bottom), bubbles, overlay
   ui/home_screen.dart, theme_picker_screen.dart, character_picker_screen.dart, settings_screen.dart
-test/engine_test.dart
+test/engine_test.dart        rules
+test/match_save_test.dart    save/resume of the match controller
+android_overlay/             files copied over generated android/ in CI (launcher icons from tool/make_icon.py)
 tool/                          asset generators (see below), reference/ = Python twin of the engine for AI tuning
 ```
 
@@ -67,6 +74,7 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
 | `assets/voices/*.ogg` | generated in CI (not committed) | `tool/make_voices.py`: Microsoft neural voices via `edge-tts`, Piper `ar_JO-kareem` (MIT) fallback, ffmpeg fx for demons, CC0 evil laughs from OpenGameArt |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
+| `android_overlay/.../mipmap-*` | original SVG art (black checker pinning an ivory one + die) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
 | `assets/music/bg.ogg` | original synthesized loop (maqam Hijaz, oud + darbuka) | `tool/make_music.py` |
 
 Voice note: `edge-tts` uses Microsoft's online read-aloud service unofficially. Fine for personal use; before publishing on the Play Store, switch to official Azure Speech (has a free tier) with the same voice names.

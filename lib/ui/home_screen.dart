@@ -4,8 +4,11 @@ import '../audio/sfx.dart';
 import '../game/ai.dart';
 import '../game/match_controller.dart';
 import '../characters/avatar.dart';
+import '../characters/characters.dart';
+import '../settings/saved_match.dart';
 import 'board_theme.dart';
 import 'character_picker_screen.dart';
+import 'game_screen.dart';
 import 'settings_screen.dart';
 import 'theme_picker_screen.dart';
 
@@ -36,7 +39,39 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _start(GameMode mode, AiLevel level) {
+  /// شاشة لعب للشوط المحفوظ، إذا في واحد صالح.
+  GameScreen? get _saved {
+    final d = SavedMatch.data;
+    return d == null ? null : GameScreen.fromSaved(d);
+  }
+
+  void _resume(GameScreen screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Future<void> _start(GameMode mode, AiLevel level) async {
+    if (_saved != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: _panel,
+          title: const Text('عندك شوط ما خلص', style: TextStyle(color: _gold)),
+          content: const Text('إذا بلّشت شوط جديد، القديم رح يروح.',
+              style: TextStyle(color: _cream)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('لا', style: TextStyle(color: _muted)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('بلّش جديد', style: TextStyle(color: _gold)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => mode == GameMode.vsComputer
           // ضد الكمبيوتر: طاولة شيطانية حسب الصعوبة
@@ -48,6 +83,69 @@ class _HomeScreenState extends State<HomeScreen> {
             )
           : ThemePickerScreen(mode: mode, level: level, target: target),
     ));
+  }
+
+  Widget _resumeCard(GameScreen g) {
+    final sc = MatchController.peek(g.resume!)!.score;
+    final vs = g.mode == GameMode.vsComputer;
+    Widget side(Character c, int points) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Avatar(character: c, mood: Mood.neutral, size: 44),
+            const SizedBox(height: 2),
+            Text('$points',
+                style: const TextStyle(
+                    color: _gold, fontSize: 18, fontWeight: FontWeight.bold)),
+          ],
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: _panel,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            Sfx.play(Sound.click);
+            _resume(g);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _gold, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                side(g.players[0], sc[0]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('▶ كمّل الشوط',
+                          style: TextStyle(
+                              color: _cream,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(
+                          vs
+                              ? 'ضد ${g.players[1].name} • الشوط لـ ${g.target}'
+                              : '${g.players[0].name} ضد ${g.players[1].name} • الشوط لـ ${g.target}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _muted, fontSize: 13)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                side(g.players[1], sc[1]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -72,6 +170,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Text('الخشب 5 • المارس 2 • العادي 1',
                       style: TextStyle(color: _muted)),
                   const SizedBox(height: 12),
+                  ValueListenableBuilder<String?>(
+                    valueListenable: SavedMatch.summary,
+                    builder: (context, _, __) {
+                      final saved = _saved;
+                      return saved == null
+                          ? const SizedBox.shrink()
+                          : _resumeCard(saved);
+                    },
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -213,7 +320,8 @@ class _HomeScreenState extends State<HomeScreen> {
             '• خشب: إذا حبست آخر حجر لخصمك بخانة بدايته، بتربح الدق فورًا بـ 5 نقاط.\n'
             '• مارس: إذا شلت كل حجارك قبل ما يشيل خصمك ولا حجر = نقطتين. الربح العادي = نقطة.\n'
             '• الرابح بيبلش الدق اللي بعده.\n'
-            '• بين لاعبين ما في تراجع: اللي بينلعب ما بيرجع.\n\n'
+            '• ما في تراجع: اللي بينلعب ما بيرجع.\n'
+            '• الشوط بينحفظ لحاله، وإذا طلعت بتكمّله من الشاشة الرئيسية.\n\n'
             'طريقة اللعب:\n'
             '• اضغط على الحجر، وبعدين على الخانة الخضرا اللي بدك تنقله عليها.\n'
             '• الخانات الخضرا بتشمل مجموع الزهرين (مثلًا 5 و 2 = 7)، يعني بتنقل نفس الحجر بضغطة وحدة.\n'

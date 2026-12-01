@@ -10,6 +10,7 @@ import '../characters/characters.dart';
 import '../game/ai.dart';
 import '../game/engine.dart';
 import '../game/match_controller.dart';
+import '../settings/saved_match.dart';
 import 'board_painter.dart';
 import 'board_theme.dart';
 import 'dice.dart';
@@ -36,6 +37,9 @@ class GameScreen extends StatefulWidget {
   final BoardTheme theme;
   final List<Character> players;
 
+  /// شوط محفوظ نكمّله (من [SavedMatch]).
+  final Map<String, dynamic>? resume;
+
   const GameScreen({
     super.key,
     required this.mode,
@@ -43,7 +47,35 @@ class GameScreen extends StatefulWidget {
     required this.target,
     required this.theme,
     required this.players,
+    this.resume,
   });
+
+  /// بيبني شاشة اللعب من شوط محفوظ، أو null إذا الحفظ مش صالح.
+  static GameScreen? fromSaved(Map<String, dynamic> data) {
+    final info = MatchController.peek(data);
+    if (info == null) return null;
+    try {
+      final themeName = data['theme'] as String;
+      final theme = <BoardTheme>[...boardThemes, ...infernalThemes]
+          .firstWhere((t) => t.name == themeName);
+      final ids = (data['players'] as List<dynamic>).cast<String>();
+      final all = <Character>[...characters, ...demons];
+      final players = <Character>[
+        for (final id in ids) all.firstWhere((c) => c.id == id),
+      ];
+      if (players.length != 2) return null;
+      return GameScreen(
+        mode: info.mode,
+        level: info.level,
+        target: info.target,
+        theme: theme,
+        players: players,
+        resume: data,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -73,8 +105,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     ctrl = MatchController(
-        mode: widget.mode, level: widget.level, target: widget.target);
+        mode: widget.mode,
+        level: widget.level,
+        target: widget.target,
+        resume: widget.resume);
     ctrl.onEvent = _onEvent;
+    ctrl.onSave = (snap) => SavedMatch.save(snap == null
+        ? null
+        : <String, dynamic>{
+            ...snap,
+            'theme': widget.theme.name,
+            'players': <String>[for (final p in widget.players) p.id],
+          });
+    // بعد أول فريم: الحفظ بيحدّث الشاشة الرئيسية، وما بصير نعمل هيك وقت البناء.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ctrl.saveNow();
+    });
     Music.setInGame(true);
     _flight = AnimationController(
         vsync: this, duration: const Duration(milliseconds: _flightMs));
@@ -88,12 +134,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
     ];
+    // رجعنا على شاشة نتيجة دق: نعرضها فورًا.
+    if (ctrl.phase == Phase.gameOver || ctrl.phase == Phase.matchOver) {
+      _overlay.value = 1;
+    }
   }
 
   @override
   void dispose() {
     Music.setInGame(false);
     ctrl.onEvent = null;
+    ctrl.onSave = null;
     ctrl.dispose();
     _flight.dispose();
     _impact.dispose();

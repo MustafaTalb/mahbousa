@@ -5,6 +5,7 @@ import 'audio/music.dart';
 import 'audio/sfx.dart';
 import 'characters/characters.dart';
 import 'settings/app_settings.dart';
+import 'settings/saved_match.dart';
 import 'ui/home_screen.dart';
 
 Future<void> main() async {
@@ -15,6 +16,7 @@ Future<void> main() async {
   ]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await AppSettings.load();
+  await SavedMatch.load();
   await CharacterLines.load();
   await Sfx.init().timeout(const Duration(seconds: 4), onTimeout: () {});
   runApp(const MyApp());

@@ -85,13 +85,37 @@ jobs:
       - name: Set app name
         run: sed -i 's/android:label="mahbousa"/android:label="المحبوسة"/' android/app/src/main/AndroidManifest.xml
 
+      - name: App icon (tool/make_icon.py)
+        run: cp -r android_overlay/. android/
+
+      # The release build is signed with the "debug" keystore that flutter create
+      # sets up. A fresh one is made on every runner, so each APK had a different
+      # signature and could not update the installed app. With this secret, every
+      # build uses the same key. Keep a backup of the keystore: losing it means
+      # uninstalling the app once.
+      - name: Stable signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.MAHBOUSA_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::MAHBOUSA_KEYSTORE secret is not set: this APK will not update the installed app"
+            exit 0
+          fi
+          for dir in "$HOME/.android" ${ANDROID_USER_HOME:+"$ANDROID_USER_HOME"}; do
+            mkdir -p "$dir"
+            echo "$KEYSTORE_B64" | base64 -d -i > "$dir/debug.keystore"
+          done
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | grep -i fingerprint
+
       - run: flutter pub get
 
       - name: Build APK
         run: flutter build apk --release
 
       - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk mahbousa.apk
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk mahbousa.apk
+          keytool -printcert -jarfile mahbousa.apk | grep -E "Owner|SHA256"
 
       - uses: actions/upload-artifact@v4
         with:
