@@ -94,13 +94,13 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 | `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
 | `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
-| `assets/voices/*.ogg` | generated in CI (not committed), cached by hash of `lines.json` + `make_voices.py` (only a complete set is cached) | `tool/make_voices.py`: Microsoft neural voices via `edge-tts` reading the diacritized `say` text (voice + fallback per character), Piper `ar_JO-kareem` (MIT) fallback, humans: no pitch shifting, light polish only; ffmpeg fx for demons, CC0 evil laughs from OpenGameArt. `speech.platform.bing.com` is blocked in the agent sandbox, so voices can only be generated in CI. Better option researched: Gemini 3.1 Flash TTS (free tier, expressive, needs an API key the owner hasn't added) |
+| `assets/voices/*.ogg` | Gemini TTS (gemini-3.8-flash-tts first, falls back to other TTS models when a free daily quota runs out), committed | `python3 tool/make_voices.py` (skips existing files, so rerun to continue after the quota; delete a file to remake it). Voice + style per character in `lines.json` `characters`; speaks the diacritized `say` text; 1.12x pace, trimmed, demons get a little echo; one laugh per demon (`laugh_<id>.ogg`). The key is a Network secret on the environment (host generativelanguage.googleapis.com, header `x-goog-api-key`); elsewhere set `GEMINI_API_KEY`. |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
 | `assets/sounds/{click,pin,khashab,win,lose,slap}.wav` | synthesized, original | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
 | `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
 | `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
 
-Voice note: `edge-tts` uses Microsoft's online read-aloud service unofficially. Fine for personal use; before publishing on the Play Store, switch to official Azure Speech (has a free tier) with the same voice names.
+Voice note: generated with the Gemini API free tier; check Google's terms before publishing (outputs are yours, free-tier prompts may be used by Google).
 
 ## Conventions
 

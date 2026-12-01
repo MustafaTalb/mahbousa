@@ -1,81 +1,46 @@
 {
  "characters": {
   "hajji": {
-   "edge": {
-    "voice": "ar-JO-TaimNeural",
-    "fallback": "ar-SY-LaithNeural",
-    "rate": "-10%",
-    "pitch": "-3Hz"
-   },
+   "voice": "Algenib",
+   "style": "an old wise Jordanian man in his seventies, warm and a bit gravelly, Levantine (Jordanian) Arabic dialect",
    "fx": "none",
-   "pitch": -2.5,
-   "tempo": 0.92
+   "model": "gemini-3.8-flash-tts"
   },
   "fahad": {
-   "edge": {
-    "voice": "ar-KW-FahedNeural",
-    "fallback": "ar-SA-HamedNeural",
-    "rate": "-4%",
-    "pitch": "+0Hz"
-   },
+   "voice": "Alnilam",
+   "style": "a confident Gulf Arab man in his forties, sharp and proud, Saudi/Gulf Arabic accent",
    "fx": "none",
-   "pitch": -4.0,
-   "tempo": 1.0
+   "model": "gemini-2.5-flash-preview-tts"
   },
   "nimer": {
-   "edge": {
-    "voice": "ar-LB-RamiNeural",
-    "fallback": "ar-SY-LaithNeural",
-    "rate": "+5%",
-    "pitch": "+2Hz"
-   },
+   "voice": "Puck",
+   "style": "an energetic young Levantine guy in his twenties, playful and loud, Levantine Arabic dialect",
    "fx": "none",
-   "pitch": 2.5,
-   "tempo": 1.08
+   "model": "gemini-3.8-flash-lite-tts"
   },
   "umabed": {
-   "edge": {
-    "voice": "ar-SY-AmanyNeural",
-    "fallback": "ar-LB-LaylaNeural",
-    "rate": "-8%",
-    "pitch": "-3Hz"
-   },
+   "voice": "Gacrux",
+   "style": "a sassy old Syrian grandmother, warm but sharp-tongued, Levantine (Damascene) Arabic dialect",
    "fx": "none",
-   "pitch": 5.0,
-   "tempo": 0.95
+   "model": "gemini-3.1-flash-tts-preview"
   },
   "imp": {
-   "edge": {
-    "voice": "ar-SY-LaithNeural",
-    "rate": "+12%",
-    "pitch": "+28Hz",
-    "fallback": "ar-SY-LaithNeural"
-   },
-   "fx": "imp",
-   "pitch": 4.0,
-   "tempo": 1.1
+   "voice": "Puck",
+   "style": "a small mischievous demon, high-pitched, giggling and sneaky, speaking Levantine Arabic",
+   "fx": "none",
+   "model": "gemini-2.5-flash-preview-tts"
   },
   "marid": {
-   "edge": {
-    "voice": "ar-JO-TaimNeural",
-    "rate": "-6%",
-    "pitch": "-20Hz",
-    "fallback": "ar-SY-LaithNeural"
-   },
-   "fx": "marid",
-   "pitch": -5.0,
-   "tempo": 0.95
+   "voice": "Fenrir",
+   "style": "a huge ancient jinn, deep booming voice, arrogant, speaking Levantine Arabic",
+   "fx": "demon",
+   "model": "gemini-3.8-flash-tts"
   },
   "shaitan": {
-   "edge": {
-    "voice": "ar-SA-HamedNeural",
-    "rate": "-14%",
-    "pitch": "-24Hz",
-    "fallback": "ar-SY-LaithNeural"
-   },
-   "fx": "shaitan",
-   "pitch": -7.0,
-   "tempo": 0.9
+   "voice": "Enceladus",
+   "style": "the devil himself, very deep, whispering and menacing with an evil smile in the voice, speaking Levantine Arabic",
+   "fx": "demon",
+   "model": "gemini-3.8-flash-tts"
   }
  },
  "lines": [
