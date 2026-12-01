@@ -38,13 +38,11 @@ class CharacterPickerScreen extends StatefulWidget {
 class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   late final List<int> pick = List<int>.of(_lastPick);
   final List<Mood> _moods = <Mood>[Mood.neutral, Mood.neutral];
+  Mood _demonMood = Mood.neutral;
 
-  String _label(int player) {
-    if (widget.mode == GameMode.vsComputer) {
-      return player == 0 ? 'شخصيتك' : 'شخصية الكمبيوتر';
-    }
-    return player == 0 ? 'الأبيض' : 'الأسود';
-  }
+  bool get _vsComputer => widget.mode == GameMode.vsComputer;
+
+  Character get _demon => demonFor(widget.level);
 
   void _choose(int player, int index) {
     setState(() {
@@ -57,8 +55,16 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
     } else {
       Sfx.play(Sound.click);
     }
-    Future<void>.delayed(const Duration(milliseconds: 1500), () {
+    Future<void>.delayed(const Duration(milliseconds: 1600), () {
       if (mounted) setState(() => _moods[player] = Mood.neutral);
+    });
+  }
+
+  void _tapDemon() {
+    setState(() => _demonMood = Mood.laugh);
+    Sfx.voice('laugh_${_demon.id}');
+    Future<void>.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _demonMood = Mood.neutral);
     });
   }
 
@@ -66,13 +72,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
     Sfx.play(Sound.click);
     _lastPick[0] = pick[0];
     _lastPick[1] = pick[1];
+    final players = <Character>[
+      characters[pick[0]],
+      _vsComputer ? _demon : characters[pick[1]],
+    ];
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       builder: (_) => GameScreen(
         mode: widget.mode,
         level: widget.level,
         target: widget.target,
         theme: widget.theme,
-        players: <Character>[characters[pick[0]], characters[pick[1]]],
+        players: players,
       ),
     ));
   }
@@ -80,7 +90,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: _vsComputer ? const Color(0xFF0E0506) : _bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
@@ -96,23 +106,25 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                     icon: const Icon(Icons.arrow_back),
                     color: _cream,
                   ),
-                  const Expanded(
-                    child: Text('اختار الشخصيات',
-                        style: TextStyle(
+                  Expanded(
+                    child: Text(_vsComputer ? 'اختار شخصيتك' : 'اختار الشخصيات',
+                        style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: _cream)),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _gold,
-                      foregroundColor: Colors.black,
+                      backgroundColor:
+                          _vsComputer ? const Color(0xFFD50000) : _gold,
+                      foregroundColor:
+                          _vsComputer ? Colors.white : Colors.black,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
-                    child: const Text('يلا نلعب 🎲',
-                        style: TextStyle(
+                    child: Text(_vsComputer ? 'واجه الشيطان 🔥' : 'يلا نلعب 🎲',
+                        style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ],
@@ -120,6 +132,15 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
+                    if (_vsComputer) {
+                      return Row(
+                        children: [
+                          Expanded(child: _row(0, constraints.maxHeight)),
+                          const SizedBox(width: 12),
+                          _demonCard(constraints.maxHeight),
+                        ],
+                      );
+                    }
                     final rowH = (constraints.maxHeight - 8) / 2;
                     return Column(
                       children: [
@@ -138,16 +159,61 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
     );
   }
 
+  Widget _demonCard(double h) {
+    final size = (h - 96).clamp(60.0, 200.0).toDouble();
+    return GestureDetector(
+      onTap: _tapDemon,
+      child: Container(
+        width: size + 40,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A0507),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFD50000), width: 2),
+          boxShadow: const [
+            BoxShadow(color: Color(0x66FF1744), blurRadius: 18),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('خصمك',
+                style: TextStyle(color: Color(0xFFFF8A80), fontSize: 13)),
+            const SizedBox(height: 6),
+            Avatar(
+                character: _demon,
+                mood: _demonMood,
+                size: size,
+                circle: false),
+            const SizedBox(height: 6),
+            Text(_demon.name,
+                style: const TextStyle(
+                    color: Color(0xFFFF5252),
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold)),
+            Text(_demon.desc,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _muted, fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _row(int player, double h) {
-    final avatarSize = (h - 58).clamp(36.0, 110.0).toDouble();
+    final avatarSize = (h - 64).clamp(36.0, 150.0).toDouble();
+    final label = _vsComputer ? null : (player == 0 ? 'الأبيض' : 'الأسود');
     return Row(
       children: [
-        SizedBox(
-          width: 110,
-          child: Text(_label(player),
-              style: const TextStyle(
-                  color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
-        ),
+        if (label != null)
+          SizedBox(
+            width: 70,
+            child: Text(label,
+                style: const TextStyle(
+                    color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
         Expanded(
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -160,7 +226,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                 onTap: () => _choose(player, i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: avatarSize + 70,
+                  width: avatarSize + 24,
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     color: _panel,
@@ -170,15 +236,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                         width: selected ? 3 : 1),
                   ),
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedScale(
-                        scale: selected ? 1.0 : 0.85,
+                        scale: selected ? 1.0 : 0.88,
                         duration: const Duration(milliseconds: 250),
                         curve: Curves.easeOutBack,
                         child: Avatar(
                           character: ch,
                           mood: selected ? _moods[player] : Mood.neutral,
                           size: avatarSize,
+                          circle: false,
                         ),
                       ),
                       const SizedBox(height: 4),

@@ -46,17 +46,29 @@ jobs:
           path: ~/piper-voices
           key: piper-ar_JO-kareem-medium-v1
 
-      - name: Character voices (Piper ar_JO-kareem, MIT)
+      - name: Evil laughs (CC0, OpenGameArt)
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/laughs
+          for f in laugh-evil-1.ogg evil_laugh_02.ogg evil_laugh3-filtered.ogg qubodupevillaughter.flac; do
+            curl -fsSL -o /tmp/laughs/$f "https://opengameart.org/sites/default/files/$f" || echo "missing $f"
+          done
+          ls -la /tmp/laughs
+
+      - name: Character voices (neural voices via edge-tts, Piper fallback)
         continue-on-error: true
         run: |
           set -e
-          pip install piper-tts
+          pip install edge-tts piper-tts
           mkdir -p ~/piper-voices
           base=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
           [ -f ~/piper-voices/ar_JO-kareem-medium.onnx ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx $base/ar_JO-kareem-medium.onnx
           [ -f ~/piper-voices/ar_JO-kareem-medium.onnx.json ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx.json $base/ar_JO-kareem-medium.onnx.json
-          python3 tool/make_voices.py ~/piper-voices/ar_JO-kareem-medium.onnx assets/voices
+          python3 tool/make_voices.py assets/voices ~/piper-voices/ar_JO-kareem-medium.onnx /tmp/laughs
           ls assets/voices | wc -l
+          for f in assets/voices/hajji_gloat_1.ogg assets/voices/umabed_win_1.ogg assets/voices/shaitan_gloat_1.ogg assets/voices/laugh_shaitan.ogg; do
+            [ -f "$f" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | sed "s|^|$f |" || echo "no $f"
+          done
 
       - uses: actions/upload-artifact@v4
         with:

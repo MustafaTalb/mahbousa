@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../audio/sfx.dart';
 import '../game/ai.dart';
 import '../game/match_controller.dart';
+import '../characters/avatar.dart';
+import 'board_theme.dart';
+import 'character_picker_screen.dart';
 import 'settings_screen.dart';
 import 'theme_picker_screen.dart';
 
@@ -22,10 +25,28 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int target = 5;
 
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached) {
+      _precached = true;
+      precacheAvatars(context);
+    }
+  }
+
   void _start(GameMode mode, AiLevel level) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) =>
-          ThemePickerScreen(mode: mode, level: level, target: target),
+      builder: (_) => mode == GameMode.vsComputer
+          // ضد الكمبيوتر: طاولة شيطانية حسب الصعوبة
+          ? CharacterPickerScreen(
+              mode: mode,
+              level: level,
+              target: target,
+              theme: infernalThemes[level.index],
+            )
+          : ThemePickerScreen(mode: mode, level: level, target: target),
     ));
   }
 
@@ -76,12 +97,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _card('ضد الكمبيوتر', [
-                          _button('سهل',
+                        child: _card('ضد الشيطان 😈', [
+                          _button('سهل: العفريت',
                               () => _start(GameMode.vsComputer, AiLevel.easy)),
-                          _button('متوسط',
+                          _button('متوسط: المارد',
                               () => _start(GameMode.vsComputer, AiLevel.medium)),
-                          _button('محترف 👑',
+                          _button('محترف: شيطان العتمة',
                               () => _start(GameMode.vsComputer, AiLevel.hard)),
                         ]),
                       ),

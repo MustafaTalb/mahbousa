@@ -105,8 +105,8 @@ class MatchController extends ChangeNotifier {
   // ---------- معلومات للواجهة ----------
 
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
-  /// التأكيد والتراجع ضد الكمبيوتر بس. بين لاعبين: اللي بينلعب ما بيرجع.
-  bool get undoAvailable => mode == GameMode.vsComputer;
+  /// ما في تأكيد ولا تراجع: اللي بينلعب ما بيرجع.
+  bool get undoAvailable => false;
   bool get canUndo => undoAvailable && _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
   bool get hintAvailable => mode == GameMode.vsComputer;
@@ -471,7 +471,9 @@ class MatchController extends ChangeNotifier {
       if (undoAvailable) {
         message = 'خلصت نقلاتك، أكّد أو تراجع';
       } else {
-        message = 'خلصت نقلات ${playerName(current)}';
+        message = mode == GameMode.vsComputer
+            ? 'خلصت نقلاتك'
+            : 'خلصت نقلات ${playerName(current)}';
         final id = _token;
         _later(900, () {
           if (id == _token && phase == Phase.confirm) _endTurn();

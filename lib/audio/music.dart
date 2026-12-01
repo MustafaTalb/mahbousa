@@ -10,6 +10,13 @@ class Music {
   static AudioPlayer? _player;
   static bool _loaded = false;
   static bool _appPaused = false;
+  static bool _inGame = false;
+
+  /// الموسيقى بالقوائم بس، وبتوقف جوّا الدق.
+  static void setInGame(bool v) {
+    _inGame = v;
+    apply();
+  }
 
   static AudioPlayer get _p => _player ??= AudioPlayer();
 
@@ -17,7 +24,7 @@ class Music {
   static Future<void> apply() async {
     try {
       await _p.setVolume(AppSettings.musicVolume);
-      if (!AppSettings.musicOn || _appPaused) {
+      if (!AppSettings.musicOn || _appPaused || _inGame) {
         await _p.pause();
         return;
       }

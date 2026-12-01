@@ -104,7 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'أصوات الشخصيات معمولة بالصوت العربي المجاني "كريم" (ar_JO) من مشروع Piper.',
+                    'أصوات الشخصيات: أصوات عربية عصبية (أردني، لبناني، سعودي، سوري). الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
                     style: TextStyle(color: _muted, fontSize: 12),
                   ),
                 ],

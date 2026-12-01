@@ -184,6 +184,9 @@ class BoardBackgroundPainter extends CustomPainter {
         break;
       case FrameStyle.mosaic:
         break;
+      case FrameStyle.infernal:
+        _cracks(canvas, full, t.frameAccent, 9, 14, 3.0);
+        break;
     }
 
     // البار
@@ -250,6 +253,18 @@ class BoardBackgroundPainter extends CustomPainter {
         break;
       case FrameStyle.lacquer:
         _goldTrim(canvas, g, full);
+        break;
+      case FrameStyle.infernal:
+        _runes(canvas, g);
+        for (final r in <Rect>[g.leftField, g.rightField]) {
+          canvas.drawRect(
+              r.inflate(2),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 3
+                ..color = t.frameAccent.withAlpha(110)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+        }
         break;
       case FrameStyle.marble:
         for (final r in <Rect>[g.leftField, g.rightField]) {
@@ -389,6 +404,17 @@ class BoardBackgroundPainter extends CustomPainter {
         _grain(c, r, r.left.round(), const Color(0x10000000));
         _stitch(c, Path()..addRect(r.deflate(4)), t.fieldAccent.withAlpha(170));
         break;
+      case FieldStyle.obsidian:
+        _grain(c, r, r.left.round() + 3, const Color(0x0CFFFFFF));
+        _cracks(c, r, t.fieldAccent, r.left.round() + 11, 6, 1.6);
+        c.drawRect(
+            r,
+            Paint()
+              ..shader = RadialGradient(
+                colors: [t.fieldAccent.withAlpha(30), const Color(0x00000000)],
+                radius: 0.8,
+              ).createShader(r));
+        break;
       case FieldStyle.velvet:
         c.drawRect(
             r,
@@ -404,6 +430,90 @@ class BoardBackgroundPainter extends CustomPainter {
               ..strokeWidth = 1
               ..color = t.fieldAccent.withAlpha(150));
         break;
+    }
+  }
+
+  /// شقوق حمم مولّعة.
+  void _cracks(Canvas c, Rect r, Color accent, int seed, int count, double width) {
+    final rnd = Random(seed);
+    for (var i = 0; i < count; i++) {
+      final path = Path();
+      var x = r.left + rnd.nextDouble() * r.width;
+      var y = r.top + rnd.nextDouble() * r.height;
+      path.moveTo(x, y);
+      final steps = 4 + rnd.nextInt(6);
+      var ang = rnd.nextDouble() * pi * 2;
+      for (var k = 0; k < steps; k++) {
+        ang += (rnd.nextDouble() - 0.5) * 1.4;
+        final len = r.shortestSide * (0.04 + rnd.nextDouble() * 0.09);
+        x += cos(ang) * len;
+        y += sin(ang) * len;
+        path.lineTo(x, y);
+        if (rnd.nextDouble() < 0.3) {
+          final bx = x + cos(ang + 1.2) * len * 0.6;
+          final by = y + sin(ang + 1.2) * len * 0.6;
+          path.moveTo(bx, by);
+          path.lineTo(x, y);
+        }
+      }
+      c.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width * 3
+            ..color = accent.withAlpha(90)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 2));
+      c.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..strokeJoin = StrokeJoin.round
+            ..color = Color.lerp(accent, const Color(0xFFFFF59D), 0.45)!);
+    }
+  }
+
+  /// رموز بتلمع عالإطار.
+  void _runes(Canvas c, BoardGeometry g) {
+    final accent = theme.frameAccent;
+    final rnd = Random(66);
+    final m = g.margin;
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..color = accent.withAlpha(120)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5);
+    final core = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round
+      ..color = Color.lerp(accent, const Color(0xFFFFF59D), 0.4)!;
+    for (final y in <double>[m / 2, g.size.height - m / 2]) {
+      final n = (g.size.width / (m * 1.6)).floor();
+      for (var i = 0; i < n; i++) {
+        final cx = (i + 0.5) * g.size.width / n;
+        final h = m * 0.32;
+        final path = Path();
+        final kind = rnd.nextInt(4);
+        path.moveTo(cx, y - h);
+        path.lineTo(cx, y + h);
+        if (kind == 0) {
+          path.moveTo(cx - h * 0.7, y - h * 0.3);
+          path.lineTo(cx + h * 0.7, y + h * 0.3);
+        } else if (kind == 1) {
+          path.moveTo(cx, y - h * 0.2);
+          path.lineTo(cx + h * 0.7, y - h * 0.8);
+        } else if (kind == 2) {
+          path.moveTo(cx - h * 0.7, y + h * 0.6);
+          path.lineTo(cx, y);
+          path.lineTo(cx + h * 0.7, y + h * 0.6);
+        } else {
+          path.addOval(Rect.fromCircle(center: Offset(cx, y), radius: h * 0.45));
+        }
+        c.drawPath(path, glow);
+        c.drawPath(path, core);
+      }
     }
   }
 

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../characters/avatar.dart';
 import '../characters/characters.dart';
@@ -74,6 +75,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ctrl = MatchController(
         mode: widget.mode, level: widget.level, target: widget.target);
     ctrl.onEvent = _onEvent;
+    Music.setInGame(true);
     _flight = AnimationController(
         vsync: this, duration: const Duration(milliseconds: _flightMs));
     _impact = AnimationController(
@@ -90,6 +92,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    Music.setInGame(false);
     ctrl.onEvent = null;
     ctrl.dispose();
     _flight.dispose();
@@ -111,12 +114,21 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final id = ++_reactSeq;
     setState(() => _reactions[player] = _Reaction(mood, line?.text, id));
     _pop[player].forward(from: 0);
-    if (speak && line != null) {
+    var delay = speakDelayMs;
+    if (speak &&
+        ch.isDemon &&
+        (event == 'gloat' || event == 'khashab_win' || event == 'win' || event == 'double')) {
       Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
+        if (mounted) Sfx.voice('laugh_${ch.id}');
+      });
+      delay += 2200;
+    }
+    if (speak && line != null) {
+      Future<void>.delayed(Duration(milliseconds: delay), () {
         if (mounted) Sfx.voice(line.id);
       });
     }
-    Future<void>.delayed(const Duration(milliseconds: 3000), () {
+    Future<void>.delayed(Duration(milliseconds: 3200 + (ch.isDemon ? 1500 : 0)), () {
       if (!mounted) return;
       if (_reactions[player]?.id == id) {
         setState(() => _reactions[player] = null);
@@ -247,12 +259,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             _pop[1],
           ]),
           builder: (context, _) {
-            return Padding(
+            return LayoutBuilder(builder: (context, root) {
+              final total = Size(root.maxWidth, root.maxHeight);
+              return Stack(children: [
+            Padding(
               padding: const EdgeInsets.all(8),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 190,
+                    width: _panelWidth,
                     child: _SidePanel(
                       ctrl: ctrl,
                       theme: widget.theme,
@@ -268,7 +283,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   Expanded(child: _boardArea()),
                 ],
               ),
-            );
+            ),
+            _bubble(white, total),
+            _bubble(black, total),
+          ]);
+            });
           },
         ),
       ),
@@ -348,8 +367,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            _bubble(black, top: size.height * 0.05, size: size),
-            _bubble(white, bottom: size.height * 0.05, size: size),
             _resultOverlay(context),
           ],
         );
@@ -357,75 +374,76 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _bubble(int player, {double? top, double? bottom, required Size size}) {
+  static const double _panelWidth = 215;
+
+  /// فقاعة كلام جنب صورة الشخصية (الأبيض فوق، الأسود تحت).
+  Widget _bubble(int player, Size total) {
     final r = _reactions[player];
-    final avatarSize = min(72.0, size.height * 0.22);
+    final text = r?.text;
     Widget child = const SizedBox.shrink(key: ValueKey<String>('empty'));
-    if (r != null) {
+    if (r != null && text != null) {
+      final ch = widget.players[player];
+      final demon = ch.isDemon;
       final v = Curves.elasticOut.transform(_pop[player].value);
       child = Transform.scale(
         key: ValueKey<int>(r.id),
         scale: 0.4 + 0.6 * v,
-        alignment: Alignment.centerLeft,
+        alignment: Alignment.centerRight,
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
+                constraints: BoxConstraints(maxWidth: total.width * 0.36),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  color: demon ? const Color(0xF21A0507) : const Color(0xF7FFFFFF),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                      color: demon ? const Color(0xFFFF1744) : _gold, width: 2.5),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withAlpha(120), blurRadius: 10),
+                    BoxShadow(
+                        color: (demon ? const Color(0xFFFF1744) : Colors.black)
+                            .withAlpha(110),
+                        blurRadius: 14),
                   ],
                 ),
-                child: Avatar(
-                    character: widget.players[player],
-                    mood: r.mood,
-                    size: avatarSize),
-              ),
-              if (r.text != null) ...[
-                const SizedBox(width: 6),
-                Container(
-                  constraints: BoxConstraints(maxWidth: size.width * 0.38),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xF2FFFFFF),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _gold, width: 2),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withAlpha(100), blurRadius: 8),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(widget.players[player].name,
-                          textDirection: TextDirection.rtl,
-                          style: const TextStyle(
-                              fontSize: 10,
-                              color: Color(0xFF8D6E63),
-                              fontWeight: FontWeight.bold)),
-                      Text(r.text!,
-                          textDirection: TextDirection.rtl,
-                          style: const TextStyle(
-                              fontSize: 16,
-                              color: Color(0xFF2B1B12),
-                              fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(ch.name,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: demon ? const Color(0xFFFF8A80) : const Color(0xFF8D6E63),
+                            fontWeight: FontWeight.bold)),
+                    Text(text,
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                            fontSize: 18,
+                            color: demon ? const Color(0xFFFFEBEE) : const Color(0xFF2B1B12),
+                            fontWeight: FontWeight.bold)),
+                  ],
                 ),
-              ],
+              ),
+              CustomPaint(
+                size: const Size(14, 22),
+                painter: _TailPainter(
+                    demon ? const Color(0xFFFF1744) : _gold,
+                    demon ? const Color(0xF21A0507) : const Color(0xF7FFFFFF)),
+              ),
             ],
           ),
         ),
       );
     }
+    final isWhite = player == white;
     return Positioned(
-      left: size.width * 0.03,
-      top: top,
-      bottom: bottom,
+      right: _panelWidth + 10,
+      top: isWhite ? total.height * 0.2 : null,
+      bottom: isWhite ? null : total.height * 0.2,
       child: IgnorePointer(
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
@@ -554,6 +572,32 @@ Widget _actionButton(String label, VoidCallback onTap, {Color color = _gold}) {
   );
 }
 
+class _TailPainter extends CustomPainter {
+  final Color border;
+  final Color fill;
+
+  _TailPainter(this.border, this.fill);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height * 0.2)
+      ..lineTo(size.width, size.height * 0.5)
+      ..lineTo(0, size.height * 0.8)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = border);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TailPainter oldDelegate) => false;
+}
+
 class _SidePanel extends StatelessWidget {
   final MatchController ctrl;
   final BoardTheme theme;
@@ -572,117 +616,141 @@ class _SidePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ctrl;
-    return Container(
-      decoration: BoxDecoration(
-          color: _panel, borderRadius: BorderRadius.circular(12)),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () {
-                    Sfx.play(Sound.click);
-                    Navigator.of(context).maybePop();
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                  color: _cream,
-                  visualDensity: VisualDensity.compact,
-                ),
-                Expanded(
-                  child: Text('الشوط لـ ${c.target}',
-                      style: const TextStyle(color: _muted, fontSize: 13)),
-                ),
-                IconButton(
-                  onPressed: onSettings,
-                  icon: const Icon(Icons.settings),
-                  color: _cream,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
+            IconButton(
+              onPressed: () {
+                Sfx.play(Sound.click);
+                Navigator.of(context).maybePop();
+              },
+              icon: const Icon(Icons.arrow_back),
+              color: _cream,
+              visualDensity: VisualDensity.compact,
             ),
-            _playerRow(c, white),
-            const SizedBox(height: 4),
-            _playerRow(c, black),
-            const SizedBox(height: 10),
-            Text(c.message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: _cream)),
-            const SizedBox(height: 8),
-            ..._buttons(c),
+            Expanded(
+              child: Text('الشوط لـ ${c.target}',
+                  style: const TextStyle(color: _muted, fontSize: 13)),
+            ),
+            IconButton(
+              onPressed: onSettings,
+              icon: const Icon(Icons.settings),
+              color: _cream,
+              visualDensity: VisualDensity.compact,
+            ),
           ],
         ),
-      ),
+        Expanded(child: _playerCard(c, white)),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(c.message,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, color: _cream)),
+              const SizedBox(height: 6),
+              ..._buttons(c),
+            ],
+          ),
+        ),
+        Expanded(child: _playerCard(c, black)),
+      ],
     );
   }
 
-  Widget _playerRow(MatchController c, int p) {
+  Widget _playerCard(MatchController c, int p) {
+    final ch = players[p];
     final active = c.current == p &&
         c.phase != Phase.opening &&
         c.phase != Phase.ending &&
         c.phase != Phase.gameOver &&
         c.phase != Phase.matchOver;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: active ? const Color(0xFF4E342E) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: active ? _gold : const Color(0xFF4E342E)),
-      ),
-      child: Row(
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Avatar(character: players[p], mood: moods[p], size: 36),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 13,
-                  height: 13,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: p == white ? theme.lightBase : theme.darkBase,
-                    border: Border.all(color: theme.rim, width: 1.5),
+    final accent = ch.isDemon ? const Color(0xFFFF1744) : _gold;
+    return LayoutBuilder(builder: (context, box) {
+      final size =
+          min(box.maxHeight - 12, box.maxWidth * 0.56).clamp(40.0, 150.0).toDouble();
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: ch.isDemon
+              ? const Color(0xFF1A0507)
+              : (active ? const Color(0xFF3E2A22) : _panel),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: active ? accent : const Color(0xFF4E342E),
+              width: active ? 2.5 : 1),
+          boxShadow: active
+              ? [BoxShadow(color: accent.withAlpha(90), blurRadius: 14)]
+              : const <BoxShadow>[],
+        ),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Avatar(character: ch, mood: moods[p], size: size, circle: false),
+                Positioned(
+                  left: -3,
+                  bottom: -3,
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: p == white ? theme.lightBase : theme.darkBase,
+                      border: Border.all(color: theme.rim, width: 2),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(c.playerName(p),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: Colors.white)),
-                Text('المسافة: ${c.board.pips(p)}',
-                    style: const TextStyle(fontSize: 10, color: _muted)),
               ],
             ),
-          ),
-          Text('${c.score[p]}',
-              style: const TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.bold, color: _gold)),
-        ],
-      ),
-    );
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.playerName(p),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: Colors.white)),
+                  Text(ch.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10,
+                          color: ch.isDemon ? const Color(0xFFFF8A80) : _muted)),
+                  Text('${c.score[p]}',
+                      style: TextStyle(
+                          fontSize: 28,
+                          height: 1.1,
+                          fontWeight: FontWeight.bold,
+                          color: accent)),
+                  Text('المسافة: ${c.board.pips(p)}',
+                      style: const TextStyle(fontSize: 10, color: _muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   List<Widget> _buttons(MatchController c) {
     final out = <Widget>[];
     void add(String label, VoidCallback onTap, {Color color = _gold}) {
       out.add(Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: 4),
         child: _actionButton(label, onTap, color: color),
       ));
     }
@@ -695,17 +763,8 @@ class _SidePanel extends StatelessWidget {
         if (c.isHumanTurn) add('ارمِ الزهر 🎲', c.rollDice);
         break;
       case Phase.moving:
-        if (c.isHumanTurn && c.canUndo) {
-          add('تراجع ↩', c.undo, color: _muted);
-        }
         if (c.isHumanTurn && c.hasMoves && c.hintAvailable) {
           add('اقتراح 💡', c.requestHint, color: const Color(0xFFFFB74D));
-        }
-        break;
-      case Phase.confirm:
-        if (c.undoAvailable) {
-          add('تأكيد ✓', c.confirmTurn, color: const Color(0xFF66BB6A));
-          if (c.canUndo) add('تراجع ↩', c.undo, color: _muted);
         }
         break;
       default:

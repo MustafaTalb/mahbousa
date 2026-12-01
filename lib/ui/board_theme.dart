@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 
-enum FrameStyle { mosaic, marble, leather, lacquer }
+enum FrameStyle { mosaic, marble, leather, lacquer, infernal }
 
-enum FieldStyle { wood, leather, velvet }
+enum FieldStyle { wood, leather, velvet, obsidian }
 
 enum CheckerStyle { classic, pearl, goldRim, insert }
 
@@ -161,5 +161,66 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
     light: [Color(0xFFFFFFFF), Color(0xFFE9E5EF), Color(0xFFA39DB0)],
     dark: [Color(0xFF9A3445), Color(0xFF5A1020), Color(0xFF26050D)],
     rim: Color(0xFFD4AF37),
+  ),
+];
+
+/// طاولات الشيطان (ضد الكمبيوتر)، حسب الصعوبة.
+const List<BoardTheme> infernalThemes = <BoardTheme>[
+  BoardTheme(
+    name: 'عرين العفريت',
+    subtitle: 'حجر محروق وجمر برتقالي',
+    frameStyle: FrameStyle.infernal,
+    frame: [Color(0xFF2A1A12), Color(0xFF0E0806)],
+    frameAccent: Color(0xFFFF9100),
+    fieldStyle: FieldStyle.obsidian,
+    field: [Color(0xFF2B1D16), Color(0xFF15100C)],
+    fieldAccent: Color(0xFFFF6D00),
+    pointA: [Color(0xFF5D1F00), Color(0xFFE65100)],
+    pointB: [Color(0xFF4E4842), Color(0xFFA39A90)],
+    pointEdge: Color(0xFF000000),
+    bar: Color(0xFF0E0806),
+    tray: Color(0xFF080504),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFF8E7), Color(0xFFE3D5BC), Color(0xFF9C8B6E)],
+    dark: [Color(0xFF4A2A1A), Color(0xFF1C0F09), Color(0xFF000000)],
+    rim: Color(0xFFFF9100),
+  ),
+  BoardTheme(
+    name: 'جمر المارد',
+    subtitle: 'حمم حمرا بتغلي',
+    frameStyle: FrameStyle.infernal,
+    frame: [Color(0xFF2A0E0E), Color(0xFF0A0303)],
+    frameAccent: Color(0xFFFF3D00),
+    fieldStyle: FieldStyle.obsidian,
+    field: [Color(0xFF2A1212), Color(0xFF120707)],
+    fieldAccent: Color(0xFFFF1744),
+    pointA: [Color(0xFF4A0000), Color(0xFFC62828)],
+    pointB: [Color(0xFF3E3A38), Color(0xFF8D8580)],
+    pointEdge: Color(0xFF000000),
+    bar: Color(0xFF0A0303),
+    tray: Color(0xFF050101),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFF3E0), Color(0xFFD7C4AA), Color(0xFF8C7A60)],
+    dark: [Color(0xFF5A1A1A), Color(0xFF200808), Color(0xFF000000)],
+    rim: Color(0xFFFF3D00),
+  ),
+  BoardTheme(
+    name: 'عرش العتمة',
+    subtitle: 'أسود كالليل وعروق دم',
+    frameStyle: FrameStyle.infernal,
+    frame: [Color(0xFF120A10), Color(0xFF030102)],
+    frameAccent: Color(0xFFD50000),
+    fieldStyle: FieldStyle.obsidian,
+    field: [Color(0xFF16090D), Color(0xFF070305)],
+    fieldAccent: Color(0xFFB0003A),
+    pointA: [Color(0xFF2B0000), Color(0xFF8E0000)],
+    pointB: [Color(0xFF2E2A2C), Color(0xFF6E6669)],
+    pointEdge: Color(0xFF000000),
+    bar: Color(0xFF030102),
+    tray: Color(0xFF020001),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFEFE6DC), Color(0xFFBFB2A3), Color(0xFF6E6254)],
+    dark: [Color(0xFF3A0D16), Color(0xFF120206), Color(0xFF000000)],
+    rim: Color(0xFFD50000),
   ),
 ];
