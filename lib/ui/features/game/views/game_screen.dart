@@ -15,6 +15,7 @@ import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/candle_flicker.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
+import 'package:mahbousa/ui/features/game/widgets/game_hud.dart';
 import 'package:mahbousa/ui/features/game/widgets/result_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/side_panel.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
@@ -456,11 +457,52 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            ..._hud(g),
             ResultOverlay(viewModel: viewModel, players: widget.players, progress: _overlay.value),
           ],
         );
       },
     );
+  }
+
+  /// فوق الطاولة: زر الرمي بالصندوق، المساعدة بالزاوية، رسالة قصيرة، وعرض التسليم.
+  List<Widget> _hud(BoardGeometry g) {
+    final vm = viewModel;
+    final canRoll = vm.isHumanTurn &&
+        ((vm.phase == Phase.opening && vm.openingDice == null) || vm.phase == Phase.waitingRoll);
+    final rollSize = rollButtonSize(g.trayRect.width);
+    final offer = vm.resignOffer;
+    return <Widget>[
+      if (canRoll && offer == null)
+        Positioned(
+          left: g.trayRect.center.dx - rollSize / 2,
+          top: g.trayRect.center.dy - rollSize / 2,
+          child: RollButton(
+            key: const Key('roll_button'),
+            size: rollSize,
+            onRoll: vm.phase == Phase.opening ? vm.rollOpening : vm.rollDice,
+          ),
+        ),
+      if (vm.mode == GameMode.vsComputer && vm.phase == Phase.moving && vm.isHumanTurn && vm.hasMoves)
+        Positioned(
+          left: g.margin * 0.4,
+          top: g.margin * 0.4,
+          child: HintButton(key: const Key('hint_button'), left: vm.hintsLeft, onTap: vm.requestHint),
+        ),
+      Positioned.fill(child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
+      if (offer != null)
+        Positioned.fill(
+          child: Center(
+            child: ResignOfferCard(
+              key: const Key('resign_offer'),
+              offer: offer,
+              demon: widget.players[black],
+              onAccept: vm.acceptResign,
+              onDecline: vm.declineResign,
+            ),
+          ),
+        ),
+    ];
   }
 
   static const double _panelWidth = 215;

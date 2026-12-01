@@ -12,7 +12,6 @@ import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/ui/features/game/widgets/action_button.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
 
@@ -68,21 +67,7 @@ class SidePanel extends StatelessWidget {
           ],
         ),
         Expanded(child: _playerCard(c, white)),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(c.message,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: GameColors.cream)),
-              const SizedBox(height: 6),
-              ..._buttons(c),
-            ],
-          ),
-        ),
+        const SizedBox(height: Sp.s),
         Expanded(child: _playerCard(c, black)),
       ],
     );
@@ -196,30 +181,4 @@ class SidePanel extends StatelessWidget {
     return pow(1 - ((slapT - slapImpact) / 0.4).clamp(0.0, 1.0), 2).toDouble();
   }
 
-  List<Widget> _buttons(GameViewModel c) {
-    final out = <Widget>[];
-    void add(String label, VoidCallback onTap, {Color color = GameColors.gold}) {
-      out.add(Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: ActionButton(label, onTap, color: color),
-      ));
-    }
-
-    switch (c.phase) {
-      case Phase.opening:
-        if (c.openingDice == null) add('ارمِ الزهر', c.rollOpening);
-        break;
-      case Phase.waitingRoll:
-        if (c.isHumanTurn) add('ارمِ الزهر', c.rollDice);
-        break;
-      case Phase.moving:
-        if (c.isHumanTurn && c.hasMoves && c.hintAvailable) {
-          add('اقتراح', c.requestHint, color: const Color(0xFFFFB74D));
-        }
-        break;
-      default:
-        break;
-    }
-    return out;
-  }
 }

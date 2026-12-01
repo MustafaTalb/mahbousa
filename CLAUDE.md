@@ -55,7 +55,8 @@ lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
   domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
-  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests)
+  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose + adviseResign
+  domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
   domain/models/                 character.dart (roster, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart
   data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
@@ -68,9 +69,12 @@ lib/
   ui/features/settings/          audio settings (SettingsViewModel)
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
-                                      save/resume (turn-start board + dice + human moves), GameEvent for the view
+                                      save/resume (turn-start board + dice + human moves + hints left), GameEvent for the view;
+                                      hints per game (hard 3 / medium 6 / easy 10), auto-play of a forced turn and
+                                      resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          side_panel (portrait cards + slap), result_overlay, slap_hand,
+    widgets/                          side_panel (portrait cards + slap), game_hud (roll dice in the tray, hint bulb,
+                                      notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
     widgets/board/                    board_geometry, board_background_painter (static, per theme),
                                       board_painter (checkers, trails, flight, sparks, chains), dice

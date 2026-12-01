@@ -80,9 +80,8 @@ void main() {
 
   testWidgets('the winner slaps the loser before the result card', (tester) async {
     await _pumpGame(tester, resume: _lastMove());
-    final ctrl = (tester.state(find.byType(GameScreen)) as dynamic).viewModel as GameViewModel;
-    ctrl.onPointTap(0);
-    ctrl.onOffTap();
+    // only one legal turn: it is played automatically (~0.55 s)
+    await tester.pump(const Duration(milliseconds: 600));
     // ending pause (1 s), then the slap starts
     await tester.pump(const Duration(milliseconds: 1100));
     await tester.pump(const Duration(milliseconds: 250));
@@ -94,5 +93,25 @@ void main() {
     expect(find.byKey(const Key('slap_hand')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('HUD: dice button in the tray to roll, hint bulb while moving, no status text', (tester) async {
+    await _pumpGame(tester, resume: <String, dynamic>{
+      ..._lastMove(),
+      'phase': 'roll',
+      'board': BoardState.initial().toJson(),
+    });
+    expect(find.byKey(const Key('roll_button')), findsOneWidget);
+    expect(find.text('ارمِ الزهر'), findsNothing);
+    expect(find.text('دورك، ارمِ الزهر'), findsNothing);
+    await tester.tap(find.byKey(const Key('roll_button')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('roll_button')), findsNothing);
+    final vm = (tester.state(find.byType(GameScreen)) as dynamic).viewModel as GameViewModel;
+    if (vm.phase == Phase.moving && vm.hasMoves) {
+      expect(find.byKey(const Key('hint_button')), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
   });
 }

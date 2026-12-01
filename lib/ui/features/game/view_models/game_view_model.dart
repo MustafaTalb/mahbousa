@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 
 enum GameMode { vsComputer, twoPlayers }
@@ -101,6 +102,21 @@ class GameViewModel extends ChangeNotifier {
   List<Move> movesThisTurn = <Move>[];
   List<Move> lastMoves = <Move>[];
   List<Move> hint = <Move>[];
+
+  /// كم مساعدة باقية بهالدق.
+  int hintsLeft = 0;
+
+  /// عرض تسليم من الكمبيوتر (null = ما في عرض).
+  ResignAdvice? resignOffer;
+  ResignAdvice? _declined;
+
+  /// رسالة مهمة قصيرة بتطلع لحظة فوق الطاولة؛ [noticeSeq] بيزيد مع كل وحدة.
+  String? notice;
+  int noticeSeq = 0;
+
+  /// الكمبيوتر عم يلعب عنك حركة إجبارية (اللمسات بتنتجاهل).
+  bool _autoPlaying = false;
+  int? _restoredHints;
   List<int>? openingDice;
   GameResult? lastResult;
   String message = '';
@@ -139,7 +155,21 @@ class GameViewModel extends ChangeNotifier {
   bool get undoAvailable => false;
   bool get canUndo => undoAvailable && _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
-  bool get hintAvailable => mode == GameMode.vsComputer;
+  bool get hintAvailable => mode == GameMode.vsComputer && hintsLeft > 0;
+
+  /// حد المساعدات بكل دق: المحترف 3، المتوسط 6، السهل 10، وبين لاعبين ما في.
+  static int hintLimit(GameMode mode, AiLevel level) => mode == GameMode.twoPlayers
+      ? 0
+      : switch (level) {
+          AiLevel.hard => 3,
+          AiLevel.medium => 6,
+          AiLevel.easy => 10,
+        };
+
+  void _showNotice(String text) {
+    notice = text;
+    noticeSeq++;
+  }
 
   Set<int> get selectablePoints => (phase == Phase.moving && isHumanTurn)
       ? allowed.map((m) => m.from).toSet()
@@ -282,6 +312,7 @@ class GameViewModel extends ChangeNotifier {
       'score': score,
       'current': current,
       'lastMoves': <List<int>>[for (final m in lastMoves) m.toJson()],
+      'hints': hintsLeft,
     };
     final r = lastResult;
     switch (phase) {
@@ -363,6 +394,7 @@ class GameViewModel extends ChangeNotifier {
             Move.fromJson(m as List<dynamic>),
         ];
     final last = moves('lastMoves');
+    _restoredHints = j['hints'] as int?;
     switch (j['phase']) {
       case 'opening':
         _startGame(opening: true, starter: white);
@@ -444,6 +476,12 @@ class GameViewModel extends ChangeNotifier {
     hint = <Move>[];
     openingDice = null;
     lastResult = null;
+    hintsLeft = _restoredHints ?? hintLimit(mode, level);
+    _restoredHints = null;
+    resignOffer = null;
+    _declined = null;
+    notice = null;
+    _autoPlaying = false;
     if (opening) {
       phase = Phase.opening;
       message = 'ارمِ الزهر لنشوف مين بيبلش';
@@ -457,6 +495,7 @@ class GameViewModel extends ChangeNotifier {
     d1 = 0;
     d2 = 0;
     remaining = <int>[];
+    if (isHumanTurn && mode == GameMode.vsComputer) unawaited(_maybeOfferResign());
     if (isHumanTurn) {
       message = mode == GameMode.vsComputer
           ? 'دورك، ارمِ الزهر'
@@ -493,6 +532,7 @@ class GameViewModel extends ChangeNotifier {
     } else {
       message = 'الأبيض $a والأسود $b، ${playerName(current)} بيبلش';
     }
+    _showNotice(message);
     rollSeq++;
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _notify();
@@ -534,6 +574,7 @@ class GameViewModel extends ChangeNotifier {
       message = isHumanTurn
           ? 'ما في ولا نقلة ممكنة، الدور رح ينتقل'
           : 'الكمبيوتر ما عنده نقلات';
+      _showNotice(isHumanTurn ? 'ما في نقلات' : 'ما عنده نقلات');
       _notify();
       final id = _token;
       _later(1700, () {
@@ -549,6 +590,13 @@ class GameViewModel extends ChangeNotifier {
           ? 'اختار حجر وبعدين الخانة الخضرا'
           : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
       _notify();
+      // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو.
+      if (mode == GameMode.vsComputer) {
+        final turns = allTurns(board, current, a, b);
+        if (turns.length == 1 && turns.first.moves.isNotEmpty) {
+          unawaited(_autoPlay(turns.first.moves));
+        }
+      }
     } else {
       phase = Phase.aiThinking;
       allowed = <Move>[];
@@ -600,7 +648,7 @@ class GameViewModel extends ChangeNotifier {
   // ---------- لمسات اللاعب ----------
 
   void onPointTap(int point) {
-    if (phase != Phase.moving || !isHumanTurn) return;
+    if (phase != Phase.moving || !isHumanTurn || _autoPlaying) return;
     final sel = selected;
     if (sel != null) {
       final path = _selPaths[point];
@@ -618,7 +666,7 @@ class GameViewModel extends ChangeNotifier {
   }
 
   void onOffTap() {
-    if (phase != Phase.moving || !isHumanTurn) return;
+    if (phase != Phase.moving || !isHumanTurn || _autoPlaying) return;
     if (selected == null) return;
     final path = _selPaths[bearOff];
     if (path != null) _humanMoves(path);
@@ -726,6 +774,7 @@ class GameViewModel extends ChangeNotifier {
       return;
     }
     hint = choice.moves;
+    hintsLeft--;
     _select(null);
     message = 'الدرب البرتقالي هو أحسن نقلة';
     _notify();
@@ -749,6 +798,7 @@ class GameViewModel extends ChangeNotifier {
 
   void _finishGame(GameResult r) {
     _token++;
+    resignOffer = null;
     lastResult = r;
     score[r.winner] += r.points;
     allowed = <Move>[];
@@ -764,6 +814,51 @@ class GameViewModel extends ChangeNotifier {
       _emit(GameEvent(GameEventType.result, player: r.winner, result: r));
       _notify();
     });
+  }
+
+  // ---------- حركة إجبارية وتسليم ----------
+
+  Future<void> _autoPlay(List<Move> moves) async {
+    final id = _token;
+    _autoPlaying = true;
+    for (final m in moves) {
+      await Future<void>.delayed(const Duration(milliseconds: 550));
+      if (_disposed || id != _token || phase != Phase.moving) break;
+      _humanMoves(<Move>[m]);
+    }
+    _autoPlaying = false;
+  }
+
+  Future<void> _maybeOfferResign() async {
+    final id = _token;
+    final advice = await _ai.adviseResign(board, current, _rng.nextInt(1 << 30));
+    if (_disposed || id != _token || phase != Phase.waitingRoll || advice == null) return;
+    if (!shouldOfferResign(advice, _declined)) return;
+    resignOffer = advice;
+    _notify();
+  }
+
+  /// بعد ما ترفض: منرجع نعرض بس إذا النقاط زادت، أو مرة وحدة إذا صار شبه أكيد (98%).
+  static bool shouldOfferResign(ResignAdvice next, ResignAdvice? declined) {
+    if (declined == null) return true;
+    if (next.points > declined.points) return true;
+    return next.winChance >= 0.98 && declined.winChance < 0.98;
+  }
+
+  /// بتسلّم الدق: الكمبيوتر بياخد نقاط العرض.
+  void acceptResign() {
+    final o = resignOffer;
+    if (o == null || !isHumanTurn) return;
+    _finishGame(GameResult(1 - current, o.points >= 2 ? WinKind.mars : WinKind.normal));
+  }
+
+  /// بتكمّل اللعب.
+  void declineResign() {
+    final o = resignOffer;
+    if (o == null) return;
+    _declined = o;
+    resignOffer = null;
+    _notify();
   }
 
   /// الدق اللي بعده: الرابح بيبلش.
