@@ -8,7 +8,7 @@ import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 
 /// زر بستايل اللعبة، مع صوت كبسة.
 class ActionButton extends StatelessWidget {
-  const ActionButton(this.label, this.onTap, {this.color = GameColors.gold});
+  const ActionButton(this.label, this.onTap, {super.key, this.color = GameColors.gold});
 
   final String label;
   final VoidCallback onTap;

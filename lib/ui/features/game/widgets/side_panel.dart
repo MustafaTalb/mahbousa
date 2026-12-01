@@ -28,6 +28,7 @@ class SidePanel extends StatelessWidget {
   final int? slapWinner;
 
   const SidePanel({
+    super.key,
     required this.viewModel,
     required this.theme,
     required this.players,

@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print (command-line tool)
 // ضبط أوزان التقييم بالنظرة الوحدة (سريع): كل وزن منجرّبه أقل وأكتر،
 // ومنخلّي التغيير إذا ربح ضد الأوزان الحالية.
 //   dart compile exe tool/ai_tune.dart -o /tmp/tune && /tmp/tune [seeds]

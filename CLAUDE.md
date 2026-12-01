@@ -34,52 +34,49 @@ Signing: the release APK is signed with the "debug" keystore `flutter create` wi
 Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
 Add `[skip ci]` to commit messages for docs-only changes.
 
+## Architecture (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture)
+
+- **domain/**: pure Dart game (rules, AI) + data-only models. No Flutter imports.
+- **data/services/**: wrap plugins behind interfaces (`KeyValueStore`, `AudioEngine`).
+- **data/repositories/**: single source of truth (`SettingsRepository`, `SavedMatchRepository`,
+  `LinesRepository`, `AudioRepository`).
+- **ui/features/<feature>/**: `views/` (widgets), `view_models/` (`ChangeNotifier`, no widget imports),
+  `widgets/`. **ui/core/**: shared theme + widgets.
+- DI: `provider` at the root (`AppDependencies` in app.dart). Screens get repositories via
+  `context.read` and pass them to their view model. No static mutable state anywhere.
+- New persistent data = repository over `KeyValueStore`; new plugin = service behind an interface.
+- Tests use `test/helpers/harness.dart` (in-memory store, silent audio, inline AI).
+- Lints: `analysis_options.yaml` (flutter_lints + strict casts, package imports, etc.); keep `flutter analyze` at 0 issues.
+
 ## Code map
 
 ```
 lib/
-  main.dart                    landscape lock, RTL, loads settings/lines/sfx, music lifecycle
-  game/engine.dart             rules: BoardState (tc/cnt/pin/off arrays), moves, pins, bear-off, results,
-                               allTurns (max-dice rules), TurnRules (step-by-step legality for human input)
-  game/ai.dart                 heuristic evaluate() with EvalWeights; easy/medium = 1-ply + noise 35/12;
-                               hard = 2-ply: top 6 turns by 1-ply, each scored by replyValue() (expected value
-                               over the opponent's 21 rolls, opponent plays its best reply). Runs in an isolate
-                               (MatchController._think). chooseTurnGreedy = old hard, kept for benchmarks
-  game/match_controller.dart   ChangeNotifier: phases, dice, human taps (incl. combined-dice paths 5+2=7),
-                               AI turns, scoring, emits GameEvent (dice/move/result) for sounds & animations;
-                               toJson()/resume: snapshot = turn-start board + dice + human moves played
-                               (no re-roll on resume; AI turn restarts with the same dice)
-  characters/characters.dart   4 human characters + 3 demons (imp/marid/shaitan by AI level), lines loader
-  characters/avatar.dart       Avatar widget (pre-rendered webp per mood) + precache
-  audio/sfx.dart               effects + character voice clips (audioplayers), global audio focus = none
-  audio/music.dart             background loop, menus only (Music.setInGame)
-  settings/app_settings.dart   music/sfx/voice on-off + volume (shared_preferences)
-  settings/saved_match.dart    unfinished match, saved on every change; home screen shows "كمّل الشوط"
-  ui/board_painter.dart        BoardGeometry, BoardBackgroundPainter (static, per theme), BoardPainter
-                               (checkers 3D, highlights, flight, sparks, chains on pinned checkers; last moves = ember
-                               trail + ring at the landing point + dashed ghost where the checker left)
-  ui/board_theme.dart          5 luxury themes (two-player) + 3 infernal themes (vs computer, by level)
-  ui/dice.dart                 3D dice drawing + throw animation on the board
-  ui/game_screen.dart          board + side panel: character cards are the portrait only (white top, black bottom)
-                               with a small score badge; at game end the winner slaps the loser (_HandPainter,
-                               Sound.slap) before the result card; bubbles, overlay. No emoji anywhere in game texts
-  ui/home_screen.dart          horror title screen: text menu right (كمّل الشوط / العب / الإعدادات / القوانين),
-                               animated demon scene left (ui/menu_scene.dart); demon laughs once per launch
-  ui/play_screen.dart          vs demon / vs friend + match length 3/5/7 (asks before replacing a saved match)
-  ui/demon_pick_screen.dart    imp / marid / shaitan -> character picker with that level's infernal board
-  ui/menu_style.dart           menu colours, Aref Ruqaa / Amiri text styles, MenuItem, MenuHeader, backdrop
-  ui/spacing.dart              Sp tokens (4/8/16/24/32/48, touch 48): use these for all menu spacing
-  ui/theme_picker_screen.dart, character_picker_screen.dart, settings_screen.dart
-test/engine_test.dart        rules
-test/match_save_test.dart    save/resume of the match controller
-test/resume_flow_test.dart   home: resume item, no item without a save, small phone fit
-test/menu_flow_test.dart     play -> demon -> level -> picker, friend -> board picker, length carried
-test/picker_spacing_test.dart 16dp under the picker's start button, no overflow at 640x320
-test/demon_board_test.dart   candle flicker only vs computer, infernal boards paint at phone sizes
-android_overlay/             files copied over generated android/ in CI (launcher icons from tool/make_icon.py)
-tool/                          asset generators (see below), reference/ = Python twin of the engine
-tool/ai_bench.dart             new hard vs old greedy, mirrored dice (dart compile exe it; ~4 min for 200 games)
-tool/ai_tune.dart              coordinate search over EvalWeights with 1-ply self-play
+  main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
+  domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
+  domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
+  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests)
+  domain/models/                 character.dart (roster, Mood, colours as ARGB ints), voice_line.dart
+  data/services/                 key_value_store.dart, audio_engine.dart
+  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
+  ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
+  ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
+  ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
+  ui/features/play/              vs demon / friend + match length (PlayViewModel)
+  ui/features/demon_pick/        imp / marid / shaitan
+  ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
+  ui/features/settings/          audio settings (SettingsViewModel)
+  ui/features/game/
+    view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
+                                      save/resume (turn-start board + dice + human moves), GameEvent for the view
+    views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
+    widgets/                          side_panel (portrait cards + slap), result_overlay, slap_hand,
+                                      candle_flicker, speech_bubble, action_button, game_colors
+    widgets/board/                    board_geometry, board_background_painter (static, per theme),
+                                      board_painter (checkers, trails, flight, sparks, chains), dice
+test/                            engine, save, repositories, view models, ai player, widget flows (via harness)
+android_overlay/                 copied over generated android/ in CI (launcher icons)
+tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin)
 ```
 
 Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves to 23 (home 18..23). `relOf/absOf` convert to player-relative.
@@ -105,6 +102,6 @@ Voice note: `edge-tts` uses Microsoft's online read-aloud service unofficially. 
 
 - Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark, text menus, no cartoon look; spacing only from `Sp`.
 - UI strings are Levantine Arabic. App is wrapped in `Directionality(rtl)`; custom painters use physical coordinates.
-- Keep the engine pure Dart (no Flutter imports) so `flutter test` stays fast.
+- Keep `lib/domain` pure Dart (no Flutter imports).
 - Every rules change: update `test/engine_test.dart` (and `tool/reference/engine.py` if tuning the AI).
 - Avoid real people's voices/likeness and copyrighted characters; use original art and CC0/MIT assets, and note the license here.
