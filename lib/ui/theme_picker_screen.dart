@@ -7,6 +7,7 @@ import '../game/match_controller.dart';
 import 'board_painter.dart';
 import 'board_theme.dart';
 import 'character_picker_screen.dart';
+import 'spacing.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -79,7 +80,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
       backgroundColor: _bg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          padding: const EdgeInsets.all(Sp.l),
           child: Column(
             children: [
               Row(
@@ -113,19 +114,19 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: Sp.m),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final cardH = constraints.maxHeight;
-                    final previewH = cardH - 62;
-                    final cardW = previewH * 1.7 + 16;
+                    // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
+                    final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
+                    final cardW = previewH * 1.7 + Sp.m;
                     return ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: boardThemes.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
                       itemBuilder: (context, i) =>
-                          _card(i, cardW, previewH),
+                          _card(i, cardW),
                     );
                   },
                 ),
@@ -137,7 +138,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
     );
   }
 
-  Widget _card(int i, double w, double previewH) {
+  Widget _card(int i, double w) {
     final theme = boardThemes[i];
     final selected = sel == i;
     return GestureDetector(
@@ -152,7 +153,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: w,
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(Sp.s),
         decoration: BoxDecoration(
           color: _panel,
           borderRadius: BorderRadius.circular(14),
@@ -166,8 +167,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: previewH,
+            Expanded(
               child: LayoutBuilder(
                 builder: (context, c) {
                   final size = Size(c.maxWidth, c.maxHeight);
@@ -194,11 +194,13 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: Sp.s),
             Row(
               children: [
                 Expanded(
                   child: Text(theme.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                           color: _cream,
                           fontSize: 16,
@@ -209,6 +211,8 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
               ],
             ),
             Text(theme.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: _muted, fontSize: 12)),
           ],
         ),

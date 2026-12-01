@@ -1,0 +1,289 @@
+// بعد "العب": ضد الشيطان ولا ضد صاحبك، وطول الشوط.
+
+import 'package:flutter/material.dart';
+
+import '../audio/sfx.dart';
+import '../characters/avatar.dart';
+import '../characters/characters.dart';
+import '../game/ai.dart';
+import '../game/match_controller.dart';
+import '../settings/saved_match.dart';
+import 'demon_pick_screen.dart';
+import 'menu_scene.dart';
+import 'menu_style.dart';
+import 'spacing.dart';
+import 'theme_picker_screen.dart';
+
+class PlayScreen extends StatefulWidget {
+  const PlayScreen({super.key});
+
+  @override
+  State<PlayScreen> createState() => _PlayScreenState();
+}
+
+class _PlayScreenState extends State<PlayScreen> {
+  int target = 5;
+
+  /// إذا في شوط ما خلص، منسأل قبل ما نبلّش واحد جديد.
+  Future<bool> _okToStartNew() async {
+    if (SavedMatch.data == null) return true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF0E0506),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Sp.m),
+          side: const BorderSide(color: MenuColors.cardEdge),
+        ),
+        title: Text('عندك شوط ما خلص', style: MenuText.item(24, color: MenuColors.ember)),
+        content: Text('إذا بلّشت شوط جديد، القديم رح يروح.',
+            style: MenuText.small(color: MenuColors.bone, size: 17)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('لا', style: MenuText.item(18, color: MenuColors.dim)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('بلّش جديد', style: MenuText.item(18, color: MenuColors.ember)),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _demon() async {
+    if (!await _okToStartNew()) return;
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => DemonPickScreen(target: target)));
+  }
+
+  Future<void> _friend() async {
+    if (!await _okToStartNew()) return;
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ThemePickerScreen(
+            mode: GameMode.twoPlayers, level: AiLevel.hard, target: target)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: MenuColors.bg,
+      body: DecoratedBox(
+        decoration: menuBackdrop,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(Sp.l),
+            child: Column(
+              children: [
+                const MenuHeader(title: 'ضد مين بدك تلعب؟'),
+                const SizedBox(height: Sp.m),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _Card(
+                          key: const Key('play_demon'),
+                          demon: true,
+                          title: 'ضد الشيطان',
+                          sub: 'العفريت • المارد • شيطان العتمة',
+                          onTap: _demon,
+                          art: Image.asset(menuSceneAsset,
+                              fit: BoxFit.cover,
+                              alignment: const Alignment(0, -0.55)),
+                        ),
+                      ),
+                      const SizedBox(width: Sp.l),
+                      Expanded(
+                        child: _Card(
+                          key: const Key('play_friend'),
+                          demon: false,
+                          title: 'ضد صاحبك',
+                          sub: 'لاعبين على نفس الجوال',
+                          onTap: _friend,
+                          art: const _Humans(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Sp.m),
+                SizedBox(
+                  height: Sp.touch,
+                  child: Row(
+                    children: [
+                      Text('الشوط لـ', style: MenuText.item(20, color: MenuColors.ash)),
+                      const SizedBox(width: Sp.m),
+                      for (final n in const <int>[3, 5, 7]) ...[
+                        _LengthChip(
+                          key: Key('len_$n'),
+                          n: n,
+                          selected: target == n,
+                          onTap: () {
+                            Sfx.play(Sound.click);
+                            setState(() => target = n);
+                          },
+                        ),
+                        const SizedBox(width: Sp.s),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final bool demon;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+  final Widget art;
+
+  const _Card({
+    super.key,
+    required this.demon,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+    required this.art,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(Sp.m);
+    return Semantics(
+      button: true,
+      label: title,
+      child: GestureDetector(
+        onTap: () {
+          Sfx.play(Sound.click);
+          onTap();
+        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: MenuColors.card,
+            borderRadius: radius,
+            border: Border.all(
+                color: demon ? const Color(0xFFD50000) : MenuColors.cardEdge, width: 2),
+            boxShadow: demon
+                ? const [BoxShadow(color: Color(0x59FF1744), blurRadius: 24)]
+                : null,
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                art,
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [Colors.black, Color(0x99000000), Color(0x00000000)],
+                      stops: [0, 0.35, 0.65],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: Sp.l,
+                  right: Sp.l,
+                  bottom: Sp.m,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MenuText.item(30,
+                                  color: demon ? MenuColors.ember : MenuColors.bone)
+                              .copyWith(
+                                  shadows: demon
+                                      ? const [Shadow(color: Color(0x80FF3B2F), blurRadius: 12)]
+                                      : null)),
+                      Text(sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MenuText.small(color: MenuColors.ash, size: 16)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Humans extends StatelessWidget {
+  const _Humans();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      // مساحة فوق النص (النص حوالي 80 من تحت)
+      final size = ((c.maxHeight - 96) * 0.9).clamp(0.0, 140.0);
+      if (size < 40) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 80),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Avatar(character: characters[0], mood: Mood.happy, size: size, circle: false),
+            const SizedBox(width: Sp.m),
+            Avatar(character: characters[2], mood: Mood.happy, size: size, circle: false),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _LengthChip extends StatelessWidget {
+  final int n;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LengthChip({super.key, required this.n, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'الشوط لـ $n',
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 56,
+          height: Sp.touch,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: selected ? MenuColors.ember : MenuColors.cardEdge, width: 2),
+            boxShadow: selected
+                ? const [BoxShadow(color: Color(0x66FF3B2F), blurRadius: 12)]
+                : null,
+          ),
+          child: Text('$n',
+              style: MenuText.item(22, color: selected ? MenuColors.ember : MenuColors.ash)),
+        ),
+      ),
+    );
+  }
+}
