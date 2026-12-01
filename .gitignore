@@ -12,3 +12,4 @@ ios/
 *.jks
 key.properties
 !tool/signing/mahbousa.keystore
+__pycache__/
