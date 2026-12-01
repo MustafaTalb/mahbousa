@@ -1,0 +1,228 @@
+"""Synthesize the game's sound effects as 16-bit mono WAV files."""
+import sys
+import numpy as np
+from scipy import signal
+from scipy.io import wavfile
+
+SR = 44100
+rng = np.random.default_rng(7)
+OUT = sys.argv[1]
+
+
+def t_axis(dur):
+    return np.arange(int(SR * dur)) / SR
+
+
+def env_exp(dur, tau):
+    return np.exp(-t_axis(dur) / tau)
+
+
+def bandpass(x, lo, hi, order=2):
+    sos = signal.butter(order, [lo, hi], btype="band", fs=SR, output="sos")
+    return signal.sosfilt(sos, x)
+
+
+def lowpass(x, f, order=2):
+    sos = signal.butter(order, f, btype="low", fs=SR, output="sos")
+    return signal.sosfilt(sos, x)
+
+
+def highpass(x, f, order=2):
+    sos = signal.butter(order, f, btype="high", fs=SR, output="sos")
+    return signal.sosfilt(sos, x)
+
+
+def place(buf, x, at):
+    i = int(at * SR)
+    n = min(len(x), len(buf) - i)
+    if n > 0:
+        buf[i:i + n] += x[:n]
+
+
+def modes(dur, freqs, taus, amps):
+    t = t_axis(dur)
+    y = np.zeros_like(t)
+    for f, tau, a in zip(freqs, taus, amps):
+        y += a * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / tau)
+    return y
+
+
+def sweep_sine(dur, f0, f1, tau):
+    t = t_axis(dur)
+    f = f1 + (f0 - f1) * np.exp(-t / (dur / 4))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(phase) * np.exp(-t / tau)
+
+
+def reverb(x, wet=0.25, decay=0.6, predelay=0.012):
+    n = int(SR * decay * 1.5)
+    t = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-t / (decay / 5))
+    ir = lowpass(ir, 5000)
+    ir[: int(predelay * SR)] = 0
+    ir /= np.sqrt(np.sum(ir ** 2))
+    w = signal.fftconvolve(x, ir)
+    dry = np.zeros(len(w))
+    dry[: len(x)] = x
+    return dry + wet * w
+
+
+def finish(x, peak=0.85, fade=0.01):
+    x = x - np.mean(x)
+    m = np.max(np.abs(x)) or 1
+    x = x / m * peak
+    nf = int(fade * SR)
+    x[-nf:] *= np.linspace(1, 0, nf)
+    # trim trailing silence
+    thr = 0.002
+    idx = np.where(np.abs(x) > thr)[0]
+    if len(idx):
+        x = x[: min(len(x), idx[-1] + int(0.02 * SR))]
+    return x
+
+
+def save(name, x):
+    x = finish(x)
+    wavfile.write(f"{OUT}/{name}.wav", SR, (x * 32767).astype(np.int16))
+    print(name, f"{len(x) / SR:.2f}s")
+
+
+# ---- click: soft UI tock
+def click():
+    x = modes(0.06, [1750, 900, 3200], [0.006, 0.012, 0.003], [0.8, 0.5, 0.3])
+    n = highpass(rng.standard_normal(int(0.004 * SR)), 2000) * 0.3
+    place(x, n, 0)
+    return x
+
+
+# ---- dice: two dice rattling and landing on wood
+def dice_hit(strength):
+    dur = 0.06
+    f = rng.uniform(2300, 4300, 3)
+    y = modes(dur, f, rng.uniform(0.008, 0.02, 3), rng.uniform(0.4, 1.0, 3))
+    y += modes(dur, [rng.uniform(260, 380)], [0.015], [0.6])
+    n = bandpass(rng.standard_normal(int(0.006 * SR)), 1500, 7000) * 0.8
+    place(y, n, 0)
+    return y * strength
+
+
+def dice():
+    buf = np.zeros(int(SR * 0.9))
+    for die in range(2):
+        t = rng.uniform(0, 0.02)
+        s = 1.0
+        gap = 0.05
+        while t < 0.62:
+            place(buf, dice_hit(s * rng.uniform(0.6, 1.0)), t)
+            t += gap * rng.uniform(0.7, 1.3)
+            gap *= 1.12
+            s *= 0.86
+    return reverb(buf, wet=0.12, decay=0.25)
+
+
+# ---- move: checker placed on the board (wood clack)
+def move():
+    x = modes(0.2, [240, 610, 1380, 2950], [0.045, 0.028, 0.012, 0.005], [1.0, 0.7, 0.45, 0.25])
+    n = lowpass(rng.standard_normal(int(0.008 * SR)), 3500) * 0.9
+    place(x, n, 0)
+    x = np.tanh(x * 1.5)
+    return reverb(x, wet=0.1, decay=0.2)
+
+
+# ---- bearoff: slide + soft pop
+def bearoff():
+    buf = np.zeros(int(SR * 0.35))
+    sl = rng.standard_normal(int(0.16 * SR))
+    sl = bandpass(sl, 600, 2500) * np.linspace(0.1, 0.5, len(sl))
+    place(buf, sl, 0)
+    place(buf, modes(0.2, [660, 1320], [0.05, 0.02], [0.8, 0.3]), 0.15)
+    return reverb(buf, wet=0.15, decay=0.3)
+
+
+# ---- pin: whoosh + punchy impact + metallic ring
+def pin():
+    buf = np.zeros(int(SR * 1.4))
+    wd = 0.24
+    w = rng.standard_normal(int(wd * SR))
+    # rising whoosh: band-pass sweep implemented in chunks
+    chunks = 12
+    out = np.zeros_like(w)
+    for c in range(chunks):
+        a, b = int(c * len(w) / chunks), int((c + 1) * len(w) / chunks)
+        lo = 300 + 2200 * c / chunks
+        out[a:b] = bandpass(w, lo, lo * 2.2)[a:b]
+    out *= np.linspace(0.0, 0.7, len(out)) ** 2
+    place(buf, out, 0)
+    hit = 0.22
+    place(buf, sweep_sine(0.8, 95, 38, 0.32) * 1.4, hit)
+    place(buf, lowpass(rng.standard_normal(int(0.12 * SR)), 1600) * env_exp(0.12, 0.03) * 1.2, hit)
+    place(buf, modes(1.0, [523, 1330, 2230, 3110], [0.5, 0.35, 0.25, 0.15], [0.25, 0.2, 0.12, 0.08]), hit)
+    buf = np.tanh(buf * 1.8)
+    return reverb(buf, wet=0.3, decay=0.9)
+
+
+# ---- khashab: dun dun DUUN + gong + dark brass swell
+def tom(f0, f1, strength):
+    y = sweep_sine(0.45, f0, f1, 0.18)
+    n =lowpass(rng.standard_normal(int(0.05 * SR)), 2000) * env_exp(0.05, 0.012)
+    place(y, n * 0.8, 0)
+    return y * strength
+
+
+def saw(f, dur):
+    t = t_axis(dur)
+    return 2 * ((t * f) % 1.0) - 1
+
+
+def khashab():
+    buf = np.zeros(int(SR * 3.0))
+    place(buf, tom(130, 70, 0.6), 0.0)
+    place(buf, tom(120, 65, 0.75), 0.26)
+    big = 0.55
+    place(buf, sweep_sine(1.6, 70, 30, 0.6) * 1.5, big)
+    place(buf, lowpass(rng.standard_normal(int(0.2 * SR)), 1800) * env_exp(0.2, 0.05) * 1.3, big)
+    place(buf, modes(2.2, [180, 467, 731, 1043, 1490], [1.2, 0.9, 0.7, 0.5, 0.35], [0.35, 0.3, 0.22, 0.15, 0.1]), big)
+    # brass swell: A minor
+    dur = 1.9
+    chord = sum(saw(f * (1 + rng.uniform(-0.003, 0.003)), dur) for f in [110, 164.8, 220, 261.6, 329.6])
+    chord = lowpass(chord, 1400, order=4)
+    t = t_axis(dur)
+    env = np.minimum(1, t / 0.12) * np.exp(-np.maximum(0, t - 0.3) / 0.7)
+    place(buf, chord * env * 0.22, big)
+    buf = np.tanh(buf * 1.5)
+    return reverb(buf, wet=0.35, decay=1.4)
+
+
+# ---- win: bright bell arpeggio
+def bell(f, dur=1.2):
+    return modes(dur, [f, f * 2.76, f * 5.4, f * 2.0], [0.6, 0.25, 0.1, 0.4], [1.0, 0.4, 0.2, 0.3])
+
+
+def win():
+    buf = np.zeros(int(SR * 2.0))
+    for i, f in enumerate([523.3, 659.3, 784.0, 1046.5]):
+        place(buf, bell(f) * 0.6, i * 0.11)
+    for f in [523.3, 659.3, 784.0, 1046.5]:
+        place(buf, bell(f, 1.4) * 0.3, 0.5)
+    return reverb(buf, wet=0.3, decay=1.0)
+
+
+# ---- lose: gentle descending notes
+def lose():
+    buf = np.zeros(int(SR * 1.8))
+    notes = [392.0, 370.0, 349.2, 329.6]
+    for i, f in enumerate(notes):
+        dur = 0.32 if i < 3 else 0.9
+        t = t_axis(dur)
+        vib = 1 + (0.012 * np.sin(2 * np.pi * 6 * t) if i == 3 else 0)
+        ph = 2 * np.pi * np.cumsum(np.full(len(t), f) * vib) / SR
+        tone = np.sign(np.sin(ph)) * 0.3 + np.sin(ph)
+        tone = lowpass(tone, 1800)
+        env = np.minimum(1, t / 0.02) * np.exp(-t / (0.25 if i < 3 else 0.5))
+        place(buf, tone * env * 0.5, i * 0.3)
+    return reverb(buf, wet=0.2, decay=0.6)
+
+
+for name, fn in [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
+                 ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose)]:
+    save(name, fn())
