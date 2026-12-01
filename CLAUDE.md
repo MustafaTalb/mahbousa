@@ -60,9 +60,19 @@ lib/
   ui/board_theme.dart          5 luxury themes (two-player) + 3 infernal themes (vs computer, by level)
   ui/dice.dart                 3D dice drawing + throw animation on the board
   ui/game_screen.dart          board + side panel (big character cards: white top, black bottom), bubbles, overlay
-  ui/home_screen.dart, theme_picker_screen.dart, character_picker_screen.dart, settings_screen.dart
+  ui/home_screen.dart          horror title screen: text menu right (كمّل الشوط / العب / الإعدادات / القوانين),
+                               animated demon scene left (ui/menu_scene.dart); demon laughs once per launch
+  ui/play_screen.dart          vs demon / vs friend + match length 3/5/7 (asks before replacing a saved match)
+  ui/demon_pick_screen.dart    imp / marid / shaitan -> character picker with that level's infernal board
+  ui/menu_style.dart           menu colours, Aref Ruqaa / Amiri text styles, MenuItem, MenuHeader, backdrop
+  ui/spacing.dart              Sp tokens (4/8/16/24/32/48, touch 48): use these for all menu spacing
+  ui/theme_picker_screen.dart, character_picker_screen.dart, settings_screen.dart
 test/engine_test.dart        rules
 test/match_save_test.dart    save/resume of the match controller
+test/resume_flow_test.dart   home: resume item, no item without a save, small phone fit
+test/menu_flow_test.dart     play -> demon -> level -> picker, friend -> board picker, length carried
+test/picker_spacing_test.dart 16dp under the picker's start button, no overflow at 640x320
+test/demon_board_test.dart   candle flicker only vs computer, infernal boards paint at phone sizes
 android_overlay/             files copied over generated android/ in CI (launcher icons from tool/make_icon.py)
 tool/                          asset generators (see below), reference/ = Python twin of the engine
 tool/ai_bench.dart             new hard vs old greedy, mirrored dice (dart compile exe it; ~4 min for 200 games)
@@ -75,17 +85,21 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 
 | Asset | Source | How |
 |---|---|---|
-| `assets/avatars/*.webp` | original SVG art | `python3 tool/make_avatars.py assets/avatars` (needs `rsvg-convert` + node `sharp`). 7 characters x 6 moods. Committed. |
+| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art | `python3 tool/make_avatars.py assets/avatars` (needs `rsvg-convert` + node `sharp`). 4 humans x 6 moods. Committed. |
+| `assets/avatars/{imp,marid,shaitan}_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 3 demons x 6 moods. Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
+| `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
+| `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
 | `assets/voices/*.ogg` | generated in CI (not committed), cached by hash of `lines.json` + `make_voices.py` (only a complete set is cached) | `tool/make_voices.py`: Microsoft neural voices via `edge-tts` reading the diacritized `say` text (voice + fallback per character), Piper `ar_JO-kareem` (MIT) fallback, humans: no pitch shifting, light polish only; ffmpeg fx for demons, CC0 evil laughs from OpenGameArt. `speech.platform.bing.com` is blocked in the agent sandbox, so voices can only be generated in CI. Better option researched: Gemini 3.1 Flash TTS (free tier, expressive, needs an API key the owner hasn't added) |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
 | `android_overlay/.../mipmap-*` | original SVG art (black checker pinning an ivory one + die) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
-| `assets/music/bg.ogg` | original synthesized loop (maqam Hijaz, oud + darbuka) | `tool/make_music.py` |
+| `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
 
 Voice note: `edge-tts` uses Microsoft's online read-aloud service unofficially. Fine for personal use; before publishing on the Play Store, switch to official Azure Speech (has a free tier) with the same voice names.
 
 ## Conventions
 
+- Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark, text menus, no cartoon look; spacing only from `Sp`.
 - UI strings are Levantine Arabic. App is wrapped in `Directionality(rtl)`; custom painters use physical coordinates.
 - Keep the engine pure Dart (no Flutter imports) so `flutter test` stays fast.
 - Every rules change: update `test/engine_test.dart` (and `tool/reference/engine.py` if tuning the AI).
