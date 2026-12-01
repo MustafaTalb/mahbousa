@@ -10,54 +10,14 @@ candle light coming from below. No cartoon outlines.
 import math
 import pathlib
 import random
-import subprocess
 import sys
-import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 W, H = 1000, 760
 
 
-class S:
-    def __init__(self):
-        self.defs, self.body, self.n = [], [], 0
-
-    def id(self):
-        self.n += 1
-        return f"s{self.n}"
-
-    def a(self, s):
-        self.body.append(s)
-
-    def grad(self, kind, stops, **attrs):
-        i = self.id()
-        at = " ".join(f'{k.replace("_", "-")}="{v}"' for k, v in attrs.items())
-        st = "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in stops)
-        self.defs.append(f'<{kind}Gradient id="{i}" {at}>{st}</{kind}Gradient>')
-        return f"url(#{i})"
-
-    def blur(self, sd):
-        i = self.id()
-        self.defs.append(f'<filter id="{i}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{sd}"/></filter>')
-        return f'filter="url(#{i})"'
-
-    def clip(self, d):
-        i = self.id()
-        self.defs.append(f'<clipPath id="{i}"><path d="{d}"/></clipPath>')
-        return f'clip-path="url(#{i})"'
-
-    def noise(self, freq, octaves, alpha_scale, color="0 0 0"):
-        """Monochrome noise filter (skin texture / film grain)."""
-        i = self.id()
-        r, g, b = color.split()
-        self.defs.append(
-            f'<filter id="{i}" x="0" y="0" width="100%" height="100%">'
-            f'<feTurbulence type="fractalNoise" baseFrequency="{freq}" numOctaves="{octaves}" seed="4" stitchTiles="stitch"/>'
-            f'<feColorMatrix type="matrix" values="0 0 0 0 {r}  0 0 0 0 {g}  0 0 0 0 {b}  {alpha_scale} 0 0 0 0"/></filter>')
-        return f'filter="url(#{i})"'
-
-    def render(self):
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">'
-                f'<defs>{"".join(self.defs)}</defs>{"".join(self.body)}</svg>')
+from demon_art import S, head, render as render_svg  # noqa: E402
 
 
 LIGHT = (500, 640)  # where the candle light comes from (the board)
@@ -77,113 +37,6 @@ def background(s):
             f'C{x + 2:.0f},{top + 50:.0f} {x + w * 0.5:.0f},{(H + top) / 2:.0f} {x + w:.0f},{H} Z" fill="#140606"/>{br}</g>')
     for k, (y, op) in enumerate(((520, 0.16), (610, 0.12), (700, 0.1))):
         s.a(f'<ellipse cx="{500 + (k - 1) * 200}" cy="{y}" rx="600" ry="70" fill="#4a1a12" opacity="{op}" {s.blur(34)}/>')
-
-
-CLOAK = ("M500,118 C628,118 706,214 728,342 C748,458 808,560 900,760 L100,760 "
-         "C192,560 252,458 272,342 C294,214 372,118 500,118 Z")
-HOOD_HOLE = ("M500,166 C584,166 622,236 624,316 C626,404 580,468 500,484 "
-             "C420,468 374,404 376,316 C378,236 416,166 500,166 Z")
-FACE = ("M500,196 C556,196 586,240 590,296 C593,340 582,380 560,414 "
-        "C543,440 522,458 500,464 C478,458 457,440 440,414 C418,380 407,340 410,296 "
-        "C414,240 444,196 500,196 Z")
-
-
-def horns(s):
-    for side in (-1, 1):
-        bx = 500 + side * 78
-        p = (f"M{bx - side * 18},206 C{bx + side * 10},150 {bx + side * 70},92 {bx + side * 150},60 "
-             f"C{bx + side * 175},50 {bx + side * 190},28 {bx + side * 196},10 "
-             f"C{bx + side * 200},44 {bx + side * 178},80 {bx + side * 150},100 "
-             f"C{bx + side * 96},136 {bx + side * 52},184 {bx + side * 34},236 Z")
-        g = s.grad("linear", [(0, "#0a0505", 1), (0.6, "#24120e", 1), (1, "#5a3a2c", 1)],
-                   x1="0" if side > 0 else "1", y1="1", x2="1" if side > 0 else "0", y2="0")
-        s.a(f'<path d="{p}" fill="{g}"/>')
-        ridges = ""
-        for k in range(9):
-            t = (k + 1) / 10
-            x = bx + side * (8 + 150 * t ** 1.15)
-            y = 200 - 150 * t ** 0.85
-            ridges += f'<path d="M{x - side * 9:.0f},{y + 8:.0f} q{side * 8},-10 {side * 16},-14" stroke="#000" stroke-opacity="0.55" stroke-width="2.4" fill="none"/>'
-        s.a(ridges)
-        # faint warm rim light on the underside
-        s.a(f'<path d="M{bx + side * 34},236 C{bx + side * 52},184 {bx + side * 96},136 {bx + side * 150},100" '
-            f'stroke="#c4552a" stroke-opacity="0.35" stroke-width="3" fill="none" {s.blur(1.2)}/>')
-
-
-def cloak(s):
-    s.a(f'<path d="{CLOAK}" fill="{s.grad("linear", [(0, "#120607", 1), (0.5, "#0a0405", 1), (1, "#020101", 1)], x1="0", y1="0", x2="0", y2="1")}"/>')
-    # folds
-    folds = ""
-    for x0, x1 in ((330, 250), (380, 330), (440, 420), (560, 580), (620, 670), (670, 750)):
-        folds += f'<path d="M{x0},470 C{(x0 + x1) / 2},600 {x1},680 {x1 + (x1 - x0) * 0.3:.0f},760" stroke="#000" stroke-width="16" fill="none" opacity="0.55"/>'
-        folds += f'<path d="M{x0 + 10},480 C{(x0 + x1) / 2 + 10},600 {x1 + 10},680 {x1 + 10 + (x1 - x0) * 0.3:.0f},760" stroke="#2a0f0c" stroke-width="5" fill="none" opacity="0.6"/>'
-    s.a(f'<g {s.blur(5)}>{folds}</g>')
-    # hood edge catching a little light
-    s.a(f'<path d="{HOOD_HOLE}" fill="none" stroke="#3a1a12" stroke-width="10" opacity="0.7" {s.blur(4)}/>')
-    s.a(f'<path d="{HOOD_HOLE}" fill="#000"/>')
-
-
-def face(s):
-    clip = s.clip(FACE)
-    s.a(f'<path d="{FACE}" fill="#2a0c0a"/>')
-    g = f'<g {clip}>'
-    # under-light from the candles
-    g += f'<ellipse cx="500" cy="500" rx="190" ry="210" fill="{s.grad("radial", [(0, "#d0582a", 0.85), (0.45, "#8a2a16", 0.55), (1, "#2a0c0a", 0)])}"/>'
-    # skin texture
-    g += f'<rect x="380" y="180" width="240" height="300" {s.noise("0.05", 3, "1.4")} opacity="0.55"/>'
-    # sunken cheeks and temples
-    for side in (-1, 1):
-        g += f'<ellipse cx="{500 + side * 62}" cy="372" rx="26" ry="44" fill="#000" opacity="0.6" {s.blur(10)}/>'
-        g += f'<ellipse cx="{500 + side * 80}" cy="270" rx="22" ry="40" fill="#000" opacity="0.5" {s.blur(10)}/>'
-        # cheekbone catching the light
-        g += f'<ellipse cx="{500 + side * 58}" cy="334" rx="26" ry="9" fill="#e07a44" opacity="0.28" {s.blur(7)}/>'
-        # nasolabial creases
-        g += (f'<path d="M{500 + side * 14},336 C{500 + side * 30},352 {500 + side * 50},360 {500 + side * 66},372" '
-              f'stroke="#000" stroke-width="3" fill="none" opacity="0.7" {s.blur(1)}/>')
-    # forehead lost in the dark of the hood
-    g += f'<rect x="380" y="180" width="240" height="160" fill="{s.grad("linear", [(0, "#000", 1), (0.55, "#000", 0.75), (1, "#000", 0)], x1="0", y1="0", x2="0", y2="1")}"/>'
-    g += "</g>"
-    s.a(g)
-
-    # brow ridge: heavy, angled down to the centre
-    for side in (-1, 1):
-        s.a(f'<path d="M{500 + side * 8},292 C{500 + side * 30},270 {500 + side * 62},268 {500 + side * 88},284 '
-            f'C{500 + side * 62},284 {500 + side * 34},290 {500 + side * 10},304 Z" fill="#000" opacity="0.85"/>')
-    # eye sockets + burning pupils
-    for side in (-1, 1):
-        cx, cy = 500 + side * 44, 300
-        s.a(f'<ellipse cx="{cx}" cy="{cy}" rx="27" ry="15" transform="rotate({-side * 14} {cx} {cy})" fill="#000" {s.blur(3)}/>')
-        s.a(f'<circle cx="{cx + side * 2}" cy="{cy + 1}" r="30" fill="#ff2a00" opacity="0.28" {s.blur(14)}/>')
-        s.a(f'<ellipse cx="{cx + side * 2}" cy="{cy + 1}" rx="11" ry="6" transform="rotate({-side * 14} {cx} {cy})" fill="#ff5a00" opacity="0.9" {s.blur(3)}/>')
-        s.a(f'<ellipse cx="{cx + side * 2}" cy="{cy + 1}" rx="5.5" ry="3" transform="rotate({-side * 14} {cx} {cy})" fill="#fff4c2"/>')
-    # nose: bridge highlight + slit nostrils
-    s.a(f'<path d="M500,300 C497,316 494,330 492,340" stroke="#c4552a" stroke-width="3" opacity="0.45" fill="none" {s.blur(1.5)}/>')
-    s.a(f'<ellipse cx="500" cy="346" rx="20" ry="7" fill="#000" opacity="0.55" {s.blur(3)}/>')
-    for side in (-1, 1):
-        s.a(f'<path d="M{500 + side * 4},340 L{500 + side * 13},346 L{500 + side * 6},347 Z" fill="#000"/>')
-    # the grin: too wide, thin lips, needle teeth
-    mouth = "M424,362 Q500,388 576,362 Q566,404 500,420 Q434,404 424,362 Z"
-    s.a(f'<path d="{mouth}" fill="#050000"/>')
-    teeth = ""
-    for k in range(15):
-        t = k / 14
-        x = 432 + t * 136
-        top = 362 + 13 * (1 - (2 * t - 1) ** 2) + 1
-        ln = 10 + 6 * (1 - abs(2 * t - 1))
-        teeth += f'<path d="M{x - 3.6:.1f},{top:.1f} L{x:.1f},{top + ln:.1f} L{x + 3.6:.1f},{top:.1f} Z"/>'
-    for k in range(13):
-        t = k / 12
-        x = 440 + t * 120
-        # bottom lip curve of the quadratic through (424,362) (500,420)... approximated
-        bot = 364 + (420 - 364) * (1 - (2 * t - 1) ** 2) * 0.92
-        ln = 9 + 6 * (1 - abs(2 * t - 1))
-        teeth += f'<path d="M{x - 3.4:.1f},{bot:.1f} L{x:.1f},{bot - ln:.1f} L{x + 3.4:.1f},{bot:.1f} Z"/>'
-    s.a(f'<g fill="{s.grad("linear", [(0, "#8c7f62", 1), (1, "#efe2bc", 1)], x1="0", y1="0", x2="0", y2="1")}" stroke="#1a1208" stroke-width="0.8">{teeth}</g>')
-    s.a(f'<path d="M424,362 Q500,388 576,362" stroke="#5a1a10" stroke-width="3" fill="none" opacity="0.8"/>')
-    s.a(f'<path d="M434,404 Q500,428 566,404" stroke="#e07a44" stroke-width="3" fill="none" opacity="0.4" {s.blur(2)}/>')
-    # mouth-corner creases (the grin pulls the face)
-    for side in (-1, 1):
-        s.a(f'<path d="M{500 + side * 76},362 q{side * 10},-8 {side * 12},-20" stroke="#000" stroke-width="2.5" fill="none" opacity="0.8"/>')
 
 
 def finger(s, x0, y0, x1, y1, w, skin):
@@ -321,32 +174,20 @@ def finish(s):
 def scene():
     s = S()
     background(s)
-    horns(s)
-    cloak(s)
-    face(s)
+    head(s, "shaitan", "laugh")
     board(s)
     candle(s, 408, 602)
     candle(s, 592, 602)
     for side in (-1, 1):
         arm_and_hand(s, side)
     finish(s)
-    return s.render()
-
-
-def render(svg_text, out, width):
-    with tempfile.TemporaryDirectory() as tmp:
-        src = pathlib.Path(tmp) / "in.svg"
-        src.write_text(svg_text)
-        fmt = "webp({quality:88})" if str(out).endswith(".webp") else "png()"
-        js = (f"const sharp=require('sharp');(async()=>{{await sharp(process.argv[1],{{density:216}})"
-              f".resize({width}).{fmt}.toFile(process.argv[2]);}})();")
-        subprocess.run(["node", "-e", js, str(src), str(out)], check=True)
+    return s.render(f"0 0 {W} {H}", W, H)
 
 
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "assets/menu/demon_scene.webp")
     out.parent.mkdir(parents=True, exist_ok=True)
-    render(scene(), out, 1500)
+    render_svg(scene(), out, 1500)
     print("wrote", out)
 
 
