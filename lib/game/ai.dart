@@ -66,17 +66,52 @@ List<_Reach> _reachSets(BoardState s, int q) {
   return out;
 }
 
+/// أوزان التقييم (منضبطة باللعب ضد حالها، شوف tool/ai_bench.dart).
+class EvalWeights {
+  final double pinBase, pinSlope, block, prime, stack;
+  final double motherBase, motherProb, blotBase, blotSlope, oppMother;
+
+  const EvalWeights({
+    this.pinBase = 12,
+    this.pinSlope = 1.0,
+    this.block = 2,
+    this.prime = 1,
+    this.stack = 0.5,
+    this.motherBase = 20,
+    this.motherProb = 400,
+    this.blotBase = 10,
+    this.blotSlope = 0.6,
+    this.oppMother = 10,
+  });
+
+  static const EvalWeights base = EvalWeights();
+
+  /// الأوزان قبل الضبط (للمقارنة بـ tool/ai_bench.dart).
+  static const EvalWeights legacy = EvalWeights(pinSlope: 0.5, stack: 1);
+
+  List<double> toList() => <double>[
+        pinBase, pinSlope, block, prime, stack,
+        motherBase, motherProb, blotBase, blotSlope, oppMother,
+      ];
+
+  static EvalWeights fromList(List<double> v) => EvalWeights(
+        pinBase: v[0], pinSlope: v[1], block: v[2], prime: v[3], stack: v[4],
+        motherBase: v[5], motherProb: v[6], blotBase: v[7], blotSlope: v[8],
+        oppMother: v[9],
+      );
+}
+
 /// تقييم الوضع من وجهة نظر [p] (بعد ما خلص دوره).
-double evaluate(BoardState s, int p) {
+double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
   final q = 1 - p;
   var score = (s.pips(q) - s.pips(p)).toDouble();
 
   // الحبس
   for (var a = 0; a < 24; a++) {
     if (s.pin[a] == q) {
-      score += 12 + relOf(q, a) * 0.5;
+      score += w.pinBase + relOf(q, a) * w.pinSlope;
     } else if (s.pin[a] == p) {
-      score -= 12 + relOf(p, a) * 0.5;
+      score -= w.pinBase + relOf(p, a) * w.pinSlope;
     }
   }
 
@@ -87,7 +122,7 @@ double evaluate(BoardState s, int p) {
   for (final b in isBlock) {
     if (b) blocks++;
   }
-  score += 2.0 * blocks;
+  score += w.block * blocks;
 
   var qBack = -1;
   for (var a = 0; a < 24; a++) {
@@ -106,7 +141,7 @@ double evaluate(BoardState s, int p) {
       final len = j - i + 1;
       if (len >= 2) {
         final front = max(relOf(q, i), relOf(q, j));
-        if (qBack > front) score += len * len * 1.0;
+        if (qBack > front) score += len * len * w.prime;
       }
       i = j + 1;
     } else {
@@ -118,7 +153,7 @@ double evaluate(BoardState s, int p) {
   final myMother = motherPoint(p);
   for (var a = 0; a < 24; a++) {
     if (s.tc[a] == p && a != myMother && s.cnt[a] > 3) {
-      score -= (s.cnt[a] - 3) * 1.0;
+      score -= (s.cnt[a] - 3) * w.stack;
     }
   }
 
@@ -126,15 +161,15 @@ double evaluate(BoardState s, int p) {
   final reach = _reachSets(s, q);
   for (var a = 0; a < 24; a++) {
     if (s.tc[a] == p && s.cnt[a] == 1 && s.pin[a] == none) {
-      var w = 0;
+      var hits = 0;
       for (final rs in reach) {
-        if (rs.points.contains(a)) w += rs.weight;
+        if (rs.points.contains(a)) hits += rs.weight;
       }
-      final prob = w / 36.0;
+      final prob = hits / 36.0;
       if (a == myMother) {
-        score -= 20 + prob * 400;
+        score -= w.motherBase + prob * w.motherProb;
       } else {
-        score -= prob * (10 + relOf(p, a) * 0.6);
+        score -= prob * (w.blotBase + relOf(p, a) * w.blotSlope);
       }
     }
   }
@@ -142,32 +177,91 @@ double evaluate(BoardState s, int p) {
   // أم الخصم لحالها
   final qMother = motherPoint(q);
   if (s.tc[qMother] == q && s.cnt[qMother] == 1 && s.pin[qMother] == none) {
-    score += 10;
+    score += w.oppMother;
   }
   return score;
 }
 
-/// بيختار أحسن دور. المستويات الأسهل بتضيف عشوائية للتقييم.
+/// قيمة ربح نقطة وحدة بوحدات التقييم (التقييم تقريبًا بوحدة "خانة").
+const double winUnit = 400;
+
+/// كم نقلة من الأحسن (حسب النظرة الأولى) منفحص ردود الخصم عليها.
+const int hardBreadth = 6;
+
+double _turnScore1(TurnOption t, int p, EvalWeights w) {
+  final res = t.result;
+  if (res != null) return 100000.0 + res.points;
+  return evaluate(t.state, p, w);
+}
+
+/// القيمة المتوقعة لوضع [s] (بعد دور [p]) من نظر [p]: لكل رمية للخصم،
+/// الخصم بيلعب أحسن دور إلو (حسب التقييم)، ومنحسب المعدل.
+double replyValue(BoardState s, int p,
+    {double win = winUnit, EvalWeights w = EvalWeights.base}) {
+  final q = 1 - p;
+  var total = 0.0;
+  for (final roll in _rolls) {
+    final rw = roll[0] == roll[1] ? 1 : 2;
+    var best = double.negativeInfinity;
+    for (final t in allTurnsFromDice(s, q, diceList(roll[0], roll[1]))) {
+      final res = t.result;
+      final v = res != null ? 1e6 + res.points : evaluate(t.state, q, w);
+      if (v > best) best = v;
+    }
+    // ربح الخصم: نرجعه لوحدات التقييم.
+    if (best >= 1e6) best = (best - 1e6) * win;
+    total += rw * best;
+  }
+  return -total / 36.0;
+}
+
+/// بيختار أحسن دور. السهل والمتوسط: نظرة وحدة لقدام مع عشوائية.
+/// المحترف: بيفحص أحسن [hardBreadth] أدوار مقابل كل رميات الخصم الممكنة.
 TurnOption chooseTurn(
-    BoardState s, int p, List<int> dice, AiLevel level, Random rng) {
+    BoardState s, int p, List<int> dice, AiLevel level, Random rng,
+    {int breadth = hardBreadth,
+    double win = winUnit,
+    EvalWeights w = EvalWeights.base}) {
   final turns = allTurnsFromDice(s, p, dice);
+  if (turns.length == 1) return turns.first;
   final noise = switch (level) {
     AiLevel.easy => 35.0,
     AiLevel.medium => 12.0,
     AiLevel.hard => 0.0,
   };
+  final scored = <(TurnOption, double)>[
+    for (final t in turns)
+      (
+        t,
+        _turnScore1(t, p, w) +
+            (t.result == null && noise > 0
+                ? (rng.nextDouble() * 2 - 1) * noise
+                : 0.0)
+      ),
+  ]..sort((a, b) => b.$2.compareTo(a.$2));
+  final top = scored.first.$1;
+  if (level != AiLevel.hard || top.result != null) return top;
+
   TurnOption? best;
   var bestScore = double.negativeInfinity;
-  for (final t in turns) {
-    final res = t.result;
-    double sc;
-    if (res != null) {
-      sc = 100000.0 + res.points;
-    } else {
-      sc = evaluate(t.state, p);
-      if (noise > 0) sc += (rng.nextDouble() * 2 - 1) * noise;
+  for (final (t, _) in scored.take(breadth)) {
+    final v = replyValue(t.state, p, win: win, w: w);
+    if (v > bestScore) {
+      best = t;
+      bestScore = v;
     }
-    if (best == null || sc > bestScore) {
+  }
+  return best!;
+}
+
+/// المحترف القديم (نظرة وحدة بدون عشوائية)، للمقارنة بالاختبارات.
+TurnOption chooseTurnGreedy(BoardState s, int p, List<int> dice,
+    [EvalWeights w = EvalWeights.base]) {
+  TurnOption? best;
+  var bestScore = double.negativeInfinity;
+  for (final t in allTurnsFromDice(s, p, dice)) {
+    final sc = _turnScore1(t, p, w);
+    if (sc > bestScore) {
       best = t;
       bestScore = sc;
     }

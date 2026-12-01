@@ -1,6 +1,7 @@
 // بيدير الشوط: الأدوار، الزهر، نقلات اللاعب، الكمبيوتر، والنقاط.
 
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -541,11 +542,18 @@ class MatchController extends ChangeNotifier {
     }
   }
 
+  /// التفكير بـ isolate لحاله، لحتى ما يعلّق الأنميشن (المحترف بيحسب ردود الخصم).
+  static Future<TurnOption> _think(
+          BoardState b, int p, List<int> dice, AiLevel level, int seed) =>
+      Isolate.run(() => chooseTurn(b, p, dice, level, Random(seed)));
+
   Future<void> _runAi() async {
     final id = _token;
+    final thinking = _think(
+        board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
     await Future<void>.delayed(const Duration(milliseconds: 850));
+    final choice = await thinking;
     if (_disposed || id != _token) return;
-    final choice = chooseTurn(board, current, remaining, level, _rng);
     for (final m in choice.moves) {
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (_disposed || id != _token) return;
@@ -688,11 +696,21 @@ class MatchController extends ChangeNotifier {
     if (phase == Phase.confirm) _endTurn();
   }
 
-  void requestHint() {
+  Future<void> requestHint() async {
     if (!hintAvailable || phase != Phase.moving || !isHumanTurn || allowed.isEmpty) {
       return;
     }
-    final choice = chooseTurn(board, current, remaining, AiLevel.hard, _rng);
+    // الاقتراح من بداية الدور الحالي (النقلات اللي انلعبت ما بترجع).
+    final id = _token;
+    final at = movesThisTurn.length;
+    message = 'عم فكّر...';
+    _notify();
+    final choice = await _think(board, current, List<int>.of(remaining),
+        AiLevel.hard, _rng.nextInt(1 << 30));
+    if (_disposed || id != _token || movesThisTurn.length != at ||
+        phase != Phase.moving) {
+      return;
+    }
     hint = choice.moves;
     _select(null);
     message = 'الأسهم البرتقالية هي أحسن نقلة';

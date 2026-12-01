@@ -109,6 +109,41 @@ void main() {
     }
   });
 
+  test('hard AI looks at replies: an exposed mother point is very costly', () {
+    BoardState pos(int onMother) {
+      final s = BoardState.empty();
+      s.tc[23] = white;
+      s.cnt[23] = onMother;
+      s.tc[20] = white;
+      s.cnt[20] = 15 - onMother;
+      s.tc[19] = black;
+      s.cnt[19] = 15;
+      return s;
+    }
+
+    // Black (to roll) pins the lone white checker on 23 with any 4, 3-1, 2-2: khashab.
+    final exposed = replyValue(pos(1), white);
+    final safe = replyValue(pos(2), white);
+    expect(exposed, lessThan(-winUnit * 5 * 0.3));
+    expect(safe - exposed, greaterThan(winUnit));
+  });
+
+  test('hard AI always picks a legal turn', () {
+    // Smoke test only (the real comparison is tool/ai_bench.dart).
+    final rng = Random(11);
+    var s = BoardState.initial();
+    var p = white;
+    for (var turn = 0; turn < 40; turn++) {
+      final dice = diceList(rng.nextInt(6) + 1, rng.nextInt(6) + 1);
+      final hard = chooseTurn(s, p, dice, AiLevel.hard, rng);
+      final legal = allTurnsFromDice(s, p, dice).map((t) => t.state.key).toSet();
+      expect(legal.contains(hard.state.key), isTrue);
+      if (hard.result != null) break;
+      s = hard.state;
+      p = 1 - p;
+    }
+  });
+
   test('computer beats random play', () {
     final rng = Random(5);
     var aiWins = 0;

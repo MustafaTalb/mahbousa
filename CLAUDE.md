@@ -41,7 +41,10 @@ lib/
   main.dart                    landscape lock, RTL, loads settings/lines/sfx, music lifecycle
   game/engine.dart             rules: BoardState (tc/cnt/pin/off arrays), moves, pins, bear-off, results,
                                allTurns (max-dice rules), TurnRules (step-by-step legality for human input)
-  game/ai.dart                 1-ply search over all turns + heuristic evaluate(); AiLevel easy/medium/hard = noise 35/12/0
+  game/ai.dart                 heuristic evaluate() with EvalWeights; easy/medium = 1-ply + noise 35/12;
+                               hard = 2-ply: top 6 turns by 1-ply, each scored by replyValue() (expected value
+                               over the opponent's 21 rolls, opponent plays its best reply). Runs in an isolate
+                               (MatchController._think). chooseTurnGreedy = old hard, kept for benchmarks
   game/match_controller.dart   ChangeNotifier: phases, dice, human taps (incl. combined-dice paths 5+2=7),
                                AI turns, scoring, emits GameEvent (dice/move/result) for sounds & animations;
                                toJson()/resume: snapshot = turn-start board + dice + human moves played
@@ -61,7 +64,9 @@ lib/
 test/engine_test.dart        rules
 test/match_save_test.dart    save/resume of the match controller
 android_overlay/             files copied over generated android/ in CI (launcher icons from tool/make_icon.py)
-tool/                          asset generators (see below), reference/ = Python twin of the engine for AI tuning
+tool/                          asset generators (see below), reference/ = Python twin of the engine
+tool/ai_bench.dart             new hard vs old greedy, mirrored dice (dart compile exe it; ~4 min for 200 games)
+tool/ai_tune.dart              coordinate search over EvalWeights with 1-ply self-play
 ```
 
 Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves to 23 (home 18..23). `relOf/absOf` convert to player-relative.
