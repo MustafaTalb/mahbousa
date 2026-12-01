@@ -3,24 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/settings/saved_match.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/features/demon_pick/views/demon_pick_screen.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
 import 'package:mahbousa/ui/features/setup/views/theme_picker_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pumpHome(WidgetTester tester, {Size size = const Size(2400, 1080), double dpr = 2.5}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = dpr;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(
-    home: Directionality(textDirection: TextDirection.rtl, child: HomeScreen()),
-  ));
-  await tester.pump();
-}
+import 'helpers/harness.dart';
+
+late TestApp app;
+
+Future<void> _pumpHome(WidgetTester tester, {Size size = const Size(2400, 1080), double dpr = 2.5}) =>
+    app.pump(tester, const HomeScreen(), size: size, dpr: dpr);
 
 Future<void> _go(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(Key(key)));
@@ -30,8 +25,7 @@ Future<void> _go(WidgetTester tester, String key) async {
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await SavedMatch.load();
+    app = await TestApp.create();
   });
 
   testWidgets('play -> demon -> three demons -> character picker', (tester) async {
@@ -72,7 +66,7 @@ void main() {
   });
 
   testWidgets('starting a new match over a saved one asks first', (tester) async {
-    SavedMatch.save(<String, dynamic>{
+    app.savedMatch.save(<String, dynamic>{
       'v': 1,
       'mode': GameMode.vsComputer.name,
       'level': AiLevel.easy.name,

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/sfx.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/lines_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
-import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/ui/features/setup/view_models/character_picker_view_model.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -16,7 +21,6 @@ const _muted = Color(0xFFBCAAA4);
 const _gold = Color(0xFFFFCA28);
 
 /// آخر اختيار للشخصيات.
-final List<int> _lastPick = <int>[0, 1];
 
 class CharacterPickerScreen extends StatefulWidget {
   final GameMode mode;
@@ -37,7 +41,18 @@ class CharacterPickerScreen extends StatefulWidget {
 }
 
 class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
-  late final List<int> pick = List<int>.of(_lastPick);
+  late final CharacterPickerViewModel _viewModel =
+      CharacterPickerViewModel(context.read<SettingsRepository>());
+  late final AudioRepository _audio = context.read<AudioRepository>();
+  late final LinesRepository _lines = context.read<LinesRepository>();
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  List<int> get pick => _viewModel.picks;
   final List<Mood> _moods = <Mood>[Mood.neutral, Mood.neutral];
   Mood _demonMood = Mood.neutral;
 
@@ -46,15 +61,13 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   Character get _demon => demonFor(widget.level);
 
   void _choose(int player, int index) {
-    setState(() {
-      pick[player] = index;
-      _moods[player] = Mood.happy;
-    });
-    final line = CharacterLines.pick(characters[index].id, 'gloat');
+    _viewModel.choose(player, index);
+    setState(() => _moods[player] = Mood.happy);
+    final line = _lines.pick(characters[index].id, 'gloat');
     if (line != null) {
-      Sfx.voice(line.id);
+      _audio.voice(line.id);
     } else {
-      Sfx.play(Sound.click);
+      _audio.play(Sound.click);
     }
     Future<void>.delayed(const Duration(milliseconds: 1600), () {
       if (mounted) setState(() => _moods[player] = Mood.neutral);
@@ -63,16 +76,15 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   void _tapDemon() {
     setState(() => _demonMood = Mood.laugh);
-    Sfx.voice('laugh_${_demon.id}');
+    _audio.voice('laugh_${_demon.id}');
     Future<void>.delayed(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _demonMood = Mood.neutral);
     });
   }
 
   void _start() {
-    Sfx.play(Sound.click);
-    _lastPick[0] = pick[0];
-    _lastPick[1] = pick[1];
+    _audio.play(Sound.click);
+    _viewModel.confirm();
     final players = <Character>[
       characters[pick[0]],
       _vsComputer ? _demon : characters[pick[1]],
@@ -102,7 +114,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                 children: [
                   IconButton(
                     onPressed: () {
-                      Sfx.play(Sound.click);
+                      _audio.play(Sound.click);
                       Navigator.of(context).maybePop();
                     },
                     icon: const Icon(Icons.arrow_back),

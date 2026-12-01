@@ -4,10 +4,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/sfx.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
-import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/settings/saved_match.dart';
+import 'package:mahbousa/ui/core/widgets/menu_item.dart';
+import 'package:mahbousa/ui/features/home/view_models/home_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -23,19 +26,18 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  /// الشيطان بيضحك مرة وحدة بس كل ما ينفتح التطبيق.
-  static bool _laughed = false;
+  late final HomeViewModel _viewModel;
+  late final AudioRepository _audio;
   Timer? _laughTimer;
   bool _precached = false;
 
   @override
   void initState() {
     super.initState();
-    if (!_laughed) {
-      _laughed = true;
-      _laughTimer = Timer(const Duration(milliseconds: 700),
-          () => Sfx.voice('laugh_shaitan'));
-    }
+    _viewModel = HomeViewModel(context.read<SavedMatchRepository>());
+    _audio = context.read<AudioRepository>();
+    // الشاشة الرئيسية بتنبنى مرة وحدة لما ينفتح التطبيق: الشيطان بيضحك مرة.
+    _laughTimer = Timer(const Duration(milliseconds: 700), () => _audio.voice('laugh_shaitan'));
   }
 
   @override
@@ -51,12 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _laughTimer?.cancel();
+    _viewModel.dispose();
     super.dispose();
-  }
-
-  GameScreen? get _saved {
-    final d = SavedMatch.data;
-    return d == null ? null : GameScreen.fromSaved(d);
   }
 
   void _push(Widget screen) =>
@@ -113,9 +111,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: false,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(Sp.m, Sp.l, Sp.l, Sp.l),
-                  child: ValueListenableBuilder<String?>(
-                    valueListenable: SavedMatch.summary,
-                    builder: (context, _, __) => _menu(titleSize, itemSize),
+                  child: ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) => _menu(titleSize, itemSize),
                   ),
                 ),
               ),
@@ -127,15 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _menu(double titleSize, double itemSize) {
-    final saved = _saved;
-    String? resumeLine;
-    if (saved != null) {
-      final sc = MatchController.peek(saved.resume!)!.score;
-      final vs = saved.mode == GameMode.vsComputer
-          ? 'ضد ${saved.players[1].name}'
-          : '${saved.players[0].name} ضد ${saved.players[1].name}';
-      resumeLine = '$vs • ${sc[0]} : ${sc[1]}';
-    }
+    final resume = _viewModel.resume;
+    final saved = resume == null ? null : GameScreen.fromSaved(resume.data);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -147,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
           MenuItem(
             key: const Key('menu_resume'),
             label: 'كمّل الشوط',
-            sub: resumeLine,
+            sub: resume!.line,
             highlight: true,
             size: itemSize,
             onTap: () => _push(saved),
@@ -213,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Sfx.play(Sound.click);
+              _audio.play(Sound.click);
               Navigator.of(context).pop();
             },
             child: Text('تمام', style: MenuText.item(18, color: MenuColors.ember)),

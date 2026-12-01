@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/sfx.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/ui/features/setup/view_models/theme_picker_view_model.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
@@ -16,7 +21,6 @@ const _muted = Color(0xFFBCAAA4);
 const _gold = Color(0xFFFFCA28);
 
 /// آخر شكل اختاره اللاعب.
-int _lastTheme = 0;
 
 class ThemePickerScreen extends StatefulWidget {
   final GameMode mode;
@@ -35,7 +39,15 @@ class ThemePickerScreen extends StatefulWidget {
 }
 
 class _ThemePickerScreenState extends State<ThemePickerScreen> {
-  int sel = _lastTheme;
+  late final ThemePickerViewModel _viewModel =
+      ThemePickerViewModel(context.read<SettingsRepository>());
+  late final AudioRepository _audio = context.read<AudioRepository>();
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
 
   static final BoardState _sample = _makeSample();
 
@@ -62,21 +74,23 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
   }
 
   void _start() {
-    Sfx.play(Sound.click);
-    _lastTheme = sel;
+    _audio.play(Sound.click);
+    _viewModel.confirm();
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       builder: (_) => CharacterPickerScreen(
         mode: widget.mode,
         level: widget.level,
         target: widget.target,
-        theme: boardThemes[sel],
+        theme: boardThemes[_viewModel.selected],
       ),
     ));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
         child: Padding(
@@ -87,7 +101,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                 children: [
                   IconButton(
                     onPressed: () {
-                      Sfx.play(Sound.click);
+                      _audio.play(Sound.click);
                       Navigator.of(context).maybePop();
                     },
                     icon: const Icon(Icons.arrow_back),
@@ -135,19 +149,20 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
   Widget _card(int i, double w) {
     final theme = boardThemes[i];
-    final selected = sel == i;
+    final selected = _viewModel.selected == i;
     return GestureDetector(
       onTap: () {
-        Sfx.play(Sound.click);
-        setState(() => sel = i);
+        _audio.play(Sound.click);
+        _viewModel.select(i);
       },
       onDoubleTap: () {
-        setState(() => sel = i);
+        _viewModel.select(i);
         _start();
       },
       child: AnimatedContainer(

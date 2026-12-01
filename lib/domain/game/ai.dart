@@ -13,10 +13,11 @@ class _Reach {
   _Reach(this.weight, this.points);
 }
 
-final List<List<int>> _rolls = <List<int>>[
+/// الـ 21 رمية المختلفة (a <= b).
+final List<List<int>> _rolls = List<List<int>>.unmodifiable(<List<int>>[
   for (var a = 1; a <= 6; a++)
-    for (var b = a; b <= 6; b++) <int>[a, b],
-];
+    for (var b = a; b <= 6; b++) List<int>.unmodifiable(<int>[a, b]),
+]);
 
 /// لكل رمية ممكنة للخصم: الخانات اللي بيقدر يوصلها (يعني يحبس فيها).
 List<_Reach> _reachSets(BoardState s, int q) {

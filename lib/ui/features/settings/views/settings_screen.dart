@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/music.dart';
-import 'package:mahbousa/audio/sfx.dart';
-import 'package:mahbousa/characters/characters.dart';
-import 'package:mahbousa/settings/app_settings.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/lines_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -19,13 +21,24 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  void _changed() {
-    setState(() {});
-    AppSettings.save();
+  late final SettingsViewModel _viewModel = SettingsViewModel(context.read<SettingsRepository>());
+  late final AudioRepository _audio = context.read<AudioRepository>();
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => _build(context, _viewModel.audio),
+    );
+  }
+
+  Widget _build(BuildContext context, AudioSettings a) {
     return Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
@@ -35,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 IconButton(
                   onPressed: () {
-                    Sfx.play(Sound.click);
+                    _audio.play(Sound.click);
                     Navigator.of(context).maybePop();
                   },
                   icon: const Icon(Icons.arrow_back),
@@ -55,51 +68,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _section(
                     icon: Icons.music_note,
                     title: 'الموسيقى',
-                    on: AppSettings.musicOn,
-                    volume: AppSettings.musicVolume,
-                    onToggle: (v) {
-                      AppSettings.musicOn = v;
-                      Music.apply();
-                      _changed();
-                    },
-                    onVolume: (v) {
-                      AppSettings.musicVolume = v;
-                      Music.setVolume(v);
-                      setState(() {});
-                    },
-                    onVolumeEnd: (_) => _changed(),
+                    on: a.musicOn,
+                    volume: a.musicVolume,
+                    onToggle: _viewModel.setMusicOn,
+                    onVolume: _viewModel.setMusicVolume,
+                    onVolumeEnd: (_) {},
                   ),
                   _section(
                     icon: Icons.graphic_eq,
                     title: 'المؤثرات (الزهر، الحجار، الأزرار)',
-                    on: AppSettings.sfxOn,
-                    volume: AppSettings.sfxVolume,
+                    on: a.sfxOn,
+                    volume: a.sfxVolume,
                     onToggle: (v) {
-                      AppSettings.sfxOn = v;
-                      _changed();
-                      Sfx.play(Sound.click);
+                      _viewModel.setSfxOn(v);
+                      _audio.play(Sound.click);
                     },
-                    onVolume: (v) => setState(() => AppSettings.sfxVolume = v),
-                    onVolumeEnd: (_) {
-                      _changed();
-                      Sfx.play(Sound.move);
-                    },
+                    onVolume: _viewModel.setSfxVolume,
+                    onVolumeEnd: (_) => _audio.play(Sound.move),
                   ),
                   _section(
                     icon: Icons.record_voice_over,
                     title: 'أصوات الشخصيات',
-                    on: AppSettings.voiceOn,
-                    volume: AppSettings.voiceVolume,
-                    onToggle: (v) {
-                      AppSettings.voiceOn = v;
-                      _changed();
-                    },
-                    onVolume: (v) =>
-                        setState(() => AppSettings.voiceVolume = v),
+                    on: a.voiceOn,
+                    volume: a.voiceVolume,
+                    onToggle: _viewModel.setVoiceOn,
+                    onVolume: _viewModel.setVoiceVolume,
                     onVolumeEnd: (_) {
-                      _changed();
-                      final line = CharacterLines.pick('hajji', 'gloat');
-                      if (line != null) Sfx.voice(line.id);
+                      final line = context.read<LinesRepository>().pick('hajji', 'gloat');
+                      if (line != null) _audio.voice(line.id);
                     },
                   ),
                   const SizedBox(height: 8),

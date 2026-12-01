@@ -2,12 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
-MatchController _ctrl(GameMode mode, [Map<String, dynamic>? resume]) =>
-    MatchController(
-        mode: mode, level: AiLevel.medium, target: 5, resume: resume);
+GameViewModel _ctrl(GameMode mode, [Map<String, dynamic>? resume]) =>
+    GameViewModel(
+        mode: mode, level: AiLevel.medium, target: 5, resume: resume, ai: const InlineAiPlayer());
 
 /// JSON round trip, like shared_preferences does.
 Map<String, dynamic> _rt(Map<String, dynamic>? j) =>
@@ -124,7 +125,7 @@ void main() {
     final c = _ctrl(GameMode.twoPlayers, _rt(saved));
     expect(c.phase, Phase.opening); // rejected, fresh match
     c.dispose();
-    expect(MatchController.peek(_rt(base(GameMode.vsComputer)))?.score,
+    expect(GameViewModel.peek(_rt(base(GameMode.vsComputer)))?.score,
         <int>[2, 3]);
   });
 }

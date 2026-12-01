@@ -1,14 +1,14 @@
 // بيدير الشوط: الأدوار، الزهر، نقلات اللاعب، الكمبيوتر، والنقاط.
 
 import 'dart:async';
-import 'dart:isolate';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 
 enum GameMode { vsComputer, twoPlayers }
 
@@ -48,13 +48,24 @@ class GameEvent {
   });
 }
 
-class MatchController extends ChangeNotifier {
-  MatchController({
+/// حالة الشوط وسيره (MVVM: الـ ViewModel تبع شاشة اللعب).
+///
+/// ما بيعرف شي عن الواجهة: الأصوات والأنميشن والاهتزاز بتصير بالـ View
+/// من خلال [onEvent].
+class GameViewModel extends ChangeNotifier {
+  GameViewModel({
     required this.mode,
     required this.level,
     required this.target,
+    required AiPlayer ai,
+    SavedMatchRepository? savedMatch,
+    Map<String, dynamic> saveExtras = const <String, dynamic>{},
     Map<String, dynamic>? resume,
-  }) {
+    Random? random,
+  })  : _ai = ai,
+        _savedMatch = savedMatch,
+        _saveExtras = saveExtras,
+        _rng = random ?? Random() {
     if (resume != null) {
       try {
         _restore(resume);
@@ -70,7 +81,12 @@ class MatchController extends ChangeNotifier {
   final GameMode mode;
   final AiLevel level;
   final int target;
-  final Random _rng = Random();
+  final AiPlayer _ai;
+  final SavedMatchRepository? _savedMatch;
+
+  /// بيتخزّن مع الشوط (الطاولة والشخصيات) لحتى ترجع الشاشة متل ما كانت.
+  final Map<String, dynamic> _saveExtras;
+  final Random _rng;
 
   BoardState board = BoardState.initial();
   final List<int> score = <int>[0, 0];
@@ -108,9 +124,6 @@ class MatchController extends ChangeNotifier {
   int rollSeq = 0;
 
   void Function(GameEvent event)? onEvent;
-
-  /// بينادى مع كل تغيير بحالة الشوط، أو بـ null لما يخلص الشوط.
-  void Function(Map<String, dynamic>? snapshot)? onSave;
 
   void _emit(GameEvent e) {
     if (!_disposed) onEvent?.call(e);
@@ -248,8 +261,13 @@ class MatchController extends ChangeNotifier {
 
   static const int _saveVersion = 1;
 
-  /// بيبعت حالة الشوط لـ [onSave].
-  void saveNow() => onSave?.call(toJson());
+  /// بيحفظ حالة الشوط (أو بيمسح الحفظ إذا الشوط خلص).
+  void saveNow() {
+    final repo = _savedMatch;
+    if (repo == null) return;
+    final snap = toJson();
+    repo.save(snap == null ? null : <String, dynamic>{...snap, ..._saveExtras});
+  }
 
   /// حالة الشوط كـ JSON، أو null إذا الشوط خلص (ما في شي ينحفظ).
   ///
@@ -475,7 +493,6 @@ class MatchController extends ChangeNotifier {
     } else {
       message = 'الأبيض $a والأسود $b، ${playerName(current)} بيبلش';
     }
-    HapticFeedback.mediumImpact();
     rollSeq++;
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _notify();
@@ -487,7 +504,6 @@ class MatchController extends ChangeNotifier {
 
   void rollDice() {
     if (phase != Phase.waitingRoll || !isHumanTurn) return;
-    HapticFeedback.mediumImpact();
     final a = _die();
     final b = _die();
     rollSeq++;
@@ -542,10 +558,10 @@ class MatchController extends ChangeNotifier {
     }
   }
 
-  /// التفكير بـ isolate لحاله، لحتى ما يعلّق الأنميشن (المحترف بيحسب ردود الخصم).
-  static Future<TurnOption> _think(
+  /// الكمبيوتر بيفكّر من خلال [AiPlayer] (بالتطبيق: isolate لحاله، لحتى ما يعلّق الأنميشن).
+  Future<TurnOption> _think(
           BoardState b, int p, List<int> dice, AiLevel level, int seed) =>
-      Isolate.run(() => chooseTurn(b, p, dice, level, Random(seed)));
+      _ai.choose(b, p, dice, level, seed);
 
   Future<void> _runAi() async {
     final id = _token;
@@ -569,8 +585,7 @@ class MatchController extends ChangeNotifier {
       remaining.remove(m.die);
       used++;
       movesThisTurn = <Move>[...movesThisTurn, m];
-      HapticFeedback.selectionClick();
-      final res = ap.result;
+        final res = ap.result;
       if (res != null) {
         _finishGame(res);
         return;
@@ -625,7 +640,6 @@ class MatchController extends ChangeNotifier {
     _undoMoveCounts.add(movesThisTurn.length);
     _select(null);
     hint = <Move>[];
-    HapticFeedback.selectionClick();
     final before = board;
     var pinned = false;
     GameResult? res;
@@ -742,7 +756,6 @@ class MatchController extends ChangeNotifier {
     hint = <Move>[];
     phase = Phase.ending;
     message = resultTitle(r);
-    HapticFeedback.heavyImpact();
     _notify();
     final id = _token;
     _later(r.kind == WinKind.khashab ? 1600 : 1000, () {

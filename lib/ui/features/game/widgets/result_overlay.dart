@@ -1,0 +1,126 @@
+// كرت نتيجة الدق/الشوط.
+
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/features/game/widgets/action_button.dart';
+import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
+
+class ResultOverlay extends StatelessWidget {
+  const ResultOverlay({super.key, required this.viewModel, required this.players, required this.progress});
+
+  final GameViewModel viewModel;
+  final List<Character> players;
+
+  /// 0..1: ظهور الكرت.
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = viewModel.lastResult;
+    final over = viewModel.phase == Phase.gameOver || viewModel.phase == Phase.matchOver;
+    if (r == null || !over) return const SizedBox.shrink();
+    final matchOver = viewModel.phase == Phase.matchOver;
+    final v = progress;
+    final fade = Curves.easeOut.transform(min(1.0, v * 2));
+    final scale = 0.3 + 0.7 * Curves.elasticOut.transform(v);
+    final khashab = r.kind == WinKind.khashab;
+    return Positioned.fill(
+      child: Container(
+        color: Color.fromARGB((170 * fade).round(), 0, 0, 0),
+        alignment: Alignment.center,
+        child: SingleChildScrollView(
+          child: Opacity(
+            opacity: fade,
+            child: Transform.scale(
+              scale: scale,
+              child: Container(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(18),
+                constraints: const BoxConstraints(maxWidth: 420),
+                decoration: BoxDecoration(
+                  color: GameColors.panel,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: GameColors.gold, width: khashab ? 3 : 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (khashab ? GameColors.gold : Colors.black).withAlpha(120),
+                      blurRadius: khashab ? 30 : 12,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Avatar(
+                        character: players[r.winner],
+                        mood: Mood.laugh,
+                        size: 64),
+                    const SizedBox(height: 6),
+                    Text(viewModel.resultTitle(r),
+                        style: TextStyle(
+                            fontSize: khashab ? 36 : 28,
+                            fontWeight: FontWeight.bold,
+                            color: GameColors.gold)),
+                    const SizedBox(height: 6),
+                    Text(viewModel.resultSubtitle(r),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 15, color: GameColors.cream)),
+                    const SizedBox(height: 10),
+                    _scoreLine(),
+                    if (matchOver) ...[
+                      const SizedBox(height: 10),
+                      Text(viewModel.matchWinnerText(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white)),
+                    ],
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: matchOver
+                          ? [
+                              ActionButton('شوط جديد', viewModel.newMatch),
+                              ActionButton('القائمة',
+                                  () => Navigator.of(context).maybePop(),
+                                  color: GameColors.muted),
+                            ]
+                          : [ActionButton('الدق اللي بعده', viewModel.nextGame)],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _scoreLine() {
+    const big = TextStyle(
+        fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white);
+    const name = TextStyle(fontSize: 15, color: GameColors.muted);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(viewModel.playerName(white), style: name),
+        const SizedBox(width: 8),
+        Text('${viewModel.score[white]}', style: big),
+        const Text('  :  ', style: big),
+        Text('${viewModel.score[black]}', style: big),
+        const SizedBox(width: 8),
+        Text(viewModel.playerName(black), style: name),
+      ],
+    );
+  }
+}

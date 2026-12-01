@@ -2,9 +2,12 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/sfx.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
-import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -20,7 +23,7 @@ class DemonPickScreen extends StatelessWidget {
   static const List<String> _levelNames = <String>['سهل', 'متوسط', 'محترف'];
 
   void _pick(BuildContext context, AiLevel level) {
-    Sfx.play(Sound.click);
+    context.read<AudioRepository>().play(Sound.click);
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => CharacterPickerScreen(
         mode: GameMode.vsComputer,

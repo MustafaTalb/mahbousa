@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/settings/saved_match.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/harness.dart';
 
 final _emoji = RegExp(r'[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]', unicode: true);
 
@@ -35,30 +36,26 @@ Map<String, dynamic> _lastMove() {
 }
 
 Future<void> _pumpGame(WidgetTester tester, {Map<String, dynamic>? resume}) async {
-  tester.view.physicalSize = const Size(1746, 786);
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(<String, Object>{});
-  await SavedMatch.load();
-  await tester.pumpWidget(MaterialApp(
-    home: Directionality(
-      textDirection: TextDirection.rtl,
-      child: GameScreen(
-        mode: GameMode.vsComputer,
-        level: AiLevel.hard,
-        target: 5,
-        theme: infernalThemes[2],
-        players: <Character>[characters[2], demons[2]],
-        resume: resume,
-      ),
+  final app = await TestApp.create();
+  await app.pump(
+    tester,
+    GameScreen(
+      mode: GameMode.vsComputer,
+      level: AiLevel.hard,
+      target: 5,
+      theme: infernalThemes[2],
+      players: <Character>[characters[2], demons[2]],
+      resume: resume,
     ),
-  ));
+    size: const Size(1746, 786),
+    dpr: 2,
+  );
   await tester.pump(const Duration(milliseconds: 300));
 }
 
 void main() {
   test('result titles and match texts have no emoji', () {
-    final c = MatchController(mode: GameMode.vsComputer, level: AiLevel.easy, target: 5);
+    final c = GameViewModel(mode: GameMode.vsComputer, level: AiLevel.easy, target: 5, ai: const InlineAiPlayer());
     for (final k in WinKind.values) {
       expect(_emoji.hasMatch(c.resultTitle(GameResult(white, k))), isFalse, reason: '$k');
     }
@@ -83,7 +80,7 @@ void main() {
 
   testWidgets('the winner slaps the loser before the result card', (tester) async {
     await _pumpGame(tester, resume: _lastMove());
-    final ctrl = (tester.state(find.byType(GameScreen)) as dynamic).ctrl as MatchController;
+    final ctrl = (tester.state(find.byType(GameScreen)) as dynamic).viewModel as GameViewModel;
     ctrl.onPointTap(0);
     ctrl.onOffTap();
     // ending pause (1 s), then the slap starts

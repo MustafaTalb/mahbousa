@@ -71,11 +71,12 @@ class _ScenePainter extends CustomPainter {
   /// 0..1 على دورة 6 ثواني.
   final double t;
 
-  static final List<_Ember> _embers = List<_Ember>.generate(22, (i) {
+  /// شرارات ثابتة (نفس البذرة بكل مرة).
+  static final List<_Ember> _embers = List<_Ember>.unmodifiable(List<_Ember>.generate(22, (i) {
     final r = Random(i * 7919 + 13);
     return _Ember(r.nextDouble(), 0.35 + r.nextDouble() * 0.9, r.nextDouble(),
         1.0 + r.nextDouble() * 1.6);
-  });
+  }));
 
   /// مكان نقطة من المشهد الأصلي على الشاشة (نفس حساب BoxFit.cover).
   Offset _map(Size size, Offset p) {

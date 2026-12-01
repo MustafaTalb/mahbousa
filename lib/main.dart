@@ -1,75 +1,40 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+// نقطة البداية: بنبني الخدمات والـ repositories مرة وحدة وبنحقنهم بالتطبيق.
 
-import 'package:mahbousa/audio/music.dart';
-import 'package:mahbousa/audio/sfx.dart';
-import 'package:mahbousa/characters/characters.dart';
-import 'package:mahbousa/settings/app_settings.dart';
-import 'package:mahbousa/settings/saved_match.dart';
-import 'package:mahbousa/ui/features/home/views/home_screen.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'package:mahbousa/app.dart';
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/lines_repository.dart';
+import 'package:mahbousa/data/repositories/saved_match_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/services/audio_engine.dart';
+import 'package:mahbousa/data/services/key_value_store.dart';
+import 'package:mahbousa/domain/game/ai_player.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  await AppSettings.load();
-  await SavedMatch.load();
-  await CharacterLines.load();
-  await Sfx.init().timeout(const Duration(seconds: 4), onTimeout: () {});
-  runApp(const MyApp());
-}
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  final store = await SharedPreferencesStore.create();
+  final settings = SettingsRepository(store);
+  final savedMatch = SavedMatchRepository(store);
+  final lines = LinesRepository(rootBundle);
+  await Future.wait(<Future<void>>[settings.load(), savedMatch.load(), lines.load()]);
+  final audio = AudioRepository(engine: AudioPlayersEngine(), settings: settings);
+  await audio.init().timeout(const Duration(seconds: 4), onTimeout: () {});
 
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    Music.apply();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      Music.onAppResumed();
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      Music.onAppPaused();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'المحبوسة',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6D4C41),
-          brightness: Brightness.dark,
-        ),
-      ),
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: const HomeScreen(),
-    );
-  }
+  runApp(MahbousaApp(
+    dependencies: AppDependencies(
+      settings: settings,
+      savedMatch: savedMatch,
+      lines: lines,
+      audio: audio,
+      ai: const IsolateAiPlayer(),
+    ),
+  ));
 }

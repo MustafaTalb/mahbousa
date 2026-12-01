@@ -2,12 +2,16 @@
 
 import 'package:flutter/material.dart';
 
-import 'package:mahbousa/audio/sfx.dart';
-import 'package:mahbousa/ui/core/widgets/avatar.dart';
-import 'package:mahbousa/characters/characters.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/settings/saved_match.dart';
+import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
 import 'package:mahbousa/ui/features/demon_pick/views/demon_pick_screen.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -22,11 +26,17 @@ class PlayScreen extends StatefulWidget {
 }
 
 class _PlayScreenState extends State<PlayScreen> {
-  int target = 5;
+  late final PlayViewModel _viewModel = PlayViewModel(context.read<SavedMatchRepository>());
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
 
   /// إذا في شوط ما خلص، منسأل قبل ما نبلّش واحد جديد.
   Future<bool> _okToStartNew() async {
-    if (SavedMatch.data == null) return true;
+    if (!_viewModel.hasUnfinishedMatch) return true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -57,7 +67,7 @@ class _PlayScreenState extends State<PlayScreen> {
     if (!await _okToStartNew()) return;
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => DemonPickScreen(target: target)));
+        builder: (_) => DemonPickScreen(target: _viewModel.target)));
   }
 
   Future<void> _friend() async {
@@ -65,7 +75,7 @@ class _PlayScreenState extends State<PlayScreen> {
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => ThemePickerScreen(
-            mode: GameMode.twoPlayers, level: AiLevel.hard, target: target)));
+            mode: GameMode.twoPlayers, level: AiLevel.hard, target: _viewModel.target)));
   }
 
   @override
@@ -114,23 +124,26 @@ class _PlayScreenState extends State<PlayScreen> {
                 const SizedBox(height: Sp.m),
                 SizedBox(
                   height: Sp.touch,
-                  child: Row(
-                    children: [
-                      Text('الشوط لـ', style: MenuText.item(20, color: MenuColors.ash)),
-                      const SizedBox(width: Sp.m),
-                      for (final n in const <int>[3, 5, 7]) ...[
-                        _LengthChip(
-                          key: Key('len_$n'),
-                          n: n,
-                          selected: target == n,
-                          onTap: () {
-                            Sfx.play(Sound.click);
-                            setState(() => target = n);
-                          },
-                        ),
-                        const SizedBox(width: Sp.s),
+                  child: ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) => Row(
+                      children: [
+                        Text('الشوط لـ', style: MenuText.item(20, color: MenuColors.ash)),
+                        const SizedBox(width: Sp.m),
+                        for (final n in PlayViewModel.lengths) ...[
+                          _LengthChip(
+                            key: Key('len_$n'),
+                            n: n,
+                            selected: _viewModel.target == n,
+                            onTap: () {
+                              context.read<AudioRepository>().play(Sound.click);
+                              _viewModel.selectTarget(n);
+                            },
+                          ),
+                          const SizedBox(width: Sp.s),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -166,7 +179,7 @@ class _Card extends StatelessWidget {
       label: title,
       child: GestureDetector(
         onTap: () {
-          Sfx.play(Sound.click);
+          context.read<AudioRepository>().play(Sound.click);
           onTap();
         },
         child: DecoratedBox(

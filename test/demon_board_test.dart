@@ -1,35 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
-import 'package:mahbousa/settings/saved_match.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/harness.dart';
 
 Future<void> _pumpGame(WidgetTester tester, GameMode mode) async {
-  tester.view.physicalSize = const Size(1746, 786);
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(<String, Object>{});
-  await SavedMatch.load();
-  await tester.pumpWidget(MaterialApp(
-    home: Directionality(
-      textDirection: TextDirection.rtl,
-      child: GameScreen(
-        mode: mode,
-        level: AiLevel.hard,
-        target: 5,
-        theme: mode == GameMode.vsComputer ? infernalThemes[2] : boardThemes[0],
-        players: <Character>[
-          characters[0],
-          mode == GameMode.vsComputer ? demons[2] : characters[1],
-        ],
-      ),
+  final app = await TestApp.create();
+  await app.pump(
+    tester,
+    GameScreen(
+      mode: mode,
+      level: AiLevel.hard,
+      target: 5,
+      theme: mode == GameMode.vsComputer ? infernalThemes[2] : boardThemes[0],
+      players: <Character>[
+        characters[0],
+        mode == GameMode.vsComputer ? demons[2] : characters[1],
+      ],
     ),
-  ));
+    size: const Size(1746, 786),
+    dpr: 2,
+  );
   await tester.pump(const Duration(milliseconds: 300));
 }
 
