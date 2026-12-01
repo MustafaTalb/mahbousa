@@ -24,6 +24,12 @@ jobs:
           channel: stable
           cache: true
 
+      # Rules and save/resume tests first: if one fails, nothing is built or published.
+      - name: Run tests
+        run: |
+          flutter pub get
+          flutter test
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -155,7 +161,3 @@ jobs:
           body: حمّل mahbousa.apk وثبّته على جوالك.
           files: mahbousa.apk
           make_latest: true
-
-      - name: Run tests
-        run: flutter test
-        continue-on-error: true
