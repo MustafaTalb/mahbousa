@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mahbousa/game/ai.dart';
-import 'package:mahbousa/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/game/match_controller.dart';
 
 MatchController _ctrl(GameMode mode, [Map<String, dynamic>? resume]) =>

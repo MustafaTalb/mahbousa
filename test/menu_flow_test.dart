@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mahbousa/game/ai.dart';
-import 'package:mahbousa/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/game/match_controller.dart';
 import 'package:mahbousa/settings/saved_match.dart';
 import 'package:mahbousa/ui/character_picker_screen.dart';

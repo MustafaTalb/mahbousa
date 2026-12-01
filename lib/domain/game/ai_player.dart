@@ -1,0 +1,30 @@
+// اللاعب الآلي كخدمة قابلة للحقن: بالتطبيق بيفكّر بـ isolate لحاله، وبالاختبارات مباشرة.
+
+import 'dart:isolate';
+import 'dart:math';
+
+import 'ai.dart';
+import 'engine.dart';
+
+/// بيختار دور كامل للاعب [player] بالزهر [dice].
+abstract interface class AiPlayer {
+  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed);
+}
+
+/// التفكير بـ isolate منفصل، لحتى ما يعلّق الأنميشن (المحترف بيحسب ردود الخصم).
+class IsolateAiPlayer implements AiPlayer {
+  const IsolateAiPlayer();
+
+  @override
+  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) =>
+      Isolate.run(() => chooseTurn(board, player, dice, level, Random(seed)));
+}
+
+/// نفس الحساب بدون isolate (للاختبارات).
+class InlineAiPlayer implements AiPlayer {
+  const InlineAiPlayer();
+
+  @override
+  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) async =>
+      chooseTurn(board, player, dice, level, Random(seed));
+}

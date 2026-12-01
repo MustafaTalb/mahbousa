@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../audio/sfx.dart';
 import '../characters/avatar.dart';
 import '../characters/characters.dart';
-import '../game/ai.dart';
+import '../domain/game/ai.dart';
 import '../game/match_controller.dart';
 import 'board_theme.dart';
 import 'character_picker_screen.dart';

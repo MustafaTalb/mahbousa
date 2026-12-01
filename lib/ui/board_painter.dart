@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../game/engine.dart';
+import '../domain/game/engine.dart';
 import 'board_theme.dart';
 
 class BoardGeometry {

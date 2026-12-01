@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mahbousa/game/ai.dart';
-import 'package:mahbousa/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 void main() {
   test('opening 6-5 has 2 distinct turns', () {

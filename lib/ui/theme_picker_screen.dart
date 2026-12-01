@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../audio/sfx.dart';
-import '../game/ai.dart';
-import '../game/engine.dart';
+import '../domain/game/ai.dart';
+import '../domain/game/engine.dart';
 import '../game/match_controller.dart';
 import 'board_painter.dart';
 import 'board_theme.dart';

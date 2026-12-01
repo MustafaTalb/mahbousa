@@ -46,7 +46,7 @@ class Avatar extends StatelessWidget {
       gaplessPlayback: true,
       filterQuality: FilterQuality.medium,
       errorBuilder: (context, error, stack) =>
-          Container(width: size, height: size, color: character.bg),
+          Container(width: size, height: size, color: Color(character.bg)),
     );
     final radius = BorderRadius.circular(circle ? size : size * 0.16);
     return Container(

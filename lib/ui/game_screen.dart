@@ -7,8 +7,8 @@ import '../audio/music.dart';
 import '../audio/sfx.dart';
 import '../characters/avatar.dart';
 import '../characters/characters.dart';
-import '../game/ai.dart';
-import '../game/engine.dart';
+import '../domain/game/ai.dart';
+import '../domain/game/engine.dart';
 import '../game/match_controller.dart';
 import '../settings/saved_match.dart';
 import 'board_painter.dart';
@@ -789,7 +789,7 @@ class _SidePanel extends StatelessWidget {
               alignment: const Alignment(0, -0.25),
               gaplessPlayback: true,
               filterQuality: FilterQuality.medium,
-              errorBuilder: (context, error, stack) => ColoredBox(color: ch.bg),
+              errorBuilder: (context, error, stack) => ColoredBox(color: Color(ch.bg)),
             ),
             // النتيجة: رقم صغير بزاوية الصورة
             PositionedDirectional(
@@ -847,7 +847,7 @@ class _SidePanel extends StatelessWidget {
                   painter: _HandPainter(
                     t: slapT,
                     fromTop: p == black, // الرابح فوق = الإيد نازلة من فوق
-                    skin: players[w].skin,
+                    skin: Color(players[w].skin),
                     claws: players[w].isDemon,
                   ),
                 ),
