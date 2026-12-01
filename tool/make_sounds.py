@@ -1,4 +1,7 @@
-"""Synthesize the game's sound effects as 16-bit mono WAV files."""
+"""Synthesize the game's sound effects as 16-bit mono WAV files.
+
+    python3 tool/make_sounds.py assets/sounds [names...]   # all, or only the named ones
+"""
 import sys
 import numpy as np
 from scipy import signal
@@ -223,6 +226,22 @@ def lose():
     return reverb(buf, wet=0.2, decay=0.6)
 
 
-for name, fn in [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
-                 ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose)]:
-    save(name, fn())
+# ---- slap: sharp crack of a palm on a cheek, with a little body
+def slap():
+    buf = np.zeros(int(SR * 0.5))
+    crack = highpass(rng.standard_normal(int(0.006 * SR)), 1200) * np.linspace(1, 0, int(0.006 * SR)) ** 2
+    smack = bandpass(rng.standard_normal(int(0.08 * SR)), 350, 3200) * env_exp(0.08, 0.018)
+    thump = np.sin(2 * np.pi * 140 * t_axis(0.09)) * env_exp(0.09, 0.025)
+    place(buf, crack * 1.0, 0)
+    place(buf, smack * 0.8, 0.001)
+    place(buf, thump * 0.5, 0.002)
+    return reverb(buf, wet=0.12, decay=0.3)
+
+
+SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
+          ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap)]
+only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
+for name, fn in SOUNDS:
+    x = fn()  # always run, so the random sequence (and every other sound) stays the same
+    if not only or name in only:
+        save(name, x)

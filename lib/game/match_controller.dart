@@ -186,9 +186,9 @@ class MatchController extends ChangeNotifier {
   }
 
   String resultTitle(GameResult r) => switch (r.kind) {
-        WinKind.khashab => 'خشب! 🪵',
-        WinKind.mars => 'مارس! 🔥',
-        WinKind.normal => 'ربح الدق ✅',
+        WinKind.khashab => 'خشب!',
+        WinKind.mars => 'مارس!',
+        WinKind.normal => 'ربح الدق',
       };
 
   String resultSubtitle(GameResult r) {
@@ -216,10 +216,10 @@ class MatchController extends ChangeNotifier {
     if (r == null) return '';
     if (mode == GameMode.vsComputer) {
       return r.winner == white
-          ? 'مبروك! ربحت الشوط 👑'
-          : 'الكمبيوتر ربح الشوط، جرّب كمان مرة 💪';
+          ? 'ربحت الشوط'
+          : 'الشيطان ربح الشوط... جرّب كمان مرة إذا بتتجرأ';
     }
-    return 'مبروك! ${playerName(r.winner)} ربح الشوط 👑';
+    return '${playerName(r.winner)} ربح الشوط';
   }
 
   // ---------- أدوات داخلية ----------
@@ -713,7 +713,7 @@ class MatchController extends ChangeNotifier {
     }
     hint = choice.moves;
     _select(null);
-    message = 'الأسهم البرتقالية هي أحسن نقلة';
+    message = 'الدرب البرتقالي هو أحسن نقلة';
     _notify();
   }
 

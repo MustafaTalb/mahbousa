@@ -6,7 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 
 import '../settings/app_settings.dart';
 
-enum Sound { click, dice, move, pin, khashab, bearoff, win, lose }
+enum Sound { click, dice, move, pin, khashab, bearoff, win, lose, slap }
 
 class Sfx {
   Sfx._();

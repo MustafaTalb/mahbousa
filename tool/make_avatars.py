@@ -4,14 +4,14 @@ Usage: python3 tool/make_avatars.py <out_dir>
 Needs rsvg-convert and node+sharp (for WebP).
 """
 import colorsys
+import os
 import math
 import random
 import subprocess
 import sys
 from pathlib import Path
 
-OUT = Path(sys.argv[1])
-OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path(sys.argv[1]) if __name__ == "__main__" else None
 MOODS = ["neutral", "happy", "laugh", "shocked", "angry", "sad"]
 
 
@@ -45,7 +45,7 @@ CHARS = {
     "fahad": dict(skin="#b57a52", bg="#3e3260", head="ghutra", clothes="#ffffff", hair="#1a1a1a",
                   eyes="#3e2723", mustache=True, beard="short", sunglasses=True),
     "nimer": dict(skin="#d7a57e", bg="#7a2e22", head="keffiyeh", clothes="#263238", hair="#24160e",
-                  eyes="#6d4c2f", beard="stubble"),
+                  eyes="#6d4c2f", beard="stubble", cap="#1e1e22"),
     "umabed": dict(skin="#d9a983", bg="#6b4f26", head="hijab", clothes="#4a3360", hair="#000000",
                    eyes="#3e2723", glasses=True, old=True, female=True),
     "imp": dict(skin="#c0512f", bg="#3a1a08", head="none", clothes="#2b1a12", hair="#1a0a05",
@@ -319,6 +319,27 @@ def hair_top(svg, c):
     strokes_texture(svg, rnd, svg.clip(f'<path d="{p}"/>'), shade(hair, 0.18), shade(hair, -0.05), 160,
                     (110, 64, 290, 180), lambda x, y: math.atan2(y - 260, x - 200) + math.pi / 2 * (1 if x > 200 else -1) * 0.3 - math.pi / 2,
                     length=(10, 22), width=(1.2, 2.4), alpha=0.7)
+
+
+def cap(svg, c):
+    """Baseball cap seen from the front (covers the top of the hair)."""
+    col = c.get("cap")
+    if not col:
+        return
+    crown = "M110,166 C104,92 150,52 200,52 C250,52 296,92 290,166 C262,150 138,150 110,166 Z"
+    svg.a(f'<path d="{crown}" fill="{svg.lin([(0, shade(col, 0.22), 1), (0.6, col, 1), (1, shade(col, -0.25), 1)], 0, 0, 1, 1)}"/>')
+    svg.a(f'<path d="M200,56 C176,90 162,120 156,154 M200,56 C224,90 238,120 244,154 M200,56 L200,150" '
+          f'stroke="{shade(col, -0.45)}" stroke-width="2.5" fill="none" opacity="0.7"/>')
+    svg.a(f'<circle cx="200" cy="56" r="6" fill="{shade(col, 0.1)}" stroke="{shade(col, -0.4)}" stroke-width="1.5"/>')
+    # front patch: a little die face
+    svg.a('<rect x="183" y="96" width="34" height="30" rx="7" fill="#eee6d6" stroke="#8a1c14" stroke-width="2.5"/>'
+          '<circle cx="192" cy="104" r="3.2" fill="#b71c1c"/><circle cx="200" cy="111" r="3.2" fill="#b71c1c"/>'
+          '<circle cx="208" cy="118" r="3.2" fill="#b71c1c"/>')
+    # brim, seen edge-on from the front, and its shadow on the forehead
+    svg.a(f'<ellipse cx="200" cy="184" rx="78" ry="12" fill="#000" opacity="0.35" {svg.blur(6)}/>')
+    brim = "M96,164 C140,146 260,146 304,164 C298,182 102,182 96,164 Z"
+    svg.a(f'<path d="{brim}" fill="{svg.lin([(0, shade(col, 0.15), 1), (1, shade(col, -0.35), 1)], 0, 0, 0, 1)}"/>')
+    svg.a(f'<path d="M100,165 C140,150 260,150 300,165" stroke="{shade(col, 0.35)}" stroke-width="2" fill="none" opacity="0.6"/>')
 
 
 def eye(svg, c, cx, cy, mood, side, demon):
@@ -632,6 +653,7 @@ def portrait(cid, mood):
         ears(svg, c, demon)
     face(svg, c, demon)
     hair_top(svg, c)
+    cap(svg, c)
     beard(svg, c, mood, demon)
     nose(svg, c, demon)
     mustache(svg, c)
@@ -650,22 +672,35 @@ def portrait(cid, mood):
 
 
 def main():
+    """make_avatars.py <out_dir> [ids...]: all characters, or only the named ones."""
+    import shutil
+    ids = sys.argv[2:] or list(CHARS)
     tmp = Path("/tmp/avatars")
     tmp.mkdir(exist_ok=True)
-    pngs = []
-    for cid in CHARS:
+    svgs = []
+    for cid in ids:
         for mood in MOODS:
             svg_path = tmp / f"{cid}_{mood}.svg"
-            png_path = tmp / f"{cid}_{mood}.png"
             svg_path.write_text(portrait(cid, mood))
+            svgs.append(svg_path)
+    if shutil.which("rsvg-convert"):
+        pngs = []
+        for svg_path in svgs:
+            png_path = svg_path.with_suffix(".png")
             subprocess.run(["rsvg-convert", "-w", "320", "-h", "320", "-o", str(png_path), str(svg_path)], check=True)
             pngs.append(png_path)
+        srcs, opts = pngs, ""
+    else:  # sharp has librsvg built in
+        srcs, opts = svgs, ",{density:144}"
     js = ("const sharp=require('sharp');const [,, out, ...files]=process.argv;"
-          "(async()=>{for(const f of files){const n=require('path').basename(f,'.png');"
-          "await sharp(f).webp({quality:86}).toFile(out+'/'+n+'.webp');}})();")
-    subprocess.run(["node", "-e", js, "x", str(OUT), *map(str, pngs)], check=True,
-                   env={"NODE_PATH": "/opt/npm-tools/node_modules", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin"})
-    print("done", len(pngs))
+          "(async()=>{for(const f of files){const n=require('path').basename(f).replace(/\\.(png|svg)$/,'');"
+          f"await sharp(f{opts}).resize(320,320).webp({{quality:86}}).toFile(out+'/'+n+'.webp');}}}})();")
+    env = dict(os.environ)
+    env.setdefault("NODE_PATH", "/opt/npm-tools/node_modules")
+    subprocess.run(["node", "-e", js, "x", str(OUT), *map(str, srcs)], check=True, env=env)
+    print("done", len(srcs))
 
 
-main()
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    main()

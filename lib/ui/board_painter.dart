@@ -900,7 +900,6 @@ class BoardPainter extends CustomPainter {
   static const _green = Color(0xFF43A047);
   static const _gold = Color(0xFFFFCA28);
   static const _orange = Color(0xFFFF7043);
-  static const _blue = Color(0xFF42A5F5);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1040,21 +1039,23 @@ class BoardPainter extends CustomPainter {
       _sparks(canvas, center, r);
     }
 
-    // أسهم آخر نقلات الخصم
+    // آثار آخر نقلات الخصم: خيال الحجر مكان ما طلع، ودرب جمر لوين وصل
+    final trailColor = theme.frameStyle == FrameStyle.infernal
+        ? const Color(0xFFFF7A2A)
+        : const Color(0xFFFFE6A8);
     for (final m in trail) {
-      _arrow(canvas, g.anchor(m.from, trailPlayer), g.anchor(m.to, trailPlayer),
-          _blue.withAlpha(170), r * 0.16);
+      _trailPath(canvas, g, g.anchor(m.from, trailPlayer), g.anchor(m.to, trailPlayer),
+          trailColor, r);
     }
 
-    // أسهم الاقتراح
+    // الاقتراح: نفس الدرب بالبرتقالي، مع رقم الترتيب
     for (var i = 0; i < hint.length; i++) {
       final m = hint[i];
       final a = g.anchor(m.from, current);
       final b = g.anchor(m.to, current);
-      _arrow(canvas, a, b, _orange, r * 0.22);
-      final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
-      canvas.drawCircle(mid, r * 0.55, Paint()..color = _orange);
-      _label(canvas, mid, '${i + 1}', r * 0.8, Colors.white);
+      _trailPath(canvas, g, a, b, _orange, r, ghost: false);
+      canvas.drawCircle(b, r * 0.5, Paint()..color = _orange);
+      _label(canvas, b, '${i + 1}', r * 0.75, Colors.white);
     }
 
     // الحجر الطاير فوق كل شي
@@ -1346,23 +1347,55 @@ class BoardPainter extends CustomPainter {
     tp.paint(c, center - Offset(tp.width / 2, tp.height / 2));
   }
 
-  void _arrow(Canvas c, Offset a, Offset b, Color color, double w) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = w
+  /// درب من نقاط ضو صغيرة على قوس، بتكبر وبتضوي باتجاه الوصول.
+  void _trailPath(Canvas c, BoardGeometry g, Offset a, Offset b, Color color, double r,
+      {bool ghost = true}) {
+    final mid = (a + b) / 2;
+    // القوس بيميل لنص الطاولة (متل حجر طاير)
+    final bend = (g.size.height / 2 - mid.dy) * 0.45;
+    final ctrlPt = mid + Offset(0, bend == 0 ? -r : bend);
+    Offset at(double t) =>
+        a * ((1 - t) * (1 - t)) + ctrlPt * (2 * (1 - t) * t) + b * (t * t);
+    final dist = (b - a).distance;
+    final n = max(5, (dist / (r * 0.85)).round());
+    final glow = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.25);
+    final core = Paint();
+    for (var i = 1; i < n; i++) {
+      final t = i / n;
+      final p = at(t);
+      final rad = r * (0.08 + 0.12 * t);
+      glow.color = color.withValues(alpha: 0.18 + 0.4 * t);
+      core.color = color.withValues(alpha: 0.35 + 0.55 * t);
+      c.drawCircle(p, rad * 2.2, glow);
+      c.drawCircle(p, rad, core);
+    }
+    // حلقة ضو حوالين خانة الوصول
+    c.drawCircle(
+        b,
+        r * 1.05,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.22
+          ..color = color.withValues(alpha: 0.35)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.25));
+    c.drawCircle(
+        b,
+        r * 1.05,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.07
+          ..color = color.withValues(alpha: 0.85));
+    if (!ghost) return;
+    // خيال الحجر مكان ما طلع: دايرة متقطعة شفافة
+    final dash = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * 0.08
       ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    c.drawLine(a, b, paint);
-    final ang = atan2(b.dy - a.dy, b.dx - a.dx);
-    final hl = w * 3.5;
-    final p1 = b - Offset(cos(ang - 0.5), sin(ang - 0.5)) * hl;
-    final p2 = b - Offset(cos(ang + 0.5), sin(ang + 0.5)) * hl;
-    final head = Path()
-      ..moveTo(b.dx, b.dy)
-      ..lineTo(p1.dx, p1.dy)
-      ..lineTo(p2.dx, p2.dy)
-      ..close();
-    c.drawPath(head, Paint()..color = color);
+      ..color = color.withValues(alpha: 0.45);
+    final rect = Rect.fromCircle(center: a, radius: r * 0.9);
+    for (var k = 0; k < 12; k++) {
+      c.drawArc(rect, k * pi / 6, pi / 10, false, dash);
+    }
   }
 
   @override

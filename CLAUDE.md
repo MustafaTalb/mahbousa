@@ -56,10 +56,13 @@ lib/
   settings/app_settings.dart   music/sfx/voice on-off + volume (shared_preferences)
   settings/saved_match.dart    unfinished match, saved on every change; home screen shows "كمّل الشوط"
   ui/board_painter.dart        BoardGeometry, BoardBackgroundPainter (static, per theme), BoardPainter
-                               (checkers 3D, highlights, flight, sparks, chains on pinned checkers)
+                               (checkers 3D, highlights, flight, sparks, chains on pinned checkers; last moves = ember
+                               trail + ring at the landing point + dashed ghost where the checker left)
   ui/board_theme.dart          5 luxury themes (two-player) + 3 infernal themes (vs computer, by level)
   ui/dice.dart                 3D dice drawing + throw animation on the board
-  ui/game_screen.dart          board + side panel (big character cards: white top, black bottom), bubbles, overlay
+  ui/game_screen.dart          board + side panel: character cards are the portrait only (white top, black bottom)
+                               with a small score badge; at game end the winner slaps the loser (_HandPainter,
+                               Sound.slap) before the result card; bubbles, overlay. No emoji anywhere in game texts
   ui/home_screen.dart          horror title screen: text menu right (كمّل الشوط / العب / الإعدادات / القوانين),
                                animated demon scene left (ui/menu_scene.dart); demon laughs once per launch
   ui/play_screen.dart          vs demon / vs friend + match length 3/5/7 (asks before replacing a saved match)
@@ -85,13 +88,14 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 
 | Asset | Source | How |
 |---|---|---|
-| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art | `python3 tool/make_avatars.py assets/avatars` (needs `rsvg-convert` + node `sharp`). 4 humans x 6 moods. Committed. |
+| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art (nimer wears a cap with a die patch) | `python3 tool/make_avatars.py assets/avatars [ids...]` (rsvg-convert if present, else node `sharp`). 4 humans x 6 moods. Committed. |
 | `assets/avatars/{imp,marid,shaitan}_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 3 demons x 6 moods. Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
 | `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
 | `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
 | `assets/voices/*.ogg` | generated in CI (not committed), cached by hash of `lines.json` + `make_voices.py` (only a complete set is cached) | `tool/make_voices.py`: Microsoft neural voices via `edge-tts` reading the diacritized `say` text (voice + fallback per character), Piper `ar_JO-kareem` (MIT) fallback, humans: no pitch shifting, light polish only; ffmpeg fx for demons, CC0 evil laughs from OpenGameArt. `speech.platform.bing.com` is blocked in the agent sandbox, so voices can only be generated in CI. Better option researched: Gemini 3.1 Flash TTS (free tier, expressive, needs an API key the owner hasn't added) |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
+| `assets/sounds/{click,pin,khashab,win,lose,slap}.wav` | synthesized, original | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
 | `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
 | `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
 

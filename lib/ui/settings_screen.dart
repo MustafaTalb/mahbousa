@@ -41,7 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: const Icon(Icons.arrow_back),
                   color: _cream,
                 ),
-                const Text('الإعدادات ⚙️',
+                const Text('الإعدادات',
                     style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,

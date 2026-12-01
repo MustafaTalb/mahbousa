@@ -15,6 +15,7 @@ import 'board_painter.dart';
 import 'board_theme.dart';
 import 'dice.dart';
 import 'settings_screen.dart';
+import 'spacing.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -89,6 +90,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final AnimationController _impact;
   late final AnimationController _overlay;
   late final AnimationController _diceThrow;
+
+  /// الرابح بيضرب الخسران كف قبل كرت النتيجة.
+  late final AnimationController _slap;
+  int? _slapWinner;
+  static const int _slapMs = 1100;
   late final List<AnimationController> _pop;
   final Random _rng = Random();
 
@@ -130,6 +136,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         vsync: this, duration: const Duration(milliseconds: 700));
     _diceThrow = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 950), value: 1);
+    _slap = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: _slapMs));
     _pop = <AnimationController>[
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
@@ -150,6 +158,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _impact.dispose();
     _overlay.dispose();
     _diceThrow.dispose();
+    _slap.dispose();
     for (final p in _pop) {
       p.dispose();
     }
@@ -213,13 +222,23 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case GameEventType.result:
         final r = e.result;
         if (r == null) break;
-        final good = ctrl.mode == GameMode.twoPlayers || r.winner == white;
-        Sfx.play(good ? Sound.win : Sound.lose);
-        _overlay.forward(from: 0);
-        if (r.kind != WinKind.khashab) {
-          _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
-          _react(1 - r.winner, 'lose', Mood.sad);
-        }
+        _slapWinner = r.winner;
+        _slap.forward(from: 0);
+        Future<void>.delayed(Duration(milliseconds: (_slapMs * _slapImpact).round()), () {
+          if (!mounted) return;
+          Sfx.play(Sound.slap);
+          HapticFeedback.heavyImpact();
+        });
+        Future<void>.delayed(const Duration(milliseconds: _slapMs), () {
+          if (!mounted) return;
+          final good = ctrl.mode == GameMode.twoPlayers || r.winner == white;
+          Sfx.play(good ? Sound.win : Sound.lose);
+          _overlay.forward(from: 0);
+          if (r.kind != WinKind.khashab) {
+            _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
+            _react(1 - r.winner, 'lose', Mood.sad);
+          }
+        });
         break;
     }
   }
@@ -306,6 +325,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             _impact,
             _overlay,
             _diceThrow,
+            _slap,
             _pop[0],
             _pop[1],
           ]),
@@ -323,10 +343,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       ctrl: ctrl,
                       theme: widget.theme,
                       players: widget.players,
-                      moods: <Mood>[
-                        _reactions[0]?.mood ?? Mood.neutral,
-                        _reactions[1]?.mood ?? Mood.neutral,
-                      ],
+                      moods: <Mood>[_moodOf(0), _moodOf(1)],
+                      slapT: _slap.isAnimating ? _slap.value : 0,
+                      slapWinner: _slapWinner,
                       onSettings: _openSettings,
                     ),
                   ),
@@ -433,6 +452,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   static const double _panelWidth = 215;
+
+  /// أثناء الكف: الرابح معصّب وبعدين بيضحك، والخسران مصدوم بعد الضربة.
+  Mood _moodOf(int p) {
+    final w = _slapWinner;
+    if (_slap.isAnimating && w != null) {
+      final hit = _slap.value >= _slapImpact;
+      if (p == w) return hit ? Mood.laugh : Mood.angry;
+      return hit ? Mood.shocked : Mood.neutral;
+    }
+    return _reactions[p]?.mood ?? Mood.neutral;
+  }
 
   /// فقاعة كلام جنب صورة الشخصية (الأبيض فوق، الأسود تحت).
   Widget _bubble(int player, Size total) {
@@ -663,12 +693,18 @@ class _SidePanel extends StatelessWidget {
   final List<Mood> moods;
   final VoidCallback onSettings;
 
+  /// 0..1 أثناء الكف، 0 باقي الوقت.
+  final double slapT;
+  final int? slapWinner;
+
   const _SidePanel({
     required this.ctrl,
     required this.theme,
     required this.players,
     required this.moods,
     required this.onSettings,
+    this.slapT = 0,
+    this.slapWinner,
   });
 
   @override
@@ -729,79 +765,104 @@ class _SidePanel extends StatelessWidget {
         c.phase != Phase.gameOver &&
         c.phase != Phase.matchOver;
     final accent = ch.isDemon ? const Color(0xFFFF1744) : _gold;
-    return LayoutBuilder(builder: (context, box) {
-      final size =
-          min(box.maxHeight - 12, box.maxWidth * 0.56).clamp(40.0, 150.0).toDouble();
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: ch.isDemon
-              ? const Color(0xFF1A0507)
-              : (active ? const Color(0xFF3E2A22) : _panel),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: active ? accent : const Color(0xFF4E342E),
-              width: active ? 2.5 : 1),
-          boxShadow: active
-              ? [BoxShadow(color: accent.withAlpha(90), blurRadius: 14)]
-              : const <BoxShadow>[],
-        ),
-        child: Row(
+    final radius = BorderRadius.circular(Sp.m);
+    final card = AnimatedContainer(
+      key: Key('card_$p'),
+      duration: const Duration(milliseconds: 250),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: radius,
+        border: Border.all(
+            color: active ? accent : const Color(0xFF3A2A22), width: active ? 2.5 : 1),
+        boxShadow: active
+            ? [BoxShadow(color: accent.withAlpha(110), blurRadius: 16)]
+            : const <BoxShadow>[],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Avatar(character: ch, mood: moods[p], size: size, circle: false),
-                Positioned(
-                  left: -3,
-                  bottom: -3,
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: p == white ? theme.lightBase : theme.darkBase,
-                      border: Border.all(color: theme.rim, width: 2),
-                    ),
-                  ),
-                ),
-              ],
+            Image.asset(
+              avatarAsset(ch, moods[p]),
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.25),
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (context, error, stack) => ColoredBox(color: ch.bg),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(c.playerName(p),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: Colors.white)),
-                  Text(ch.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 10,
-                          color: ch.isDemon ? const Color(0xFFFF8A80) : _muted)),
-                  Text('${c.score[p]}',
-                      style: TextStyle(
-                          fontSize: 28,
-                          height: 1.1,
-                          fontWeight: FontWeight.bold,
-                          color: accent)),
-                  Text('المسافة: ${c.board.pips(p)}',
-                      style: const TextStyle(fontSize: 10, color: _muted)),
-                ],
+            // النتيجة: رقم صغير بزاوية الصورة
+            PositionedDirectional(
+              start: Sp.s,
+              bottom: Sp.s,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 30),
+                padding: const EdgeInsets.symmetric(horizontal: Sp.s, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xB3000000),
+                  borderRadius: BorderRadius.circular(Sp.s),
+                ),
+                child: Text('${c.score[p]}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
               ),
             ),
+            // ومضة حمرا على الخسران وقت الكف
+            if (_slapFlash(p) > 0)
+              ColoredBox(color: const Color(0xFFFF1744).withValues(alpha: _slapFlash(p) * 0.45)),
           ],
         ),
+      ),
+    );
+    final w = slapWinner;
+    if (slapT <= 0 || w == null) return card;
+    return LayoutBuilder(builder: (context, box) {
+      // الأبيض فوق والأسود تحت: الرابح بيهجم باتجاه الخسران
+      final toward = p == white ? 1.0 : -1.0;
+      if (p == w) {
+        final lunge = slapT < _slapImpact
+            ? Curves.easeIn.transform(slapT / _slapImpact)
+            : 1 - Curves.easeOut.transform(((slapT - _slapImpact) / (1 - _slapImpact)).clamp(0.0, 1.0));
+        return Transform.translate(
+          offset: Offset(0, toward * lunge * box.maxHeight * 0.18),
+          child: card,
+        );
+      }
+      final after = ((slapT - _slapImpact) / (1 - _slapImpact)).clamp(0.0, 1.0);
+      final decay = slapT < _slapImpact ? 0.0 : pow(1 - after, 2).toDouble();
+      final shake = sin(after * 40) * 14 * decay;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Transform.translate(
+            offset: Offset(shake, 0),
+            child: Transform.rotate(angle: -0.08 * decay * toward, child: card),
+          ),
+          if (slapT < 0.7)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  key: const Key('slap_hand'),
+                  painter: _HandPainter(
+                    t: slapT,
+                    fromTop: p == black, // الرابح فوق = الإيد نازلة من فوق
+                    skin: players[w].skin,
+                    claws: players[w].isDemon,
+                  ),
+                ),
+              ),
+            ),
+        ],
       );
     });
+  }
+
+  /// قوة الومضة الحمرا على الخسران (0..1).
+  double _slapFlash(int p) {
+    final w = slapWinner;
+    if (slapT <= 0 || w == null || p == w || slapT < _slapImpact) return 0;
+    return pow(1 - ((slapT - _slapImpact) / 0.4).clamp(0.0, 1.0), 2).toDouble();
   }
 
   List<Widget> _buttons(MatchController c) {
@@ -815,14 +876,14 @@ class _SidePanel extends StatelessWidget {
 
     switch (c.phase) {
       case Phase.opening:
-        if (c.openingDice == null) add('ارمِ الزهر 🎲', c.rollOpening);
+        if (c.openingDice == null) add('ارمِ الزهر', c.rollOpening);
         break;
       case Phase.waitingRoll:
-        if (c.isHumanTurn) add('ارمِ الزهر 🎲', c.rollDice);
+        if (c.isHumanTurn) add('ارمِ الزهر', c.rollDice);
         break;
       case Phase.moving:
         if (c.isHumanTurn && c.hasMoves && c.hintAvailable) {
-          add('اقتراح 💡', c.requestHint, color: const Color(0xFFFFB74D));
+          add('اقتراح', c.requestHint, color: const Color(0xFFFFB74D));
         }
         break;
       default:
@@ -876,4 +937,129 @@ class _CandleFlickerState extends State<_CandleFlicker>
       },
     );
   }
+}
+
+/// لحظة الضربة ضمن أنميشن الكف.
+const double _slapImpact = 0.42;
+
+/// إيد مفتوحة بتنزل عوجه الخسران.
+class _HandPainter extends CustomPainter {
+  _HandPainter({required this.t, required this.fromTop, required this.skin, required this.claws});
+
+  final double t;
+  final bool fromTop;
+  final Color skin;
+  final bool claws;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // دخول لحد الضربة، وبعدين بتفضل شوي وبتختفي
+    final enter = (t / _slapImpact).clamp(0.0, 1.0);
+    final fade = t < 0.5 ? 1.0 : (1 - (t - 0.5) / 0.2).clamp(0.0, 1.0);
+    if (fade <= 0) return;
+    final e = Curves.easeIn.transform(enter);
+    final s = size.shortestSide * 0.55;
+    final startY = fromTop ? -s : size.height + s;
+    final c = Offset(
+      size.width * (0.95 - 0.45 * e),
+      startY + (size.height * 0.45 - startY) * e,
+    );
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate((fromTop ? 0.9 : -0.9) * (1 - e) + (fromTop ? 0.25 : -0.25));
+    if (!fromTop) canvas.scale(1, -1);
+    final bounds = Rect.fromCenter(center: Offset.zero, width: s, height: s * 1.2);
+    final paint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.3, -0.2),
+        radius: 0.9,
+        colors: [
+          Color.lerp(skin, Colors.white, 0.18)!.withValues(alpha: fade),
+          skin.withValues(alpha: fade),
+          Color.lerp(skin, Colors.black, 0.35)!.withValues(alpha: fade),
+        ],
+        stops: const [0, 0.55, 1],
+      ).createShader(bounds);
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.025
+      ..color = Colors.black.withValues(alpha: 0.55 * fade);
+    final crease = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.018
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.black.withValues(alpha: 0.28 * fade);
+    // كف مدوّر
+    final palm = Path()
+      ..addRRect(RRect.fromRectAndCorners(
+          Rect.fromCenter(center: Offset(0, s * 0.14), width: s * 0.6, height: s * 0.56),
+          topLeft: Radius.circular(s * 0.12),
+          topRight: Radius.circular(s * 0.12),
+          bottomLeft: Radius.circular(s * 0.26),
+          bottomRight: Radius.circular(s * 0.26)));
+    // أصابع مفرودة شوي لبرا
+    const spread = <double>[-0.16, -0.05, 0.05, 0.15];
+    final tips = <Offset>[];
+    final fingers = <Path>[];
+    for (var i = 0; i < 4; i++) {
+      final base = Offset(-s * 0.22 + i * s * 0.147, -s * 0.08);
+      final len = s * (i == 0 ? 0.36 : i == 3 ? 0.32 : 0.44);
+      final m = Matrix4.identity()
+        ..translateByDouble(base.dx, base.dy, 0, 1)
+        ..rotateZ(spread[i]);
+      final f = Path()
+        ..addRRect(RRect.fromRectAndRadius(
+            Rect.fromLTWH(-s * 0.062, -len, s * 0.124, len + s * 0.08), Radius.circular(s * 0.062)));
+      fingers.add(f.transform(m.storage));
+      tips.add(MatrixUtils.transformPoint(m, Offset(0, -len)));
+    }
+    final thumb = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Rect.fromLTWH(-s * 0.06, -s * 0.3, s * 0.13, s * 0.34), Radius.circular(s * 0.065)));
+    final thumbM = Matrix4.identity()
+      ..translateByDouble(s * 0.3, s * 0.2, 0, 1)
+      ..rotateZ(1.0);
+    // شكل واحد (اتحاد) لحتى يطلع الإطار بس عالحواف
+    var hand = palm;
+    for (final f in [...fingers, thumb.transform(thumbM.storage)]) {
+      hand = Path.combine(PathOperation.union, hand, f);
+    }
+    canvas.drawPath(hand, paint);
+    canvas.drawPath(hand, edge);
+    // خطوط الكف
+    canvas.drawArc(Rect.fromCenter(center: Offset(0, s * 0.18), width: s * 0.36, height: s * 0.3),
+        0.3, 2.2, false, crease);
+    canvas.drawLine(Offset(-s * 0.2, s * 0.02), Offset(s * 0.14, s * 0.06), crease);
+    if (claws) {
+      final claw = Paint()..color = const Color(0xFF0A0505).withValues(alpha: fade);
+      for (var i = 0; i < 4; i++) {
+        final t = tips[i];
+        canvas.save();
+        canvas.translate(t.dx, t.dy);
+        canvas.rotate(spread[i]);
+        canvas.drawPath(
+            Path()
+              ..moveTo(-s * 0.05, s * 0.05)
+              ..quadraticBezierTo(0, -s * 0.06, s * 0.012, -s * 0.12)
+              ..lineTo(s * 0.05, s * 0.05)
+              ..close(),
+            claw);
+        canvas.restore();
+      }
+    }
+    // خطوط سرعة
+    if (enter < 1) {
+      final speed = Paint()
+        ..color = Colors.white.withValues(alpha: 0.35 * (1 - enter))
+        ..strokeWidth = s * 0.025
+        ..strokeCap = StrokeCap.round;
+      for (var k = -1; k <= 1; k++) {
+        canvas.drawLine(Offset(k * s * 0.2, s * 0.5), Offset(k * s * 0.2, s * 0.95), speed);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _HandPainter old) => old.t != t;
 }

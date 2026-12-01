@@ -126,7 +126,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                           horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
-                    child: Text(_vsComputer ? 'واجه الشيطان 🔥' : 'يلا نلعب 🎲',
+                    child: Text(_vsComputer ? 'واجه الشيطان' : 'يلا نلعب',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
