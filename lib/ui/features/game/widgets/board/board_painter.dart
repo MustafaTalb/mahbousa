@@ -4,8 +4,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../domain/game/engine.dart';
-import 'board_theme.dart';
+import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
 
 class BoardGeometry {
   static const int trayHit = 100;

@@ -7,8 +7,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../domain/game/ai.dart';
-import '../domain/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 enum GameMode { vsComputer, twoPlayers }
 

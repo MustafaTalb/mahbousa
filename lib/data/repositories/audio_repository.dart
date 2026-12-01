@@ -1,7 +1,7 @@
 // كل الصوت باللعبة: مؤثرات، أصوات الشخصيات، وموسيقى القوائم، حسب الإعدادات.
 
-import '../services/audio_engine.dart';
-import 'settings_repository.dart';
+import 'package:mahbousa/data/services/audio_engine.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
 
 enum Sound { click, dice, move, pin, khashab, bearoff, win, lose, slap }
 

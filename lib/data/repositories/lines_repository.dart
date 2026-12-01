@@ -5,7 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 
-import '../../domain/models/voice_line.dart';
+import 'package:mahbousa/domain/models/voice_line.dart';
 
 class LinesRepository {
   LinesRepository(this._bundle, {Random? random}) : _rng = random ?? Random();

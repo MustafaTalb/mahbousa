@@ -3,8 +3,8 @@
 import 'dart:isolate';
 import 'dart:math';
 
-import 'ai.dart';
-import 'engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 /// بيختار دور كامل للاعب [player] بالزهر [dice].
 abstract interface class AiPlayer {

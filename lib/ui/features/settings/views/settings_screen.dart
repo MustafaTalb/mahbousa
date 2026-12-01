@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../audio/music.dart';
-import '../audio/sfx.dart';
-import '../characters/characters.dart';
-import '../settings/app_settings.dart';
+import 'package:mahbousa/audio/music.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/settings/app_settings.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);

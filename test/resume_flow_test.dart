@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
-import 'package:mahbousa/game/match_controller.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/settings/saved_match.dart';
-import 'package:mahbousa/ui/game_screen.dart';
-import 'package:mahbousa/ui/home_screen.dart';
+import 'package:mahbousa/ui/features/game/views/game_screen.dart';
+import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _saved() => <String, dynamic>{

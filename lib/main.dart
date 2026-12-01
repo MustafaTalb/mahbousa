@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'audio/music.dart';
-import 'audio/sfx.dart';
-import 'characters/characters.dart';
-import 'settings/app_settings.dart';
-import 'settings/saved_match.dart';
-import 'ui/home_screen.dart';
+import 'package:mahbousa/audio/music.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/settings/app_settings.dart';
+import 'package:mahbousa/settings/saved_match.dart';
+import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

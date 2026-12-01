@@ -2,15 +2,15 @@
 
 import 'package:flutter/material.dart';
 
-import '../audio/sfx.dart';
-import '../characters/avatar.dart';
-import '../characters/characters.dart';
-import '../domain/game/ai.dart';
-import '../game/match_controller.dart';
-import 'board_theme.dart';
-import 'character_picker_screen.dart';
-import 'menu_style.dart';
-import 'spacing.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/characters/characters.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 class DemonPickScreen extends StatelessWidget {
   final int target;

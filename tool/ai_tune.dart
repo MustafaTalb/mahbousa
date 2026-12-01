@@ -6,8 +6,8 @@
 import 'dart:isolate';
 import 'dart:math';
 
-import 'package:mahbousa/game/ai.dart';
-import 'package:mahbousa/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 int playGreedy(List<double> wa, List<double> wb, int seed, bool aWhite) {
   final a = EvalWeights.fromList(wa), b = EvalWeights.fromList(wb);

@@ -5,10 +5,10 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 
-import '../domain/models/voice_line.dart';
+import 'package:mahbousa/domain/models/voice_line.dart';
 
-export '../domain/models/character.dart';
-export '../domain/models/voice_line.dart';
+export 'package:mahbousa/domain/models/character.dart';
+export 'package:mahbousa/domain/models/voice_line.dart';
 
 /// الجمل من assets/data/lines.json (نفس الملف اللي بتتولّد منه الأصوات).
 class CharacterLines {

@@ -4,16 +4,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../audio/sfx.dart';
-import '../characters/avatar.dart';
-import '../game/match_controller.dart';
-import '../settings/saved_match.dart';
-import 'game_screen.dart';
-import 'menu_scene.dart';
-import 'menu_style.dart';
-import 'play_screen.dart';
-import 'settings_screen.dart';
-import 'spacing.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/settings/saved_match.dart';
+import 'package:mahbousa/ui/features/game/views/game_screen.dart';
+import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/features/play/views/play_screen.dart';
+import 'package:mahbousa/ui/features/settings/views/settings_screen.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

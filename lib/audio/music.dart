@@ -2,7 +2,7 @@
 
 import 'package:audioplayers/audioplayers.dart';
 
-import '../settings/app_settings.dart';
+import 'package:mahbousa/settings/app_settings.dart';
 
 class Music {
   Music._();

@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 
-import '../settings/app_settings.dart';
+import 'package:mahbousa/settings/app_settings.dart';
 
 enum Sound { click, dice, move, pin, khashab, bearoff, win, lose, slap }
 

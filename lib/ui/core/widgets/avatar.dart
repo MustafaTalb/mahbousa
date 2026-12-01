@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import 'characters.dart';
+import 'package:mahbousa/characters/characters.dart';
 
 String avatarAsset(Character c, Mood mood) =>
     'assets/avatars/${c.id}_${mood.name}.webp';

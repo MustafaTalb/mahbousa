@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../audio/sfx.dart';
-import '../domain/game/ai.dart';
-import '../domain/game/engine.dart';
-import '../game/match_controller.dart';
-import 'board_painter.dart';
-import 'board_theme.dart';
-import 'character_picker_screen.dart';
-import 'spacing.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);

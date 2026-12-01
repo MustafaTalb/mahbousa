@@ -1,6 +1,6 @@
 // الشخصيات: بيانات بس (الصور مرسومة مسبقًا بـ assets/avatars).
 
-import '../game/ai.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 
 /// تعابير الوجه (صورة لكل تعبير).
 enum Mood { neutral, happy, laugh, shocked, angry, sad }

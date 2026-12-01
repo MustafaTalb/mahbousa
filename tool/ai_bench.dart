@@ -5,8 +5,8 @@
 import 'dart:isolate';
 import 'dart:math';
 
-import 'package:mahbousa/game/ai.dart';
-import 'package:mahbousa/game/engine.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 typedef Picker = TurnOption Function(BoardState s, int p, List<int> dice);
 

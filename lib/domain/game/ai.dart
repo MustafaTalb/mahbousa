@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'engine.dart';
+import 'package:mahbousa/domain/game/engine.dart';
 
 enum AiLevel { easy, medium, hard }
 

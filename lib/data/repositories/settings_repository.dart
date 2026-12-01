@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../services/key_value_store.dart';
+import 'package:mahbousa/data/services/key_value_store.dart';
 
 @immutable
 class AudioSettings {

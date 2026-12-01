@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../audio/sfx.dart';
-import 'spacing.dart';
+import 'package:mahbousa/audio/sfx.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 class MenuColors {
   MenuColors._();

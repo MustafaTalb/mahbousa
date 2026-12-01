@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
-import 'package:mahbousa/game/match_controller.dart';
-import 'package:mahbousa/ui/board_theme.dart';
-import 'package:mahbousa/ui/character_picker_screen.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 
 void main() {
   for (final size in const <Size>[Size(873, 393), Size(640, 320)]) {
