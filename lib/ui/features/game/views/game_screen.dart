@@ -61,21 +61,20 @@ class GameScreen extends StatefulWidget {
     if (info == null) return null;
     try {
       final themeName = data['theme'] as String;
+      // طاولات العفريت والمارد انشالت: الحفظ القديم بيكمّل على طاولة الشيطان.
       final theme = <BoardTheme>[...boardThemes, ...infernalThemes]
-          .firstWhere((t) => t.name == themeName);
+          .firstWhere((t) => t.name == themeName, orElse: () => infernalThemes.first);
       final ids = (data['players'] as List<dynamic>).cast<String>();
-      final all = <Character>[...characters, ...demons];
-      final players = <Character>[
-        for (final id in ids) all.firstWhere((c) => c.id == id),
-      ];
+      final players = <Character>[for (final id in ids) characterById(id)];
       if (players.length != 2) return null;
       return GameScreen(
         mode: info.mode,
-        level: info.level,
+        // صعوبة وحدة: حتى الحفظ القديم بيكمّل عالأصعب.
+        level: AiLevel.hard,
         target: info.target,
         theme: theme,
         players: players,
-        resume: data,
+        resume: <String, dynamic>{...data, 'level': AiLevel.hard.name},
       );
     } catch (_) {
       return null;

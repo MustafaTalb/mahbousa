@@ -3,7 +3,7 @@
 
     python3 tool/make_demons.py [out_dir]      # default assets/avatars; needs node + sharp
 
-Writes {imp,marid,shaitan}_{neutral,happy,laugh,shocked,angry,sad}.webp at 320 px,
+Writes shaitan_{neutral,happy,laugh,shocked,angry,sad}.webp at 320 px,
 the names the game already loads (characters/avatar.dart).
 """
 import pathlib
@@ -11,7 +11,7 @@ import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from demon_art import KINDS, MOODS, S, head, render  # noqa: E402
+from demon_art import MOODS, S, head, render  # noqa: E402
 
 # square crop in scene units: x, y, size
 CROP = {"imp": (300, 110, 400), "marid": (280, 100, 440), "shaitan": (320, 140, 360)}
@@ -40,10 +40,9 @@ def portrait(kind, mood):
 def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "assets/avatars")
     out.mkdir(parents=True, exist_ok=True)
-    for kind in KINDS:
-        for mood in MOODS:
-            render(portrait(kind, mood), out / f"{kind}_{mood}.webp", 320)
-    print("wrote", len(KINDS) * len(MOODS), "avatars to", out)
+    for mood in MOODS:
+        render(portrait("shaitan", mood), out / f"shaitan_{mood}.webp", 320)
+    print("wrote", len(MOODS), "avatars to", out)
 
 
 if __name__ == "__main__":

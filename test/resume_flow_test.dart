@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
@@ -42,6 +44,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(GameScreen), findsOneWidget);
+    // حفظ قديم ضد العفريت على السهل: بيكمّل ضد شيطان العتمة على الأصعب.
+    final game = tester.widget<GameScreen>(find.byType(GameScreen));
+    expect(game.players[1], shaitan);
+    expect(game.level, AiLevel.hard);
+    expect(game.theme, infernalThemes.first);
     await tester.pump(const Duration(seconds: 1));
     expect(app.savedMatch.data?['score'], <int>[3, 1]);
     expect(app.savedMatch.data?['phase'], 'roll');

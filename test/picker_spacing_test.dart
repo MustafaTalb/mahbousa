@@ -17,7 +17,7 @@ void main() {
           mode: GameMode.vsComputer,
           level: AiLevel.hard,
           target: 5,
-          theme: infernalThemes[2],
+          theme: infernalThemes.first,
         ),
         size: size * 2,
         dpr: 2,

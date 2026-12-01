@@ -12,7 +12,7 @@ class ResumeInfo {
   /// الحفظ كامل (لبناء شاشة اللعب).
   final Map<String, dynamic> data;
 
-  /// مثلًا: "ضد العفريت • 3 : 1".
+  /// مثلًا: "ضد شيطان العتمة • 3 : 1".
   final String line;
 
   const ResumeInfo(this.data, this.line);
@@ -33,8 +33,7 @@ class HomeViewModel extends ChangeNotifier {
     if (info == null) return null;
     try {
       final ids = (d['players'] as List<dynamic>).cast<String>();
-      final all = <Character>[...characters, ...demons];
-      final names = <String>[for (final id in ids) all.firstWhere((c) => c.id == id).name];
+      final names = <String>[for (final id in ids) characterById(id).name];
       final vs = info.mode == GameMode.vsComputer ? 'ضد ${names[1]}' : '${names[0]} ضد ${names[1]}';
       return ResumeInfo(d, '$vs • ${info.score[0]} : ${info.score[1]}');
     } catch (_) {

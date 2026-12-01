@@ -42,7 +42,7 @@ void main() {
       repo.save(_saved());
       expect(notified, 1);
       final r = vm.resume!;
-      expect(r.line, 'ضد العفريت • 3 : 1');
+      expect(r.line, 'ضد شيطان العتمة • 3 : 1');
       expect(r.data['phase'], 'roll');
 
       repo.clear();

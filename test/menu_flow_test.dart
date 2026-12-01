@@ -4,7 +4,6 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
-import 'package:mahbousa/ui/features/demon_pick/views/demon_pick_screen.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
@@ -28,19 +27,14 @@ void main() {
     app = await TestApp.create();
   });
 
-  testWidgets('play -> demon -> three demons -> character picker', (tester) async {
+  testWidgets('play -> demon goes straight to the character picker, hardest level', (tester) async {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     expect(find.byType(PlayScreen), findsOneWidget);
     expect(find.byKey(const Key('len_5')), findsOneWidget);
 
     await _go(tester, 'play_demon');
-    expect(find.byType(DemonPickScreen), findsOneWidget);
-    expect(find.text('العفريت'), findsOneWidget);
-    expect(find.text('المارد'), findsOneWidget);
     expect(find.text('شيطان العتمة'), findsOneWidget);
-
-    await _go(tester, 'demon_hard');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
     expect(picker.level, AiLevel.hard);
     expect(picker.target, 5);
@@ -52,10 +46,9 @@ void main() {
     await _go(tester, 'menu_play');
     await _go(tester, 'len_7');
     await _go(tester, 'play_demon');
-    await _go(tester, 'demon_easy');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
     expect(picker.target, 7);
-    expect(picker.level, AiLevel.easy);
+    expect(picker.level, AiLevel.hard);
   });
 
   testWidgets('play -> friend opens the board picker', (tester) async {
@@ -83,10 +76,10 @@ void main() {
     await _go(tester, 'menu_play');
     await _go(tester, 'play_demon');
     expect(find.text('عندك شوط ما خلص'), findsOneWidget);
-    expect(find.byType(DemonPickScreen), findsNothing);
+    expect(find.byType(CharacterPickerScreen), findsNothing);
   });
 
-  testWidgets('play and demon screens fit a small landscape phone', (tester) async {
+  testWidgets('play and character picker screens fit a small landscape phone', (tester) async {
     await _pumpHome(tester, size: const Size(1280, 640), dpr: 2.0);
     await _go(tester, 'menu_play');
     expect(tester.takeException(), isNull);
@@ -98,7 +91,6 @@ void main() {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     await _go(tester, 'play_demon');
-    await _go(tester, 'demon_hard');
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
@@ -109,7 +101,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byKey(const Key('menu_play')), findsOneWidget);
-    expect(find.byType(DemonPickScreen), findsNothing);
+    expect(find.byType(CharacterPickerScreen), findsNothing);
     expect(find.byType(PlayScreen), findsNothing);
     await tester.pump(const Duration(seconds: 2));
   });

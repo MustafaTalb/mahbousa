@@ -149,19 +149,17 @@ async def main():
                 print("piper failed", line["id"], e)
     print(f"voices: edge={edge_ok} piper={piper_ok} total={len(data['lines'])}")
     laughs = 0
+    prefs = {
+        "shaitan": ["qubodupevillaughter.flac", "evil_laugh3-filtered.ogg", "laugh-evil-1.ogg"],
+    }
 
     if laughs_dir and laughs_dir.exists():
-        prefs = {
-            "imp": ["laugh-evil-1.ogg", "evil_laugh_02.ogg"],
-            "marid": ["evil_laugh3-filtered.ogg", "evil_laugh_02.ogg", "laugh-evil-1.ogg"],
-            "shaitan": ["qubodupevillaughter.flac", "evil_laugh3-filtered.ogg", "laugh-evil-1.ogg"],
-        }
         for demon, names in prefs.items():
             for n in names:
                 src = laughs_dir / n
                 if src.exists() and src.stat().st_size > 1000:
                     try:
-                        extra = {"imp": 3.0, "marid": -1.0, "shaitan": -2.0}[demon]
+                        extra = {"shaitan": -2.0}[demon]
                         apply_fx(src, out_dir / f"laugh_{demon}.ogg", demon, extra_pitch=extra, max_len=3.2)
                         print("laugh", demon, "<-", n)
                         laughs += 1
@@ -169,7 +167,7 @@ async def main():
                     except Exception as e:  # noqa: BLE001
                         print("laugh failed", demon, n, e)
 
-    complete = edge_ok == len(data["lines"]) and laughs == 3
+    complete = edge_ok == len(data["lines"]) and laughs == len(prefs)
     print("complete:", complete)
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:

@@ -17,10 +17,10 @@ Future<void> _pumpGame(WidgetTester tester, GameMode mode) async {
       mode: mode,
       level: AiLevel.hard,
       target: 5,
-      theme: mode == GameMode.vsComputer ? infernalThemes[2] : boardThemes[0],
+      theme: mode == GameMode.vsComputer ? infernalThemes.first : boardThemes[0],
       players: <Character>[
         characters[0],
-        mode == GameMode.vsComputer ? demons[2] : characters[1],
+        mode == GameMode.vsComputer ? shaitan : characters[1],
       ],
     ),
     size: const Size(1746, 786),

@@ -12,10 +12,11 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
-import 'package:mahbousa/ui/features/demon_pick/views/demon_pick_screen.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
+import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/features/setup/views/theme_picker_screen.dart';
 
 class PlayScreen extends StatefulWidget {
@@ -66,8 +67,13 @@ class _PlayScreenState extends State<PlayScreen> {
   Future<void> _demon() async {
     if (!await _okToStartNew()) return;
     if (!mounted) return;
+    // خصم واحد وصعوبة وحدة (الأصعب): دغري على اختيار الشخصية.
     Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => DemonPickScreen(target: _viewModel.target)));
+        builder: (_) => CharacterPickerScreen(
+            mode: GameMode.vsComputer,
+            level: AiLevel.hard,
+            target: _viewModel.target,
+            theme: infernalThemes.first)));
   }
 
   Future<void> _friend() async {
@@ -100,7 +106,7 @@ class _PlayScreenState extends State<PlayScreen> {
                           key: const Key('play_demon'),
                           demon: true,
                           title: 'ضد الشيطان',
-                          sub: 'العفريت • المارد • شيطان العتمة',
+                          sub: 'شيطان العتمة، ما حدا بيهرب منه',
                           onTap: _demon,
                           art: Image.asset(menuSceneAsset,
                               fit: BoxFit.cover,

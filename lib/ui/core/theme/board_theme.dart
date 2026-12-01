@@ -164,46 +164,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   ),
 ];
 
-/// طاولات الشيطان (ضد الكمبيوتر)، حسب الصعوبة.
+/// طاولة الشيطان (ضد الكمبيوتر).
 const List<BoardTheme> infernalThemes = <BoardTheme>[
-  BoardTheme(
-    name: 'عرين العفريت',
-    subtitle: 'خشب محروق وجمر خافت',
-    frameStyle: FrameStyle.infernal,
-    frame: [Color(0xFF1A0F0A), Color(0xFF070403)],
-    frameAccent: Color(0xFFC75B12),
-    fieldStyle: FieldStyle.obsidian,
-    field: [Color(0xFF1C1410), Color(0xFF0C0907)],
-    fieldAccent: Color(0xFFA34A10),
-    pointA: [Color(0xFF2E0E04), Color(0xFF6E2A0A)],
-    pointB: [Color(0xFF1E1B19), Color(0xFF4A443F)],
-    pointEdge: Color(0xFF000000),
-    bar: Color(0xFF070403),
-    tray: Color(0xFF050302),
-    checkerStyle: CheckerStyle.goldRim,
-    light: [Color(0xFFE8DCC0), Color(0xFFBFAF8E), Color(0xFF6E604A)],
-    dark: [Color(0xFF3A2418), Color(0xFF140A06), Color(0xFF000000)],
-    rim: Color(0xFFC75B12),
-  ),
-  BoardTheme(
-    name: 'جمر المارد',
-    subtitle: 'دم ناشف وحمم',
-    frameStyle: FrameStyle.infernal,
-    frame: [Color(0xFF1A0808), Color(0xFF060202)],
-    frameAccent: Color(0xFFB3200E),
-    fieldStyle: FieldStyle.obsidian,
-    field: [Color(0xFF1A0C0C), Color(0xFF0A0404)],
-    fieldAccent: Color(0xFF8E1010),
-    pointA: [Color(0xFF2A0606), Color(0xFF5E0B0B)],
-    pointB: [Color(0xFF1E1B19), Color(0xFF4A443F)],
-    pointEdge: Color(0xFF000000),
-    bar: Color(0xFF060202),
-    tray: Color(0xFF040101),
-    checkerStyle: CheckerStyle.goldRim,
-    light: [Color(0xFFE3D6BA), Color(0xFFB8A787), Color(0xFF685A44)],
-    dark: [Color(0xFF40100E), Color(0xFF150404), Color(0xFF000000)],
-    rim: Color(0xFFB3200E),
-  ),
   BoardTheme(
     name: 'عرش العتمة',
     subtitle: 'عتمة وجماجم',

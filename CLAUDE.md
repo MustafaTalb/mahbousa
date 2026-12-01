@@ -14,6 +14,7 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
 - **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
 - **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
+- vs computer: one opponent (شيطان العتمة) at one difficulty, the hardest (AiLevel.hard). Old saves resume against him at hard.
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
@@ -57,20 +58,19 @@ lib/
   domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose + adviseResign
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
-  domain/models/                 character.dart (roster, Mood, colours as ARGB ints), voice_line.dart
+  domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart
   data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
-  ui/features/play/              vs demon / friend + match length (PlayViewModel)
-  ui/features/demon_pick/        imp / marid / shaitan
+  ui/features/play/              vs demon (one opponent: shaitan, hardest AI only) / friend + match length (PlayViewModel)
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
                                       save/resume (turn-start board + dice + human moves + hints left), GameEvent for the view;
-                                      hints per game (hard 3 / medium 6 / easy 10), auto-play of a forced turn and
+                                      hints per game (vs computer always hard: 3), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
     widgets/                          side_panel (portrait cards + slap), game_hud (roll dice in the tray, hint bulb,
@@ -90,7 +90,7 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 | Asset | Source | How |
 |---|---|---|
 | `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art (nimer wears a cap with a die patch) | `python3 tool/make_avatars.py assets/avatars [ids...]` (rsvg-convert if present, else node `sharp`). 4 humans x 6 moods. Committed. |
-| `assets/avatars/{imp,marid,shaitan}_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 3 demons x 6 moods. Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
+| `assets/avatars/shaitan_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 1 demon x 6 moods (imp and marid were removed: one opponent, one difficulty). Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
 | `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
 | `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |

@@ -58,7 +58,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   bool get _vsComputer => widget.mode == GameMode.vsComputer;
 
-  Character get _demon => demonFor(widget.level);
+  Character get _demon => shaitan;
 
   void _choose(int player, int index) {
     _viewModel.choose(player, index);
