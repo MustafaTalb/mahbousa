@@ -47,7 +47,11 @@ class MatchController extends ChangeNotifier {
   TurnRules? _rules;
   final List<BoardState> _undoBoards = <BoardState>[];
   final List<List<int>> _undoRemaining = <List<int>>[];
+  final List<int> _undoMoveCounts = <int>[];
   bool _disposed = false;
+
+  /// لكل خانة ممكن يوصلها الحجر المختار: النقلات اللازمة (وحدة أو أكتر).
+  Map<int, List<Move>> _selPaths = <int, List<Move>>{};
 
   /// بيتغير مع كل دور جديد، لحتى ما ينفذ مؤقت قديم على دور جديد.
   int _token = 0;
@@ -57,15 +61,54 @@ class MatchController extends ChangeNotifier {
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
   bool get canUndo => _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
+  bool get hintAvailable => mode == GameMode.vsComputer;
 
   Set<int> get selectablePoints => (phase == Phase.moving && isHumanTurn)
       ? allowed.map((m) => m.from).toSet()
       : <int>{};
 
   Set<int> get destinations {
-    final s = selected;
-    if (s == null || phase != Phase.moving) return <int>{};
-    return allowed.where((m) => m.from == s).map((m) => m.to).toSet();
+    if (selected == null || phase != Phase.moving) return <int>{};
+    return _selPaths.keys.toSet();
+  }
+
+  void _select(int? point) {
+    selected = point;
+    _selPaths = point == null ? <int, List<Move>>{} : _pathsFrom(point);
+  }
+
+  /// كل الخانات اللي بيوصلها الحجر من [from]، بزهر واحد أو بمجموع الزهرات
+  /// (مثلًا 5 و 2 = 7). الأقصر أول.
+  Map<int, List<Move>> _pathsFrom(int from) {
+    final rules = _rules;
+    final result = <int, List<Move>>{};
+    if (rules == null) return result;
+    var frontier = <_PathNode>[
+      _PathNode(board, List<int>.of(remaining), used, from, <Move>[]),
+    ];
+    while (frontier.isNotEmpty) {
+      final next = <_PathNode>[];
+      for (final node in frontier) {
+        final moves = (node.path.isEmpty
+                ? allowed
+                : rules.allowed(node.state, node.rem, node.used))
+            .where((m) => m.from == node.at)
+            .toList()
+          ..sort((x, y) => x.die.compareTo(y.die));
+        for (final m in moves) {
+          final path = <Move>[...node.path, m];
+          result.putIfAbsent(m.to, () => path);
+          if (m.to == bearOff) continue;
+          final ap = node.state.applyMove(current, m);
+          if (ap.result != null) continue;
+          final r2 = List<int>.of(node.rem)..remove(m.die);
+          if (r2.isEmpty) continue;
+          next.add(_PathNode(ap.state, r2, node.used + 1, m.to, path));
+        }
+      }
+      frontier = next;
+    }
+    return result;
   }
 
   /// أسهم آخر نقلات (للخصم، أو للكمبيوتر وهو عم يلعب).
@@ -145,10 +188,11 @@ class MatchController extends ChangeNotifier {
     remaining = <int>[];
     used = 0;
     allowed = <Move>[];
-    selected = null;
+    _select(null);
     _rules = null;
     _undoBoards.clear();
     _undoRemaining.clear();
+    _undoMoveCounts.clear();
     movesThisTurn = <Move>[];
     lastMoves = <Move>[];
     hint = <Move>[];
@@ -221,8 +265,9 @@ class MatchController extends ChangeNotifier {
     movesThisTurn = <Move>[];
     _undoBoards.clear();
     _undoRemaining.clear();
+    _undoMoveCounts.clear();
     hint = <Move>[];
-    selected = null;
+    _select(null);
     openingDice = null;
     final rules = TurnRules(board, current, a, b);
     _rules = rules;
@@ -289,67 +334,64 @@ class MatchController extends ChangeNotifier {
     if (phase != Phase.moving || !isHumanTurn) return;
     final sel = selected;
     if (sel != null) {
-      final cands =
-          allowed.where((m) => m.from == sel && m.to == point).toList();
-      if (cands.isNotEmpty) {
-        _humanMove(_smallestDie(cands));
+      final path = _selPaths[point];
+      if (path != null) {
+        _humanMoves(path);
         return;
       }
     }
     if (selectablePoints.contains(point) && sel != point) {
-      selected = point;
+      _select(point);
     } else {
-      selected = null;
+      _select(null);
     }
     _notify();
   }
 
   void onOffTap() {
     if (phase != Phase.moving || !isHumanTurn) return;
-    final sel = selected;
-    if (sel == null) return;
-    final cands =
-        allowed.where((m) => m.from == sel && m.to == bearOff).toList();
-    if (cands.isNotEmpty) _humanMove(_smallestDie(cands));
+    if (selected == null) return;
+    final path = _selPaths[bearOff];
+    if (path != null) _humanMoves(path);
   }
 
   void clearSelection() {
     if (selected != null) {
-      selected = null;
+      _select(null);
       _notify();
     }
   }
 
-  Move _smallestDie(List<Move> c) {
-    c.sort((x, y) => x.die.compareTo(y.die));
-    return c.first;
-  }
-
-  void _humanMove(Move m) {
+  /// بينفذ نقلة وحدة أو أكتر لنفس الحجر، وكلها بتنرجع بضغطة تراجع وحدة.
+  void _humanMoves(List<Move> path) {
     final rules = _rules;
-    if (rules == null) return;
+    if (rules == null || path.isEmpty) return;
     _undoBoards.add(board);
     _undoRemaining.add(List<int>.of(remaining));
-    final ap = board.applyMove(current, m);
-    board = ap.state;
-    remaining.remove(m.die);
-    used++;
-    movesThisTurn = <Move>[...movesThisTurn, m];
-    selected = null;
+    _undoMoveCounts.add(movesThisTurn.length);
+    _select(null);
     hint = <Move>[];
     HapticFeedback.selectionClick();
-    final res = ap.result;
-    if (res != null) {
-      _finishGame(res);
-      return;
+    for (final m in path) {
+      final ap = board.applyMove(current, m);
+      board = ap.state;
+      remaining.remove(m.die);
+      used++;
+      movesThisTurn = <Move>[...movesThisTurn, m];
+      final res = ap.result;
+      if (res != null) {
+        _finishGame(res);
+        return;
+      }
     }
     allowed = rules.allowed(board, remaining, used);
+    final last = path.last.to;
     if (allowed.isEmpty) {
       phase = Phase.confirm;
       message = 'خلصت نقلاتك، أكّد أو تراجع';
-    } else if (m.to != bearOff && selectablePoints.contains(m.to)) {
+    } else if (last != bearOff && selectablePoints.contains(last)) {
       // كمّل بنفس الحجر إذا بدك.
-      selected = m.to;
+      _select(last);
     }
     _notify();
   }
@@ -361,9 +403,10 @@ class MatchController extends ChangeNotifier {
     if (rules == null) return;
     board = _undoBoards.removeLast();
     remaining = _undoRemaining.removeLast();
-    used--;
-    movesThisTurn = movesThisTurn.sublist(0, movesThisTurn.length - 1);
-    selected = null;
+    final count = _undoMoveCounts.removeLast();
+    movesThisTurn = movesThisTurn.sublist(0, count);
+    used = count;
+    _select(null);
     hint = <Move>[];
     phase = Phase.moving;
     allowed = rules.allowed(board, remaining, used);
@@ -376,10 +419,12 @@ class MatchController extends ChangeNotifier {
   }
 
   void requestHint() {
-    if (phase != Phase.moving || !isHumanTurn || allowed.isEmpty) return;
+    if (!hintAvailable || phase != Phase.moving || !isHumanTurn || allowed.isEmpty) {
+      return;
+    }
     final choice = chooseTurn(board, current, remaining, AiLevel.hard, _rng);
     hint = choice.moves;
-    selected = null;
+    _select(null);
     message = 'الأسهم البرتقالية هي أحسن نقلة';
     _notify();
   }
@@ -390,10 +435,11 @@ class MatchController extends ChangeNotifier {
     movesThisTurn = <Move>[];
     current = 1 - current;
     allowed = <Move>[];
-    selected = null;
+    _select(null);
     hint = <Move>[];
     _undoBoards.clear();
     _undoRemaining.clear();
+    _undoMoveCounts.clear();
     _rules = null;
     _toWaitingRoll();
     _notify();
@@ -404,7 +450,7 @@ class MatchController extends ChangeNotifier {
     lastResult = r;
     score[r.winner] += r.points;
     allowed = <Move>[];
-    selected = null;
+    _select(null);
     hint = <Move>[];
     phase = score[r.winner] >= target ? Phase.matchOver : Phase.gameOver;
     message = resultTitle(r);
@@ -426,4 +472,14 @@ class MatchController extends ChangeNotifier {
     _startGame(opening: true, starter: white);
     _notify();
   }
+}
+
+class _PathNode {
+  final BoardState state;
+  final List<int> rem;
+  final int used;
+  final int at;
+  final List<Move> path;
+
+  _PathNode(this.state, this.rem, this.used, this.at, this.path);
 }

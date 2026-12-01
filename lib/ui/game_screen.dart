@@ -348,7 +348,7 @@ class _SidePanel extends StatelessWidget {
         if (c.isHumanTurn && c.canUndo) {
           add('تراجع ↩', c.undo, color: _muted);
         }
-        if (c.isHumanTurn && c.hasMoves) {
+        if (c.isHumanTurn && c.hasMoves && c.hintAvailable) {
           add('اقتراح 💡', c.requestHint, color: const Color(0xFFFFB74D));
         }
         break;
