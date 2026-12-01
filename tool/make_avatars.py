@@ -10,8 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-OUT = Path(sys.argv[1])
-OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path(sys.argv[1]) if __name__ == "__main__" else None
 MOODS = ["neutral", "happy", "laugh", "shocked", "angry", "sad"]
 
 
@@ -668,4 +667,6 @@ def main():
     print("done", len(pngs))
 
 
-main()
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    main()
