@@ -3,8 +3,9 @@
   "hajji": {
    "edge": {
     "voice": "ar-JO-TaimNeural",
-    "rate": "-12%",
-    "pitch": "-14Hz"
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "-10%",
+    "pitch": "-3Hz"
    },
    "fx": "none",
    "pitch": -2.5,
@@ -12,9 +13,10 @@
   },
   "fahad": {
    "edge": {
-    "voice": "ar-SA-HamedNeural",
-    "rate": "-2%",
-    "pitch": "-6Hz"
+    "voice": "ar-KW-FahedNeural",
+    "fallback": "ar-SA-HamedNeural",
+    "rate": "-4%",
+    "pitch": "+0Hz"
    },
    "fx": "none",
    "pitch": -4.0,
@@ -23,8 +25,9 @@
   "nimer": {
    "edge": {
     "voice": "ar-LB-RamiNeural",
-    "rate": "+6%",
-    "pitch": "+6Hz"
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "+5%",
+    "pitch": "+2Hz"
    },
    "fx": "none",
    "pitch": 2.5,
@@ -32,9 +35,10 @@
   },
   "umabed": {
    "edge": {
-    "voice": "ar-JO-SanaNeural",
-    "rate": "-10%",
-    "pitch": "-14Hz"
+    "voice": "ar-SY-AmanyNeural",
+    "fallback": "ar-LB-LaylaNeural",
+    "rate": "-8%",
+    "pitch": "-3Hz"
    },
    "fx": "none",
    "pitch": 5.0,
@@ -44,7 +48,8 @@
    "edge": {
     "voice": "ar-SY-LaithNeural",
     "rate": "+12%",
-    "pitch": "+28Hz"
+    "pitch": "+28Hz",
+    "fallback": "ar-SY-LaithNeural"
    },
    "fx": "imp",
    "pitch": 4.0,
@@ -54,7 +59,8 @@
    "edge": {
     "voice": "ar-JO-TaimNeural",
     "rate": "-6%",
-    "pitch": "-20Hz"
+    "pitch": "-20Hz",
+    "fallback": "ar-SY-LaithNeural"
    },
    "fx": "marid",
    "pitch": -5.0,
@@ -64,7 +70,8 @@
    "edge": {
     "voice": "ar-SA-HamedNeural",
     "rate": "-14%",
-    "pitch": "-24Hz"
+    "pitch": "-24Hz",
+    "fallback": "ar-SY-LaithNeural"
    },
    "fx": "shaitan",
    "pitch": -7.0,

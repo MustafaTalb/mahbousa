@@ -40,13 +40,24 @@ jobs:
           find /tmp/casino -iname "*.ogg" | sort
           python3 tool/use_real_sounds.py /tmp/casino assets/sounds
 
+      # Voices only change when the lines or the voice script change: reuse the last
+      # complete set, so builds are faster and the voices stay the same.
+      - name: Restore voices
+        id: voices-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: assets/voices
+          key: voices-v1-${{ hashFiles('assets/data/lines.json', 'tool/make_voices.py') }}
+
       - name: Cache Arabic voice model
+        if: steps.voices-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: ~/piper-voices
           key: piper-ar_JO-kareem-medium-v1
 
       - name: Evil laughs (CC0, OpenGameArt)
+        if: steps.voices-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
           mkdir -p /tmp/laughs
@@ -56,6 +67,8 @@ jobs:
           ls -la /tmp/laughs
 
       - name: Character voices (neural voices via edge-tts, Piper fallback)
+        id: voices
+        if: steps.voices-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
           set -e
@@ -69,6 +82,16 @@ jobs:
           for f in assets/voices/hajji_gloat_1.ogg assets/voices/umabed_win_1.ogg assets/voices/shaitan_gloat_1.ogg assets/voices/laugh_shaitan.ogg; do
             [ -f "$f" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | sed "s|^|$f |" || echo "no $f"
           done
+
+      - name: Save voices
+        if: steps.voices-cache.outputs.cache-hit != 'true' && steps.voices.outputs.complete == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: assets/voices
+          key: voices-v1-${{ hashFiles('assets/data/lines.json', 'tool/make_voices.py') }}
+
+      - name: Voices in this build
+        run: ls assets/voices | grep -c ogg || true
 
       - uses: actions/upload-artifact@v4
         with:
