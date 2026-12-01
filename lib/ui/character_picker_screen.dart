@@ -7,6 +7,7 @@ import '../game/ai.dart';
 import '../game/match_controller.dart';
 import 'board_theme.dart';
 import 'game_screen.dart';
+import 'spacing.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -93,7 +94,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
       backgroundColor: _vsComputer ? const Color(0xFF0E0506) : _bg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          padding: const EdgeInsets.symmetric(horizontal: Sp.l, vertical: Sp.m),
           child: Column(
             children: [
               Row(
@@ -115,6 +116,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, Sp.touch),
                       backgroundColor:
                           _vsComputer ? const Color(0xFFD50000) : _gold,
                       foregroundColor:
@@ -129,6 +131,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: Sp.m),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -136,16 +139,16 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                       return Row(
                         children: [
                           Expanded(child: _row(0, constraints.maxHeight)),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: Sp.m),
                           _demonCard(constraints.maxHeight),
                         ],
                       );
                     }
-                    final rowH = (constraints.maxHeight - 8) / 2;
+                    final rowH = (constraints.maxHeight - Sp.s) / 2;
                     return Column(
                       children: [
                         SizedBox(height: rowH, child: _row(0, rowH)),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: Sp.s),
                         SizedBox(height: rowH, child: _row(1, rowH)),
                       ],
                     );
@@ -160,12 +163,13 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   }
 
   Widget _demonCard(double h) {
-    final size = (h - 96).clamp(60.0, 200.0).toDouble();
+    final size = (h - 100).clamp(48.0, 200.0).toDouble();
     return GestureDetector(
+      key: const Key('picker_demon_card'),
       onTap: _tapDemon,
       child: Container(
-        width: size + 40,
-        padding: const EdgeInsets.all(10),
+        width: size + Sp.xl,
+        padding: const EdgeInsets.all(Sp.s),
         decoration: BoxDecoration(
           color: const Color(0xFF1A0507),
           borderRadius: BorderRadius.circular(16),
@@ -179,13 +183,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
           children: [
             const Text('خصمك',
                 style: TextStyle(color: Color(0xFFFF8A80), fontSize: 13)),
-            const SizedBox(height: 6),
-            Avatar(
-                character: _demon,
-                mood: _demonMood,
-                size: size,
-                circle: false),
-            const SizedBox(height: 6),
+            const SizedBox(height: Sp.xs),
+            Flexible(
+              child: FittedBox(
+                child: Avatar(
+                    character: _demon,
+                    mood: _demonMood,
+                    size: size,
+                    circle: false),
+              ),
+            ),
+            const SizedBox(height: Sp.xs),
             Text(_demon.name,
                 style: const TextStyle(
                     color: Color(0xFFFF5252),
@@ -203,7 +211,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   }
 
   Widget _row(int player, double h) {
-    final avatarSize = (h - 64).clamp(36.0, 150.0).toDouble();
+    final avatarSize = (h - 72).clamp(36.0, 150.0).toDouble();
     final label = _vsComputer ? null : (player == 0 ? 'الأبيض' : 'الأسود');
     return Row(
       children: [
@@ -218,7 +226,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: characters.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
             itemBuilder: (context, i) {
               final selected = pick[player] == i;
               final ch = characters[i];
@@ -226,8 +234,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                 onTap: () => _choose(player, i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: avatarSize + 24,
-                  padding: const EdgeInsets.all(6),
+                  width: avatarSize + Sp.l,
+                  padding: const EdgeInsets.all(Sp.s),
                   decoration: BoxDecoration(
                     color: _panel,
                     borderRadius: BorderRadius.circular(14),
@@ -238,18 +246,22 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      AnimatedScale(
-                        scale: selected ? 1.0 : 0.88,
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutBack,
-                        child: Avatar(
-                          character: ch,
-                          mood: selected ? _moods[player] : Mood.neutral,
-                          size: avatarSize,
-                          circle: false,
+                      Flexible(
+                        child: FittedBox(
+                          child: AnimatedScale(
+                            scale: selected ? 1.0 : 0.88,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutBack,
+                            child: Avatar(
+                              character: ch,
+                              mood: selected ? _moods[player] : Mood.neutral,
+                              size: avatarSize,
+                              circle: false,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Sp.xs),
                       Text(ch.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
