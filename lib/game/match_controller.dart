@@ -34,6 +34,7 @@ class GameEvent {
   /// النقلة حبست حجر.
   final bool pinned;
   final GameResult? result;
+  final List<int> dice;
 
   const GameEvent(
     this.type, {
@@ -42,6 +43,7 @@ class GameEvent {
     this.before,
     this.pinned = false,
     this.result,
+    this.dice = const <int>[],
   });
 }
 
@@ -266,9 +268,12 @@ class MatchController extends ChangeNotifier {
       final id = _token;
       _later(700, () {
         if (id == _token && phase == Phase.waitingRoll && !isHumanTurn) {
+          final a = _die();
+          final b = _die();
           rollSeq++;
-          _emit(const GameEvent(GameEventType.dice));
-          _beginTurn(_die(), _die());
+          _emit(GameEvent(GameEventType.dice,
+              player: current, dice: <int>[a, b]));
+          _beginTurn(a, b);
         }
       });
     }
@@ -292,7 +297,7 @@ class MatchController extends ChangeNotifier {
     }
     HapticFeedback.mediumImpact();
     rollSeq++;
-    _emit(const GameEvent(GameEventType.dice));
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _notify();
     final id = _token;
     _later(1700, () {
@@ -303,9 +308,11 @@ class MatchController extends ChangeNotifier {
   void rollDice() {
     if (phase != Phase.waitingRoll || !isHumanTurn) return;
     HapticFeedback.mediumImpact();
+    final a = _die();
+    final b = _die();
     rollSeq++;
-    _emit(const GameEvent(GameEventType.dice));
-    _beginTurn(_die(), _die());
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+    _beginTurn(a, b);
   }
 
   void _beginTurn(int a, int b) {

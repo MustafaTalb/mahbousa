@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../audio/sfx.dart';
+import '../characters/avatar.dart';
+import '../characters/characters.dart';
 import '../game/ai.dart';
 import '../game/engine.dart';
 import '../game/match_controller.dart';
 import 'board_painter.dart';
 import 'board_theme.dart';
 import 'dice.dart';
+import 'settings_screen.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -17,11 +20,20 @@ const _cream = Color(0xFFF3E5C8);
 const _muted = Color(0xFFBCAAA4);
 const _gold = Color(0xFFFFCA28);
 
+class _Reaction {
+  final Mood mood;
+  final String? text;
+  final int id;
+
+  const _Reaction(this.mood, this.text, this.id);
+}
+
 class GameScreen extends StatefulWidget {
   final GameMode mode;
   final AiLevel level;
   final int target;
   final BoardTheme theme;
+  final List<Character> players;
 
   const GameScreen({
     super.key,
@@ -29,6 +41,7 @@ class GameScreen extends StatefulWidget {
     required this.level,
     required this.target,
     required this.theme,
+    required this.players,
   });
 
   @override
@@ -42,9 +55,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final AnimationController _flight;
   late final AnimationController _impact;
   late final AnimationController _overlay;
+  late final AnimationController _diceThrow;
+  late final List<AnimationController> _pop;
+  final Random _rng = Random();
+
   FlightInfo? _flightInfo;
   int? _impactPoint;
   bool _impactBig = false;
+  int _impactSeed = 0;
+  int _throwFrom = white;
+  int _throwSeed = 0;
+  final List<_Reaction?> _reactions = <_Reaction?>[null, null];
+  int _reactSeq = 0;
 
   @override
   void initState() {
@@ -55,9 +77,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _flight = AnimationController(
         vsync: this, duration: const Duration(milliseconds: _flightMs));
     _impact = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 750));
+        vsync: this, duration: const Duration(milliseconds: 900));
     _overlay = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 700));
+    _diceThrow = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 950), value: 1);
+    _pop = <AnimationController>[
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
+    ];
   }
 
   @override
@@ -67,7 +95,33 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _flight.dispose();
     _impact.dispose();
     _overlay.dispose();
+    _diceThrow.dispose();
+    for (final p in _pop) {
+      p.dispose();
+    }
     super.dispose();
+  }
+
+  // ---------- ردود فعل الشخصيات ----------
+
+  void _react(int player, String event, Mood mood,
+      {bool speak = false, int speakDelayMs = 500}) {
+    final ch = widget.players[player];
+    final line = CharacterLines.pick(ch.id, event);
+    final id = ++_reactSeq;
+    setState(() => _reactions[player] = _Reaction(mood, line?.text, id));
+    _pop[player].forward(from: 0);
+    if (speak && line != null) {
+      Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
+        if (mounted) Sfx.voice(line.id);
+      });
+    }
+    Future<void>.delayed(const Duration(milliseconds: 3000), () {
+      if (!mounted) return;
+      if (_reactions[player]?.id == id) {
+        setState(() => _reactions[player] = null);
+      }
+    });
   }
 
   // ---------- أصوات وأنميشن ----------
@@ -76,6 +130,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     switch (e.type) {
       case GameEventType.dice:
         Sfx.play(Sound.dice);
+        _throwFrom = e.player;
+        _throwSeed = _rng.nextInt(100000);
+        _diceThrow.forward(from: 0);
+        if (e.dice.length == 2 && e.dice[0] == e.dice[1] && _rng.nextBool()) {
+          _react(e.player, 'double', Mood.happy, speak: true, speakDelayMs: 900);
+        }
         break;
       case GameEventType.move:
         final before = e.before;
@@ -93,6 +153,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         final good = ctrl.mode == GameMode.twoPlayers || r.winner == white;
         Sfx.play(good ? Sound.win : Sound.lose);
         _overlay.forward(from: 0);
+        if (r.kind != WinKind.khashab) {
+          _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
+          _react(1 - r.winner, 'lose', Mood.sad);
+        }
         break;
     }
   }
@@ -101,15 +165,25 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final to = e.moves.last.to;
     final khashab = e.result?.kind == WinKind.khashab;
     final opp = 1 - e.player;
-    final pinnedHere = to != bearOff &&
-        before.tc[to] == opp &&
-        ctrl.board.pin[to] == opp;
+    final pinnedHere =
+        to != bearOff && before.tc[to] == opp && ctrl.board.pin[to] == opp;
     if (khashab || pinnedHere) {
       Sfx.play(khashab ? Sound.khashab : Sound.pin);
       HapticFeedback.heavyImpact();
       _impactPoint = to;
       _impactBig = khashab;
+      _impactSeed++;
       _impact.forward(from: 0);
+      if (khashab) {
+        _react(e.player, 'khashab_win', Mood.laugh, speak: true, speakDelayMs: 900);
+        _react(opp, 'khashab_lose', Mood.shocked);
+      } else {
+        final victimSpeaks = _rng.nextBool();
+        _react(opp, 'pinned', _rng.nextBool() ? Mood.angry : Mood.shocked,
+            speak: victimSpeaks);
+        _react(e.player, 'gloat', _rng.nextBool() ? Mood.laugh : Mood.happy,
+            speak: !victimSpeaks);
+      }
     } else if (to == bearOff) {
       Sfx.play(Sound.bearoff);
     } else {
@@ -117,9 +191,42 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
   }
 
-  void _toggleSound() {
-    setState(() => Sfx.enabled = !Sfx.enabled);
+  void _openSettings() {
     Sfx.play(Sound.click);
+    Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+  }
+
+  // ---------- الزهر ----------
+
+  DieSpec _spec(int value, int player, {bool used = false}) {
+    final t = widget.theme;
+    return DieSpec(
+      value,
+      face: player == white ? t.lightBase : t.darkBase,
+      pip: player == white ? const Color(0xFF3A2418) : t.rim,
+      used: used,
+    );
+  }
+
+  List<DieSpec> _diceSpecs() {
+    final c = ctrl;
+    final od = c.openingDice;
+    if (c.phase == Phase.opening && od != null) {
+      return <DieSpec>[_spec(od[0], white), _spec(od[1], black)];
+    }
+    if (c.d1 == 0) return const <DieSpec>[];
+    final p = c.current;
+    if (c.d1 == c.d2) {
+      final usedCount = 4 - c.remaining.length;
+      return <DieSpec>[
+        for (var i = 0; i < 4; i++) _spec(c.d1, p, used: i < usedCount),
+      ];
+    }
+    return <DieSpec>[
+      _spec(c.d1, p, used: !c.remaining.contains(c.d1)),
+      _spec(c.d2, p, used: !c.remaining.contains(c.d2)),
+    ];
   }
 
   // ---------- البناء ----------
@@ -130,7 +237,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       backgroundColor: _bg,
       body: SafeArea(
         child: AnimatedBuilder(
-          animation: Listenable.merge(<Listenable>[ctrl, _flight, _impact, _overlay]),
+          animation: Listenable.merge(<Listenable>[
+            ctrl,
+            _flight,
+            _impact,
+            _overlay,
+            _diceThrow,
+            _pop[0],
+            _pop[1],
+          ]),
           builder: (context, _) {
             return Padding(
               padding: const EdgeInsets.all(8),
@@ -141,7 +256,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     child: _SidePanel(
                       ctrl: ctrl,
                       theme: widget.theme,
-                      onToggleSound: _toggleSound,
+                      players: widget.players,
+                      moods: <Mood>[
+                        _reactions[0]?.mood ?? Mood.neutral,
+                        _reactions[1]?.mood ?? Mood.neutral,
+                      ],
+                      onSettings: _openSettings,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -159,9 +279,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
+        final g = BoardGeometry(size);
         final k = _impact.value;
         final amp = _impact.isAnimating ? (_impactBig ? 11.0 : 5.0) : 0.0;
         final dx = sin(k * pi * 10) * amp * (1 - k);
+        final dieSize = g.colW * 0.66;
+        final rest = Offset(g.leftField.center.dx, size.height / 2);
+        final start = Offset(size.width + dieSize,
+            _throwFrom == white ? size.height * 0.85 : size.height * 0.15);
         return Stack(
           children: [
             Transform.translate(
@@ -169,8 +294,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (details) {
-                  final hit =
-                      BoardGeometry(size).hitTest(details.localPosition);
+                  final hit = g.hitTest(details.localPosition);
                   if (hit == null) {
                     ctrl.clearSelection();
                   } else if (hit == BoardGeometry.trayHit) {
@@ -204,16 +328,110 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         impactPoint: _impact.isAnimating ? _impactPoint : null,
                         impactT: k,
                         impactBig: _impactBig,
+                        impactSeed: _impactSeed,
+                      ),
+                    ),
+                    IgnorePointer(
+                      child: CustomPaint(
+                        size: size,
+                        painter: BoardDicePainter(
+                          dice: _diceSpecs(),
+                          t: _diceThrow.value,
+                          rest: rest,
+                          start: start,
+                          dieSize: dieSize,
+                          seed: _throwSeed,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
+            _bubble(black, top: size.height * 0.05, size: size),
+            _bubble(white, bottom: size.height * 0.05, size: size),
             _resultOverlay(context),
           ],
         );
       },
+    );
+  }
+
+  Widget _bubble(int player, {double? top, double? bottom, required Size size}) {
+    final r = _reactions[player];
+    final avatarSize = min(72.0, size.height * 0.22);
+    Widget child = const SizedBox.shrink(key: ValueKey<String>('empty'));
+    if (r != null) {
+      final v = Curves.elasticOut.transform(_pop[player].value);
+      child = Transform.scale(
+        key: ValueKey<int>(r.id),
+        scale: 0.4 + 0.6 * v,
+        alignment: Alignment.centerLeft,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withAlpha(120), blurRadius: 10),
+                  ],
+                ),
+                child: Avatar(
+                    character: widget.players[player],
+                    mood: r.mood,
+                    size: avatarSize),
+              ),
+              if (r.text != null) ...[
+                const SizedBox(width: 6),
+                Container(
+                  constraints: BoxConstraints(maxWidth: size.width * 0.38),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xF2FFFFFF),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _gold, width: 2),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withAlpha(100), blurRadius: 8),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(widget.players[player].name,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                              fontSize: 10,
+                              color: Color(0xFF8D6E63),
+                              fontWeight: FontWeight.bold)),
+                      Text(r.text!,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                              fontSize: 16,
+                              color: Color(0xFF2B1B12),
+                              fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    return Positioned(
+      left: size.width * 0.03,
+      top: top,
+      bottom: bottom,
+      child: IgnorePointer(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: child,
+        ),
+      ),
     );
   }
 
@@ -238,7 +456,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               child: Container(
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.all(18),
-                constraints: const BoxConstraints(maxWidth: 380),
+                constraints: const BoxConstraints(maxWidth: 420),
                 decoration: BoxDecoration(
                   color: _panel,
                   borderRadius: BorderRadius.circular(16),
@@ -253,6 +471,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Avatar(
+                        character: widget.players[r.winner],
+                        mood: Mood.laugh,
+                        size: 64),
+                    const SizedBox(height: 6),
                     Text(ctrl.resultTitle(r),
                         style: TextStyle(
                             fontSize: khashab ? 36 : 28,
@@ -334,12 +557,16 @@ Widget _actionButton(String label, VoidCallback onTap, {Color color = _gold}) {
 class _SidePanel extends StatelessWidget {
   final MatchController ctrl;
   final BoardTheme theme;
-  final VoidCallback onToggleSound;
+  final List<Character> players;
+  final List<Mood> moods;
+  final VoidCallback onSettings;
 
   const _SidePanel({
     required this.ctrl,
     required this.theme,
-    required this.onToggleSound,
+    required this.players,
+    required this.moods,
+    required this.onSettings,
   });
 
   @override
@@ -369,9 +596,8 @@ class _SidePanel extends StatelessWidget {
                       style: const TextStyle(color: _muted, fontSize: 13)),
                 ),
                 IconButton(
-                  onPressed: onToggleSound,
-                  icon: Icon(
-                      Sfx.enabled ? Icons.volume_up : Icons.volume_off),
+                  onPressed: onSettings,
+                  icon: const Icon(Icons.settings),
                   color: _cream,
                   visualDensity: VisualDensity.compact,
                 ),
@@ -380,14 +606,7 @@ class _SidePanel extends StatelessWidget {
             _playerRow(c, white),
             const SizedBox(height: 4),
             _playerRow(c, black),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 40,
-              child: Center(
-                child: DiceRoller(rollSeq: c.rollSeq, dice: _diceSpecs(c)),
-              ),
-            ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Text(c.message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: _cream)),
@@ -407,7 +626,7 @@ class _SidePanel extends StatelessWidget {
         c.phase != Phase.matchOver;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
         color: active ? const Color(0xFF4E342E) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
@@ -415,14 +634,24 @@ class _SidePanel extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: p == white ? theme.lightBase : theme.darkBase,
-              border: Border.all(color: theme.rim, width: 1.5),
-            ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Avatar(character: players[p], mood: moods[p], size: 36),
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: Container(
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: p == white ? theme.lightBase : theme.darkBase,
+                    border: Border.all(color: theme.rim, width: 1.5),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -430,6 +659,8 @@ class _SidePanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(c.playerName(p),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -445,36 +676,6 @@ class _SidePanel extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  DieSpec _spec(int value, int player, {bool used = false, double size = 34}) {
-    return DieSpec(
-      value,
-      face: player == white ? theme.lightBase : theme.darkBase,
-      pip: player == white ? const Color(0xFF3A2418) : theme.rim,
-      used: used,
-      size: size,
-    );
-  }
-
-  List<DieSpec> _diceSpecs(MatchController c) {
-    final od = c.openingDice;
-    if (c.phase == Phase.opening && od != null) {
-      return <DieSpec>[_spec(od[0], white), _spec(od[1], black)];
-    }
-    if (c.d1 == 0) return const <DieSpec>[];
-    final p = c.current;
-    if (c.d1 == c.d2) {
-      final usedCount = 4 - c.remaining.length;
-      return <DieSpec>[
-        for (var i = 0; i < 4; i++)
-          _spec(c.d1, p, used: i < usedCount, size: 30),
-      ];
-    }
-    return <DieSpec>[
-      _spec(c.d1, p, used: !c.remaining.contains(c.d1)),
-      _spec(c.d2, p, used: !c.remaining.contains(c.d2)),
-    ];
   }
 
   List<Widget> _buttons(MatchController c) {

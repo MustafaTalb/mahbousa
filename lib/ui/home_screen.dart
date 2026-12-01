@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../audio/sfx.dart';
 import '../game/ai.dart';
 import '../game/match_controller.dart';
+import 'settings_screen.dart';
 import 'theme_picker_screen.dart';
 
 const _bg = Color(0xFF1B1210);
@@ -115,14 +116,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(width: 12),
                       TextButton.icon(
                         onPressed: () {
-                          setState(() => Sfx.enabled = !Sfx.enabled);
                           Sfx.play(Sound.click);
+                          Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const SettingsScreen()));
                         },
-                        icon: Icon(
-                            Sfx.enabled ? Icons.volume_up : Icons.volume_off,
-                            color: _gold),
-                        label: Text(Sfx.enabled ? 'الصوت شغّال' : 'الصوت طافي',
-                            style: const TextStyle(color: _gold)),
+                        icon: const Icon(Icons.settings, color: _gold),
+                        label: const Text('الإعدادات',
+                            style: TextStyle(color: _gold)),
                       ),
                     ],
                   ),

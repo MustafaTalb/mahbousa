@@ -6,7 +6,7 @@ import '../game/engine.dart';
 import '../game/match_controller.dart';
 import 'board_painter.dart';
 import 'board_theme.dart';
-import 'game_screen.dart';
+import 'character_picker_screen.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -64,7 +64,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
     Sfx.play(Sound.click);
     _lastTheme = sel;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-      builder: (_) => GameScreen(
+      builder: (_) => CharacterPickerScreen(
         mode: widget.mode,
         level: widget.level,
         target: widget.target,
@@ -107,7 +107,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                           horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
-                    child: const Text('يلا نلعب 🎲',
+                    child: const Text('التالي ←',
                         style: TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16)),
                   ),

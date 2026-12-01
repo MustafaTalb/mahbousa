@@ -24,6 +24,47 @@ jobs:
           channel: stable
           cache: true
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Real dice and checker sounds (Kenney Casino Audio, CC0)
+        continue-on-error: true
+        run: |
+          set -e
+          curl -fsSL -o /tmp/casino.zip https://opengameart.org/sites/default/files/kenney_casino-audio.zip
+          rm -rf /tmp/casino && mkdir -p /tmp/casino && unzip -q /tmp/casino.zip -d /tmp/casino
+          find /tmp/casino -iname "*.ogg" | sort
+          python3 tool/use_real_sounds.py /tmp/casino assets/sounds
+
+      - name: Cache Arabic voice model
+        uses: actions/cache@v4
+        with:
+          path: ~/piper-voices
+          key: piper-ar_JO-kareem-medium-v1
+
+      - name: Character voices (Piper ar_JO-kareem, MIT)
+        continue-on-error: true
+        run: |
+          set -e
+          pip install piper-tts
+          mkdir -p ~/piper-voices
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
+          [ -f ~/piper-voices/ar_JO-kareem-medium.onnx ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx $base/ar_JO-kareem-medium.onnx
+          [ -f ~/piper-voices/ar_JO-kareem-medium.onnx.json ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx.json $base/ar_JO-kareem-medium.onnx.json
+          python3 tool/make_voices.py ~/piper-voices/ar_JO-kareem-medium.onnx assets/voices
+          ls assets/voices | wc -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-audio
+          path: |
+            assets/voices
+            assets/sounds
+
       - name: Add Android platform
         run: |
           flutter create . --project-name mahbousa --platforms android

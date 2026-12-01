@@ -1,0 +1,386 @@
+{
+ "characters": {
+  "hajji": {
+   "pitch": -2.5,
+   "tempo": 0.92
+  },
+  "fahad": {
+   "pitch": -4.0,
+   "tempo": 1.0
+  },
+  "nimer": {
+   "pitch": 2.5,
+   "tempo": 1.08
+  },
+  "umabed": {
+   "pitch": 5.0,
+   "tempo": 0.95
+  }
+ },
+ "lines": [
+  {
+   "id": "hajji_pinned_1",
+   "character": "hajji",
+   "event": "pinned",
+   "text": "لا حول ولا قوة إلا بالله!",
+   "say": "لا حَوْلَ وَلا قُوَّةَ إِلّا بِالله!"
+  },
+  {
+   "id": "hajji_pinned_2",
+   "character": "hajji",
+   "event": "pinned",
+   "text": "يا رجل! حبستني؟",
+   "say": "يا رَجُل! حَبَسْتْني؟"
+  },
+  {
+   "id": "hajji_pinned_3",
+   "character": "hajji",
+   "event": "pinned",
+   "text": "الأيام دوّارة يا ابني",
+   "say": "الأَيّام دَوّارَة يا ابْني"
+  },
+  {
+   "id": "hajji_gloat_1",
+   "character": "hajji",
+   "event": "gloat",
+   "text": "شغل نضيف!",
+   "say": "شُغُل نِضيف!"
+  },
+  {
+   "id": "hajji_gloat_2",
+   "character": "hajji",
+   "event": "gloat",
+   "text": "هيك بيلعبوا الكبار",
+   "say": "هِيك بِيِلْعَبوا الكْبار"
+  },
+  {
+   "id": "hajji_gloat_3",
+   "character": "hajji",
+   "event": "gloat",
+   "text": "خليك محبوس شوي",
+   "say": "خَلّيك مَحْبوس شْوَيّ"
+  },
+  {
+   "id": "hajji_khashab_win_1",
+   "character": "hajji",
+   "event": "khashab_win",
+   "text": "خشب! خلص الحكي",
+   "say": "خَشَب! خَلَص الحَكي"
+  },
+  {
+   "id": "hajji_khashab_lose_1",
+   "character": "hajji",
+   "event": "khashab_lose",
+   "text": "خشب؟! ما بصدّق!",
+   "say": "خَشَب؟! ما بْصَدِّق!"
+  },
+  {
+   "id": "hajji_double_1",
+   "character": "hajji",
+   "event": "double",
+   "text": "دوبارة! الله أكبر",
+   "say": "دوبارَة! الله أَكْبَر"
+  },
+  {
+   "id": "hajji_win_1",
+   "character": "hajji",
+   "event": "win",
+   "text": "مبروك علينا!",
+   "say": "مَبْروك عَلَيْنا!"
+  },
+  {
+   "id": "hajji_win_2",
+   "character": "hajji",
+   "event": "win",
+   "text": "هاي الخبرة يا شباب",
+   "say": "هاي الخِبْرَة يا شَباب"
+  },
+  {
+   "id": "hajji_lose_1",
+   "character": "hajji",
+   "event": "lose",
+   "text": "مبروك، بس الجاي إلي",
+   "say": "مَبْروك، بَس الجّاي إِلي"
+  },
+  {
+   "id": "hajji_lose_2",
+   "character": "hajji",
+   "event": "lose",
+   "text": "ما عليش، كلها لعبة",
+   "say": "ما عَلَيْش، كُلّْها لِعْبَة"
+  },
+  {
+   "id": "fahad_pinned_1",
+   "character": "fahad",
+   "event": "pinned",
+   "text": "ولك شو هالحركة؟!",
+   "say": "وَلَك شو هالحَرَكَة؟!"
+  },
+  {
+   "id": "fahad_pinned_2",
+   "character": "fahad",
+   "event": "pinned",
+   "text": "ماشي... بتشوف!",
+   "say": "ماشي... بِتْشوف!"
+  },
+  {
+   "id": "fahad_pinned_3",
+   "character": "fahad",
+   "event": "pinned",
+   "text": "حبستني؟ هلق بتعرف مين أنا",
+   "say": "حَبَسْتْني؟ هَلَّق بْتِعْرَف مين أَنا"
+  },
+  {
+   "id": "fahad_gloat_1",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "انحبست يا حلو!",
+   "say": "اِنْحَبَسْت يا حِلو!"
+  },
+  {
+   "id": "fahad_gloat_2",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "شغل نضيف نضيف!",
+   "say": "شُغُل نِضيف نِضيف!"
+  },
+  {
+   "id": "fahad_gloat_3",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "خلص، نام هونيك",
+   "say": "خَلَص، نام هونيك"
+  },
+  {
+   "id": "fahad_khashab_win_1",
+   "character": "fahad",
+   "event": "khashab_win",
+   "text": "خشب يا معلم! خلّصت عليك",
+   "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك"
+  },
+  {
+   "id": "fahad_khashab_lose_1",
+   "character": "fahad",
+   "event": "khashab_lose",
+   "text": "خشب؟! لا لا لا!",
+   "say": "خَشَب؟! لا لا لا!"
+  },
+  {
+   "id": "fahad_double_1",
+   "character": "fahad",
+   "event": "double",
+   "text": "دوبارة! يا سلام",
+   "say": "دوبارَة! يا سَلام"
+  },
+  {
+   "id": "fahad_win_1",
+   "character": "fahad",
+   "event": "win",
+   "text": "قلتلك، ما حدا بيقدر علي",
+   "say": "قُلْتِلَّك، ما حَدا بِيِقْدَر عَلَيّ"
+  },
+  {
+   "id": "fahad_win_2",
+   "character": "fahad",
+   "event": "win",
+   "text": "هيك الشغل!",
+   "say": "هيك الشُّغُل!"
+  },
+  {
+   "id": "fahad_lose_1",
+   "character": "fahad",
+   "event": "lose",
+   "text": "حظ، مش أكتر",
+   "say": "حَظّ، مِش أَكْتَر"
+  },
+  {
+   "id": "fahad_lose_2",
+   "character": "fahad",
+   "event": "lose",
+   "text": "بدي ثاري!",
+   "say": "بِدّي ثاري!"
+  },
+  {
+   "id": "nimer_pinned_1",
+   "character": "nimer",
+   "event": "pinned",
+   "text": "لا لا لا! مش معقول!",
+   "say": "لا لا لا! مِش مَعْقول!"
+  },
+  {
+   "id": "nimer_pinned_2",
+   "character": "nimer",
+   "event": "pinned",
+   "text": "يا زلمة ليش هيك؟!",
+   "say": "يا زَلَمِة ليش هيك؟!"
+  },
+  {
+   "id": "nimer_pinned_3",
+   "character": "nimer",
+   "event": "pinned",
+   "text": "طيب، ماشي الحال",
+   "say": "طَيِّب، ماشي الحال"
+  },
+  {
+   "id": "nimer_gloat_1",
+   "character": "nimer",
+   "event": "gloat",
+   "text": "حبستك! ههههه",
+   "say": "حَبَسْتَك! هاهاها"
+  },
+  {
+   "id": "nimer_gloat_2",
+   "character": "nimer",
+   "event": "gloat",
+   "text": "خذ هاي!",
+   "say": "خُذ هاي!"
+  },
+  {
+   "id": "nimer_gloat_3",
+   "character": "nimer",
+   "event": "gloat",
+   "text": "يا سلام عليّ!",
+   "say": "يا سَلام عَلَيّ!"
+  },
+  {
+   "id": "nimer_khashab_win_1",
+   "character": "nimer",
+   "event": "khashab_win",
+   "text": "خشب! أنا الملك!",
+   "say": "خَشَب! أَنا المَلِك!"
+  },
+  {
+   "id": "nimer_khashab_lose_1",
+   "character": "nimer",
+   "event": "khashab_lose",
+   "text": "خشب؟! يا فضيحتي",
+   "say": "خَشَب؟! يا فَضيحْتي"
+  },
+  {
+   "id": "nimer_double_1",
+   "character": "nimer",
+   "event": "double",
+   "text": "دوبارة يا جماعة!",
+   "say": "دوبارَة يا جَماعَة!"
+  },
+  {
+   "id": "nimer_win_1",
+   "character": "nimer",
+   "event": "win",
+   "text": "ربحت! ربحت!",
+   "say": "رِبِحْت! رِبِحْت!"
+  },
+  {
+   "id": "nimer_win_2",
+   "character": "nimer",
+   "event": "win",
+   "text": "مين الملك؟ أنا!",
+   "say": "مين المَلِك؟ أَنا!"
+  },
+  {
+   "id": "nimer_lose_1",
+   "character": "nimer",
+   "event": "lose",
+   "text": "المرة الجاية بفرجيك",
+   "say": "المَرَّة الجّايِة بْفَرْجيك"
+  },
+  {
+   "id": "nimer_lose_2",
+   "character": "nimer",
+   "event": "lose",
+   "text": "يا خسارة",
+   "say": "يا خَسارَة"
+  },
+  {
+   "id": "umabed_pinned_1",
+   "character": "umabed",
+   "event": "pinned",
+   "text": "يا ويلي! حبستلي حجري!",
+   "say": "يا وَيْلي! حَبَسْتِلّي حَجَري!"
+  },
+  {
+   "id": "umabed_pinned_2",
+   "character": "umabed",
+   "event": "pinned",
+   "text": "يا عيب الشوم!",
+   "say": "يا عيب الشّوم!"
+  },
+  {
+   "id": "umabed_pinned_3",
+   "character": "umabed",
+   "event": "pinned",
+   "text": "حرام عليك يا ابني",
+   "say": "حَرام عَلَيك يا ابْني"
+  },
+  {
+   "id": "umabed_gloat_1",
+   "character": "umabed",
+   "event": "gloat",
+   "text": "ستّك بتعرف تلعب!",
+   "say": "سِتَّك بْتِعْرَف تِلْعَب!"
+  },
+  {
+   "id": "umabed_gloat_2",
+   "character": "umabed",
+   "event": "gloat",
+   "text": "خذ هاي يا حبيبي",
+   "say": "خُذ هاي يا حَبيبي"
+  },
+  {
+   "id": "umabed_gloat_3",
+   "character": "umabed",
+   "event": "gloat",
+   "text": "شغل نضيف يا ولد!",
+   "say": "شُغُل نِضيف يا وَلَد!"
+  },
+  {
+   "id": "umabed_khashab_win_1",
+   "character": "umabed",
+   "event": "khashab_win",
+   "text": "خشب! تعلّم من ستّك",
+   "say": "خَشَب! تْعَلَّم مِن سِتَّك"
+  },
+  {
+   "id": "umabed_khashab_lose_1",
+   "character": "umabed",
+   "event": "khashab_lose",
+   "text": "يا ويلي! خشب!",
+   "say": "يا وَيْلي! خَشَب!"
+  },
+  {
+   "id": "umabed_double_1",
+   "character": "umabed",
+   "event": "double",
+   "text": "دوبارة! الحمد لله",
+   "say": "دوبارَة! الحَمْدُ لِله"
+  },
+  {
+   "id": "umabed_win_1",
+   "character": "umabed",
+   "event": "win",
+   "text": "الله يرضى عليك، بس أنا ربحت",
+   "say": "الله يِرْضى عَلَيك، بَس أَنا رْبِحْت"
+  },
+  {
+   "id": "umabed_win_2",
+   "character": "umabed",
+   "event": "win",
+   "text": "ستّك ما بتنغلب!",
+   "say": "سِتَّك ما بْتِنْغِلِب!"
+  },
+  {
+   "id": "umabed_lose_1",
+   "character": "umabed",
+   "event": "lose",
+   "text": "ما عليه يا حبيبي، مبروك",
+   "say": "ما عَلَيه يا حَبيبي، مَبْروك"
+  },
+  {
+   "id": "umabed_lose_2",
+   "character": "umabed",
+   "event": "lose",
+   "text": "إيدي تعبت اليوم",
+   "say": "إيدي تِعْبَت اليوم"
+  }
+ ]
+}
