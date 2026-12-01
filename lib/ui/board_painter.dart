@@ -186,6 +186,7 @@ class BoardBackgroundPainter extends CustomPainter {
         break;
       case FrameStyle.infernal:
         _cracks(canvas, full, t.frameAccent, 9, 14, 3.0);
+        _scratches(canvas, full, 31, full.height * 0.06);
         break;
     }
 
@@ -256,6 +257,9 @@ class BoardBackgroundPainter extends CustomPainter {
         break;
       case FrameStyle.infernal:
         _runes(canvas, g);
+        _bloodDrips(canvas, g);
+        _skull(canvas, Offset(g.barRect.center.dx, g.margin + g.barW * 0.75), g.barW * 0.82);
+        _skull(canvas, Offset(g.barRect.center.dx, g.size.height - g.margin - g.barW * 0.75), g.barW * 0.82);
         for (final r in <Rect>[g.leftField, g.rightField]) {
           canvas.drawRect(
               r.inflate(2),
@@ -295,6 +299,9 @@ class BoardBackgroundPainter extends CustomPainter {
           ..strokeWidth = 1.5);
 
     _recess(canvas, g.trayRect, g.margin * 0.5);
+    if (t.frameStyle == FrameStyle.infernal) {
+      _skull(canvas, g.trayRect.center, g.trayRect.width * 0.62);
+    }
 
     // إضاءة من فوق اليسار
     canvas.drawRect(
@@ -407,6 +414,8 @@ class BoardBackgroundPainter extends CustomPainter {
       case FieldStyle.obsidian:
         _grain(c, r, r.left.round() + 3, const Color(0x0CFFFFFF));
         _cracks(c, r, t.fieldAccent, r.left.round() + 11, 6, 1.6);
+        _stains(c, r, r.left.round() + 5);
+        _scratches(c, r, r.left.round() + 17, r.height * 0.18);
         c.drawRect(
             r,
             Paint()
@@ -430,6 +439,131 @@ class BoardBackgroundPainter extends CustomPainter {
               ..strokeWidth = 1
               ..color = t.fieldAccent.withAlpha(150));
         break;
+    }
+  }
+
+  /// جمجمة محفورة (طاولات الشيطان).
+  void _skull(Canvas c, Offset o, double s) {
+    final bone = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFBFB08E), Color(0xFF5E513E)],
+      ).createShader(Rect.fromCenter(center: o, width: s, height: s));
+    final black = Paint()..color = const Color(0xFF050202);
+    c.drawOval(Rect.fromCenter(center: o.translate(0, s * 0.08), width: s * 1.05, height: s * 1.05),
+        Paint()
+          ..color = const Color(0x99000000)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.12));
+    // الجمجمة والفك
+    c.drawOval(Rect.fromCenter(center: o.translate(0, -s * 0.08), width: s * 0.9, height: s * 0.8), bone);
+    c.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: o.translate(0, s * 0.3), width: s * 0.52, height: s * 0.3),
+            Radius.circular(s * 0.08)),
+        bone);
+    // العيون، مع ضو أحمر خافت جواتها
+    for (final dx in <double>[-0.2, 0.2]) {
+      final e = o.translate(s * dx, -s * 0.04);
+      c.drawOval(Rect.fromCenter(center: e, width: s * 0.26, height: s * 0.3), black);
+      c.drawCircle(
+          e,
+          s * 0.06,
+          Paint()
+            ..color = theme.frameAccent.withAlpha(170)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.04));
+    }
+    // الأنف والأسنان
+    c.drawPath(
+        Path()
+          ..moveTo(o.dx, o.dy + s * 0.08)
+          ..lineTo(o.dx - s * 0.06, o.dy + s * 0.19)
+          ..lineTo(o.dx + s * 0.06, o.dy + s * 0.19)
+          ..close(),
+        black);
+    final tooth = Paint()
+      ..color = const Color(0xCC050202)
+      ..strokeWidth = max(1.0, s * 0.03);
+    for (var i = -2; i <= 2; i++) {
+      final x = o.dx + i * s * 0.09;
+      c.drawLine(Offset(x, o.dy + s * 0.2), Offset(x, o.dy + s * 0.42), tooth);
+    }
+    // شقّ بالجمجمة
+    c.drawPath(
+        Path()
+          ..moveTo(o.dx + s * 0.05, o.dy - s * 0.47)
+          ..lineTo(o.dx - s * 0.02, o.dy - s * 0.32)
+          ..lineTo(o.dx + s * 0.06, o.dy - s * 0.24),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = max(1.0, s * 0.025)
+          ..color = const Color(0xCC1A0E08));
+  }
+
+  /// دم نازل من حافة الإطار الفوقانية.
+  void _bloodDrips(Canvas c, BoardGeometry g) {
+    final rnd = Random(404);
+    final m = g.margin;
+    final paint = Paint()..color = const Color(0xE04A0505);
+    final shine = Paint()..color = const Color(0x40FF6A50);
+    for (final r in <Rect>[g.leftField, g.rightField]) {
+      for (var i = 0; i < 4; i++) {
+        final x = r.left + r.width * (0.1 + 0.8 * rnd.nextDouble());
+        final len = m * (0.6 + rnd.nextDouble() * 2.2);
+        final w = m * (0.14 + rnd.nextDouble() * 0.1);
+        final top = m * 0.55;
+        final path = Path()
+          ..moveTo(x - w * 1.6, top)
+          ..quadraticBezierTo(x - w * 0.6, top + len * 0.3, x - w * 0.5, top + len)
+          ..arcToPoint(Offset(x + w * 0.5, top + len), radius: Radius.circular(w * 0.8))
+          ..quadraticBezierTo(x + w * 0.6, top + len * 0.3, x + w * 1.6, top)
+          ..close();
+        c.drawPath(path, paint);
+        c.drawCircle(Offset(x - w * 0.2, top + len - w * 0.2), w * 0.25, shine);
+      }
+    }
+  }
+
+  /// بقع دم ناشفة على الأرضية.
+  void _stains(Canvas c, Rect r, int seed) {
+    final rnd = Random(seed);
+    for (var i = 0; i < 4; i++) {
+      final o = Offset(r.left + r.width * rnd.nextDouble(), r.top + r.height * (0.25 + 0.5 * rnd.nextDouble()));
+      final base = r.height * (0.05 + rnd.nextDouble() * 0.07);
+      final p = Paint()
+        ..color = const Color(0x553A0404)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, base * 0.35);
+      for (var k = 0; k < 5; k++) {
+        c.drawCircle(
+            o.translate((rnd.nextDouble() - 0.5) * base * 1.6, (rnd.nextDouble() - 0.5) * base),
+            base * (0.4 + rnd.nextDouble() * 0.6),
+            p);
+      }
+    }
+  }
+
+  /// خرمشة مخالب (تلات خطوط متوازية).
+  void _scratches(Canvas c, Rect r, int seed, double len) {
+    final rnd = Random(seed);
+    final dark = Paint()
+      ..color = const Color(0x99000000)
+      ..strokeWidth = max(1.0, len * 0.05)
+      ..strokeCap = StrokeCap.round;
+    final lite = Paint()
+      ..color = const Color(0x22FFE0C0)
+      ..strokeWidth = max(0.6, len * 0.02)
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 3; i++) {
+      final o = Offset(r.left + r.width * (0.15 + 0.7 * rnd.nextDouble()),
+          r.top + r.height * (0.2 + 0.6 * rnd.nextDouble()));
+      final ang = -0.9 + rnd.nextDouble() * 0.5;
+      final d = Offset(cos(ang), sin(ang)) * len;
+      final n = Offset(-d.dy, d.dx) / d.distance * len * 0.16;
+      for (var k = -1; k <= 1; k++) {
+        final a = o + n * k.toDouble();
+        c.drawLine(a, a + d, dark);
+        c.drawLine(a + n * 0.15, a + d + n * 0.15, lite);
+      }
     }
   }
 

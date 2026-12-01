@@ -414,6 +414,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
+                    // ضد الشيطان: ضو شموع بيرجف حوالين الطاولة
+                    if (widget.mode == GameMode.vsComputer)
+                      const Positioned.fill(
+                        child: IgnorePointer(
+                          child: _CandleFlicker(key: Key('candle_flicker')),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -822,5 +829,51 @@ class _SidePanel extends StatelessWidget {
         break;
     }
     return out;
+  }
+}
+
+/// عتمة على أطراف الطاولة بترجف متل ضو الشموع (ضد الكمبيوتر بس).
+class _CandleFlicker extends StatefulWidget {
+  const _CandleFlicker({super.key});
+
+  @override
+  State<_CandleFlicker> createState() => _CandleFlickerState();
+}
+
+class _CandleFlickerState extends State<_CandleFlicker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2400))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final v = _c.value * 2 * pi;
+        // جيبين بسرعات مختلفة = رجفة مش منتظمة، بين 0.25 و 0.4
+        final a = 0.325 + 0.05 * sin(v * 3) + 0.025 * sin(v * 7 + 1.3);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              radius: 0.95,
+              colors: [
+                const Color(0x00000000),
+                const Color(0x00000000),
+                Colors.black.withValues(alpha: a),
+              ],
+              stops: const [0, 0.55, 1],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
