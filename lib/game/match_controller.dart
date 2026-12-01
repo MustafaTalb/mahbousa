@@ -11,7 +11,39 @@ import 'engine.dart';
 
 enum GameMode { vsComputer, twoPlayers }
 
-enum Phase { opening, waitingRoll, moving, confirm, aiThinking, gameOver, matchOver }
+enum Phase {
+  opening,
+  waitingRoll,
+  moving,
+  confirm,
+  aiThinking,
+  ending,
+  gameOver,
+  matchOver,
+}
+
+enum GameEventType { dice, move, result }
+
+/// أحداث للواجهة (أصوات وأنميشن).
+class GameEvent {
+  final GameEventType type;
+  final int player;
+  final List<Move> moves;
+  final BoardState? before;
+
+  /// النقلة حبست حجر.
+  final bool pinned;
+  final GameResult? result;
+
+  const GameEvent(
+    this.type, {
+    this.player = white,
+    this.moves = const <Move>[],
+    this.before,
+    this.pinned = false,
+    this.result,
+  });
+}
 
 class MatchController extends ChangeNotifier {
   MatchController({
@@ -56,10 +88,24 @@ class MatchController extends ChangeNotifier {
   /// بيتغير مع كل دور جديد، لحتى ما ينفذ مؤقت قديم على دور جديد.
   int _token = 0;
 
+  /// بيزيد مع كل رمية زهر (للأنميشن).
+  int rollSeq = 0;
+
+  void Function(GameEvent event)? onEvent;
+
+  void _emit(GameEvent e) {
+    if (!_disposed) onEvent?.call(e);
+  }
+
+  bool _isPin(BoardState before, Move m, int player) =>
+      m.to != bearOff && before.tc[m.to] == 1 - player;
+
   // ---------- معلومات للواجهة ----------
 
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
-  bool get canUndo => _undoBoards.isNotEmpty;
+  /// التأكيد والتراجع ضد الكمبيوتر بس. بين لاعبين: اللي بينلعب ما بيرجع.
+  bool get undoAvailable => mode == GameMode.vsComputer;
+  bool get canUndo => undoAvailable && _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
   bool get hintAvailable => mode == GameMode.vsComputer;
 
@@ -220,6 +266,8 @@ class MatchController extends ChangeNotifier {
       final id = _token;
       _later(700, () {
         if (id == _token && phase == Phase.waitingRoll && !isHumanTurn) {
+          rollSeq++;
+          _emit(const GameEvent(GameEventType.dice));
           _beginTurn(_die(), _die());
         }
       });
@@ -243,9 +291,11 @@ class MatchController extends ChangeNotifier {
       message = 'الأبيض $a والأسود $b، ${playerName(current)} بيبلش';
     }
     HapticFeedback.mediumImpact();
+    rollSeq++;
+    _emit(const GameEvent(GameEventType.dice));
     _notify();
     final id = _token;
-    _later(1600, () {
+    _later(1700, () {
       if (id == _token) _beginTurn(a, b);
     });
   }
@@ -253,6 +303,8 @@ class MatchController extends ChangeNotifier {
   void rollDice() {
     if (phase != Phase.waitingRoll || !isHumanTurn) return;
     HapticFeedback.mediumImpact();
+    rollSeq++;
+    _emit(const GameEvent(GameEventType.dice));
     _beginTurn(_die(), _die());
   }
 
@@ -304,14 +356,21 @@ class MatchController extends ChangeNotifier {
 
   Future<void> _runAi() async {
     final id = _token;
-    await Future<void>.delayed(const Duration(milliseconds: 450));
+    await Future<void>.delayed(const Duration(milliseconds: 850));
     if (_disposed || id != _token) return;
     final choice = chooseTurn(board, current, remaining, level, _rng);
     for (final m in choice.moves) {
       await Future<void>.delayed(const Duration(milliseconds: 600));
       if (_disposed || id != _token) return;
+      final before = board;
       final ap = board.applyMove(current, m);
       board = ap.state;
+      _emit(GameEvent(GameEventType.move,
+          player: current,
+          moves: <Move>[m],
+          before: before,
+          pinned: _isPin(before, m, current),
+          result: ap.result));
       remaining.remove(m.die);
       used++;
       movesThisTurn = <Move>[...movesThisTurn, m];
@@ -372,23 +431,45 @@ class MatchController extends ChangeNotifier {
     _select(null);
     hint = <Move>[];
     HapticFeedback.selectionClick();
+    final before = board;
+    var pinned = false;
+    GameResult? res;
+    final done = <Move>[];
     for (final m in path) {
+      if (_isPin(board, m, current)) pinned = true;
       final ap = board.applyMove(current, m);
       board = ap.state;
       remaining.remove(m.die);
       used++;
       movesThisTurn = <Move>[...movesThisTurn, m];
-      final res = ap.result;
-      if (res != null) {
-        _finishGame(res);
-        return;
-      }
+      done.add(m);
+      res = ap.result;
+      if (res != null) break;
+    }
+    _emit(GameEvent(GameEventType.move,
+        player: current,
+        moves: done,
+        before: before,
+        pinned: pinned,
+        result: res));
+    final finalRes = res;
+    if (finalRes != null) {
+      _finishGame(finalRes);
+      return;
     }
     allowed = rules.allowed(board, remaining, used);
     final last = path.last.to;
     if (allowed.isEmpty) {
       phase = Phase.confirm;
-      message = 'خلصت نقلاتك، أكّد أو تراجع';
+      if (undoAvailable) {
+        message = 'خلصت نقلاتك، أكّد أو تراجع';
+      } else {
+        message = 'خلصت نقلات ${playerName(current)}';
+        final id = _token;
+        _later(900, () {
+          if (id == _token && phase == Phase.confirm) _endTurn();
+        });
+      }
     } else if (last != bearOff && selectablePoints.contains(last)) {
       // كمّل بنفس الحجر إذا بدك.
       _select(last);
@@ -397,7 +478,7 @@ class MatchController extends ChangeNotifier {
   }
 
   void undo() {
-    if (!isHumanTurn || _undoBoards.isEmpty) return;
+    if (!undoAvailable || !isHumanTurn || _undoBoards.isEmpty) return;
     if (phase != Phase.moving && phase != Phase.confirm) return;
     final rules = _rules;
     if (rules == null) return;
@@ -452,10 +533,17 @@ class MatchController extends ChangeNotifier {
     allowed = <Move>[];
     _select(null);
     hint = <Move>[];
-    phase = score[r.winner] >= target ? Phase.matchOver : Phase.gameOver;
+    phase = Phase.ending;
     message = resultTitle(r);
     HapticFeedback.heavyImpact();
     _notify();
+    final id = _token;
+    _later(r.kind == WinKind.khashab ? 1600 : 1000, () {
+      if (id != _token) return;
+      phase = score[r.winner] >= target ? Phase.matchOver : Phase.gameOver;
+      _emit(GameEvent(GameEventType.result, player: r.winner, result: r));
+      _notify();
+    });
   }
 
   /// الدق اللي بعده: الرابح بيبلش.

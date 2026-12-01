@@ -1,10 +1,11 @@
-// رسم البلاطة والحجار، وتحديد وين انضغط.
+// رسم البلاطة (الخلفية الثابتة) والحجار (الطبقة المتحركة)، وتحديد وين انضغط.
 
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
 import '../game/engine.dart';
+import 'board_theme.dart';
 
 class BoardGeometry {
   static const int trayHit = 100;
@@ -21,9 +22,9 @@ class BoardGeometry {
       this.triH, this.radius);
 
   factory BoardGeometry(Size size) {
-    final margin = size.height * 0.035;
+    final margin = size.height * 0.045;
     final trayW = size.width * 0.085;
-    final barW = size.width * 0.04;
+    final barW = size.width * 0.045;
     final colW = (size.width - margin * 3 - barW - trayW) / 12;
     final triH = size.height * 0.40;
     final radius = min(colW * 0.46, triH / 10.2);
@@ -32,8 +33,16 @@ class BoardGeometry {
 
   double get halfH => (size.height - 2 * margin) / 2;
 
+  double get fieldH => size.height - 2 * margin;
+
   Rect get trayRect => Rect.fromLTWH(
       size.width - margin - trayW, margin, trayW, size.height - 2 * margin);
+
+  Rect get barRect => Rect.fromLTWH(margin + 6 * colW, margin, barW, fieldH);
+
+  Rect get leftField => Rect.fromLTWH(colX(0), margin, colW * 6, fieldH);
+
+  Rect get rightField => Rect.fromLTWH(colX(6), margin, colW * 6, fieldH);
 
   /// صندوق الشيل: الأسود فوق، الأبيض تحت.
   Rect trayHalf(int p) {
@@ -43,6 +52,17 @@ class BoardGeometry {
         : Rect.fromLTWH(t.left, t.top + t.height / 2, t.width, t.height / 2);
   }
 
+  /// مكان الحجر المشال رقم [i] للاعب [p].
+  Rect slab(int p, int i) {
+    final half = trayHalf(p);
+    final slabH = min((half.height - 8) / 15, radius * 0.55);
+    final y = p == white
+        ? half.bottom - 4 - (i + 1) * slabH
+        : half.top + 4 + i * slabH;
+    return Rect.fromLTWH(
+        half.left + half.width * 0.12, y, half.width * 0.76, slabH * 0.85);
+  }
+
   double colX(int c) =>
       c < 6 ? margin + c * colW : margin + 6 * colW + barW + (c - 6) * colW;
 
@@ -50,6 +70,33 @@ class BoardGeometry {
   int colOf(int point) => point < 12 ? 11 - point : point - 12;
 
   bool isTop(int point) => point >= 12;
+
+  Path triangle(int p) {
+    final x = colX(colOf(p));
+    final path = Path();
+    if (isTop(p)) {
+      path
+        ..moveTo(x, margin)
+        ..lineTo(x + colW, margin)
+        ..lineTo(x + colW / 2, margin + triH)
+        ..close();
+    } else {
+      final b = size.height - margin;
+      path
+        ..moveTo(x, b)
+        ..lineTo(x + colW, b)
+        ..lineTo(x + colW / 2, b - triH)
+        ..close();
+    }
+    return path;
+  }
+
+  Rect triangleBounds(int p) {
+    final x = colX(colOf(p));
+    return isTop(p)
+        ? Rect.fromLTWH(x, margin, colW, triH)
+        : Rect.fromLTWH(x, size.height - margin - triH, colW, triH);
+  }
 
   /// مكان كل حجر بالخانة. إذا في حجر محبوس، هو الأول (عند الطرف).
   List<Offset> stackPositions(int point, int count, bool hasPinned) {
@@ -96,8 +143,417 @@ class BoardGeometry {
   }
 }
 
+// ======================================================================
+// الخلفية: الإطار، الأرضية، المثلثات، الصندوق. ما بتتغير إلا مع الشكل.
+// ======================================================================
+
+class BoardBackgroundPainter extends CustomPainter {
+  final BoardTheme theme;
+
+  BoardBackgroundPainter(this.theme);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = BoardGeometry(size);
+    final t = theme;
+    final full = Offset.zero & size;
+    final outer =
+        RRect.fromRectAndRadius(full, Radius.circular(size.height * 0.04));
+
+    canvas.save();
+    canvas.clipRRect(outer);
+
+    // الإطار
+    canvas.drawRect(
+        full,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: t.frame,
+          ).createShader(full));
+    switch (t.frameStyle) {
+      case FrameStyle.marble:
+        _marble(canvas, full, t.frameAccent, 42);
+        break;
+      case FrameStyle.leather:
+        _grain(canvas, full, 7, const Color(0x14000000));
+        break;
+      case FrameStyle.lacquer:
+        _gloss(canvas, full);
+        break;
+      case FrameStyle.mosaic:
+        break;
+    }
+
+    // البار
+    final bar = g.barRect;
+    canvas.drawRect(
+        bar,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [_shade(t.bar, -0.15), t.bar, _shade(t.bar, -0.15)],
+          ).createShader(bar));
+
+    // الأرضية
+    for (final r in <Rect>[g.leftField, g.rightField]) {
+      _field(canvas, r);
+    }
+
+    // المثلثات
+    for (var p = 0; p < 24; p++) {
+      final path = g.triangle(p);
+      final colors = p.isEven ? t.pointA : t.pointB;
+      final top = g.isTop(p);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..shader = LinearGradient(
+              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+              end: top ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: colors,
+            ).createShader(g.triangleBounds(p)));
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = t.pointEdge);
+    }
+
+    // ظل داخلي للأرضية
+    for (final r in <Rect>[g.leftField, g.rightField]) {
+      canvas.drawRect(
+          r.deflate(1),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = const Color(0x55000000));
+    }
+
+    // زخرفة الإطار
+    switch (t.frameStyle) {
+      case FrameStyle.mosaic:
+        _mosaic(canvas, g);
+        break;
+      case FrameStyle.leather:
+        _stitch(
+            canvas,
+            Path()
+              ..addRRect(RRect.fromRectAndRadius(full.deflate(g.margin * 0.45),
+                  Radius.circular(size.height * 0.03))),
+            t.frameAccent);
+        _stitch(canvas, Path()..addRect(bar.deflate(g.barW * 0.25)),
+            t.frameAccent);
+        break;
+      case FrameStyle.lacquer:
+        _goldTrim(canvas, g, full);
+        break;
+      case FrameStyle.marble:
+        for (final r in <Rect>[g.leftField, g.rightField]) {
+          canvas.drawRect(
+              r.inflate(1.5),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.2
+                ..color = t.frameAccent.withAlpha(160));
+        }
+        break;
+    }
+
+    // صندوق الشيل
+    final tray = RRect.fromRectAndRadius(g.trayRect, const Radius.circular(6));
+    canvas.drawRRect(tray, Paint()..color = t.tray);
+    canvas.drawRRect(
+        tray,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = const Color(0x66000000));
+    canvas.drawLine(
+        Offset(g.trayRect.left + 4, g.trayRect.center.dy),
+        Offset(g.trayRect.right - 4, g.trayRect.center.dy),
+        Paint()
+          ..color = t.frameAccent.withAlpha(120)
+          ..strokeWidth = 1.5);
+
+    canvas.restore();
+
+    // حافة خارجية
+    canvas.drawRRect(
+        outer.deflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0x88000000));
+  }
+
+  void _field(Canvas c, Rect r) {
+    final t = theme;
+    c.drawRect(
+        r,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: t.field,
+          ).createShader(r));
+    switch (t.fieldStyle) {
+      case FieldStyle.wood:
+        final rnd = Random(r.left.round());
+        final paint = Paint()
+          ..style = PaintingStyle.stroke
+          ..color = t.fieldAccent;
+        const lines = 46;
+        for (var i = 0; i < lines; i++) {
+          final y0 = r.top + (i + rnd.nextDouble()) * r.height / lines;
+          final amp = 0.8 + rnd.nextDouble() * 2.2;
+          final freq = 0.015 + rnd.nextDouble() * 0.02;
+          final ph = rnd.nextDouble() * 6.28;
+          final path = Path()..moveTo(r.left, y0);
+          for (var x = r.left; x <= r.right; x += 6) {
+            path.lineTo(x, y0 + sin(x * freq + ph) * amp);
+          }
+          paint.strokeWidth = 0.5 + rnd.nextDouble() * 0.9;
+          c.drawPath(path, paint);
+        }
+        break;
+      case FieldStyle.leather:
+        _grain(c, r, r.left.round(), const Color(0x10000000));
+        _stitch(c, Path()..addRect(r.deflate(4)), t.fieldAccent.withAlpha(170));
+        break;
+      case FieldStyle.velvet:
+        c.drawRect(
+            r,
+            Paint()
+              ..shader = RadialGradient(
+                colors: const [Color(0x2EFFFFFF), Color(0x00FFFFFF)],
+                radius: 0.75,
+              ).createShader(r));
+        c.drawRect(
+            r.deflate(3),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = t.fieldAccent.withAlpha(150));
+        break;
+    }
+  }
+
+  void _marble(Canvas c, Rect r, Color accent, int seed) {
+    final rnd = Random(seed);
+    for (var i = 0; i < 7; i++) {
+      final center = Offset(r.left + rnd.nextDouble() * r.width,
+          r.top + rnd.nextDouble() * r.height);
+      final rad = r.height * (0.2 + rnd.nextDouble() * 0.4);
+      c.drawCircle(
+          center,
+          rad,
+          Paint()
+            ..shader = RadialGradient(colors: [
+              accent.withAlpha(28),
+              accent.withAlpha(0),
+            ]).createShader(Rect.fromCircle(center: center, radius: rad)));
+    }
+    for (var i = 0; i < 20; i++) {
+      final path = Path();
+      var x = r.left - 20.0;
+      var y = r.top + rnd.nextDouble() * r.height;
+      path.moveTo(x, y);
+      while (x < r.right + 20) {
+        final nx = x + 30 + rnd.nextDouble() * 80;
+        final ny = y + (rnd.nextDouble() - 0.5) * 70;
+        path.quadraticBezierTo(
+            (x + nx) / 2 + (rnd.nextDouble() - 0.5) * 30,
+            (y + ny) / 2 + (rnd.nextDouble() - 0.5) * 30,
+            nx,
+            ny);
+        x = nx;
+        y = ny;
+      }
+      c.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.4 + rnd.nextDouble() * (i < 5 ? 2.4 : 1.0)
+            ..color = accent.withAlpha(50 + rnd.nextInt(130)));
+    }
+  }
+
+  void _grain(Canvas c, Rect r, int seed, Color color) {
+    final rnd = Random(seed);
+    final paint = Paint()..color = color;
+    final n = min(1500, max(50, (r.width * r.height / 180).round()));
+    for (var i = 0; i < n; i++) {
+      c.drawCircle(
+          Offset(r.left + rnd.nextDouble() * r.width,
+              r.top + rnd.nextDouble() * r.height),
+          0.5 + rnd.nextDouble() * 1.2,
+          paint);
+    }
+  }
+
+  void _gloss(Canvas c, Rect r) {
+    c.drawRect(
+        Rect.fromLTWH(r.left, r.top, r.width, r.height * 0.5),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x38FFFFFF), Color(0x00FFFFFF)],
+          ).createShader(r));
+  }
+
+  void _stitch(Canvas c, Path path, Color color) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        c.drawPath(metric.extractPath(d, min(d + 4.5, metric.length)), paint);
+        d += 8;
+      }
+    }
+  }
+
+  void _goldTrim(Canvas c, BoardGeometry g, Rect full) {
+    final gold = theme.frameAccent;
+    final p1 = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = gold;
+    final p2 = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = gold.withAlpha(170);
+    final rad = Radius.circular(full.height * 0.035);
+    c.drawRRect(RRect.fromRectAndRadius(full.deflate(g.margin * 0.22), rad), p1);
+    c.drawRRect(RRect.fromRectAndRadius(full.deflate(g.margin * 0.42), rad), p2);
+    for (final r in <Rect>[g.leftField, g.rightField]) {
+      c.drawRect(r.inflate(2), p1);
+    }
+    final bar = g.barRect;
+    final cx = bar.center.dx;
+    c.drawLine(Offset(cx, bar.top + 6), Offset(cx, bar.bottom - 6), p2);
+    _star(c, bar.center, g.barW * 0.32, gold);
+  }
+
+  void _mosaic(Canvas c, BoardGeometry g) {
+    final size = g.size;
+    final m = g.margin;
+    final pearl = theme.frameAccent;
+    _inlayStrip(c, Rect.fromLTWH(0, 0, size.width, m), true, pearl);
+    _inlayStrip(c, Rect.fromLTWH(0, size.height - m, size.width, m), true, pearl);
+    _inlayStrip(c, Rect.fromLTWH(0, m, m, size.height - 2 * m), false, pearl);
+    final gapLeft = g.margin + 12 * g.colW + g.barW;
+    _inlayStrip(c, Rect.fromLTWH(gapLeft, m, m, size.height - 2 * m), false,
+        pearl);
+    _inlayStrip(c, g.barRect, false, pearl);
+    _star(c, g.barRect.center, g.barW * 0.42, pearl);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = pearl.withAlpha(220);
+    for (final r in <Rect>[g.leftField, g.rightField, g.trayRect]) {
+      c.drawRect(r.inflate(2), line);
+    }
+  }
+
+  void _inlayStrip(Canvas c, Rect strip, bool horizontal, Color pearl) {
+    final short = horizontal ? strip.height : strip.width;
+    final long = horizontal ? strip.width : strip.height;
+    final unit = short * 0.95;
+    final n = (long / unit).floor();
+    if (n <= 0) return;
+    final offset = (long - n * unit) / 2;
+    final fill = Paint()
+      ..shader = LinearGradient(colors: [
+        pearl,
+        Color.lerp(pearl, const Color(0xFFBFE3E8), 0.5)!,
+        Color.lerp(pearl, const Color(0xFFF2C9DD), 0.4)!,
+      ]).createShader(strip);
+    for (var i = 0; i < n; i++) {
+      final along = offset + (i + 0.5) * unit;
+      final center = horizontal
+          ? Offset(strip.left + along, strip.center.dy)
+          : Offset(strip.center.dx, strip.top + along);
+      if (i.isEven) {
+        final a = unit * 0.36;
+        final b = short * 0.3;
+        final path = Path();
+        if (horizontal) {
+          path
+            ..moveTo(center.dx - a, center.dy)
+            ..lineTo(center.dx, center.dy - b)
+            ..lineTo(center.dx + a, center.dy)
+            ..lineTo(center.dx, center.dy + b)
+            ..close();
+        } else {
+          path
+            ..moveTo(center.dx, center.dy - a)
+            ..lineTo(center.dx + b, center.dy)
+            ..lineTo(center.dx, center.dy + a)
+            ..lineTo(center.dx - b, center.dy)
+            ..close();
+        }
+        c.drawPath(path, fill);
+      } else {
+        c.drawCircle(center, short * 0.12, fill);
+      }
+    }
+  }
+
+  void _star(Canvas c, Offset center, double r, Color color) {
+    final paint = Paint()..color = color;
+    for (final rot in <double>[0, pi / 4]) {
+      final path = Path();
+      for (var k = 0; k < 4; k++) {
+        final ang = rot + k * pi / 2;
+        final pt = center + Offset(cos(ang), sin(ang)) * r;
+        if (k == 0) {
+          path.moveTo(pt.dx, pt.dy);
+        } else {
+          path.lineTo(pt.dx, pt.dy);
+        }
+      }
+      path.close();
+      c.drawPath(path, paint);
+    }
+    c.drawCircle(center, r * 0.35, Paint()..color = _shade(theme.bar, -0.2));
+  }
+
+  @override
+  bool shouldRepaint(covariant BoardBackgroundPainter oldDelegate) =>
+      oldDelegate.theme != theme;
+}
+
+Color _shade(Color c, double amount) {
+  final hsl = HSLColor.fromColor(c);
+  return hsl
+      .withLightness((hsl.lightness + amount).clamp(0.0, 1.0).toDouble())
+      .toColor();
+}
+
+// ======================================================================
+// الحجار، التضوية، الأسهم، والأنميشن.
+// ======================================================================
+
+/// حجر عم يطير من خانة لخانة.
+class FlightInfo {
+  final int player;
+  final int from;
+  final int to;
+  final BoardState before;
+
+  const FlightInfo(this.player, this.from, this.to, this.before);
+}
+
 class BoardPainter extends CustomPainter {
   final BoardState board;
+  final BoardTheme theme;
   final int current;
   final int? selected;
   final Set<int> selectable;
@@ -105,9 +561,15 @@ class BoardPainter extends CustomPainter {
   final List<Move> hint;
   final List<Move> trail;
   final int trailPlayer;
+  final FlightInfo? flight;
+  final double flightT;
+  final int? impactPoint;
+  final double impactT;
+  final bool impactBig;
 
   BoardPainter({
     required this.board,
+    required this.theme,
     required this.current,
     required this.selected,
     required this.selectable,
@@ -115,13 +577,14 @@ class BoardPainter extends CustomPainter {
     required this.hint,
     required this.trail,
     required this.trailPlayer,
+    this.flight,
+    this.flightT = 1,
+    this.impactPoint,
+    this.impactT = 0,
+    this.impactBig = false,
   });
 
-  static const _frame = Color(0xFF4E342E);
-  static const _felt = Color(0xFFD7B98E);
-  static const _triDark = Color(0xFF8D2B1F);
-  static const _triLight = Color(0xFFF3E5C8);
-  static const _green = Color(0xFF2E7D32);
+  static const _green = Color(0xFF43A047);
   static const _gold = Color(0xFFFFCA28);
   static const _orange = Color(0xFFFF7043);
   static const _blue = Color(0xFF42A5F5);
@@ -131,57 +594,42 @@ class BoardPainter extends CustomPainter {
     final g = BoardGeometry(size);
     final r = g.radius;
 
-    // الإطار
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)),
-        Paint()..color = _frame);
-    final fullH = size.height - 2 * g.margin;
-    final feltPaint = Paint()..color = _felt;
-    canvas.drawRect(
-        Rect.fromLTWH(g.colX(0), g.margin, g.colW * 6, fullH), feltPaint);
-    canvas.drawRect(
-        Rect.fromLTWH(g.colX(6), g.margin, g.colW * 6, fullH), feltPaint);
+    // الحجر الطاير
+    int? skipPoint;
+    int? skipTray;
+    Offset? flyStart;
+    Offset? flyEnd;
+    final f = flight;
+    if (f != null && flightT < 1) {
+      final landed = f.to == bearOff
+          ? board.off[f.player] > 0
+          : board.tc[f.to] == f.player;
+      if (landed && f.before.tc[f.from] == f.player) {
+        final b = f.before;
+        flyStart =
+            g.stackPositions(f.from, b.cnt[f.from], b.pin[f.from] != none).last;
+        if (f.to == bearOff) {
+          flyEnd = g.slab(f.player, board.off[f.player] - 1).center;
+          skipTray = f.player;
+        } else {
+          flyEnd = g
+              .stackPositions(f.to, board.cnt[f.to], board.pin[f.to] != none)
+              .last;
+          skipPoint = f.to;
+        }
+      }
+    }
 
-    // صندوق الشيل
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(g.trayRect, const Radius.circular(6)),
-        Paint()..color = const Color(0xFF3E2723));
-    canvas.drawLine(
-        Offset(g.trayRect.left + 4, g.trayRect.center.dy),
-        Offset(g.trayRect.right - 4, g.trayRect.center.dy),
-        Paint()
-          ..color = _frame
-          ..strokeWidth = 2);
+    // تضوية الخانات اللي فيك تنزل عليها
+    for (final p in destinations) {
+      if (p == bearOff) continue;
+      canvas.drawPath(g.triangle(p), Paint()..color = _green.withAlpha(110));
+    }
     if (destinations.contains(bearOff)) {
       canvas.drawRRect(
           RRect.fromRectAndRadius(
               g.trayHalf(current).deflate(2), const Radius.circular(6)),
           Paint()..color = _green.withAlpha(150));
-    }
-
-    // المثلثات
-    for (var p = 0; p < 24; p++) {
-      final x = g.colX(g.colOf(p));
-      final path = Path();
-      if (g.isTop(p)) {
-        path
-          ..moveTo(x, g.margin)
-          ..lineTo(x + g.colW, g.margin)
-          ..lineTo(x + g.colW / 2, g.margin + g.triH)
-          ..close();
-      } else {
-        final b = size.height - g.margin;
-        path
-          ..moveTo(x, b)
-          ..lineTo(x + g.colW, b)
-          ..lineTo(x + g.colW / 2, b - g.triH)
-          ..close();
-      }
-      canvas.drawPath(
-          path, Paint()..color = p.isEven ? _triDark : _triLight);
-      if (destinations.contains(p)) {
-        canvas.drawPath(path, Paint()..color = _green.withAlpha(120));
-      }
     }
 
     // الحجار
@@ -195,7 +643,8 @@ class BoardPainter extends CustomPainter {
         _checker(canvas, pos[0], r, board.pin[p], pinned: true);
         idx = 1;
       }
-      for (var i = idx; i < pos.length; i++) {
+      final end = skipPoint == p ? pos.length - 1 : pos.length;
+      for (var i = idx; i < end; i++) {
         final isTopChecker = i == pos.length - 1;
         Color? ring;
         if (isTopChecker && selected == p) {
@@ -230,21 +679,47 @@ class BoardPainter extends CustomPainter {
 
     // الحجار المشالة
     for (final p in <int>[white, black]) {
-      final half = g.trayHalf(p);
-      final slabH = min((half.height - 8) / 15, r * 0.55);
-      for (var i = 0; i < board.off[p]; i++) {
-        final y = p == white
-            ? half.bottom - 4 - (i + 1) * slabH
-            : half.top + 4 + i * slabH;
-        final rect = Rect.fromLTWH(
-            half.left + half.width * 0.12, y, half.width * 0.76, slabH * 0.85);
+      final cols = p == white ? theme.light : theme.dark;
+      final count = board.off[p] - (skipTray == p ? 1 : 0);
+      for (var i = 0; i < count; i++) {
+        final rect = g.slab(p, i);
         canvas.drawRRect(
             RRect.fromRectAndRadius(rect, const Radius.circular(2)),
             Paint()
-              ..color = p == white
-                  ? const Color(0xFFF5F0E6)
-                  : const Color(0xFF2B2B2B));
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [cols[0], cols[1], cols[2]],
+              ).createShader(rect));
       }
+    }
+
+    // موجة الحبس
+    final ip = impactPoint;
+    if (ip != null && impactT > 0 && impactT < 1) {
+      final center = board.tc[ip] != none
+          ? g.stackPositions(ip, board.cnt[ip], board.pin[ip] != none).last
+          : g.anchor(ip, current);
+      final col = impactBig ? const Color(0xFFFFD54F) : const Color(0xFFFF5252);
+      final maxR = r * (impactBig ? 7.5 : 3.8);
+      final rings = impactBig ? 3 : 2;
+      for (var i = 0; i < rings; i++) {
+        final kk = (impactT - i * 0.15).clamp(0.0, 1.0).toDouble();
+        if (kk <= 0) continue;
+        canvas.drawCircle(
+            center,
+            r + (maxR - r) * Curves.easeOut.transform(kk),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = r * 0.35 * (1 - kk) + 0.5
+              ..color = col.withAlpha((230 * (1 - kk)).round()));
+      }
+      canvas.drawCircle(
+          center,
+          r * 1.7,
+          Paint()
+            ..color = col.withAlpha((130 * (1 - impactT)).round())
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9));
     }
 
     // أسهم آخر نقلات الخصم
@@ -263,49 +738,150 @@ class BoardPainter extends CustomPainter {
       canvas.drawCircle(mid, r * 0.55, Paint()..color = _orange);
       _label(canvas, mid, '${i + 1}', r * 0.8, Colors.white);
     }
+
+    // الحجر الطاير فوق كل شي
+    final fs = flyStart;
+    final fe = flyEnd;
+    if (f != null && fs != null && fe != null) {
+      final e = Curves.easeInOutCubic.transform(flightT.clamp(0.0, 1.0).toDouble());
+      final lift = sin(pi * flightT);
+      final pos = Offset.lerp(fs, fe, e)! - Offset(0, lift * r * 1.4);
+      _checker(canvas, pos, r, f.player, lift: lift);
+    }
   }
 
   void _checker(Canvas c, Offset center, double r, int color,
-      {bool pinned = false, Color? ring}) {
-    final fill =
-        color == white ? const Color(0xFFF5F0E6) : const Color(0xFF2B2B2B);
-    final edge =
-        color == white ? const Color(0xFFB0A68F) : const Color(0xFF000000);
-    c.drawCircle(center.translate(0, r * 0.1), r,
-        Paint()..color = const Color(0x55000000));
-    c.drawCircle(center, r, Paint()..color = fill);
+      {bool pinned = false, Color? ring, double lift = 0}) {
+    final cols = color == white ? theme.light : theme.dark;
+    final rr = r * (1 + 0.18 * lift);
+
+    // ظل
+    c.drawCircle(
+        center.translate(rr * 0.1 + lift * r * 0.3, rr * 0.16 + lift * r * 0.6),
+        rr,
+        Paint()
+          ..color = Color.fromARGB((95 - lift * 35).round(), 0, 0, 0)
+          ..maskFilter =
+              MaskFilter.blur(BlurStyle.normal, r * (0.12 + 0.35 * lift)));
+
+    final rect = Rect.fromCircle(center: center, radius: rr);
     c.drawCircle(
         center,
-        r * 0.62,
+        rr,
         Paint()
-          ..color = edge
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.1);
+          ..shader = RadialGradient(
+            center: const Alignment(-0.35, -0.45),
+            radius: 1.05,
+            colors: cols,
+            stops: const [0.0, 0.55, 1.0],
+          ).createShader(rect));
+
+    switch (theme.checkerStyle) {
+      case CheckerStyle.classic:
+        c.drawCircle(
+            center,
+            rr * 0.64,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.07
+              ..color = cols[2].withAlpha(170));
+        c.drawCircle(
+            center,
+            rr * 0.42,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.04
+              ..color = cols[2].withAlpha(90));
+        break;
+      case CheckerStyle.pearl:
+        c.drawCircle(
+            center,
+            rr * 0.9,
+            Paint()
+              ..shader = const SweepGradient(colors: [
+                Color(0x30FF9EC4),
+                Color(0x3080E0FF),
+                Color(0x30FFF59E),
+                Color(0x30B0FFB0),
+                Color(0x30FF9EC4),
+              ]).createShader(rect));
+        c.drawCircle(
+            center,
+            rr * 0.62,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.06
+              ..color = cols[2].withAlpha(140));
+        break;
+      case CheckerStyle.goldRim:
+        c.drawCircle(
+            center,
+            rr * 0.86,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.1
+              ..color = theme.rim);
+        c.drawCircle(
+            center,
+            rr * 0.52,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.05
+              ..color = theme.rim.withAlpha(200));
+        break;
+      case CheckerStyle.insert:
+        final inner = Rect.fromCircle(center: center, radius: rr * 0.6);
+        c.drawCircle(
+            center,
+            rr * 0.6,
+            Paint()
+              ..shader = RadialGradient(
+                center: const Alignment(-0.3, -0.4),
+                colors: [_shade(theme.rim, 0.12), _shade(theme.rim, -0.12)],
+              ).createShader(inner));
+        c.drawCircle(
+            center,
+            rr * 0.6,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.05
+              ..color = cols[2]);
+        break;
+    }
+
+    // الحافة واللمعة
     c.drawCircle(
         center,
-        r,
+        rr * 0.97,
         Paint()
-          ..color = edge
           ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.08);
+          ..strokeWidth = rr * 0.06
+          ..color = cols[2]);
+    c.drawOval(
+        Rect.fromCenter(
+            center: center.translate(-rr * 0.3, -rr * 0.38),
+            width: rr * 0.75,
+            height: rr * 0.38),
+        Paint()..color = const Color(0x40FFFFFF));
+
     if (pinned) {
       // الحجر المحبوس: حلقة حمرا
       c.drawCircle(
           center,
-          r * 0.86,
+          rr * 0.82,
           Paint()
             ..color = const Color(0xFFE53935)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.2);
+            ..strokeWidth = rr * 0.18);
     }
     if (ring != null) {
       c.drawCircle(
           center,
-          r * 1.1,
+          rr * 1.12,
           Paint()
             ..color = ring
             ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.2);
+            ..strokeWidth = rr * 0.18);
     }
   }
 

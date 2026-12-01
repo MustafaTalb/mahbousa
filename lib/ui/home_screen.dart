@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../audio/sfx.dart';
 import '../game/ai.dart';
 import '../game/match_controller.dart';
-import 'game_screen.dart';
+import 'theme_picker_screen.dart';
 
 const _bg = Color(0xFF1B1210);
 const _panel = Color(0xFF2A1D19);
@@ -22,7 +23,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _start(GameMode mode, AiLevel level) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => GameScreen(mode: mode, level: level, target: target),
+      builder: (_) =>
+          ThemePickerScreen(mode: mode, level: level, target: target),
     ));
   }
 
@@ -60,7 +62,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: ChoiceChip(
                             label: Text('$n'),
                             selected: target == n,
-                            onSelected: (_) => setState(() => target = n),
+                            onSelected: (_) {
+                              Sfx.play(Sound.click);
+                              setState(() => target = n);
+                            },
                           ),
                         ),
                     ],
@@ -95,11 +100,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  TextButton.icon(
-                    onPressed: _showRules,
-                    icon: const Icon(Icons.menu_book, color: _gold),
-                    label: const Text('القوانين وطريقة اللعب',
-                        style: TextStyle(color: _gold)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () {
+                          Sfx.play(Sound.click);
+                          _showRules();
+                        },
+                        icon: const Icon(Icons.menu_book, color: _gold),
+                        label: const Text('القوانين وطريقة اللعب',
+                            style: TextStyle(color: _gold)),
+                      ),
+                      const SizedBox(width: 12),
+                      TextButton.icon(
+                        onPressed: () {
+                          setState(() => Sfx.enabled = !Sfx.enabled);
+                          Sfx.play(Sound.click);
+                        },
+                        icon: Icon(
+                            Sfx.enabled ? Icons.volume_up : Icons.volume_off,
+                            color: _gold),
+                        label: Text(Sfx.enabled ? 'الصوت شغّال' : 'الصوت طافي',
+                            style: const TextStyle(color: _gold)),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -141,7 +166,10 @@ class _HomeScreenState extends State<HomeScreen> {
           foregroundColor: Colors.black,
           padding: const EdgeInsets.symmetric(vertical: 12),
         ),
-        onPressed: onTap,
+        onPressed: () {
+          Sfx.play(Sound.click);
+          onTap();
+        },
         child: Text(label,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       ),
@@ -163,7 +191,8 @@ class _HomeScreenState extends State<HomeScreen> {
             '• بس تدخّل كل حجارك على بيتك بتبلش تشيل.\n'
             '• خشب: إذا حبست آخر حجر لخصمك بخانة بدايته، بتربح الدق فورًا بـ 5 نقاط.\n'
             '• مارس: إذا شلت كل حجارك قبل ما يشيل خصمك ولا حجر = نقطتين. الربح العادي = نقطة.\n'
-            '• الرابح بيبلش الدق اللي بعده.\n\n'
+            '• الرابح بيبلش الدق اللي بعده.\n'
+            '• بين لاعبين ما في تراجع: اللي بينلعب ما بيرجع.\n\n'
             'طريقة اللعب:\n'
             '• اضغط على الحجر، وبعدين على الخانة الخضرا اللي بدك تنقله عليها.\n'
             '• الخانات الخضرا بتشمل مجموع الزهرين (مثلًا 5 و 2 = 7)، يعني بتنقل نفس الحجر بضغطة وحدة.\n'
@@ -176,7 +205,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              Sfx.play(Sound.click);
+              Navigator.of(context).pop();
+            },
             child: const Text('تمام', style: TextStyle(color: _gold)),
           ),
         ],

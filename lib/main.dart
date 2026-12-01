@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'audio/sfx.dart';
 import 'ui/home_screen.dart';
 
 void main() {
@@ -10,6 +11,7 @@ void main() {
     DeviceOrientation.landscapeRight,
   ]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  Sfx.init();
   runApp(const MyApp());
 }
 

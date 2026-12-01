@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+
+import '../audio/sfx.dart';
+import '../game/ai.dart';
+import '../game/engine.dart';
+import '../game/match_controller.dart';
+import 'board_painter.dart';
+import 'board_theme.dart';
+import 'game_screen.dart';
+
+const _bg = Color(0xFF1B1210);
+const _panel = Color(0xFF2A1D19);
+const _cream = Color(0xFFF3E5C8);
+const _muted = Color(0xFFBCAAA4);
+const _gold = Color(0xFFFFCA28);
+
+/// آخر شكل اختاره اللاعب.
+int _lastTheme = 0;
+
+class ThemePickerScreen extends StatefulWidget {
+  final GameMode mode;
+  final AiLevel level;
+  final int target;
+
+  const ThemePickerScreen({
+    super.key,
+    required this.mode,
+    required this.level,
+    required this.target,
+  });
+
+  @override
+  State<ThemePickerScreen> createState() => _ThemePickerScreenState();
+}
+
+class _ThemePickerScreenState extends State<ThemePickerScreen> {
+  int sel = _lastTheme;
+
+  static final BoardState _sample = _makeSample();
+
+  static BoardState _makeSample() {
+    final s = BoardState.empty();
+    s.tc[23] = white;
+    s.cnt[23] = 8;
+    s.tc[17] = white;
+    s.cnt[17] = 3;
+    s.tc[13] = white;
+    s.cnt[13] = 2;
+    s.tc[8] = white;
+    s.cnt[8] = 1;
+    s.tc[0] = black;
+    s.cnt[0] = 9;
+    s.tc[6] = black;
+    s.cnt[6] = 3;
+    s.tc[10] = black;
+    s.cnt[10] = 2;
+    s.tc[15] = black;
+    s.cnt[15] = 1;
+    s.pin[15] = white;
+    return s;
+  }
+
+  void _start() {
+    Sfx.play(Sound.click);
+    _lastTheme = sel;
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+      builder: (_) => GameScreen(
+        mode: widget.mode,
+        level: widget.level,
+        target: widget.target,
+        theme: boardThemes[sel],
+      ),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      Sfx.play(Sound.click);
+                      Navigator.of(context).maybePop();
+                    },
+                    icon: const Icon(Icons.arrow_back),
+                    color: _cream,
+                  ),
+                  const Expanded(
+                    child: Text('اختار شكل الطاولة',
+                        style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: _cream)),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _gold,
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 22, vertical: 12),
+                    ),
+                    onPressed: _start,
+                    child: const Text('يلا نلعب 🎲',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cardH = constraints.maxHeight;
+                    final previewH = cardH - 62;
+                    final cardW = previewH * 1.7 + 16;
+                    return ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: boardThemes.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (context, i) =>
+                          _card(i, cardW, previewH),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(int i, double w, double previewH) {
+    final theme = boardThemes[i];
+    final selected = sel == i;
+    return GestureDetector(
+      onTap: () {
+        Sfx.play(Sound.click);
+        setState(() => sel = i);
+      },
+      onDoubleTap: () {
+        setState(() => sel = i);
+        _start();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: w,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: _panel,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: selected ? _gold : const Color(0xFF4E342E),
+              width: selected ? 3 : 1),
+          boxShadow: selected
+              ? [BoxShadow(color: _gold.withAlpha(90), blurRadius: 16)]
+              : const <BoxShadow>[],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: previewH,
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final size = Size(c.maxWidth, c.maxHeight);
+                  return Stack(
+                    children: [
+                      CustomPaint(
+                          size: size, painter: BoardBackgroundPainter(theme)),
+                      CustomPaint(
+                        size: size,
+                        painter: BoardPainter(
+                          board: _sample,
+                          theme: theme,
+                          current: white,
+                          selected: null,
+                          selectable: const <int>{},
+                          destinations: const <int>{},
+                          hint: const <Move>[],
+                          trail: const <Move>[],
+                          trailPlayer: black,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(theme.name,
+                      style: const TextStyle(
+                          color: _cream,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold)),
+                ),
+                if (selected)
+                  const Icon(Icons.check_circle, color: _gold, size: 20),
+              ],
+            ),
+            Text(theme.subtitle,
+                style: const TextStyle(color: _muted, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+}
