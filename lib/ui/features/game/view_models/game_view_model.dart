@@ -10,6 +10,15 @@ import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/story/ability.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/cube.dart';
+import 'package:mahbousa/domain/story/darkness.dart';
+import 'package:mahbousa/domain/story/hunger.dart';
+import 'package:mahbousa/domain/story/prayer.dart' as prayer;
+import 'package:mahbousa/domain/story/stars.dart';
+import 'package:mahbousa/domain/story/story_context.dart';
 
 enum GameMode { vsComputer, twoPlayers }
 
@@ -24,7 +33,8 @@ enum Phase {
   matchOver,
 }
 
-enum GameEventType { dice, move, result }
+/// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
+enum GameEventType { dice, move, result, eaten }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -63,8 +73,11 @@ class GameViewModel extends ChangeNotifier {
     Map<String, dynamic> saveExtras = const <String, dynamic>{},
     Map<String, dynamic>? resume,
     Random? random,
+    this.story,
+    StoryRepository? storyRepo,
   })  : _ai = ai,
         _savedMatch = savedMatch,
+        _storyRepo = storyRepo,
         _saveExtras = saveExtras,
         _rng = random ?? Random() {
     if (resume != null) {
@@ -84,6 +97,10 @@ class GameViewModel extends ChangeNotifier {
   final int target;
   final AiPlayer _ai;
   final SavedMatchRepository? _savedMatch;
+
+  /// دق من وضع القصة (لعنات وقدرات)، أو null للعب العادي.
+  final StoryContext? story;
+  final StoryRepository? _storyRepo;
 
   /// بيتخزّن مع الشوط (الطاولة والشخصيات) لحتى ترجع الشاشة متل ما كانت.
   final Map<String, dynamic> _saveExtras;
@@ -123,6 +140,43 @@ class GameViewModel extends ChangeNotifier {
 
   TurnRules? _rules;
 
+  // ---------- وضع القصة ----------
+
+  final HungerTracker _hunger = HungerTracker();
+
+  /// كم مرة باقي تستعمل القدرة بهالدق.
+  int abilityLeft = 0;
+
+  /// الدعاء: بدور الخصم الجاي حجارك الوحيدة محمية.
+  bool prayerActive = false;
+
+  /// كم مرة باقي الساكن يعيد الزهر بهالدق.
+  int rerollsLeft = 0;
+
+  /// مكعب الرهان (بالرهان بس بيتغيّر عن 1).
+  final Cube cube = Cube();
+
+  /// الساكن عم يعرض مضاعفة لهالقيمة (ناطر جوابك)، أو null.
+  int? cubeOffer;
+
+  /// عم نستنى قرار الساكن بالرهان.
+  bool cubeThinking = false;
+
+  /// الساعة: [clockMs] مدة العد الحالي (0 = ما في)، و[clockSeq] بيزيد مع كل عدّ جديد.
+  int clockMs = 0;
+  int clockSeq = 0;
+
+  /// نجوم الفصل (بآخر الشوط بالقصة).
+  int? starsEarned;
+  bool _heroBigWin = false;
+  bool _tipPin = false;
+  bool _tipPinned = false;
+
+  /// كم مللي ثانية بيستنى قبل ما يبلّش عد الساعة (أنميشن النقلة).
+  static const int clockGraceMs = 400;
+  static const int clockFirstMs = 15000;
+  static const int clockMoveMs = 10000;
+
   /// اللوح ببداية الدور (للحفظ: النقلات بتنعاد عليه).
   BoardState _turnStart = BoardState.initial();
   final List<BoardState> _undoBoards = <BoardState>[];
@@ -156,6 +210,48 @@ class GameViewModel extends ChangeNotifier {
   bool get canUndo => undoAvailable && _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
   bool get hintAvailable => mode == GameMode.vsComputer && hintsLeft > 0;
+
+  bool get isStory => story != null;
+  bool _has(Curse c) => story?.chapter.has(c) ?? false;
+  bool get hasCube => _has(Curse.bet);
+  Ability? get ability => story?.ability;
+
+  /// العتمة: خانات حجار الساكن اللي ما بتنشاف.
+  Set<int> get hiddenPoints => _has(Curse.darkness) ? darkPoints(board) : const <int>{};
+
+  /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
+  Map<int, int> get hungerMarks => _has(Curse.hunger) ? _hunger.turnsLeft() : const <int, int>{};
+
+  /// الدعاء: الحجار المحمية هلق.
+  Set<int> get shieldedPoints => prayerActive ? prayer.shieldedPoints(board, white) : const <int>{};
+
+  bool get _diceAbilityReady {
+    final a = ability;
+    return a != null && isDiceAbility(a) && abilityLeft > 0;
+  }
+
+  /// القدرة متاحة هلق؟
+  bool get canUseAbility {
+    final a = ability;
+    if (a == null || abilityLeft <= 0 || !isHumanTurn || cubeOffer != null || cubeThinking) return false;
+    return switch (a) {
+      Ability.patience || Ability.calculation =>
+        phase == Phase.moving && used == 0 && !_autoPlaying && d1 > 0,
+      Ability.daring => phase == Phase.waitingRoll,
+      Ability.prayer => !prayerActive &&
+          (phase == Phase.waitingRoll || phase == Phase.moving || phase == Phase.confirm),
+    };
+  }
+
+  /// خيارات الحساب للزهر الحالي.
+  List<(int, int)> get calculationChoices => calculationOptions(d1, d2);
+
+  /// فيك تضاعف الرهان هلق (قبل ما ترمي).
+  bool get canDouble =>
+      hasCube && isHumanTurn && phase == Phase.waitingRoll && cubeOffer == null && !cubeThinking &&
+      cube.canDouble(white);
+
+  String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
 
   /// حد المساعدات بكل دق: المحترف 3، المتوسط 6، السهل 10، وبين لاعبين ما في.
   static int hintLimit(GameMode mode, AiLevel level) => mode == GameMode.twoPlayers
@@ -220,11 +316,16 @@ class GameViewModel extends ChangeNotifier {
   }
 
   /// أسهم آخر نقلات (للخصم، أو للكمبيوتر وهو عم يلعب).
-  List<Move> get trail => phase == Phase.aiThinking ? movesThisTurn : lastMoves;
+  List<Move> get trail {
+    // بالعتمة ما منورجي درب الساكن.
+    if (_has(Curse.darkness) && trailPlayer == black) return const <Move>[];
+    return phase == Phase.aiThinking ? movesThisTurn : lastMoves;
+  }
+
   int get trailPlayer => phase == Phase.aiThinking ? current : 1 - current;
 
   String playerName(int p) {
-    if (mode == GameMode.vsComputer) return p == white ? 'أنت' : 'الكمبيوتر';
+    if (mode == GameMode.vsComputer) return p == white ? 'أنت' : _opp;
     return p == white ? 'الأبيض' : 'الأسود';
   }
 
@@ -240,23 +341,40 @@ class GameViewModel extends ChangeNotifier {
     final w = playerName(r.winner);
     final l = playerName(1 - r.winner);
     if (r.kind == WinKind.khashab) {
-      if (youWon) return 'حبست أم الكمبيوتر وأخدت 5 نقاط';
-      if (aiWon) return 'الكمبيوتر حبس أمك وأخد 5 نقاط';
+      if (youWon) return 'حبست أم $_opp وأخدت ${_pts(5)}';
+      if (aiWon) return '$_opp حبس أمك وأخد ${_pts(5)}';
       return '$w حبس أم $l وأخد 5 نقاط';
     }
     if (r.kind == WinKind.mars) {
-      if (youWon) return 'شلت كل حجارك قبل ما يشيل ولا حجر، نقطتين إلك';
-      if (aiWon) return 'الكمبيوتر شال كل حجاره قبل ما تشيل ولا حجر، نقطتين إله';
+      if (youWon) return 'شلت كل حجارك قبل ما يشيل ولا حجر، ${_pts(2)} إلك';
+      if (aiWon) return '$_opp شال كل حجاره قبل ما تشيل ولا حجر، ${_pts(2)} إله';
       return '$w شال كل حجاره قبل ما يشيل $l ولا حجر، نقطتين';
     }
-    if (youWon) return 'ربحت الدق، نقطة إلك';
-    if (aiWon) return 'الكمبيوتر ربح الدق، نقطة إله';
+    if (youWon) return 'ربحت الدق، ${_pts(1)} إلك';
+    if (aiWon) return '$_opp ربح الدق، ${_pts(1)} إله';
     return '$w ربح الدق، نقطة';
+  }
+
+  /// "نقطة" / "نقطتين" / "5 نقاط"، مضروبة بالرهان.
+  String _pts(int base) {
+    final n = base * cube.value;
+    final word = switch (n) {
+      1 => 'نقطة',
+      2 => 'نقطتين',
+      _ => '$n نقاط',
+    };
+    return cube.value > 1 ? '$word (الرهان ×${cube.value})' : word;
   }
 
   String matchWinnerText() {
     final r = lastResult;
     if (r == null) return '';
+    final st = story;
+    if (st != null) {
+      return r.winner == white
+          ? 'غلبت ${st.chapter.villain.name}! الباب اللي بعده انفتح'
+          : '${st.chapter.villain.name} غلبك... جرّب كمان مرة';
+    }
     if (mode == GameMode.vsComputer) {
       return r.winner == white
           ? 'ربحت الشوط'
@@ -482,6 +600,17 @@ class GameViewModel extends ChangeNotifier {
     _declined = null;
     notice = null;
     _autoPlaying = false;
+    _hunger.reset();
+    abilityLeft = story?.usesPerGame ?? 0;
+    prayerActive = false;
+    rerollsLeft = story?.chapter.rerolls ?? 0;
+    cube.reset();
+    cubeOffer = null;
+    cubeThinking = false;
+    _stopClock();
+    if (story?.chapter.tutorial ?? false) {
+      _showNotice('احبس حجاره: انزل على حجر وحيد إله');
+    }
     if (opening) {
       phase = Phase.opening;
       message = 'ارمِ الزهر لنشوف مين بيبلش';
@@ -495,25 +624,63 @@ class GameViewModel extends ChangeNotifier {
     d1 = 0;
     d2 = 0;
     remaining = <int>[];
-    if (isHumanTurn && mode == GameMode.vsComputer) unawaited(_maybeOfferResign());
+    if (isHumanTurn && mode == GameMode.vsComputer && !hasCube) unawaited(_maybeOfferResign());
     if (isHumanTurn) {
       message = mode == GameMode.vsComputer
           ? 'دورك، ارمِ الزهر'
           : 'دور ${playerName(current)}، ارمِ الزهر';
     } else {
-      message = 'الكمبيوتر عم يرمي...';
+      message = '$_opp عم يرمي...';
       final id = _token;
       _later(700, () {
         if (id == _token && phase == Phase.waitingRoll && !isHumanTurn) {
-          final a = _die();
-          final b = _die();
-          rollSeq++;
-          _emit(GameEvent(GameEventType.dice,
-              player: current, dice: <int>[a, b]));
-          _beginTurn(a, b);
+          unawaited(_aiPreRoll(id));
         }
       });
     }
+  }
+
+  /// قبل رمية الساكن: بالرهان ممكن يضاعف.
+  Future<void> _aiPreRoll(int id) async {
+    if (hasCube && cube.canDouble(current)) {
+      final chance = await _ai.winChance(board, current, current, _rng.nextInt(1 << 30));
+      if (_disposed || id != _token || phase != Phase.waitingRoll) return;
+      if (chance >= cubeDoubleAt) {
+        cubeOffer = cube.value * 2;
+        message = '$_opp بدّه يضاعف الرهان لـ ×$cubeOffer';
+        _showNotice('$_opp بيضاعف الرهان!');
+        _notify();
+        return; // ناطر جوابك
+      }
+    }
+    await _aiRoll(id);
+  }
+
+  /// رمية الساكن، ومعها الزهر الملعون.
+  Future<void> _aiRoll(int id) async {
+    var a = _die();
+    var b = _die();
+    rollSeq++;
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+    if (_has(Curse.cursedDice) && rerollsLeft > 0) {
+      d1 = a;
+      d2 = b;
+      remaining = diceList(a, b);
+      _notify();
+      final again = await _ai.wantsReroll(board, current, a, b);
+      if (_disposed || id != _token || phase != Phase.waitingRoll) return;
+      if (again) {
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        if (_disposed || id != _token || phase != Phase.waitingRoll) return;
+        rerollsLeft--;
+        _showNotice('$_opp لعن الزهر!');
+        a = _die();
+        b = _die();
+        rollSeq++;
+        _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+      }
+    }
+    _beginTurn(a, b);
   }
 
   void rollOpening() {
@@ -543,7 +710,7 @@ class GameViewModel extends ChangeNotifier {
   }
 
   void rollDice() {
-    if (phase != Phase.waitingRoll || !isHumanTurn) return;
+    if (phase != Phase.waitingRoll || !isHumanTurn || cubeThinking || cubeOffer != null) return;
     final a = _die();
     final b = _die();
     rollSeq++;
@@ -577,7 +744,8 @@ class GameViewModel extends ChangeNotifier {
       _showNotice(isHumanTurn ? 'ما في نقلات' : 'ما عنده نقلات');
       _notify();
       final id = _token;
-      _later(1700, () {
+      // إذا معك قدرة عالزهر، منستنى شوي أكتر لحتى تلحق تستعملها.
+      _later(isHumanTurn && _diceAbilityReady ? 2500 : 1700, () {
         if (id == _token) _endTurn();
       });
       return;
@@ -590,17 +758,20 @@ class GameViewModel extends ChangeNotifier {
           ? 'اختار حجر وبعدين الخانة الخضرا'
           : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
       _notify();
-      // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو.
-      if (mode == GameMode.vsComputer) {
+      // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو
+      // (إلا إذا معك قدرة عالزهر: يمكن بدك تغيّر الرمية).
+      if (mode == GameMode.vsComputer && !_diceAbilityReady) {
         final turns = allTurns(board, current, a, b);
         if (turns.length == 1 && turns.first.moves.isNotEmpty) {
           unawaited(_autoPlay(turns.first.moves));
+          return;
         }
       }
+      _startClock(clockFirstMs);
     } else {
       phase = Phase.aiThinking;
       allowed = <Move>[];
-      message = 'الكمبيوتر عم يلعب...';
+      message = '$_opp عم يلعب...';
       _notify();
       unawaited(_runAi());
     }
@@ -613,8 +784,10 @@ class GameViewModel extends ChangeNotifier {
 
   Future<void> _runAi() async {
     final id = _token;
+    // الدعاء: الساكن بيشوف حجارك الوحيدة مسكّرة.
+    final view = prayerActive ? prayer.shieldedView(board, 1 - current) : board;
     final thinking = _think(
-        board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
+        view, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
     await Future<void>.delayed(const Duration(milliseconds: 850));
     final choice = await thinking;
     if (_disposed || id != _token) return;
@@ -624,11 +797,16 @@ class GameViewModel extends ChangeNotifier {
       final before = board;
       final ap = board.applyMove(current, m);
       board = ap.state;
+      final pinned = _isPin(before, m, current);
+      if (pinned && ap.result == null && (story?.chapter.tutorial ?? false) && !_tipPinned) {
+        _tipPinned = true;
+        _showNotice('انحبس حجرك! ما بيتحرك لحتى يقوم عنه');
+      }
       _emit(GameEvent(GameEventType.move,
           player: current,
           moves: <Move>[m],
           before: before,
-          pinned: _isPin(before, m, current),
+          pinned: pinned,
           result: ap.result));
       remaining.remove(m.die);
       used++;
@@ -703,6 +881,10 @@ class GameViewModel extends ChangeNotifier {
       res = ap.result;
       if (res != null) break;
     }
+    if (pinned && res == null && (story?.chapter.tutorial ?? false) && !_tipPin) {
+      _tipPin = true;
+      _showNotice('حبسته! ما بيتحرك لحتى تقوم عنه');
+    }
     _emit(GameEvent(GameEventType.move,
         player: current,
         moves: done,
@@ -733,6 +915,7 @@ class GameViewModel extends ChangeNotifier {
       // كمّل بنفس الحجر إذا بدك.
       _select(last);
     }
+    if (allowed.isNotEmpty) _startClock(clockMoveMs);
     _notify();
   }
 
@@ -766,6 +949,8 @@ class GameViewModel extends ChangeNotifier {
     final id = _token;
     final at = movesThisTurn.length;
     message = 'عم فكّر...';
+    final clockWasOn = clockMs > 0;
+    _stopClock();
     _notify();
     final choice = await _think(board, current, List<int>.of(remaining),
         AiLevel.hard, _rng.nextInt(1 << 30));
@@ -777,11 +962,17 @@ class GameViewModel extends ChangeNotifier {
     hintsLeft--;
     _select(null);
     message = 'الدرب البرتقالي هو أحسن نقلة';
+    if (clockWasOn) _startClock(clockMoveMs);
     _notify();
   }
 
   void _endTurn() {
     _token++;
+    _stopClock();
+    if (isStory && current == black) {
+      prayerActive = false;
+      if (_has(Curse.hunger)) _feedHunger();
+    }
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];
     current = 1 - current;
@@ -800,7 +991,17 @@ class GameViewModel extends ChangeNotifier {
     _token++;
     resignOffer = null;
     lastResult = r;
-    score[r.winner] += r.points;
+    _stopClock();
+    cubeOffer = null;
+    cubeThinking = false;
+    score[r.winner] += r.points * cube.value;
+    if (r.winner == white && r.kind != WinKind.normal) _heroBigWin = true;
+    final st = story;
+    if (st != null && score[r.winner] >= target) {
+      final won = r.winner == white;
+      starsEarned = won ? starsFor(score: score, hadBigWin: _heroBigWin) : 0;
+      _storyRepo?.record(st.chapter.id, won: won, stars: starsEarned!);
+    }
     allowed = <Move>[];
     _select(null);
     hint = <Move>[];
@@ -861,6 +1062,133 @@ class GameViewModel extends ChangeNotifier {
     _notify();
   }
 
+  // ---------- وضع القصة: الجوع والساعة ----------
+
+  void _feedHunger() {
+    final r = _hunger.afterVillainTurn(board);
+    if (r.eatenAt.isEmpty) return;
+    final before = board;
+    board = r.board;
+    _showNotice('$_opp أكلت حجرك! رجع لأول الطريق');
+    _emit(GameEvent(GameEventType.eaten,
+        player: black,
+        moves: <Move>[for (final a in r.eatenAt) Move(a, motherPoint(white), 0)],
+        before: before));
+  }
+
+  void _stopClock() {
+    if (clockMs == 0) return;
+    clockMs = 0;
+    clockSeq++;
+  }
+
+  /// الساعة: إذا ما نقلت خلال [ms] (بعد مهلة الأنميشن) بتنلعب نقلة عشوائية عنك.
+  void _startClock(int ms) {
+    if (!_has(Curse.clock) || !isHumanTurn || phase != Phase.moving || allowed.isEmpty || _autoPlaying) {
+      return;
+    }
+    clockMs = ms;
+    final seq = ++clockSeq;
+    final id = _token;
+    _later(ms + clockGraceMs, () {
+      if (id != _token || seq != clockSeq || phase != Phase.moving || !isHumanTurn) return;
+      if (allowed.isEmpty || _autoPlaying) return;
+      final m = allowed[_rng.nextInt(allowed.length)];
+      _showNotice('خلص الوقت!');
+      _humanMoves(<Move>[m]);
+    });
+  }
+
+  // ---------- وضع القصة: القدرات ----------
+
+  /// الصبر: بتعيد رمية الزهرين.
+  void usePatience() {
+    if (ability != Ability.patience || !canUseAbility) return;
+    abilityLeft--;
+    _showNotice('صبرت... ورميت من جديد');
+    final a = _die();
+    final b = _die();
+    rollSeq++;
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+    _beginTurn(a, b);
+  }
+
+  /// الحساب: زهر واحد +1 أو -1 (واحد من [calculationChoices]).
+  void useCalculation(int a, int b) {
+    if (ability != Ability.calculation || !canUseAbility) return;
+    if (!calculationChoices.contains((a, b))) return;
+    abilityLeft--;
+    _showNotice('حسبتها: $a و $b');
+    _beginTurn(a, b);
+  }
+
+  /// الجرأة: بترمي وأنت مختار رقم زهر واحد.
+  void rollWithDaring(int value) {
+    if (ability != Ability.daring || !canUseAbility || value < 1 || value > 6) return;
+    abilityLeft--;
+    final (a, b) = daringRoll(value, _rng);
+    rollSeq++;
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+    _beginTurn(a, b);
+  }
+
+  /// الدعاء: بدور الخصم الجاي حجارك الوحيدة ما بتنحبس.
+  void usePrayer() {
+    if (ability != Ability.prayer || !canUseAbility) return;
+    abilityLeft--;
+    prayerActive = true;
+    _showNotice('دعيتي... حجارك الوحيدة محمية بدوره الجاي');
+    _notify();
+  }
+
+  // ---------- وضع القصة: الرهان ----------
+
+  /// بتضاعف الرهان قبل ما ترمي: الساكن بيقبل أو بيخسر الدق.
+  Future<void> offerDouble() async {
+    if (!canDouble) return;
+    final id = _token;
+    cubeThinking = true;
+    message = '$_opp عم يفكّر بالرهان...';
+    _notify();
+    final chance = await _ai.winChance(board, current, 1 - current, _rng.nextInt(1 << 30));
+    if (_disposed || id != _token || phase != Phase.waitingRoll) return;
+    cubeThinking = false;
+    if (chance >= cubeTakeAt) {
+      cube.take(1 - current);
+      _showNotice('$_opp قبل: الرهان صار ×${cube.value}');
+      message = 'دورك، ارمِ الزهر';
+      _notify();
+    } else {
+      _showNotice('$_opp رفض الرهان');
+      _finishGame(GameResult(current, WinKind.normal));
+    }
+  }
+
+  /// بتقبل مضاعفة الساكن: المكعب بيصير معك، وهو بيرمي.
+  void acceptDouble() {
+    if (cubeOffer == null || phase != Phase.waitingRoll || isHumanTurn) return;
+    cubeOffer = null;
+    cube.take(white);
+    _showNotice('قبلت: الرهان صار ×${cube.value}');
+    message = '$_opp عم يرمي...';
+    _notify();
+    unawaited(_aiRoll(_token));
+  }
+
+  /// بترفض: الساكن بياخد الدق بقيمة الرهان الحالية.
+  void dropDouble() {
+    if (cubeOffer == null || phase != Phase.waitingRoll || isHumanTurn) return;
+    cubeOffer = null;
+    _finishGame(GameResult(current, WinKind.normal));
+  }
+
+  /// للاختبارات: بيحط وضع معيّن عاللوح (قبل الرمية).
+  @visibleForTesting
+  void debugSetBoard(BoardState b) {
+    board = b;
+    _notify();
+  }
+
   /// الدق اللي بعده: الرابح بيبلش.
   void nextGame() {
     if (phase != Phase.gameOver) return;
@@ -872,6 +1200,8 @@ class GameViewModel extends ChangeNotifier {
   void newMatch() {
     score[0] = 0;
     score[1] = 0;
+    starsEarned = null;
+    _heroBigWin = false;
     _startGame(opening: true, starter: white);
     _notify();
   }

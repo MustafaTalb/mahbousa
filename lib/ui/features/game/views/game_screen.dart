@@ -232,6 +232,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           if (mounted) _land(e, before);
         });
         break;
+      case GameEventType.eaten:
+        // الجوع: الحجر المحبوس انأكل ورجع لأول الطريق.
+        if (e.moves.isEmpty) break;
+        _audio.play(Sound.pin);
+        HapticFeedback.heavyImpact();
+        _impactPoint = e.moves.first.from;
+        _impactBig = false;
+        _impactSeed++;
+        _impact.forward(from: 0);
+        _react(black, 'gloat', Mood.laugh, speak: true);
+        _react(white, 'pinned', Mood.shocked);
+        break;
       case GameEventType.result:
         final r = e.result;
         if (r == null) break;
