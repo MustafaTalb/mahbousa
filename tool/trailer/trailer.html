@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!-- 20 s trailer (1920x1080). Rendered frame by frame by tool/trailer/render.js: window.draw(t) sets every element
+     for time t (seconds), so motion is exact and repeatable. Assets come straight from the game. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Ruqaa; src: url(../../assets/fonts/ArefRuqaa-Bold.ttf); }
+  @font-face { font-family: Amiri; src: url(../../assets/fonts/Amiri-Bold.ttf); }
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: #050203; }
+  .layer { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  img { display: block; }
+  .reaper { position: absolute; left: 0; top: 0; width: 1200px; height: 896px; transform-origin: 0 0; }
+  .glow { position: absolute; width: 46px; height: 46px; border-radius: 50%; margin: -23px 0 0 -23px;
+          background: radial-gradient(circle, rgba(255,190,90,.95) 0%, rgba(255,90,20,.55) 35%, rgba(255,60,0,0) 70%);
+          mix-blend-mode: screen; }
+  .board-wrap { position: absolute; left: 50%; top: 50%; width: 1620px; height: 1000px; margin: -500px 0 0 -810px; }
+  .board-plane { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .checker { position: absolute; border-radius: 50%; }
+  .checker img { width: 100%; height: 100%; }
+  .checker::after { content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: -1;
+          transform: translate(4%, 14%); background: rgba(0,0,0,.55); filter: blur(3px); }
+  .die { position: absolute; width: 84px; height: 84px; border-radius: 16px;
+         background: linear-gradient(145deg, #fffdf6, #e8dcc2 60%, #c9b894); box-shadow: 0 10px 18px rgba(0,0,0,.6), inset 0 -4px 6px rgba(0,0,0,.18); }
+  .pip { position: absolute; width: 16px; height: 16px; border-radius: 50%; margin: -8px 0 0 -8px; background: radial-gradient(circle at 35% 35%, #7a1010, #2b0303); }
+  .title { position: absolute; left: 0; right: 0; text-align: center; font-family: Ruqaa; color: #f6d48a;
+           text-shadow: 0 0 18px rgba(255,140,40,.85), 0 0 46px rgba(255,70,0,.6), 0 4px 0 #3a1404; }
+  .sub { position: absolute; left: 0; right: 0; text-align: center; font-family: Amiri; color: #f3e5c8;
+         text-shadow: 0 2px 10px #000, 0 0 22px rgba(0,0,0,.9); }
+  .bubble { position: absolute; font-family: Amiri; font-size: 54px; color: #2a1608; background: #fbf3e2;
+            padding: 18px 34px 22px; border-radius: 28px; box-shadow: 0 12px 30px rgba(0,0,0,.6); white-space: nowrap; }
+  .bubble::after { content: ''; position: absolute; right: 60px; bottom: -26px; border: 18px solid transparent; border-top: 26px solid #fbf3e2; border-bottom: 0; }
+  .card { position: absolute; width: 520px; height: 520px; border-radius: 26px; overflow: hidden;
+          border: 6px solid #d9b46e; box-shadow: 0 0 40px rgba(217,180,110,.45), 0 20px 50px rgba(0,0,0,.8); }
+  .card img { width: 100%; height: 100%; object-fit: cover; }
+  .ember { position: absolute; border-radius: 50%; background: #ffb060; box-shadow: 0 0 8px 3px rgba(255,110,20,.75); }
+  .ring { position: absolute; border-radius: 50%; border: 10px solid rgba(255,60,50,.95); box-shadow: 0 0 30px rgba(255,40,30,.8); }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+              background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 80%, rgba(0,0,0,.92) 100%); }
+  #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #ffefd0; mix-blend-mode: screen; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- the new shaitan (Gemini), slow push-in, glowing eyes -->
+  <div id="reaperLayer" class="layer">
+    <div id="reaper" class="reaper">
+      <img src="../../docs/character-concepts/gemini/shaitan_gemini.jpg" width="1200" height="896">
+      <div class="glow" id="eyeL" style="left:568px;top:263px"></div>
+      <div class="glow" id="eyeR" style="left:648px;top:263px"></div>
+    </div>
+  </div>
+  <!-- boards -->
+  <div id="shamiLayer" class="layer" style="perspective:1800px">
+    <div class="board-wrap"><div class="board-plane" id="shamiPlane">
+      <img src="../../assets/boards/shami_wide.webp" width="1620" height="1000">
+      <div id="shamiCheckers"></div>
+      <div id="dice"></div>
+      <div id="ring" class="ring"></div>
+      <div id="pinned" class="ring" style="border-width:6px"></div>
+    </div></div>
+  </div>
+  <div id="shaitanLayer" class="layer" style="perspective:1800px">
+    <div class="board-wrap"><div class="board-plane" id="shaitanPlane">
+      <img src="../../assets/boards/shaitan_wide.webp" width="1620" height="1000">
+      <div id="shaitanCheckers"></div>
+    </div></div>
+  </div>
+  <div id="embers" class="layer"></div>
+  <!-- hajji (new art) with his line -->
+  <div id="hajjiLayer" class="layer">
+    <div class="card" id="hajjiCard"><img src="hajji_shocked.png" style="object-position:50% 30%"></div>
+    <div class="bubble" id="hajjiBubble">يا رجل! حبستني؟</div>
+  </div>
+  <div id="vignette"></div>
+  <div id="texts" class="layer">
+    <div class="title" id="title" style="top:330px;font-size:230px">المحبوسة</div>
+    <div class="sub" id="subtitle" style="top:640px;font-size:64px">طاولة محبوسة... ضد شيطان العتمة</div>
+    <div class="sub" id="pinText" style="top:70px;font-size:76px">احبس حجر خصمك</div>
+    <div class="title" id="khashab" style="top:300px;font-size:330px">خشب!</div>
+    <div class="sub" id="khashabSub" style="top:760px;font-size:58px">احبس آخر حجر عبيته... وخود ٥ نقاط</div>
+    <div class="sub" id="dare" style="top:120px;font-size:84px">بتقدر تغلب الشيطان؟</div>
+    <div class="title" id="logo" style="top:640px;font-size:150px">المحبوسة</div>
+    <div class="sub" id="cta" style="top:880px;font-size:52px">حمّلها هلق</div>
+  </div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+</div>
+<script>
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));                 // 0..1 between a and b
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const win = (t, a, b, f = .4) => Math.min(lin(t, a, a + f), 1 - lin(t, b - f, b)); // fade in at a, out at b
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- board geometry (same formulas as lib/.../board_geometry.dart, on the 1620 x 1000 image) ----------
+const W = 1620, H = 1000, margin = H * .045, trayW = W * .085, barW = W * .045;
+const colW = (W - margin * 3 - barW - trayW) / 12, triH = H * .40, R = Math.min(colW * .46, triH / 10.2);
+const colX = c => (c < 6 ? margin + c * colW : margin + 6 * colW + barW + (c - 6) * colW) + colW / 2;
+const pos = (p, k) => { // point p (0..23), k-th checker from the edge
+  const top = p >= 12, c = top ? p - 12 : 11 - p;
+  return [colX(c), top ? margin + R + k * 2 * R : H - margin - R - k * 2 * R];
+};
+function checker(parent, set, color, x, y, scale = 1) {
+  const d = document.createElement('div'); d.className = 'checker';
+  const s = 2 * R * scale; d.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px`;
+  d.innerHTML = `<img src="../../assets/boards/${set}_checker_${color}.webp">`; parent.appendChild(d); return d;
+}
+function layout(parent, set, stacks) {
+  for (const [p, color, n] of stacks) for (let k = 0; k < n; k++) checker(parent, set, color, ...pos(p, k));
+}
+// Damascene position: a white stack on 13 will hit the lone black on 10 with a 3
+layout($('shamiCheckers'), 'shami', [[23, 'light', 2], [17, 'light', 3], [13, 'light', 3], [7, 'light', 2], [4, 'light', 2],
+  [0, 'dark', 3], [6, 'dark', 2], [10, 'dark', 1], [15, 'dark', 2], [19, 'dark', 3], [21, 'dark', 1]]);
+const mover = checker($('shamiCheckers'), 'shami', 'light', ...pos(13, 3));
+const target = pos(10, 1);          // lands on top of the black on 10: it is pinned
+layout($('shaitanCheckers'), 'shaitan', [[23, 'light', 1], [20, 'light', 3], [16, 'light', 2], [11, 'light', 3], [5, 'light', 2],
+  [0, 'dark', 2], [3, 'dark', 3], [8, 'dark', 2], [14, 'dark', 3], [18, 'dark', 2], [22, 'dark', 1]]);
+
+// dice (6 and 3)
+const PIPS = { 3: [[.25, .25], [.5, .5], [.75, .75]], 6: [[.27, .22], [.27, .5], [.27, .78], [.73, .22], [.73, .5], [.73, .78]] };
+const dice = [6, 3].map(v => { const d = document.createElement('div'); d.className = 'die';
+  for (const [x, y] of PIPS[v]) { const p = document.createElement('div'); p.className = 'pip'; p.style.left = x * 84 + 'px'; p.style.top = y * 84 + 'px'; d.appendChild(p); }
+  $('dice').appendChild(d); return d; });
+
+// embers
+const embers = [];
+for (let i = 0; i < 70; i++) { const e = document.createElement('div'); e.className = 'ember'; $('embers').appendChild(e);
+  embers.push({ el: e, x: rnd() * 1920, y: rnd() * 1080, v: 40 + rnd() * 90, s: 2 + rnd() * 4, sway: rnd() * 6.28, f: 2 + rnd() * 4 }); }
+
+// ---------- timeline ----------
+const T = { title: [3.0, 5.6], shami: [5.4, 12.0], hajji: [9.2, 12.0], shaitan: [11.8, 15.8], end: [15.6, 20] };
+function setOp(el, o) { el.style.opacity = o; el.style.display = o <= 0.001 ? 'none' : ''; }
+
+window.draw = function (t) {
+  // reaper: opening (0-5.6) and ending (15.6-20)
+  const rOpen = t < 6.5, rEnd = t > 15.2;
+  setOp($('reaperLayer'), rOpen ? lin(t, .2, 1.6) * (1 - lin(t, 5.2, 5.8)) : rEnd ? lin(t, 15.4, 16.2) : 0);
+  if (rOpen) { // slow push-in toward the face; dimmed under the title
+    const k = 1.62 + .18 * ease(lin(t, 0, 5.6));
+    $('reaper').style.transform = `translate(${960 - 608 * k}px, ${470 - 300 * k}px) scale(${k})`;
+    $('reaper').style.filter = `brightness(${1 - .5 * lin(t, 3.0, 3.6)})`;
+  } else if (rEnd) { // closer on the face, then the logo underneath
+    const k = 2.2 + .25 * ease(lin(t, 15.6, 20));
+    $('reaper').style.transform = `translate(${960 - 608 * k}px, ${400 - 290 * k}px) scale(${k})`;
+    $('reaper').style.filter = `brightness(${1 - .45 * lin(t, 17.8, 18.4)})`;
+  }
+  const pulse = .55 + .45 * Math.sin(t * 5.2) * Math.sin(t * 1.7 + 1);
+  for (const id of ['eyeL', 'eyeR']) $(id).style.opacity = clamp(pulse + (t > 16.6 && t < 19 ? .4 : 0));
+
+  // title
+  const ti = win(t, 3.2, 5.6, .5);
+  setOp($('title'), ti); $('title').style.transform = `scale(${.86 + .14 * out(lin(t, 3.2, 4.0))})`;
+  setOp($('subtitle'), win(t, 3.9, 5.6, .5));
+
+  // Damascene board: tilt in, dice, the pin
+  const sh = win(t, T.shami[0], T.shami[1], .5);
+  setOp($('shamiLayer'), sh);
+  if (sh > 0) {
+    const a = ease(lin(t, 5.4, 6.4)), z = lin(t, 5.4, 12.0);
+    $('shamiPlane').style.transform = `rotateX(${28 - 10 * a}deg) scale(${.92 + .06 * z}) translateY(${30 - 30 * a}px)`;
+    $('shamiPlane').style.filter = `brightness(${1 - .62 * lin(t, 9.2, 9.6)}) blur(${2.5 * lin(t, 9.2, 9.6)}px)`;  // behind hajji
+    // dice tumble in from the right onto the bar side of the left field
+    dice.forEach((d, i) => {
+      const k = out(lin(t, 5.9 + i * .06, 6.55 + i * .06));
+      const x0 = 1700, y0 = 420 + i * 120, x1 = 470 + i * 120, y1 = 455 + i * 25;
+      d.style.left = (x0 + (x1 - x0) * k) + 'px'; d.style.top = (y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 120) + 'px';
+      d.style.transform = `rotate(${(1 - k) * (720 + i * 200) + i * 14 - 7}deg)`;
+    });
+    // the white checker flies 13 -> 10 and lands on the black: pinned
+    const f = ease(lin(t, 6.9, 7.45)); const [sx, sy] = pos(13, 3);
+    const x = sx + (target[0] - sx) * f, y = sy + (target[1] - sy) * f - Math.sin(f * Math.PI) * 170;
+    const lift = Math.sin(f * Math.PI);
+    mover.style.left = x - R * (1 + .25 * lift) + 'px'; mover.style.top = y - R * (1 + .25 * lift) + 'px';
+    mover.style.width = mover.style.height = 2 * R * (1 + .25 * lift) + 'px';
+    const r = lin(t, 7.45, 8.2), [bx, by] = pos(10, 0);
+    const rr = R * (1.1 + 2.6 * out(r));
+    const pr = R * 1.08, pv = lin(t, 7.45, 7.6);
+    Object.assign($('pinned').style, { left: bx - pr + 'px', top: by - pr + 'px', width: 2 * pr + 'px', height: 2 * pr + 'px', opacity: pv * (.75 + .25 * Math.sin(t * 9)) });
+    Object.assign($('ring').style, { left: bx - rr + 'px', top: by - rr + 'px', width: 2 * rr + 'px', height: 2 * rr + 'px', opacity: r > 0 && r < 1 ? 1 - r : 0 });
+  }
+  setOp($('pinText'), win(t, 7.55, 9.4, .35));
+  $('pinText').style.transform = `translateY(${(1 - out(lin(t, 7.55, 7.95))) * -30}px)`;
+
+  // hajji reacts
+  setOp($('hajjiLayer'), win(t, T.hajji[0], T.hajji[1], .35));
+  const hk = back(lin(t, 9.2, 9.75));
+  $('hajjiCard').style.left = (1920 - 620 * hk) + 'px'; $('hajjiCard').style.top = '330px';
+  $('hajjiCard').style.transform = `rotate(${(1 - hk) * 8 - 2}deg)`;
+  const bk = back(lin(t, 9.65, 9.95));
+  Object.assign($('hajjiBubble').style, { left: '760px', top: '300px', transform: `scale(${bk})`, transformOrigin: '90% 100%' });
+
+  // demon board, embers, KHASHAB
+  const dm = win(t, T.shaitan[0], T.shaitan[1], .45);
+  setOp($('shaitanLayer'), dm);
+  if (dm > 0) {
+    const a = ease(lin(t, 11.8, 12.8)), shake = t > 12.0 && t < 12.7 ? Math.sin(t * 90) * 14 * (1 - lin(t, 12.0, 12.7)) : 0;
+    $('shaitanPlane').style.transform = `translate(${shake}px, ${shake * .6}px) rotateX(${24 - 8 * a}deg) scale(${.95 + .05 * lin(t, 11.8, 15.8)})`;
+  }
+  const emb = Math.max(dm, rEnd ? lin(t, 15.4, 16.4) : 0, rOpen ? .6 * lin(t, .5, 2) * (1 - lin(t, 5.2, 5.6)) : 0);
+  setOp($('embers'), emb);
+  if (emb > 0) for (const e of embers) {
+    const y = ((e.y - e.v * t) % 1180 + 1180) % 1180 - 50, x = e.x + Math.sin(t * 1.3 + e.sway) * 18;
+    Object.assign(e.el.style, { left: x + 'px', top: y + 'px', width: e.s + 'px', height: e.s + 'px', opacity: .35 + .65 * Math.abs(Math.sin(t * e.f + e.sway)) });
+  }
+  const kh = win(t, 12.0, 15.6, .3);
+  setOp($('khashab'), kh); $('khashab').style.transform = `scale(${1 + 1.6 * (1 - out(lin(t, 12.0, 12.35)))})`;
+  setOp($('khashabSub'), win(t, 12.6, 15.6, .4));
+  setOp($('flash'), t > 12.0 && t < 12.45 ? .55 * (1 - lin(t, 12.0, 12.45)) : t > 7.45 && t < 7.75 ? .25 * (1 - lin(t, 7.45, 7.75)) : 0);
+
+  // ending
+  setOp($('dare'), win(t, 16.2, 19.6, .5));
+  setOp($('logo'), win(t, 18.0, 20.5, .6)); $('logo').style.transform = `scale(${.9 + .1 * out(lin(t, 18.0, 18.8))})`;
+  setOp($('cta'), win(t, 18.6, 20.5, .5));
+  setOp($('fade'), Math.max(1 - lin(t, 0, .6), lin(t, 19.4, 20)));
+};
+window.draw(0);
+</script>
+</body>
+</html>
