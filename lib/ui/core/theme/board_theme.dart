@@ -202,5 +202,7 @@ const List<BoardTheme> infernalThemes = <BoardTheme>[
     light: [Color(0xFFD9CCB0), Color(0xFFA89A80), Color(0xFF5A4E3E)],
     dark: [Color(0xFF2A0A10), Color(0xFF0A0204), Color(0xFF000000)],
     rim: Color(0xFF8E0000),
+    image: 'shaitan',
+    checkers: 'shaitan',
   ),
 ];

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Board background image from a Gemini concept picture (Damascene mosaic tawla).
+"""Board background images from the owner's Gemini pictures (Damascene tawla, demon board).
 
-    python3 tool/make_board.py        # writes assets/boards/shami_wide.webp and shami_tall.webp
+    python3 tool/make_board.py        # writes assets/boards/{shami,shaitan}_{wide,tall}.webp
 
 The source (tool/boards/shami_src.jpg, made by the owner with Gemini) is a photo-like board
 whose layout does not match the game and whose triangles do not alternate properly. Its
@@ -18,7 +18,6 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "tool" / "boards" / "shami_src.jpg"
 OUT = ROOT / "assets" / "boards"
 
 
@@ -82,8 +81,45 @@ def field_image(src):
     return field, fields
 
 
-def build(W, H, out):
-    src = Image.open(SRC).convert("RGB")
+def shami(src):
+    """Damascene board: pieces of tool/boards/shami_src.jpg (1376 x 768)."""
+    side = level(src.crop((138, 130, 190, 630)))  # left band, no corners
+    # the right box's bands are the cleanest (the left top band is washed out by the candle);
+    # mirrored for the left half, which also makes the frame symmetric; stop before the tray wall
+    top_r, bot_r = level(src.crop((752, 12, 1160, 59))), level(src.crop((752, 705, 1160, 752)))
+    field, fields = field_image(src)  # one clean, correctly alternating field for both halves
+    return dict(
+        side=side, top_r=top_r, bot_r=bot_r, field_l=field, field_r=field,
+        bar=src.crop((636, 12, 738, 752)), wall=src.crop((1144, 80, 1178, 690)),
+        strip=fields.crop((10, 272, 400, 340)), divider=flat(src.crop((1178, 364, 1288, 404)), 20, 0.8),
+        # one soft candle light over the whole board (top left), like the source
+        light=lambda xx, yy, W, H: 1.12 - 0.32 * np.clip(np.hypot((xx - W * 0.1) / W, (yy - H * 0.05) / H), 0, 1.2))
+
+
+def shaitan(src):
+    """Demon board: pieces of tool/boards/shaitan_src.jpg (1312 x 810). Its triangles already
+    alternate correctly, so both fields are used as they are. The top band is cut off by the
+    picture's edge and the sides are smoky, so the frame is made of the clean rune strip of the
+    centre divider."""
+    # the strip's colour drifts along its length (charred grey at the top, candle-lit below):
+    # one even segment, repeated mirrored (no seams), so every side of the frame matches
+    seg = level(src.crop((553, 380, 612, 620)), target=46)
+    side = Image.new("RGB", (seg.width, seg.height * 4))
+    for k in range(4):
+        side.paste(seg if k % 2 == 0 else seg.transpose(Image.FLIP_TOP_BOTTOM), (0, k * seg.height))
+    top_r = side.rotate(90, expand=True)
+    return dict(
+        side=side, top_r=top_r, bot_r=top_r.transpose(Image.FLIP_TOP_BOTTOM),
+        field_l=flat(src.crop((35, 35, 552, 775)), 45, 0.8), field_r=flat(src.crop((610, 35, 1126, 775)), 45, 0.8),
+        bar=src.crop((548, 35, 614, 775)), wall=src.crop((1126, 40, 1160, 770)),
+        strip=flat(src.crop((45, 352, 545, 450)), 45, 0.8), divider=flat(src.crop((1165, 385, 1290, 425)), 20, 0.8),
+        # a dim glow from below, like embers under the board
+        light=lambda xx, yy, W, H: 0.9 + 0.28 * (yy / H) - 0.18 * np.clip(np.hypot((xx - W / 2) / W, (yy - H / 2) / H) - 0.35, 0, 1))
+
+
+def build(W, H, out, src_path, pieces):
+    src = Image.open(src_path).convert("RGB")
+    p = pieces(src)
     # same formulas as BoardGeometry
     margin, tray_w, bar_w = H * 0.045, W * 0.085, W * 0.045
     col_w = (W - margin * 3 - bar_w - tray_w) / 12
@@ -97,13 +133,9 @@ def build(W, H, out):
         size = (max(1, R(dst[2]) - R(dst[0])), max(1, R(dst[3]) - R(dst[1])))
         canvas.paste(piece.resize(size, Image.LANCZOS), (R(dst[0]), R(dst[1])))
 
-    # frame: straight pieces of the source bands only (its own corners do not line up once
-    # re-laid), all at the same brightness, joined with 45-degree mitres like a real frame
+    # frame: straight band pieces at one brightness, joined with 45-degree mitres like a real frame
     m = R(margin)
-    side = level(src.crop((138, 130, 190, 630)))                       # left band, no corners
-    # the right box's bands are the cleanest (the left top band is washed out by the candle);
-    # mirrored for the left half, which also makes the frame symmetric
-    top_r, bot_r = level(src.crop((752, 12, 1160, 59))), level(src.crop((752, 705, 1160, 752)))  # stop before the tray wall (x 1170)
+    side, top_r, bot_r = p["side"], p["top_r"], p["bot_r"]
     top_l, bot_l = top_r.transpose(Image.FLIP_LEFT_RIGHT), bot_r.transpose(Image.FLIP_LEFT_RIGHT)
     put(side, (0, 0, margin, H))
     put(side.transpose(Image.FLIP_LEFT_RIGHT), (W - margin, 0, W, H))
@@ -121,36 +153,33 @@ def build(W, H, out):
         piece = piece.resize((m, m), Image.LANCZOS)
         a = xx if not flip_x else (m - 1 - xx)
         b = yy if cy == 0 else (m - 1 - yy)
-        mask = Image.fromarray(((a >= b) * 255).astype(np.uint8))
-        canvas.paste(piece, (cx, cy), mask)
-    # both fields use the same (clear) pattern; it continues correctly across the bar
-    field, fields = field_image(src)
-    put(field, (lx0, margin, lx1, H - margin))
-    put(field, (rx0, margin, rx1, H - margin))
-    put(src.crop((636, 12, 738, 752)), (bx0, 0, bx1, H))            # centre divider (bar)
-    put(src.crop((1144, 80, 1178, 690)), (rx1, margin, tx0, H - margin))  # wall between field and tray
-    # tray: recessed wood (the middle strip's grain turned upright) with the source's mosaic divider
+        canvas.paste(piece, (cx, cy), Image.fromarray(((a >= b) * 255).astype(np.uint8)))
+    put(p["field_l"], (lx0, margin, lx1, H - margin))
+    put(p["field_r"], (rx0, margin, rx1, H - margin))
+    put(p["bar"], (bx0, 0, bx1, H))                      # centre divider
+    put(p["wall"], (rx1, margin, tx0, H - margin))       # wall between field and tray
+    # tray: recessed wood (the middle strip's grain turned upright) with the source's tray divider
     th, tw = R(H - margin) - R(margin), R(tx1) - R(tx0)
-    wood = fields.crop((10, 272, 400, 340)).rotate(90, expand=True).resize((tw, th), Image.LANCZOS)
+    wood = p["strip"].rotate(90, expand=True).resize((tw, th), Image.LANCZOS)
     wa = np.asarray(wood).astype(np.float32) * 0.62
-    yy = np.arange(th, dtype=np.float32)[:, None]
-    xx = np.arange(tw, dtype=np.float32)[None, :]
-    edge = np.minimum(np.minimum(xx, tw - 1 - xx), np.minimum(yy, th - 1 - yy))
+    ty = np.arange(th, dtype=np.float32)[:, None]
+    tx = np.arange(tw, dtype=np.float32)[None, :]
+    edge = np.minimum(np.minimum(tx, tw - 1 - tx), np.minimum(ty, th - 1 - ty))
     wa *= (0.55 + 0.45 * np.clip(edge / (tw * 0.18), 0, 1))[..., None]  # inner shadow
     wood = Image.fromarray(np.clip(wa, 0, 255).astype(np.uint8))
-    divider = flat(src.crop((1178, 364, 1288, 404)), sigma=20, strength=0.8)
-    bh = R(tw * 40 / 110)
-    wood.paste(divider.resize((tw, bh), Image.LANCZOS), (0, th // 2 - bh // 2))
+    div = p["divider"]
+    bh = R(tw * div.height / div.width)
+    wood.paste(div.resize((tw, bh), Image.LANCZOS), (0, th // 2 - bh // 2))
     canvas.paste(wood, (R(tx0), R(margin)))
-    # one soft candle light over the whole board (top left), like the source
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    light = 1.12 - 0.32 * np.clip(np.hypot((xx - W * 0.1) / W, (yy - H * 0.05) / H), 0, 1.2)
-    a = np.asarray(canvas).astype(np.float32) * light[..., None]
+    gy, gx = np.mgrid[0:H, 0:W].astype(np.float32)
+    a = np.asarray(canvas).astype(np.float32) * p["light"](gx, gy, W, H)[..., None]
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(out, quality=88)
     print("wrote", out.relative_to(ROOT), W, "x", H)
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    build(1620, 1000, OUT / "shami_wide.webp")
-    build(1330, 1000, OUT / "shami_tall.webp")
+    boards = ROOT / "tool" / "boards"
+    for name, pieces in (("shami", shami), ("shaitan", shaitan)):
+        build(1620, 1000, OUT / f"{name}_wide.webp", boards / f"{name}_src.jpg", pieces)
+        build(1330, 1000, OUT / f"{name}_tall.webp", boards / f"{name}_src.jpg", pieces)

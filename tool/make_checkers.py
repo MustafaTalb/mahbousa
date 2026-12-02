@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checker sprites from the owner's Gemini checker pictures (top-down, plain background).
 
-    python3 tool/make_checkers.py     # writes assets/boards/shami_checker_{light,dark}.webp
+    python3 tool/make_checkers.py     # writes assets/boards/{shami,shaitan}_checker_{light,dark}.webp
 
 Finds the disc (pixels that differ from the background colour sampled in the corners), fits
 a circle to it, and cuts it out with an anti-aliased round mask (a hair inside the edge, so
@@ -40,5 +40,6 @@ def cut(src, dst):
 
 
 if __name__ == "__main__":
-    for c in ("light", "dark"):
-        cut(ROOT / "tool" / "boards" / f"shami_checker_{c}_src.jpg", ROOT / "assets" / "boards" / f"shami_checker_{c}.webp")
+    for name in ("shami", "shaitan"):
+        for c in ("light", "dark"):
+            cut(ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg", ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp")
