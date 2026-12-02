@@ -74,8 +74,8 @@ lib/
                                       hints per game (vs computer always hard: 3), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          side_panel (portrait cards + slap), game_hud (roll dice in the tray, hint bulb,
-                                      notice, resign offer), result_overlay, slap_hand,
+    widgets/                          side_panel (portrait cards + slap; hint bulb in its header, off the board),
+                                      game_hud (roll dice in the tray, hint bulb widget, notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
     widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
                                       precacheBoardImages from the home screen),

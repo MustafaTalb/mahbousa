@@ -360,6 +360,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       slapT: _slap.isAnimating ? _slap.value : 0,
                       slapWinner: _slapWinner,
                       onSettings: _openSettings,
+                      hint: viewModel.mode == GameMode.vsComputer &&
+                              viewModel.phase == Phase.moving &&
+                              viewModel.isHumanTurn &&
+                              viewModel.hasMoves
+                          ? HintButton(key: const Key('hint_button'), left: viewModel.hintsLeft, onTap: viewModel.requestHint)
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -487,12 +493,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             size: rollSize,
             onRoll: vm.phase == Phase.opening ? vm.rollOpening : vm.rollDice,
           ),
-        ),
-      if (vm.mode == GameMode.vsComputer && vm.phase == Phase.moving && vm.isHumanTurn && vm.hasMoves)
-        Positioned(
-          left: g.margin * 0.4,
-          top: g.margin * 0.4,
-          child: HintButton(key: const Key('hint_button'), left: vm.hintsLeft, onTap: vm.requestHint),
         ),
       // مفتاح ثابت: زر الرمي والمساعدة بيطلعوا وبيختفوا قبلها، وبدونه كانت تنبنى من جديد.
       Positioned.fill(key: const Key('notice'), child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
