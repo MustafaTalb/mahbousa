@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Board background images from the owner's Gemini pictures (Damascene tawla, demon board).
 
-    python3 tool/make_board.py        # writes assets/boards/{shami,shaitan}_{wide,tall}.webp
+    python3 tool/make_board.py [name ...]   # writes assets/boards/<name>_{wide,tall}.webp (default: all)
+
+Story villains (khayal, ghoula, ...) are assembled from material pictures instead (see villain() below).
 
 The source (tool/boards/shami_src.jpg, made by the owner with Gemini) is a photo-like board
 whose layout does not match the game and whose triangles do not alternate properly. Its
@@ -117,12 +119,14 @@ def shaitan(src):
         light=lambda xx, yy, W, H: 0.9 + 0.28 * (yy / H) - 0.18 * np.clip(np.hypot((xx - W / 2) / W, (yy - H / 2) / H) - 0.35, 0, 1))
 
 
-def build(W, H, out, src_path, pieces):
-    src = Image.open(src_path).convert("RGB")
-    p = pieces(src)
-    # same formulas as BoardGeometry
+def geometry(W, H):
+    """Same formulas as BoardGeometry: margin, tray width, bar width, column width."""
     margin, tray_w, bar_w = H * 0.045, W * 0.085, W * 0.045
-    col_w = (W - margin * 3 - bar_w - tray_w) / 12
+    return margin, tray_w, bar_w, (W - margin * 3 - bar_w - tray_w) / 12
+
+
+def build(W, H, out, p):
+    margin, tray_w, bar_w, col_w = geometry(W, H)
     lx0, lx1 = margin, margin + 6 * col_w
     bx0, bx1 = lx1, lx1 + bar_w
     rx0, rx1 = bx1, bx1 + 6 * col_w
@@ -177,9 +181,138 @@ def build(W, H, out, src_path, pieces):
     print("wrote", out.relative_to(ROOT), W, "x", H)
 
 
+# ---- story villains: boards assembled from material pictures (tool/make_board_sources.py) ----
+
+SS = 3  # supersampling for the triangle masks
+TRI_W = 0.84  # triangle base / column width (a little gap between points, like the image boards)
+
+
+def trim(im, tol=40):
+    """Cut away a plain (near white or near black) margin around a generated picture."""
+    a = np.asarray(im).astype(np.float32)
+    lum = a.mean(2)
+    keep = (lum > tol) & (lum < 255 - tol)
+    rows, cols = np.flatnonzero(keep.mean(1) > 0.6), np.flatnonzero(keep.mean(0) > 0.6)
+    return im.crop((int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1)) if len(rows) and len(cols) else im
+
+
+def cover(im, w, h):
+    """Crop to the aspect ratio of (w, h), then resize: a texture fills a box without stretching."""
+    sw, sh = im.size
+    if sw / sh > w / h:
+        cw = sh * w / h
+        im = im.crop((R((sw - cw) / 2), 0, R((sw + cw) / 2), sh))
+    else:
+        ch = sw * h / w
+        im = im.crop((0, R((sh - ch) / 2), sw, R((sh + ch) / 2)))
+    return im.resize((max(1, R(w)), max(1, R(h))), Image.LANCZOS)
+
+
+def tile(tex, w, h, scale):
+    """Repeat a texture (mirrored, so no seams) at `scale` of its size over a w x h box."""
+    t = tex.resize((max(1, R(tex.width * scale)), max(1, R(tex.height * scale))), Image.LANCZOS)
+    out = Image.new("RGB", (w, h))
+    for j in range(0, h, t.height):
+        for i in range(0, w, t.width):
+            piece = t
+            if (i // t.width) % 2:
+                piece = piece.transpose(Image.FLIP_LEFT_RIGHT)
+            if (j // t.height) % 2:
+                piece = piece.transpose(Image.FLIP_TOP_BOTTOM)
+            out.paste(piece, (i, j))
+    return out
+
+
+def accent_of(band):
+    """The inlay colour of a frame band: its bright end (85th percentile of brightness)."""
+    a = np.asarray(band).reshape(-1, 3).astype(np.float32)
+    lum = a.mean(1)
+    sel = a[lum >= np.percentile(lum, 85)]
+    return tuple(int(v) for v in sel.mean(0))
+
+
+def villain_field(t, fw, fh, start_dark):
+    """One field: material texture, a thin inlay line pair across the middle, and six triangles per
+    row with exact BoardGeometry proportions (base = column, height = 0.40 H of 0.91 H), alternating,
+    each outlined in the frame's inlay colour and shaded a little darker toward its tip."""
+    W, H = R(fw * SS), R(fh * SS)
+    field = flat(cover(t["field"], fw, fh), sigma=60, strength=0.8).resize((W, H), Image.LANCZOS)
+    a = np.asarray(field).astype(np.float32) * 0.72  # the field a step darker than the points
+    acc = np.array(t["accent"], np.float32)
+    # inlay lines across the middle (like the strip on the image boards)
+    for y in (0.5 - 0.075, 0.5 + 0.075):
+        y0 = R(H * y)
+        a[y0 - SS:y0 + SS] = a[y0 - SS:y0 + SS] * 0.35 + acc * 0.65
+    cw, th = W / 6, H * 0.40 / 0.91
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    shadow = np.zeros((H, W), np.float32)
+    mats = {k: np.asarray(flat(tile(t[k], W, H, 0.5 * SS * fw / 800), 40, 0.8)).astype(np.float32) for k in ("light", "dark")}
+    stroke = max(2.0, fw * 0.004) * SS
+    layers = []
+    for row in (0, 1):
+        for i in range(6):
+            cx = (i + 0.5) * cw
+            d = (yy if row == 0 else (H - 1 - yy)) / th  # 0 at the base, 1 at the tip
+            half = (1 - d) * cw * TRI_W / 2
+            inside = (d >= 0) & (d <= 1) & (np.abs(xx - cx) <= half)
+            inner = (d <= 1 - stroke * 2.2 / th) & (np.abs(xx - cx) <= half - stroke * 1.1) & (d >= stroke / th)
+            dark = ((i + row) % 2 == 0) == start_dark
+            layers.append((inside, inner, mats["dark" if dark else "light"], d))
+            shadow[inside] = 1
+    # a soft shadow of the triangles on the field (light from the top left)
+    sh = Image.fromarray((shadow * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4 * SS))
+    sh = np.asarray(sh.transform(sh.size, Image.AFFINE, (1, 0, -2 * SS, 0, 1, -2 * SS))).astype(np.float32) / 255
+    a *= (1 - 0.35 * sh)[..., None]
+    for inside, inner, mat, d in layers:
+        a[inside] = acc
+        shade = (1.06 - 0.22 * np.clip(d, 0, 1))[..., None]
+        a[inner] = (mat * shade * 0.9)[inner]
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    return img.resize((R(fw), R(fh)), Image.LANCZOS)
+
+
+def villain(bid, W, H):
+    """Board of a story villain from tool/boards/<bid>_{frame,field,light,dark}_src.jpg."""
+    boards = ROOT / "tool" / "boards"
+    t = {k: Image.open(boards / f"{bid}_{k}_src.jpg").convert("RGB") for k in ("frame", "field", "light", "dark")}
+    band = trim(t["frame"])
+    # the middle of the band only: its ends are usually drawn as end caps, which would show as seams
+    band = band.crop((R(band.width * 0.2), 0, R(band.width * 0.8), band.height))
+    band = level(band, target=float(np.median(np.asarray(band).mean(2))) * 0.85)
+    t["accent"] = accent_of(band)
+    margin, tray_w, bar_w, col_w = geometry(W, H)
+    # the frame band scaled to the frame's thickness, repeated (mirrored) along each side
+    bh = 120
+    strip = band.resize((max(1, R(band.width * bh / band.height)), bh), Image.LANCZOS)
+    top_r = Image.new("RGB", (strip.width * 3, bh))
+    for k in range(3):
+        top_r.paste(strip if k % 2 == 0 else strip.transpose(Image.FLIP_LEFT_RIGHT), (k * strip.width, 0))
+    side = top_r.rotate(90, expand=True)
+    fw, fh = 6 * col_w, H - 2 * margin
+    dark_field = flat(cover(t["field"], 400, 1200), 60, 0.8)
+    a = np.asarray(dark_field).astype(np.float32) * 0.8
+    return dict(
+        side=side, top_r=top_r, bot_r=top_r.transpose(Image.FLIP_TOP_BOTTOM),
+        field_l=villain_field(t, fw, fh, True), field_r=villain_field(t, fw, fh, True),
+        bar=side, wall=Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).crop((0, 0, 60, 1200)),
+        strip=flat(cover(t["field"], 1200, 200), 60, 0.8), divider=strip.crop((0, 0, min(strip.width, 3 * bh), bh)),
+        light=lambda xx, yy, W, H: 1.0 - 0.45 * np.clip(np.hypot((xx - W * 0.45) / W, (yy - H * 0.45) / H) - 0.12, 0, 1))
+
+
+VILLAINS = ("khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "sahib")
+
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
     boards = ROOT / "tool" / "boards"
-    for name, pieces in (("shami", shami), ("shaitan", shaitan)):
-        build(1620, 1000, OUT / f"{name}_wide.webp", boards / f"{name}_src.jpg", pieces)
-        build(1330, 1000, OUT / f"{name}_tall.webp", boards / f"{name}_src.jpg", pieces)
+    names = sys.argv[1:] or ["shami", "shaitan", *VILLAINS]
+    for name in names:
+        for W, kind in ((1620, "wide"), (1330, "tall")):
+            if name in VILLAINS:
+                if not (boards / f"{name}_field_src.jpg").exists():
+                    print("skip", name, "(no source pictures yet: tool/make_board_sources.py)")
+                    break
+                p = villain(name, W, 1000)
+            else:
+                p = {"shami": shami, "shaitan": shaitan}[name](Image.open(boards / f"{name}_src.jpg").convert("RGB"))
+            build(W, 1000, OUT / f"{name}_{kind}.webp", p)

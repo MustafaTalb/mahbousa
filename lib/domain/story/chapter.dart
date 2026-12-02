@@ -36,7 +36,7 @@ class Chapter {
   final bool tutorial;
   final String intro;
 
-  /// اسم شكل الطاولة (من boardThemes أو infernalThemes).
+  /// اسم شكل الطاولة (طاولة الساكن من villainThemes، أو infernalThemes).
   final String themeName;
 
   bool has(Curse c) => curses.contains(c);
@@ -69,7 +69,7 @@ final List<Chapter> chapters = <Chapter>[
     level: AiLevel.easy,
     target: 1,
     tutorial: true,
-    themeName: 'شامي صدف',
+    themeName: 'ديوان الخيال',
     intro: 'الباب انقفل وراك. بالديوان في خيال قاعد عالطاولة من زمان، ناطر حدا يلاعبه. '
         'دق واحد: احبس حجاره، وإذا حبست آخر حجر إله ببداية طريقه بتربح خشب.',
   ),
@@ -80,7 +80,7 @@ final List<Chapter> chapters = <Chapter>[
     level: AiLevel.easy,
     target: 2,
     curses: const <Curse>{Curse.hunger},
-    themeName: 'جلد أخضر كلاسيكي',
+    themeName: 'مطبخ الغولة',
     intro: 'ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
   ),
   Chapter(
@@ -90,7 +90,7 @@ final List<Chapter> chapters = <Chapter>[
     level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.darkness},
-    themeName: 'بورتورو أسود وذهب',
+    themeName: 'قبو الشموع',
     intro: 'نزلت عالقبو. شيخ الشموع بيطفي كل ضو إلا اللي حوالين حجارك.',
   ),
   Chapter(
@@ -101,7 +101,7 @@ final List<Chapter> chapters = <Chapter>[
     target: 2,
     rerolls: 2,
     curses: const <Curse>{Curse.cursedDice},
-    themeName: 'ملكي كحلي وذهب',
+    themeName: 'سطح المارد',
     intro: 'عالسطح الريح قوية، والمارد قاعد بين النجوم. الزهر بيطيعه... مرتين بالدق.',
   ),
   Chapter(
@@ -111,7 +111,7 @@ final List<Chapter> chapters = <Chapter>[
     level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.clock},
-    themeName: 'رخام أبيض وجلد',
+    themeName: 'غرفة الساعة',
     intro: 'تكتكة بكل الحيطان. أبو الوقت ما بيستنى حدا: إذا فكّرت كتير، بيلعب عنك.',
   ),
   Chapter(
@@ -121,7 +121,7 @@ final List<Chapter> chapters = <Chapter>[
     level: AiLevel.hard,
     target: 3,
     curses: const <Curse>{Curse.bet},
-    themeName: 'شامي صدف',
+    themeName: 'مجلس المقامر',
     intro: 'المقامر بيحط الرهان عالطاولة. كل دق ممكن يصير بنقطتين أو أربعة... إذا قبلت.',
   ),
   Chapter(
@@ -132,7 +132,7 @@ final List<Chapter> chapters = <Chapter>[
     target: 3,
     rerolls: 1,
     curses: const <Curse>{Curse.hunger, Curse.cursedDice},
-    themeName: 'عرش العتمة',
+    themeName: 'الغرفة المقفولة',
     intro: 'الغرفة اللي كانت ستّك تقلك لا تقرب عليها. هون ساكن أبو رجل مسلوخة، اللي كانوا يخوّفوك فيه وأنت صغير... '
         'وصوت جرّ رجله عم يقرب.',
   ),

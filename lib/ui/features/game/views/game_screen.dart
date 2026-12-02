@@ -75,8 +75,7 @@ class GameScreen extends StatefulWidget {
     try {
       final themeName = data['theme'] as String;
       // طاولات العفريت والمارد انشالت: الحفظ القديم بيكمّل على طاولة الشيطان.
-      final theme = <BoardTheme>[...boardThemes, ...infernalThemes]
-          .firstWhere((t) => t.name == themeName, orElse: () => infernalThemes.first);
+      final theme = themeByName(themeName);
       final ids = (data['players'] as List<dynamic>).cast<String>();
       final players = <Character>[for (final id in ids) characterById(id)];
       if (players.length != 2) return null;
