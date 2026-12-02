@@ -46,6 +46,18 @@
       "group": "demon",
       "text": "Shaitan al-Atmeh, the Demon of Darkness: a hooded grim-reaper-like demon with a grinning bone skull face, two curved black horns rising through a tattered black hood, glowing red-orange eyes, cracks of ember light glowing along the edges of the hood, bony clawed fingers holding two ivory dice near his face. Black void background with drifting embers and smoke, a few candles glowing at the bottom edge.",
       "keep": "The face stays a bare bone skull with no skin, no flesh and no lips, the same skull shape; show the emotion with the jaw, the teeth and the glowing eye sockets."
+    },
+    "robot": {
+      "group": "human",
+      "text": "Robo, an original friendly and cheeky vintage tabletop robot backgammon player: a compact rounded body of polished brass and teal enamel with little rivets, a round glass dome head with a dark screen inside showing an expressive glowing amber LED face (two LED eyes and an LED mouth), small jointed brass hands holding two ivory dice. Sitting at a table with a backgammon board in a warm cozy old Damascene cafe at night with lanterns and hookah smoke, softly blurred. Not scary, not a copy of any known robot character.",
+      "keep": "The face is only shown by the glowing amber LED eyes and LED mouth on the dark screen inside the glass dome; change only the LED shapes, keep the same robot body, dice and pose.",
+      "moods": {
+        "happy": "LED eyes curved up like happy arcs and a wide LED smile",
+        "laugh": "LED eyes squeezed shut as upside-down arcs and a big open LED mouth laughing",
+        "shocked": "LED eyes big round circles and a small round open LED mouth",
+        "angry": "LED eyes slanted down sharply in a frown and a jagged zigzag LED mouth",
+        "sad": "LED eyes drooping down at the outer corners and a downturned LED mouth, a small LED tear"
+      }
     }
   },
   "groups": {
