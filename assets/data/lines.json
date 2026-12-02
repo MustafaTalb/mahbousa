@@ -9,7 +9,11 @@
    },
    "fx": "none",
    "pitch": -2.5,
-   "tempo": 0.92
+   "tempo": 0.92,
+   "gemini": {
+    "voice": "Charon",
+    "style": "Voice actor: a warm, wise Levantine grandfather in his late sixties, a backgammon master. Slightly raspy, slow and relaxed, with a knowing little chuckle. Levantine colloquial Arabic pronunciation (Jordanian / Palestinian)."
+   }
   },
   "fahad": {
    "edge": {
@@ -20,7 +24,11 @@
    },
    "fx": "none",
    "pitch": -4.0,
-   "tempo": 1.0
+   "tempo": 1.0,
+   "gemini": {
+    "voice": "Alnilam",
+    "style": "Voice actor: a confident, cold Arab man in his forties who shows no mercy at backgammon. Deep, firm voice, smug and unhurried. Colloquial Arabic pronunciation, exactly as written."
+   }
   },
   "nimer": {
    "edge": {
@@ -31,7 +39,11 @@
    },
    "fx": "none",
    "pitch": 2.5,
-   "tempo": 1.08
+   "tempo": 1.08,
+   "gemini": {
+    "voice": "Fenrir",
+    "style": "Voice actor: an energetic, cocky young Levantine man in his mid twenties. Fast, playful, street-smart, full of energy. Levantine colloquial Arabic pronunciation (Syrian / Lebanese)."
+   }
   },
   "umabed": {
    "edge": {
@@ -42,7 +54,11 @@
    },
    "fx": "none",
    "pitch": 5.0,
-   "tempo": 0.95
+   "tempo": 0.95,
+   "gemini": {
+    "voice": "Gacrux",
+    "style": "Voice actor: a warm but tough Levantine grandmother around sixty who never loses. Expressive, motherly, quick-witted and a little sassy. Levantine colloquial Arabic pronunciation (Palestinian / Jordanian)."
+   }
   },
   "shaitan": {
    "edge": {
@@ -53,7 +69,11 @@
    },
    "fx": "shaitan",
    "pitch": -7.0,
-   "tempo": 0.9
+   "tempo": 0.9,
+   "gemini": {
+    "voice": "Algenib",
+    "style": "Voice actor: a terrifying demon of darkness. Very deep, slow and menacing, breathy whispers that swell into cold threats, a dark smile in the voice. Formal Arabic lines in formal pronunciation, colloquial lines in Levantine pronunciation."
+   }
   }
  },
  "lines": [

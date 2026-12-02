@@ -2,6 +2,10 @@
 
 Usage: python3 tool/make_voices.py <out_dir> [piper_model.onnx] [laughs_dir]
 
+Clips that already exist in <out_dir> are kept: the committed voices come from Gemini TTS
+(tool/make_voices_gemini.py); this script only fills in lines without a clip and makes
+the demon laugh.
+
 1) Natural neural voices (Microsoft, via the open-source edge-tts package), reading
    the diacritized `say` text so dialect words are pronounced right. Humans get no
    pitch shifting (that is what made them sound robotic), only gentle polish.
@@ -126,9 +130,13 @@ def piper_line(text, path):
 async def main():
     edge_ok = 0
     piper_ok = 0
+    kept = 0
     for line in data["lines"]:
         ch = data["characters"][line["character"]]
         out = out_dir / f"{line['id']}.ogg"
+        if out.exists():  # committed Gemini voice (make_voices_gemini.py): keep it
+            kept += 1
+            continue
         tmp = Path("/tmp") / f"{line['id']}.mp3"
         try:
             voice = await edge_line(line.get("say") or line["text"], ch["edge"], tmp)
@@ -147,7 +155,7 @@ async def main():
                 piper_ok += 1
             except Exception as e:  # noqa: BLE001
                 print("piper failed", line["id"], e)
-    print(f"voices: edge={edge_ok} piper={piper_ok} total={len(data['lines'])}")
+    print(f"voices: kept={kept} edge={edge_ok} piper={piper_ok} total={len(data['lines'])}")
     laughs = 0
     prefs = {
         "shaitan": ["qubodupevillaughter.flac", "evil_laugh3-filtered.ogg", "laugh-evil-1.ogg"],
@@ -167,7 +175,7 @@ async def main():
                     except Exception as e:  # noqa: BLE001
                         print("laugh failed", demon, n, e)
 
-    complete = edge_ok == len(data["lines"]) and laughs == len(prefs)
+    complete = kept + edge_ok == len(data["lines"]) and laughs == len(prefs)
     print("complete:", complete)
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:

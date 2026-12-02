@@ -46,24 +46,15 @@ jobs:
           find /tmp/casino -iname "*.ogg" | sort
           python3 tool/use_real_sounds.py /tmp/casino assets/sounds
 
-      # Voices only change when the lines or the voice script change: reuse the last
-      # complete set, so builds are faster and the voices stay the same.
-      - name: Restore voices
-        id: voices-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: assets/voices
-          key: voices-v1-${{ hashFiles('assets/data/lines.json', 'tool/make_voices.py') }}
-
+      # Character voices are committed (Gemini TTS, tool/make_voices_gemini.py). CI only
+      # fills in lines that have no clip yet (edge-tts, Piper fallback) and makes the laugh.
       - name: Cache Arabic voice model
-        if: steps.voices-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: ~/piper-voices
           key: piper-ar_JO-kareem-medium-v1
 
       - name: Evil laughs (CC0, OpenGameArt)
-        if: steps.voices-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
           mkdir -p /tmp/laughs
@@ -72,29 +63,25 @@ jobs:
           done
           ls -la /tmp/laughs
 
-      - name: Character voices (neural voices via edge-tts, Piper fallback)
+      - name: Character voices (committed Gemini clips; edge-tts / Piper only for missing lines)
         id: voices
-        if: steps.voices-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
           set -e
-          pip install edge-tts piper-tts
-          mkdir -p ~/piper-voices
-          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
-          [ -f ~/piper-voices/ar_JO-kareem-medium.onnx ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx $base/ar_JO-kareem-medium.onnx
-          [ -f ~/piper-voices/ar_JO-kareem-medium.onnx.json ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx.json $base/ar_JO-kareem-medium.onnx.json
+          missing=$(python3 -c "import json,os; d=json.load(open('assets/data/lines.json')); print(sum(not os.path.exists('assets/voices/%s.ogg' % l['id']) for l in d['lines']))")
+          echo "lines without a committed voice: $missing"
+          if [ "$missing" != "0" ]; then
+            pip install edge-tts piper-tts
+            mkdir -p ~/piper-voices
+            base=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
+            [ -f ~/piper-voices/ar_JO-kareem-medium.onnx ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx $base/ar_JO-kareem-medium.onnx
+            [ -f ~/piper-voices/ar_JO-kareem-medium.onnx.json ] || curl -fsSL -o ~/piper-voices/ar_JO-kareem-medium.onnx.json $base/ar_JO-kareem-medium.onnx.json
+          fi
           python3 tool/make_voices.py assets/voices ~/piper-voices/ar_JO-kareem-medium.onnx /tmp/laughs
           ls assets/voices | wc -l
           for f in assets/voices/hajji_gloat_1.ogg assets/voices/umabed_win_1.ogg assets/voices/shaitan_gloat_1.ogg assets/voices/laugh_shaitan.ogg; do
             [ -f "$f" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | sed "s|^|$f |" || echo "no $f"
           done
-
-      - name: Save voices
-        if: steps.voices-cache.outputs.cache-hit != 'true' && steps.voices.outputs.complete == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: assets/voices
-          key: voices-v1-${{ hashFiles('assets/data/lines.json', 'tool/make_voices.py') }}
 
       - name: Voices in this build
         run: ls assets/voices | grep -c ogg || true

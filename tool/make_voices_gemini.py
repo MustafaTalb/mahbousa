@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Character voice clips with Gemini TTS (expressive, natural Levantine delivery).
+
+    python3 tool/make_voices_gemini.py [character ...]     # default: every character
+
+Needs network access to generativelanguage.googleapis.com with an API key (the agent
+sandbox injects it; locally set GEMINI_API_KEY). Writes assets/voices/<line id>.ogg and
+is meant to be run by hand: the clips are committed, CI only fills in lines that have
+no clip yet (edge-tts, see make_voices.py).
+
+One request per character reads all of that character's lines with pauses between them,
+so the voice and acting stay consistent and the free tier's request limits are enough.
+The audio is cut at every pause, a Gemini text model transcribes the pieces (one request),
+and the pieces are matched to the lines by text; nothing is written unless every line
+is recognised.
+Voice name and acting direction per character live in lines.json under "gemini".
+"""
+import base64
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "assets" / "voices"
+RAW = Path(os.environ.get("VOICES_RAW_DIR", "/tmp/voices_raw"))
+DATA = json.loads((ROOT / "assets" / "data" / "lines.json").read_text(encoding="utf-8"))
+MODELS = ["gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts",
+          "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"]
+SR = 24000  # Gemini TTS returns 16-bit mono PCM at 24 kHz
+KEY = os.environ.get("GEMINI_API_KEY", "injected-by-proxy")
+
+EVENT_MOOD = {
+    "pinned": "annoyed and surprised: the opponent just pinned one of his checkers",
+    "gloat": "teasing and pleased: he just pinned the opponent's checker",
+    "khashab_win": "triumphant and loud: he just won instantly (khashab)",
+    "khashab_lose": "shocked, cannot believe it: he just lost instantly (khashab)",
+    "double": "excited: he just rolled a double",
+    "win": "happy and proud: he won the game",
+    "lose": "disappointed but a good sport: he lost the game",
+}
+
+HUMAN = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+         "highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=1.5,"
+         "acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90:makeup=2,"
+         "aecho=0.9:0.5:18|31:0.10|0.06,apad=pad_dur=0.12")
+# Light demon colour on top of an already deep, menacing read (heavy shifting sounds robotic).
+DEMON = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+         "asetrate=24000*0.89,aresample=24000,atempo=1.0/0.89,"
+         "bass=g=5,aecho=0.8:0.7:60|130:0.25|0.15,apad=pad_dur=0.2")
+
+
+def prompt(cid, lines):
+    g = DATA["characters"][cid]["gemini"]
+    moods, start = [], 0
+    for ev in dict.fromkeys(l["event"] for l in lines):
+        n = sum(1 for l in lines if l["event"] == ev)
+        moods.append(f"- lines {start + 1}-{start + n}: {EVENT_MOOD[ev]}" if n > 1
+                     else f"- line {start + 1}: {EVENT_MOOD[ev]}")
+        start += n
+    body = "\n\n".join(l.get("say") or l["text"] for l in lines)
+    return (f"{g['style']}\n"
+            f"Read the {len(lines)} lines below in order, each exactly as written, nothing added. "
+            "After every line stay completely silent for two full seconds before the next one. "
+            "Act each line with its emotion:\n" + "\n".join(moods) +
+            "\n\nLINES:\n\n" + body)
+
+
+def tts(text, voice):
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    last = None
+    for model in MODELS:
+        for attempt in range(4):
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
+            try:
+                d = json.load(urllib.request.urlopen(req, timeout=300))
+                part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
+                return model, np.frombuffer(base64.b64decode(part["data"]), dtype="<i2")
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode(errors="replace")
+                last = f"{model} {e.code} {msg[:300]}"
+                print("  ", last.replace("\n", " ")[:200], flush=True)
+                if e.code == 429 and "PerDay" in msg:
+                    break  # daily quota of this model is used up: next model
+                if e.code in (429, 500, 503):
+                    time.sleep(35 * (attempt + 1))
+                    continue
+                break
+            except Exception as e:  # noqa: BLE001
+                last = f"{model} {e!r}"
+                print("  ", last, flush=True)
+                time.sleep(10)
+    raise RuntimeError(f"TTS failed: {last}")
+
+
+def segments(pcm):
+    """Speech pieces between pauses of 0.3 s or more, as (start, end) sample ranges."""
+    x = pcm.astype(np.float32) / 32768
+    hop = SR // 50  # 20 ms frames
+    rms = np.sqrt(np.mean(x[: len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1) + 1e-12)
+    loud = 20 * np.log10(rms) > 20 * np.log10(rms.max()) - 40
+    idx = np.flatnonzero(loud)
+    segs, start, quiet = [], idx[0], 0
+    for i in range(idx[0], idx[-1] + 1):
+        if loud[i]:
+            if quiet >= 15:
+                segs.append((start, i - quiet))
+                start = i
+            quiet = 0
+        else:
+            quiet += 1
+    segs.append((start, idx[-1] + 1))
+    pad = 6  # keep 120 ms around speech
+    return [(max(0, a - pad) * hop, min(len(pcm), (b + pad) * hop)) for a, b in segs]
+
+
+def wav_b64(pcm):
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                        "-f", "wav", "-"], input=pcm.tobytes(), capture_output=True, check=True)
+    return base64.b64encode(r.stdout).decode()
+
+
+def transcribe(pcm, segs):
+    parts = [{"text": f"You get {len(segs)} short Arabic audio clips, in order. Transcribe each clip exactly, "
+                      "in Arabic script. If a clip has no words (a laugh, breath or noise), use an empty string. "
+                      f"Answer with a JSON array of exactly {len(segs)} strings, one per clip, in order."}]
+    for k, (a, b) in enumerate(segs, 1):
+        parts += [{"text": f"Clip {k}:"}, {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(pcm[a:b])}}]
+    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json"}}
+    last = None
+    for model in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-3.5-flash"]:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
+        try:
+            d = json.load(urllib.request.urlopen(req, timeout=300))
+            out = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
+            if len(out) == len(segs):
+                return [str(t) for t in out]
+            last = f"{model}: {len(out)} transcripts for {len(segs)} clips"
+        except Exception as e:  # noqa: BLE001
+            last = f"{model}: {e!r}"
+        print("  ", last, flush=True)
+    raise RuntimeError(f"transcription failed: {last}")
+
+
+def norm(t):
+    t = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
+    t = re.sub(r"[أإآ]", "ا", t).replace("ى", "ي").replace("ة", "ه")
+    return re.sub(r"[^\u0621-\u064A]", "", t)
+
+
+def align(texts, lines):
+    """Give each line a run of 1-3 consecutive pieces; pieces may be left out. Max total similarity."""
+    m, n = len(texts), len(lines)
+    want = [norm(l["text"]) for l in lines]
+    neg = float("-inf")
+    best = [[neg] * (n + 1) for _ in range(m + 1)]
+    back = [[None] * (n + 1) for _ in range(m + 1)]
+    best[0][0] = 0.0
+    for i in range(m + 1):
+        for j in range(n + 1):
+            if best[i][j] == neg:
+                continue
+            if i < m:  # leave piece i out (fine if it has no words)
+                v = best[i][j] - (0.0 if not norm(texts[i]) else 0.4)
+                if v > best[i + 1][j]:
+                    best[i + 1][j], back[i + 1][j] = v, (i, j, None)
+            if j < n:
+                for k in range(i + 1, min(m, i + 3) + 1):
+                    sim = difflib.SequenceMatcher(None, norm("".join(texts[i:k])), want[j]).ratio()
+                    if best[i][j] + sim > best[k][j + 1]:
+                        best[k][j + 1], back[k][j + 1] = best[i][j] + sim, (i, j, sim)
+    if best[m][n] == neg:
+        raise ValueError("no alignment")
+    runs, i, j = [None] * n, m, n
+    while i or j:
+        pi, pj, sim = back[i][j]
+        if sim is not None:
+            runs[pj] = (pi, i, sim)
+        i, j = pi, pj
+    return runs
+
+
+def encode(pcm, dst, demon):
+    tmp = RAW / (dst.stem + ".wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1",
+                    "-i", "-", "-af", DEMON if demon else HUMAN, str(tmp)],
+                   input=pcm.tobytes(), check=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(tmp), "-af", "volumedetect", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    peak = next((float(ln.split("max_volume:")[1].split("dB")[0]) for ln in r.stderr.splitlines()
+                 if "max_volume:" in ln), -1.5)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af", f"volume={-1.5 - peak:.2f}dB",
+                    "-ar", "32000", "-ac", "1", "-c:a", "libvorbis", "-q:a", "5", str(dst)], check=True)
+    tmp.unlink()
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    RAW.mkdir(parents=True, exist_ok=True)
+    wanted = sys.argv[1:] or list(DATA["characters"])
+    failed = []
+    for k, cid in enumerate(wanted):
+        lines = [l for l in DATA["lines"] if l["character"] == cid]
+        ch = DATA["characters"][cid]
+        print(f"{cid}: {len(lines)} lines, voice {ch['gemini']['voice']}", flush=True)
+        raw = RAW / f"{cid}.pcm"
+        if raw.exists():
+            model, pcm = "cached", np.fromfile(raw, dtype="<i2")
+        else:
+            if k:
+                time.sleep(25)
+            try:
+                model, pcm = tts(prompt(cid, lines), ch["gemini"]["voice"])
+            except RuntimeError as e:
+                print(f"  {cid} FAILED: {e}")
+                failed.append(cid)
+                continue
+            pcm.tofile(raw)
+        segs = segments(pcm)
+        try:
+            texts = transcribe(pcm, segs)
+            runs = align(texts, lines)
+        except (RuntimeError, ValueError) as e:
+            print(f"  NOT written: {e}")
+            failed.append(cid)
+            continue
+        print(f"  model {model}, {len(pcm) / SR:.1f}s audio, {len(segs)} pieces", flush=True)
+        weak = [(l["id"], r[2]) for l, r in zip(lines, runs) if r[2] < 0.5]
+        for l, (a, b, sim) in zip(lines, runs):
+            print(f"    {l['id']}: {sim:.2f}  {' | '.join(texts[a:b])}")
+        if weak:
+            print("  NOT written, lines not recognised:", weak)
+            failed.append(cid)
+            continue
+        for l, (a, b, _) in zip(lines, runs):
+            encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
+    if failed:
+        print("failed:", ", ".join(failed))
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
