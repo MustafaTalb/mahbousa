@@ -3,7 +3,7 @@
 
     python3 tool/make_boss_art.py [id ...] [--moods neutral happy ...] [--force] [--seed N]
 
-Per character (prompts in tool/boss_art.json):
+Per character (prompts in tool/boss_art.json; humans and shaitan use a style group from `groups`):
   1. base image from `style` + the character text -> tool/boss_art/<id>_base.jpg (kept: the edits need it)
   2. assets/avatars/<id>_neutral.webp from the base
   3. each other mood: the base sent as input_image_0 with `edit_template` (same character, only the
@@ -102,13 +102,16 @@ def main():
     failed = []
     try:
         for cid in a.ids:
-            desc = cfg['characters'][cid]
+            entry = cfg['characters'][cid]
+            # a plain string = villain (top-level style); {"group": g, "text": ...} takes overrides from groups[g]
+            desc = entry if isinstance(entry, str) else entry['text']
+            g = {**cfg, **cfg.get('groups', {}).get('' if isinstance(entry, str) else entry['group'], {})}
             base = BASES / f'{cid}_base.jpg'
             print(cid)
             if not base.exists() or (a.force and 'neutral' in a.moods):
                 # re-encoded smaller (committed: redoing one mood later needs the same base)
                 try:
-                    jpg = run(f"{cfg['style']} {desc}", w, h, seed=a.seed)
+                    jpg = run(f"{g['style']} {desc}", w, h, seed=a.seed)
                 except RuntimeError as e:
                     failed.append(f'{cid}_base')
                     print(f'  skipped {cid}: {e}', file=sys.stderr)
@@ -124,7 +127,10 @@ def main():
                 out = OUT / f'{cid}_{mood}.webp'
                 if out.exists() and not a.force:
                     continue
-                prompt = cfg['edit_template'].format(expression=cfg['moods'][mood])
+                own = {} if isinstance(entry, str) else entry.get('moods', {})
+                prompt = g['edit_template'].format(expression=own.get(mood, g['moods'][mood]))
+                if not isinstance(entry, str) and entry.get('keep'):
+                    prompt += ' ' + entry['keep']
                 try:
                     save_webp(run(prompt, w, h, image=base.read_bytes(), seed=a.seed), out, ow, oh)
                 except RuntimeError as e:
