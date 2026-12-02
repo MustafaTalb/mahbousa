@@ -55,16 +55,33 @@ EVENT_MOOD = {
     "lose": "disappointed but a good sport: he lost the game",
 }
 
-HUMAN = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-         "highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=1.5,"
+# Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):
+# a fixed dBFS silence threshold on raw TTS output cut quiet clips down to nothing.
+HUMAN = ("highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=1.5,"
          "acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90:makeup=2,"
          "aecho=0.9:0.5:18|31:0.10|0.06,apad=pad_dur=0.12")
 # Light demon colour on top of an already deep, menacing read (heavy shifting sounds robotic).
-DEMON = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-         "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-         "asetrate=24000*0.89,aresample=24000,atempo=1.0/0.89,"
+DEMON = ("asetrate=24000*0.89,aresample=24000,atempo=1.0/0.89,"
          "bass=g=5,aecho=0.8:0.7:60|130:0.25|0.15,apad=pad_dur=0.2")
+MAX_PAUSE = 0.35  # longer pauses inside a line are shortened to this (seconds)
+
+
+def tidy(pcm):
+    """Peak-normalise, trim the ends and shorten long pauses inside the line."""
+    x = pcm.astype(np.float32)
+    x *= 0.7 * 32767 / max(1.0, float(np.abs(x).max()))
+    hop = SR // 50
+    n = len(x) // hop
+    rms = np.sqrt(np.mean((x[: n * hop] / 32768).reshape(n, hop) ** 2, axis=1) + 1e-12)
+    loud = 20 * np.log10(rms) > 20 * np.log10(rms.max()) - 42
+    idx = np.flatnonzero(loud)
+    first, last = max(0, idx[0] - 3), min(n, idx[-1] + 4)  # keep 60-80 ms around speech
+    keep, run, limit = [], 0, int(MAX_PAUSE / 0.02)
+    for i in range(first, last):
+        run = 0 if loud[i] else run + 1
+        if run <= limit:
+            keep.append(i)
+    return np.concatenate([x[i * hop:(i + 1) * hop] for i in keep]).astype("<i2")
 
 
 def prompt(cid, lines):
@@ -177,6 +194,13 @@ def norm(t):
     return re.sub(r"[^\u0621-\u064A]", "", t)
 
 
+def norm_words(t):
+    """Like norm() but keeps word breaks (laughs such as هاهاها are not counted)."""
+    t = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
+    t = re.sub(r"[^\u0621-\u064A\s]", " ", t)
+    return " ".join(w for w in t.split() if not re.fullmatch(r"(ها|هه|ه)+", w))
+
+
 def align(texts, lines):
     """Give each line a run of 1-3 consecutive pieces; pieces may be left out. Max total similarity."""
     m, n = len(texts), len(lines)
@@ -213,7 +237,7 @@ def encode(pcm, dst, demon):
     tmp = Path(tempfile.gettempdir()) / (dst.stem + ".wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1",
                     "-i", "-", "-af", DEMON if demon else HUMAN, str(tmp)],
-                   input=pcm.tobytes(), check=True)
+                   input=tidy(pcm).tobytes(), check=True)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(tmp), "-af", "volumedetect", "-f", "null", "-"],
                        capture_output=True, text=True)
     peak = next((float(ln.split("max_volume:")[1].split("dB")[0]) for ln in r.stderr.splitlines()
@@ -221,6 +245,8 @@ def encode(pcm, dst, demon):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af", f"volume={-1.5 - peak:.2f}dB",
                     "-ar", "32000", "-ac", "1", "-c:a", "libvorbis", "-q:a", "5", str(dst)], check=True)
     tmp.unlink()
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(dst)], capture_output=True, text=True).stdout)
 
 
 def write_flac(pcm, path):
@@ -248,14 +274,14 @@ def main():
     else:
         for cid in [a for a in args if not a.startswith("--")] or list(DATA["characters"]):
             jobs.append((cid, [l for l in DATA["lines"] if l["character"] == cid], RAW / f"{cid}.flac", not force))
-    failed, listen, asked = [], [], False
+    failed, listen, redo, asked = [], [], [], False
     for cid, lines, raw, skip in jobs:
         ch = DATA["characters"][cid]
         if skip and all((OUT / f"{l['id']}.ogg").exists() for l in lines):
             print(f"{cid}: done already, skipped (--force to redo all, --redo <line id> for single lines)")
             continue
         print(f"{cid}: {len(lines)} lines, voice {ch['gemini']['voice']}", flush=True)
-        if raw.exists() and not force:
+        if raw.exists():
             model, pcm = "saved audio", read_flac(raw)
         else:
             if asked:
@@ -285,13 +311,22 @@ def main():
             failed.append(cid)
             continue
         for l, (a, b, sim) in zip(lines, runs):
-            encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
-            if sim < 0.9:
-                listen.append(f"{l['id']} (heard: {' '.join(texts[a:b])} / line: {l['text']})")
+            dur = encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
+            heard = " ".join(texts[a:b])
+            words = len(re.findall(r"\S+", norm_words(heard))), len(re.findall(r"\S+", norm_words(l["text"])))
+            per_char = dur / max(1, len(norm(l["text"])))
+            if words[0] != words[1] or not 0.05 <= per_char <= 0.4:
+                # extra/missing words (ad-lib, misread) or a clip far too short/long: redo it
+                redo.append(l["id"])
+                listen.append(f"{l['id']} {dur:.2f}s (heard: {heard} / line: {l['text']})")
+            elif sim < 0.9:
+                listen.append(f"{l['id']} (heard: {heard} / line: {l['text']})")
         raw.unlink()
     if listen:
         # Not always a misread (transcripts write dialect words in standard spelling), so listen.
         print("written, but listen to these (transcript differs from the line):", *listen, sep="\n  ")
+    if redo:
+        print("suggested: python3 tool/make_voices_gemini.py --redo " + " ".join(redo))
     if failed:
         print("failed:", ", ".join(failed))
         sys.exit(1)
