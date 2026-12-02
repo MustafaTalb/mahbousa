@@ -60,7 +60,8 @@ lib/
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose + adviseResign
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
-  data/services/                 key_value_store.dart, audio_engine.dart
+  data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
+                                 audioplayers' ReleaseMode.loop clicked on Android at every restart)
   data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
