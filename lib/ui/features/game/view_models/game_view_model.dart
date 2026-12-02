@@ -169,6 +169,7 @@ class GameViewModel extends ChangeNotifier {
   /// نجوم الفصل (بآخر الشوط بالقصة).
   int? starsEarned;
   bool _heroBigWin = false;
+  bool _tipStart = false;
   bool _tipPin = false;
   bool _tipPinned = false;
 
@@ -608,9 +609,6 @@ class GameViewModel extends ChangeNotifier {
     cubeOffer = null;
     cubeThinking = false;
     _stopClock();
-    if (story?.chapter.tutorial ?? false) {
-      _showNotice('احبس حجاره: انزل على حجر وحيد إله');
-    }
     if (opening) {
       phase = Phase.opening;
       message = 'ارمِ الزهر لنشوف مين بيبلش';
@@ -754,6 +752,10 @@ class GameViewModel extends ChangeNotifier {
     if (isHumanTurn) {
       phase = Phase.moving;
       allowed = rules.allowed(board, remaining, used);
+      if ((story?.chapter.tutorial ?? false) && !_tipStart) {
+        _tipStart = true;
+        _showNotice('احبس حجاره: انزل على حجر وحيد إله');
+      }
       message = mode == GameMode.vsComputer
           ? 'اختار حجر وبعدين الخانة الخضرا'
           : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
@@ -1069,7 +1071,8 @@ class GameViewModel extends ChangeNotifier {
     if (r.eatenAt.isEmpty) return;
     final before = board;
     board = r.board;
-    _showNotice('$_opp أكلت حجرك! رجع لأول الطريق');
+    final ate = story?.chapter.villain.id == 'ghoula' ? 'أكلت' : 'أكل';
+    _showNotice('$_opp $ate حجرك! رجع لأول الطريق');
     _emit(GameEvent(GameEventType.eaten,
         player: black,
         moves: <Move>[for (final a in r.eatenAt) Move(a, motherPoint(white), 0)],
