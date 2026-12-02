@@ -4,7 +4,8 @@
     python3 tool/make_voices_gemini.py [character ...] [--force]   # default: every character
 
 Characters whose clips all exist are skipped, so after a quota error just run it again
-(the next day): it continues where it stopped. --force regenerates.
+(the next day): it continues where it stopped. --force regenerates whole characters;
+--redo <line id> ... regenerates only those lines (one request per character).
 
 Needs network access to generativelanguage.googleapis.com with an API key (the agent
 sandbox injects it; locally set GEMINI_API_KEY). Writes assets/voices/<line id>.ogg and
@@ -76,7 +77,8 @@ def prompt(cid, lines):
         start += n
     body = "\n\n".join(l.get("say") or l["text"] for l in lines)
     return (f"{g['style']}\n"
-            f"Read the {len(lines)} lines below in order, each exactly as written, nothing added. "
+            f"Read the {len(lines)} lines below in order, word for word exactly as written: do not change, "
+            "reorder, skip or add any word. "
             "After every line stay completely silent for two full seconds before the next one. "
             "Act each line with its emotion:\n" + "\n".join(moods) +
             "\n\nLINES:\n\n" + body)
@@ -237,16 +239,22 @@ def main():
     RAW.mkdir(parents=True, exist_ok=True)
     args = sys.argv[1:]
     force = "--force" in args
-    wanted = [a for a in args if a != "--force"] or list(DATA["characters"])
-    failed, asked = [], False
-    for cid in wanted:
-        lines = [l for l in DATA["lines"] if l["character"] == cid]
+    jobs = []  # (character, lines, saved-audio file, skip if done)
+    if "--redo" in args:
+        ids = [a for a in args if not a.startswith("--")]
+        by_id = {l["id"]: l for l in DATA["lines"]}
+        for cid in dict.fromkeys(by_id[i]["character"] for i in ids):
+            jobs.append((cid, [by_id[i] for i in ids if by_id[i]["character"] == cid], RAW / f"{cid}-redo.flac", False))
+    else:
+        for cid in [a for a in args if not a.startswith("--")] or list(DATA["characters"]):
+            jobs.append((cid, [l for l in DATA["lines"] if l["character"] == cid], RAW / f"{cid}.flac", not force))
+    failed, listen, asked = [], [], False
+    for cid, lines, raw, skip in jobs:
         ch = DATA["characters"][cid]
-        if not force and all((OUT / f"{l['id']}.ogg").exists() for l in lines):
-            print(f"{cid}: done already, skipped (--force to redo)")
+        if skip and all((OUT / f"{l['id']}.ogg").exists() for l in lines):
+            print(f"{cid}: done already, skipped (--force to redo all, --redo <line id> for single lines)")
             continue
         print(f"{cid}: {len(lines)} lines, voice {ch['gemini']['voice']}", flush=True)
-        raw = RAW / f"{cid}.flac"
         if raw.exists() and not force:
             model, pcm = "saved audio", read_flac(raw)
         else:
@@ -276,9 +284,14 @@ def main():
             print("  NOT written, lines not recognised:", weak)
             failed.append(cid)
             continue
-        for l, (a, b, _) in zip(lines, runs):
+        for l, (a, b, sim) in zip(lines, runs):
             encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
+            if sim < 0.9:
+                listen.append(f"{l['id']} (heard: {' '.join(texts[a:b])} / line: {l['text']})")
         raw.unlink()
+    if listen:
+        # Not always a misread (transcripts write dialect words in standard spelling), so listen.
+        print("written, but listen to these (transcript differs from the line):", *listen, sep="\n  ")
     if failed:
         print("failed:", ", ".join(failed))
         sys.exit(1)
