@@ -97,8 +97,8 @@ def shami(src):
 
 
 def shaitan(src):
-    """Demon board: pieces of tool/boards/shaitan_src.jpg (1312 x 810). Its triangles already
-    alternate correctly, so both fields are used as they are. The top band is cut off by the
+    """Demon board: pieces of tool/boards/shaitan_src.jpg (1312 x 816). Its triangles already
+    alternate correctly (and, after the owner's Gemini fix, all carry the mosaic band), so both fields are used as they are. The top band is cut off by the
     picture's edge and the sides are smoky, so the frame is made of the clean rune strip of the
     centre divider."""
     # the strip's colour drifts along its length (charred grey at the top, candle-lit below):
@@ -110,9 +110,9 @@ def shaitan(src):
     top_r = side.rotate(90, expand=True)
     return dict(
         side=side, top_r=top_r, bot_r=top_r.transpose(Image.FLIP_TOP_BOTTOM),
-        field_l=flat(src.crop((35, 35, 552, 775)), 45, 0.8), field_r=flat(src.crop((610, 35, 1126, 775)), 45, 0.8),
-        bar=src.crop((548, 35, 614, 775)), wall=src.crop((1126, 40, 1160, 770)),
-        strip=flat(src.crop((45, 352, 545, 450)), 45, 0.8), divider=flat(src.crop((1165, 385, 1290, 425)), 20, 0.8),
+        field_l=flat(src.crop((31, 31, 549, 775)), 45, 0.8), field_r=flat(src.crop((610, 31, 1129, 775)), 45, 0.8),
+        bar=src.crop((548, 31, 614, 775)), wall=src.crop((1129, 40, 1162, 770)),
+        strip=flat(src.crop((45, 360, 545, 448)), 45, 0.8), divider=flat(src.crop((1160, 390, 1285, 428)), 20, 0.8),
         # a dim glow from below, like embers under the board
         light=lambda xx, yy, W, H: 0.9 + 0.28 * (yy / H) - 0.18 * np.clip(np.hypot((xx - W / 2) / W, (yy - H / 2) / H) - 0.35, 0, 1))
 
