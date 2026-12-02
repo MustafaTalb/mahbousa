@@ -40,6 +40,9 @@ class BoardTheme {
   /// صورة جاهزة للطاولة بدل الرسم (`assets/boards/<image>_wide.webp` و `_tall.webp`، tool/make_board.py).
   final String? image;
 
+  /// صور جاهزة للحجار بدل الرسم (`assets/boards/<checkers>_checker_light.webp` و `_dark.webp`، tool/make_checkers.py).
+  final String? checkers;
+
   const BoardTheme({
     required this.name,
     required this.subtitle,
@@ -59,7 +62,11 @@ class BoardTheme {
     required this.dark,
     required this.rim,
     this.image,
+    this.checkers,
   });
+
+  String? checkerAsset({required bool light}) =>
+      checkers == null ? null : 'assets/boards/${checkers}_checker_${light ? 'light' : 'dark'}.webp';
 
   /// الصورة الأقرب لنسبة الطاولة: عريضة للجوال (~1.62)، أطول للتابلت (~1.33).
   String? imageFor(Size size) => image == null
@@ -95,6 +102,7 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
     dark: [Color(0xFF5C4434), Color(0xFF261911), Color(0xFF0A0604)],
     rim: Color(0xFFD8B46E),
     image: 'shami',
+    checkers: 'shami',
   ),
   BoardTheme(
     name: 'رخام أبيض وجلد',

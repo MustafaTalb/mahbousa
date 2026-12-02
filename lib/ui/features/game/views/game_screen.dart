@@ -21,6 +21,7 @@ import 'package:mahbousa/ui/features/game/widgets/side_panel.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
 import 'package:mahbousa/ui/features/game/widgets/speech_bubble.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -407,24 +408,28 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 child: Stack(
                   children: [
                     BoardBackground(theme: widget.theme, size: size),
-                    CustomPaint(
-                      size: size,
-                      painter: BoardPainter(
-                        board: viewModel.board,
-                        theme: widget.theme,
-                        current: viewModel.current,
-                        selected: viewModel.selected,
-                        selectable: viewModel.selectablePoints,
-                        destinations: viewModel.destinations,
-                        hint: viewModel.hint,
-                        trail: viewModel.trail,
-                        trailPlayer: viewModel.trailPlayer,
-                        flight: _flight.isAnimating ? _flightInfo : null,
-                        flightT: _flight.value,
-                        impactPoint: _impact.isAnimating ? _impactPoint : null,
-                        impactT: k,
-                        impactBig: _impactBig,
-                        impactSeed: _impactSeed,
+                    CheckerSpritesBuilder(
+                      theme: widget.theme,
+                      builder: (context, sprites) => CustomPaint(
+                        size: size,
+                        painter: BoardPainter(
+                          sprites: sprites,
+                          board: viewModel.board,
+                          theme: widget.theme,
+                          current: viewModel.current,
+                          selected: viewModel.selected,
+                          selectable: viewModel.selectablePoints,
+                          destinations: viewModel.destinations,
+                          hint: viewModel.hint,
+                          trail: viewModel.trail,
+                          trailPlayer: viewModel.trailPlayer,
+                          flight: _flight.isAnimating ? _flightInfo : null,
+                          flightT: _flight.value,
+                          impactPoint: _impact.isAnimating ? _impactPoint : null,
+                          impactT: k,
+                          impactBig: _impactBig,
+                          impactSeed: _impactSeed,
+                        ),
                       ),
                     ),
                     IgnorePointer(

@@ -8,6 +8,7 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 
 // ======================================================================
 // الحجار، التضوية، الأسهم، والأنميشن.
@@ -40,6 +41,9 @@ class BoardPainter extends CustomPainter {
   final bool impactBig;
   final int impactSeed;
 
+  /// صور الحجار (إذا الشكل إله صور وجهزت)؛ وإلا بينرسم الحجر بالكود.
+  final CheckerSprites? sprites;
+
   BoardPainter({
     required this.board,
     required this.theme,
@@ -56,6 +60,7 @@ class BoardPainter extends CustomPainter {
     this.impactT = 0,
     this.impactBig = false,
     this.impactSeed = 0,
+    this.sprites,
   });
 
   static const _green = Color(0xFF43A047);
@@ -356,6 +361,41 @@ class BoardPainter extends CustomPainter {
         rr,
         Paint()..color = cols[2]);
 
+    final sprite = sprites == null ? null : (color == white ? sprites!.light : sprites!.dark);
+    if (sprite != null) {
+      c.drawImageRect(
+          sprite,
+          Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
+          Rect.fromCircle(center: center, radius: rr),
+          Paint()..filterQuality = FilterQuality.medium);
+    } else {
+      _paintedFace(c, center, rr, cols, color);
+    }
+
+    if (pinned) {
+      // الحجر المحبوس: معتّم ومربوط بسلسلة وقفل
+      c.drawCircle(center, rr, Paint()..color = const Color(0x44000000));
+      c.drawCircle(
+          center,
+          rr * 0.97,
+          Paint()
+            ..color = const Color(0xAAE53935)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = rr * 0.08);
+      _chains(c, center, rr, chain);
+    }
+    if (ring != null) {
+      c.drawCircle(
+          center,
+          rr * 1.12,
+          Paint()
+            ..color = ring
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = rr * 0.18);
+    }
+  }
+
+  void _paintedFace(Canvas c, Offset center, double rr, List<Color> cols, int color) {
     final rect = Rect.fromCircle(center: center, radius: rr);
     c.drawCircle(
         center,
@@ -504,28 +544,6 @@ class BoardPainter extends CustomPainter {
             width: rr * 0.75,
             height: rr * 0.38),
         Paint()..color = const Color(0x40FFFFFF));
-
-    if (pinned) {
-      // الحجر المحبوس: معتّم ومربوط بسلسلة وقفل
-      c.drawCircle(center, rr, Paint()..color = const Color(0x44000000));
-      c.drawCircle(
-          center,
-          rr * 0.97,
-          Paint()
-            ..color = const Color(0xAAE53935)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = rr * 0.08);
-      _chains(c, center, rr, chain);
-    }
-    if (ring != null) {
-      c.drawCircle(
-          center,
-          rr * 1.12,
-          Paint()
-            ..color = ring
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = rr * 0.18);
-    }
   }
 
   void _label(Canvas c, Offset center, String text, double r, Color color) {

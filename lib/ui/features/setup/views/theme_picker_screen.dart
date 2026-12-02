@@ -9,6 +9,7 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
@@ -189,18 +190,22 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                   return Stack(
                     children: [
                       BoardBackground(theme: theme, size: size),
-                      CustomPaint(
-                        size: size,
-                        painter: BoardPainter(
-                          board: _sample,
-                          theme: theme,
-                          current: white,
-                          selected: null,
-                          selectable: const <int>{},
-                          destinations: const <int>{},
-                          hint: const <Move>[],
-                          trail: const <Move>[],
-                          trailPlayer: black,
+                      CheckerSpritesBuilder(
+                        theme: theme,
+                        builder: (context, sprites) => CustomPaint(
+                          size: size,
+                          painter: BoardPainter(
+                            sprites: sprites,
+                            board: _sample,
+                            theme: theme,
+                            current: white,
+                            selected: null,
+                            selectable: const <int>{},
+                            destinations: const <int>{},
+                            hint: const <Move>[],
+                            trail: const <Move>[],
+                            trailPlayer: black,
+                          ),
                         ),
                       ),
                     ],
