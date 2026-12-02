@@ -74,6 +74,111 @@
     "voice": "Algenib",
     "style": "Voice actor: a terrifying demon of darkness. Very deep, slow and menacing, breathy whispers that swell into cold threats, a dark smile in the voice. Formal Arabic lines in formal pronunciation, colloquial lines in Levantine pronunciation."
    }
+  },
+  "khayal": {
+   "edge": {
+    "voice": "ar-SY-LaithNeural",
+    "fallback": "ar-JO-TaimNeural",
+    "rate": "-12%",
+    "pitch": "-6Hz"
+   },
+   "fx": "none",
+   "pitch": -3.0,
+   "tempo": 0.9,
+   "gemini": {
+    "voice": "Enceladus",
+    "style": "Voice actor: a lonely ghost of an old Damascene backgammon player. Soft, airy, sad and a little playful, slow whispery delivery, like he has waited a hundred years for a game. Levantine pronunciation."
+   }
+  },
+  "ghoula": {
+   "edge": {
+    "voice": "ar-SY-AmanyNeural",
+    "fallback": "ar-LB-LaylaNeural",
+    "rate": "-6%",
+    "pitch": "-12Hz"
+   },
+   "fx": "imp",
+   "pitch": -2.0,
+   "tempo": 0.95,
+   "gemini": {
+    "voice": "Kore",
+    "style": "Voice actor: a hungry ghoul woman from old Levantine folk tales. Raspy, greedy, cackling, she smacks her lips and talks about eating. Levantine pronunciation."
+   }
+  },
+  "shumu": {
+   "edge": {
+    "voice": "ar-JO-TaimNeural",
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "-15%",
+    "pitch": "-10Hz"
+   },
+   "fx": "none",
+   "pitch": -4.0,
+   "tempo": 0.88,
+   "gemini": {
+    "voice": "Iapetus",
+    "style": "Voice actor: an ancient, calm old man who lives among candles in a dark cellar. Low, slow, mysterious, almost whispering, every sentence like a candle being blown out. Levantine pronunciation."
+   }
+  },
+  "mared": {
+   "edge": {
+    "voice": "ar-SA-HamedNeural",
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "-10%",
+    "pitch": "-18Hz"
+   },
+   "fx": "marid",
+   "pitch": -5.0,
+   "tempo": 0.9,
+   "gemini": {
+    "voice": "Algenib",
+    "style": "Voice actor: a huge, proud genie on a rooftop under the stars. Booming, arrogant, laughs at mortals, commands the dice. Levantine pronunciation."
+   }
+  },
+  "abulwaqt": {
+   "edge": {
+    "voice": "ar-LB-RamiNeural",
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "+8%",
+    "pitch": "-4Hz"
+   },
+   "fx": "none",
+   "pitch": -2.0,
+   "tempo": 1.05,
+   "gemini": {
+    "voice": "Puck",
+    "style": "Voice actor: an impatient old clockmaker obsessed with time. Quick, sharp, tense, ticking rhythm in his speech, always hurrying the player. Levantine pronunciation."
+   }
+  },
+  "muqamir": {
+   "edge": {
+    "voice": "ar-KW-FahedNeural",
+    "fallback": "ar-SA-HamedNeural",
+    "rate": "-4%",
+    "pitch": "-6Hz"
+   },
+   "fx": "none",
+   "pitch": -3.0,
+   "tempo": 1.0,
+   "gemini": {
+    "voice": "Orus",
+    "style": "Voice actor: a smooth, sly gambler in an old majlis. Charming, confident, teasing, always raising the stakes, a smile in every word. Levantine pronunciation."
+   }
+  },
+  "sahib": {
+   "edge": {
+    "voice": "ar-SA-HamedNeural",
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "-16%",
+    "pitch": "-22Hz"
+   },
+   "fx": "marid",
+   "pitch": -6.0,
+   "tempo": 0.88,
+   "gemini": {
+    "voice": "Umbriel",
+    "style": "Voice actor: the dark old master of a haunted Damascene house. Very deep, cold and patient, menacing calm, speaks as if the house itself is talking. Levantine pronunciation."
+   }
   }
  },
  "lines": [
@@ -531,6 +636,447 @@
    "event": "lose",
    "text": "سأعود... وسأنتقم",
    "say": "سأعود... وسأنتقم"
+  },
+  {
+   "id": "khayal_pinned_1",
+   "character": "khayal",
+   "event": "pinned",
+   "text": "آخ... حتى الخيال بينحبس؟",
+   "say": "آخ... حتى الخيال بينحبس؟"
+  },
+  {
+   "id": "khayal_pinned_2",
+   "character": "khayal",
+   "event": "pinned",
+   "text": "ما حدا حبسني من مية سنة",
+   "say": "ما حدا حبسني من مية سنة"
+  },
+  {
+   "id": "khayal_gloat_1",
+   "character": "khayal",
+   "event": "gloat",
+   "text": "خليك عندي شوي، ما في حدا يلاعبني",
+   "say": "خليك عندي شوي، ما في حدا يلاعبني"
+  },
+  {
+   "id": "khayal_gloat_2",
+   "character": "khayal",
+   "event": "gloat",
+   "text": "هيك كانوا يلعبوا زمان",
+   "say": "هيك كانوا يلعبوا زمان"
+  },
+  {
+   "id": "khayal_khashab_win_1",
+   "character": "khayal",
+   "event": "khashab_win",
+   "text": "خشب! متل أيام زمان",
+   "say": "خشب! متل أيام زمان"
+  },
+  {
+   "id": "khayal_khashab_lose_1",
+   "character": "khayal",
+   "event": "khashab_lose",
+   "text": "خشب؟! عملتها فيي",
+   "say": "خشب؟! عملتها فيي"
+  },
+  {
+   "id": "khayal_double_1",
+   "character": "khayal",
+   "event": "double",
+   "text": "دوبارة! الحظ لسا بيعرفني",
+   "say": "دوبارة! الحظ لسا بيعرفني"
+  },
+  {
+   "id": "khayal_win_1",
+   "character": "khayal",
+   "event": "win",
+   "text": "ربحت... بس خليك، العب كمان",
+   "say": "ربحت... بس خليك، العب كمان"
+  },
+  {
+   "id": "khayal_lose_1",
+   "character": "khayal",
+   "event": "lose",
+   "text": "أخيرًا حدا غلبني... روح، الباب مفتوح",
+   "say": "أخيرًا حدا غلبني... روح، الباب مفتوح"
+  },
+  {
+   "id": "ghoula_pinned_1",
+   "character": "ghoula",
+   "event": "pinned",
+   "text": "حجري؟! رح آكلك عنه",
+   "say": "حجري؟! رح آكلك عنه"
+  },
+  {
+   "id": "ghoula_pinned_2",
+   "character": "ghoula",
+   "event": "pinned",
+   "text": "لا تلعب بأكل الغولة",
+   "say": "لا تلعب بأكل الغولة"
+  },
+  {
+   "id": "ghoula_gloat_1",
+   "character": "ghoula",
+   "event": "gloat",
+   "text": "يمّ... حجر طري",
+   "say": "يمّ... حجر طري"
+  },
+  {
+   "id": "ghoula_gloat_2",
+   "character": "ghoula",
+   "event": "gloat",
+   "text": "خليه عندي، رح آكله",
+   "say": "خليه عندي، رح آكله"
+  },
+  {
+   "id": "ghoula_khashab_win_1",
+   "character": "ghoula",
+   "event": "khashab_win",
+   "text": "خشب! وأكلتك كلك",
+   "say": "خشب! وأكلتك كلك"
+  },
+  {
+   "id": "ghoula_khashab_lose_1",
+   "character": "ghoula",
+   "event": "khashab_lose",
+   "text": "خشب؟! راح العشا",
+   "say": "خشب؟! راح العشا"
+  },
+  {
+   "id": "ghoula_double_1",
+   "character": "ghoula",
+   "event": "double",
+   "text": "دوبارة! صحتين",
+   "say": "دوبارة! صحتين"
+  },
+  {
+   "id": "ghoula_win_1",
+   "character": "ghoula",
+   "event": "win",
+   "text": "شبعت منك",
+   "say": "شبعت منك"
+  },
+  {
+   "id": "ghoula_lose_1",
+   "character": "ghoula",
+   "event": "lose",
+   "text": "لسا جوعانة... رح ارجعلك",
+   "say": "لسا جوعانة... رح ارجعلك"
+  },
+  {
+   "id": "shumu_pinned_1",
+   "character": "shumu",
+   "event": "pinned",
+   "text": "شمعة انطفت...",
+   "say": "شمعة انطفت..."
+  },
+  {
+   "id": "shumu_pinned_2",
+   "character": "shumu",
+   "event": "pinned",
+   "text": "بالعتمة بتلاقي حجري؟",
+   "say": "بالعتمة بتلاقي حجري؟"
+  },
+  {
+   "id": "shumu_gloat_1",
+   "character": "shumu",
+   "event": "gloat",
+   "text": "ما شفته جاي، صح؟",
+   "say": "ما شفته جاي، صح؟"
+  },
+  {
+   "id": "shumu_gloat_2",
+   "character": "shumu",
+   "event": "gloat",
+   "text": "العتمة صاحبتي",
+   "say": "العتمة صاحبتي"
+  },
+  {
+   "id": "shumu_khashab_win_1",
+   "character": "shumu",
+   "event": "khashab_win",
+   "text": "خشب... وانطفى ضوك",
+   "say": "خشب... وانطفى ضوك"
+  },
+  {
+   "id": "shumu_khashab_lose_1",
+   "character": "shumu",
+   "event": "khashab_lose",
+   "text": "خشب؟! مين ضوّالك؟",
+   "say": "خشب؟! مين ضوّالك؟"
+  },
+  {
+   "id": "shumu_double_1",
+   "character": "shumu",
+   "event": "double",
+   "text": "دوبارة... والشمع عم يدوب",
+   "say": "دوبارة... والشمع عم يدوب"
+  },
+  {
+   "id": "shumu_win_1",
+   "character": "shumu",
+   "event": "win",
+   "text": "نام بالعتمة",
+   "say": "نام بالعتمة"
+  },
+  {
+   "id": "shumu_lose_1",
+   "character": "shumu",
+   "event": "lose",
+   "text": "خود الشمعة... وانزل عالدرج",
+   "say": "خود الشمعة... وانزل عالدرج"
+  },
+  {
+   "id": "mared_pinned_1",
+   "character": "mared",
+   "event": "pinned",
+   "text": "تتجرأ عالمارد؟",
+   "say": "تتجرأ عالمارد؟"
+  },
+  {
+   "id": "mared_pinned_2",
+   "character": "mared",
+   "event": "pinned",
+   "text": "حجري؟! الزهر رح ينتقملي",
+   "say": "حجري؟! الزهر رح ينتقملي"
+  },
+  {
+   "id": "mared_gloat_1",
+   "character": "mared",
+   "event": "gloat",
+   "text": "الزهر بيطيعني",
+   "say": "الزهر بيطيعني"
+  },
+  {
+   "id": "mared_gloat_2",
+   "character": "mared",
+   "event": "gloat",
+   "text": "انحبس يا ابن آدم",
+   "say": "انحبس يا ابن آدم"
+  },
+  {
+   "id": "mared_khashab_win_1",
+   "character": "mared",
+   "event": "khashab_win",
+   "text": "خشب! النجوم شاهدة",
+   "say": "خشب! النجوم شاهدة"
+  },
+  {
+   "id": "mared_khashab_lose_1",
+   "character": "mared",
+   "event": "khashab_lose",
+   "text": "خشب؟! مستحيل!",
+   "say": "خشب؟! مستحيل!"
+  },
+  {
+   "id": "mared_double_1",
+   "character": "mared",
+   "event": "double",
+   "text": "دوبارة! قلتلك الزهر خدامي",
+   "say": "دوبارة! قلتلك الزهر خدامي"
+  },
+  {
+   "id": "mared_win_1",
+   "character": "mared",
+   "event": "win",
+   "text": "انزل عن سطحي",
+   "say": "انزل عن سطحي"
+  },
+  {
+   "id": "mared_lose_1",
+   "character": "mared",
+   "event": "lose",
+   "text": "غلبتني... بس الريح ما بتنسى",
+   "say": "غلبتني... بس الريح ما بتنسى"
+  },
+  {
+   "id": "abulwaqt_pinned_1",
+   "character": "abulwaqt",
+   "event": "pinned",
+   "text": "ضيعت وقتي!",
+   "say": "ضيعت وقتي!"
+  },
+  {
+   "id": "abulwaqt_pinned_2",
+   "character": "abulwaqt",
+   "event": "pinned",
+   "text": "يلا يلا، فكّه بسرعة",
+   "say": "يلا يلا، فكّه بسرعة"
+  },
+  {
+   "id": "abulwaqt_gloat_1",
+   "character": "abulwaqt",
+   "event": "gloat",
+   "text": "الوقت عم يمشي",
+   "say": "الوقت عم يمشي"
+  },
+  {
+   "id": "abulwaqt_gloat_2",
+   "character": "abulwaqt",
+   "event": "gloat",
+   "text": "تك تك... محبوس",
+   "say": "تك تك... محبوس"
+  },
+  {
+   "id": "abulwaqt_khashab_win_1",
+   "character": "abulwaqt",
+   "event": "khashab_win",
+   "text": "خشب! وخلص الوقت",
+   "say": "خشب! وخلص الوقت"
+  },
+  {
+   "id": "abulwaqt_khashab_lose_1",
+   "character": "abulwaqt",
+   "event": "khashab_lose",
+   "text": "خشب؟! وقفت الساعة",
+   "say": "خشب؟! وقفت الساعة"
+  },
+  {
+   "id": "abulwaqt_double_1",
+   "character": "abulwaqt",
+   "event": "double",
+   "text": "دوبارة! وفّرنا وقت",
+   "say": "دوبارة! وفّرنا وقت"
+  },
+  {
+   "id": "abulwaqt_win_1",
+   "character": "abulwaqt",
+   "event": "win",
+   "text": "خلص وقتك",
+   "say": "خلص وقتك"
+  },
+  {
+   "id": "abulwaqt_lose_1",
+   "character": "abulwaqt",
+   "event": "lose",
+   "text": "سبقت الساعة... روح",
+   "say": "سبقت الساعة... روح"
+  },
+  {
+   "id": "muqamir_pinned_1",
+   "character": "muqamir",
+   "event": "pinned",
+   "text": "حلوة، بس الرهان لسا عالطاولة",
+   "say": "حلوة، بس الرهان لسا عالطاولة"
+  },
+  {
+   "id": "muqamir_pinned_2",
+   "character": "muqamir",
+   "event": "pinned",
+   "text": "حبستني؟ منضاعف",
+   "say": "حبستني؟ منضاعف"
+  },
+  {
+   "id": "muqamir_gloat_1",
+   "character": "muqamir",
+   "event": "gloat",
+   "text": "الحظ بيحب الشاطر",
+   "say": "الحظ بيحب الشاطر"
+  },
+  {
+   "id": "muqamir_gloat_2",
+   "character": "muqamir",
+   "event": "gloat",
+   "text": "هالحجر صار إلي",
+   "say": "هالحجر صار إلي"
+  },
+  {
+   "id": "muqamir_khashab_win_1",
+   "character": "muqamir",
+   "event": "khashab_win",
+   "text": "خشب! والرهان كله إلي",
+   "say": "خشب! والرهان كله إلي"
+  },
+  {
+   "id": "muqamir_khashab_lose_1",
+   "character": "muqamir",
+   "event": "khashab_lose",
+   "text": "خشب؟! خسرت الصندوق",
+   "say": "خشب؟! خسرت الصندوق"
+  },
+  {
+   "id": "muqamir_double_1",
+   "character": "muqamir",
+   "event": "double",
+   "text": "دوبارة! منضاعف؟",
+   "say": "دوبارة! منضاعف؟"
+  },
+  {
+   "id": "muqamir_win_1",
+   "character": "muqamir",
+   "event": "win",
+   "text": "الطاولة ما بترحم",
+   "say": "الطاولة ما بترحم"
+  },
+  {
+   "id": "muqamir_lose_1",
+   "character": "muqamir",
+   "event": "lose",
+   "text": "أخدت الرهان... بس مش كل مرة",
+   "say": "أخدت الرهان... بس مش كل مرة"
+  },
+  {
+   "id": "sahib_pinned_1",
+   "character": "sahib",
+   "event": "pinned",
+   "text": "بتحبس بيتي ببيتي؟",
+   "say": "بتحبس بيتي ببيتي؟"
+  },
+  {
+   "id": "sahib_pinned_2",
+   "character": "sahib",
+   "event": "pinned",
+   "text": "غلطة... رح تدفع حقها",
+   "say": "غلطة... رح تدفع حقها"
+  },
+  {
+   "id": "sahib_gloat_1",
+   "character": "sahib",
+   "event": "gloat",
+   "text": "البيت بيته لصاحبه",
+   "say": "البيت بيته لصاحبه"
+  },
+  {
+   "id": "sahib_gloat_2",
+   "character": "sahib",
+   "event": "gloat",
+   "text": "كل حجر بيدخل ما بيطلع",
+   "say": "كل حجر بيدخل ما بيطلع"
+  },
+  {
+   "id": "sahib_khashab_win_1",
+   "character": "sahib",
+   "event": "khashab_win",
+   "text": "خشب! وصرت من سكان البيت",
+   "say": "خشب! وصرت من سكان البيت"
+  },
+  {
+   "id": "sahib_khashab_lose_1",
+   "character": "sahib",
+   "event": "khashab_lose",
+   "text": "خشب؟! البيت... بيتك",
+   "say": "خشب؟! البيت... بيتك"
+  },
+  {
+   "id": "sahib_double_1",
+   "character": "sahib",
+   "event": "double",
+   "text": "دوبارة! حتى الزهر من البيت",
+   "say": "دوبارة! حتى الزهر من البيت"
+  },
+  {
+   "id": "sahib_win_1",
+   "character": "sahib",
+   "event": "win",
+   "text": "أهلا فيك... للأبد",
+   "say": "أهلا فيك... للأبد"
+  },
+  {
+   "id": "sahib_lose_1",
+   "character": "sahib",
+   "event": "lose",
+   "text": "الباب مفتوح... بس البيت بيتذكرك",
+   "say": "الباب مفتوح... بس البيت بيتذكرك"
   }
  ]
 }

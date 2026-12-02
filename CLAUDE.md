@@ -20,6 +20,9 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
+- **Story mode "البيت"** (القصة): 7 short duels against the house's residents, each with a curse (hunger, darkness,
+  cursed dice, clock, bet) and a hero ability per character (patience, calculation, daring, prayer). Curses and
+  abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
 
 ## Run and build
 
@@ -59,25 +62,30 @@ lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
   domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
-  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose + adviseResign
+  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
+                                 wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, prayer (shielded view),
+                                 cursed_dice (shouldReroll), cube, stars, story_context
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
                                  audioplayers' ReleaseMode.loop clicked on Android at every restart)
-  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
+  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music),
+                                 story (hero, stars and losses per chapter)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
   ui/features/play/              vs demon (one opponent: shaitan, hardest AI only) / friend + match length (PlayViewModel)
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
+  ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
                                       save/resume (turn-start board + dice + human moves + hints left), GameEvent for the view;
                                       hints per game (vs computer always hard: 3), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          side_panel (portrait cards + slap; hint bulb in its header, off the board),
+    widgets/                          story_hud (ability button, cube, clock ring, pickers), side_panel (portrait cards + slap; hint bulb in its header, off the board),
                                       game_hud (roll dice in the tray, hint bulb widget, notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
     widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
