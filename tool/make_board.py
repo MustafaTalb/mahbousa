@@ -96,11 +96,26 @@ def shami(src):
         light=lambda xx, yy, W, H: 1.12 - 0.32 * np.clip(np.hypot((xx - W * 0.1) / W, (yy - H * 0.05) / H), 0, 1.2))
 
 
+SHAITAN_TIPS = (78, 163, 250, 335, 422, 509, 653, 738, 825, 911, 997, 1083)  # triangle centres (source x)
+
+
+def shaitan_bands(src):
+    """Only the bottom triangles of the demon source have the mosaic band across them: copy each
+    band, flipped, to the same distance from the base in the triangle above (bases at y 40 / 775)."""
+    out = src.copy()
+    for cx in SHAITAN_TIPS:
+        # the top triangles are a little wider at that height (~29 px inside vs ~25 below)
+        band = src.crop((cx - 12, 601, cx + 12, 636)).transpose(Image.FLIP_TOP_BOTTOM).resize((28, 35), Image.LANCZOS)
+        out.paste(band, (cx - 14, 40 + 775 - 636))
+    return out
+
+
 def shaitan(src):
     """Demon board: pieces of tool/boards/shaitan_src.jpg (1312 x 810). Its triangles already
     alternate correctly, so both fields are used as they are. The top band is cut off by the
     picture's edge and the sides are smoky, so the frame is made of the clean rune strip of the
     centre divider."""
+    src = shaitan_bands(src)
     # the strip's colour drifts along its length (charred grey at the top, candle-lit below):
     # one even segment, repeated mirrored (no seams), so every side of the frame matches
     seg = level(src.crop((553, 380, 612, 620)), target=46)
