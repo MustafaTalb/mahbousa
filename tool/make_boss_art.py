@@ -107,8 +107,13 @@ def main():
             print(cid)
             if not base.exists() or (a.force and 'neutral' in a.moods):
                 # re-encoded smaller (committed: redoing one mood later needs the same base)
-                Image.open(io.BytesIO(run(f"{cfg['style']} {desc}", w, h, seed=a.seed))).convert('RGB').save(
-                    base, 'JPEG', quality=86)
+                try:
+                    jpg = run(f"{cfg['style']} {desc}", w, h, seed=a.seed)
+                except RuntimeError as e:
+                    failed.append(f'{cid}_base')
+                    print(f'  skipped {cid}: {e}', file=sys.stderr)
+                    continue
+                Image.open(io.BytesIO(jpg)).convert('RGB').save(base, 'JPEG', quality=86)
                 print(f'  wrote {base.relative_to(ROOT)}')
                 save_webp(base.read_bytes(), OUT / f'{cid}_neutral.webp', ow, oh)
             elif not (OUT / f'{cid}_neutral.webp').exists():
