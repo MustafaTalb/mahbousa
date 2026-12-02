@@ -146,7 +146,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) viewModel.saveNow();
     });
-    _audio.setInGame(true);
+    // القصة: موسيقى رعب خاصة بكل ساكن، بصوت واطي.
+    final story = widget.story;
+    _audio.setInGame(true, music: story == null ? null : AudioRepository.storyMusic(story.chapter.id));
     _flight = AnimationController(
         vsync: this, duration: const Duration(milliseconds: _flightMs));
     _impact = AnimationController(

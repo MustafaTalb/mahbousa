@@ -19,6 +19,15 @@ class AudioRepository {
   static String _effect(Sound s) => 'sounds/${s.name}.wav';
 
   bool _inGame = false;
+
+  /// موسيقى جوّا الدق (وضع القصة: لكل ساكن موسيقته)، أو null = سكوت.
+  String? _gameMusic;
+
+  /// جوّا الدق الموسيقى أوطى، لحتى ما تزعج.
+  static const double gameMusicFactor = 0.7;
+
+  /// موسيقى غرفة من وضع القصة (tool/make_story_music.py).
+  static String storyMusic(String chapterId) => 'music/story_$chapterId.ogg';
   bool _appPaused = false;
 
   Future<void> init() async {
@@ -37,9 +46,10 @@ class AudioRepository {
     if (a.voiceOn) _engine.playVoice('voices/$clipId.ogg', a.voiceVolume);
   }
 
-  /// الموسيقى بالقوائم بس، وبتوقف جوّا الدق.
-  void setInGame(bool value) {
+  /// موسيقى القوائم بتوقف جوّا الدق؛ إذا في [music] (القصة) بتشتغل هي بصوت أوطى.
+  void setInGame(bool value, {String? music}) {
     _inGame = value;
+    _gameMusic = value ? music : null;
     _applyMusic();
   }
 
@@ -57,6 +67,11 @@ class AudioRepository {
 
   void _applyMusic() {
     final a = _settings.audio;
+    final game = _gameMusic;
+    if (_inGame && game != null) {
+      _engine.setMusic(game, playing: a.musicOn && !_appPaused, volume: a.musicVolume * gameMusicFactor);
+      return;
+    }
     _engine.setMusic(_music, playing: a.musicOn && !_inGame && !_appPaused, volume: a.musicVolume);
   }
 }

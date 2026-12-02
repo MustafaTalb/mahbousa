@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
@@ -16,6 +19,9 @@ void main() {
     for (final c in chapters) {
       expect(characterById(c.villain.id), same(c.villain));
       expect(themeNames, contains(c.themeName));
+    }
+    for (final c in chapters) {
+      expect(File('assets/${AudioRepository.storyMusic(c.id)}').existsSync(), isTrue, reason: c.id);
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);

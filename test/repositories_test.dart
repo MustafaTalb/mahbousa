@@ -12,6 +12,7 @@ class RecordingAudioEngine implements AudioEngine {
   final List<String> calls = <String>[];
   bool musicPlaying = false;
   double musicVolume = -1;
+  String? musicAsset;
 
   @override
   Future<void> init(List<String> effectAssets) async => calls.add('init ${effectAssets.length}');
@@ -26,6 +27,7 @@ class RecordingAudioEngine implements AudioEngine {
   Future<void> setMusic(String asset, {required bool playing, required double volume}) async {
     musicPlaying = playing;
     musicVolume = volume;
+    musicAsset = asset;
   }
 }
 
@@ -137,6 +139,22 @@ void main() {
       expect(engine.musicVolume, 0.2);
       settings.updateAudio(settings.audio.copyWith(musicOn: false));
       expect(engine.musicPlaying, isFalse);
+    });
+
+    test('story duel: the room music plays quieter, the menu music comes back after', () async {
+      settings.updateAudio(settings.audio.copyWith(musicVolume: 0.5));
+      audio.setInGame(true, music: AudioRepository.storyMusic('abyss'));
+      expect(engine.musicAsset, 'music/story_abyss.ogg');
+      expect(engine.musicPlaying, isTrue);
+      expect(engine.musicVolume, closeTo(0.5 * AudioRepository.gameMusicFactor, 1e-9));
+      audio.appPaused();
+      expect(engine.musicPlaying, isFalse);
+      audio.appResumed();
+      expect(engine.musicPlaying, isTrue);
+      audio.setInGame(false);
+      expect(engine.musicAsset, 'music/bg.ogg');
+      expect(engine.musicPlaying, isTrue);
+      expect(engine.musicVolume, 0.5);
     });
   });
 }

@@ -116,6 +116,7 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
 | `assets/sounds/{click,pin,khashab,win,lose,slap}.wav` | synthesized, original | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
 | `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
+| `assets/music/story_<chapter id>.ogg` | original synthesized horror loops, one per story room (8; maqam colours, soft, low-passed, ~-24 LUFS; the final boss is a driving 120 bpm drum ostinato) | `python3 tool/make_story_music.py [chapter ...]` (numpy, scipy, ffmpeg). Played during story duels at 0.7 x music volume (`AudioRepository.setInGame(music:)`). Committed. |
 | `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
 
 Voice note: the committed voices are Gemini TTS output. `edge-tts` (CI fallback for missing lines only) uses Microsoft's online read-aloud service unofficially: fine for personal use, avoid relying on it for a Play Store release.
