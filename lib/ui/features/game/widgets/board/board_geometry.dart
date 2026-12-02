@@ -6,6 +6,13 @@ import 'package:flutter/material.dart';
 
 import 'package:mahbousa/domain/game/engine.dart';
 
+/// عرض لوحة الشخصيات جنب الطاولة: 215 عالجوال؛ عالتابلت (شاشة أعرض من 1000) ربع العرض،
+/// لحد 340، لتكبر الكروت.
+double sidePanelWidth(Size screen) => screen.width >= 1000 ? (screen.width * 0.25).clamp(215.0, 340.0) : 215.0;
+
+/// أطول ما بتصير الطاولة (عرض/ارتفاع): تحتها بتنحط بالنص وبيضل فراغ فوق وتحت.
+const double kMinBoardAspect = 1.3;
+
 class BoardGeometry {
   static const int trayHit = 100;
 

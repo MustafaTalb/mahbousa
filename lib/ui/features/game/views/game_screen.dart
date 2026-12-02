@@ -351,7 +351,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               child: Row(
                 children: [
                   SizedBox(
-                    width: _panelWidth,
+                    width: sidePanelWidth(total),
                     child: SidePanel(
                       viewModel: viewModel,
                       theme: widget.theme,
@@ -363,7 +363,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Expanded(child: _boardArea()),
+                  Expanded(
+                    child: LayoutBuilder(builder: (context, area) {
+                      // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+                      final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
+                      return Center(child: SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
+                    }),
+                  ),
                 ],
               ),
             ),
@@ -505,7 +511,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
-  static const double _panelWidth = 215;
 
   /// أثناء الكف: الرابح معصّب وبعدين بيضحك، والخسران مصدوم بعد الضربة.
   Mood _moodOf(int p) {
@@ -583,7 +588,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
     final isWhite = player == white;
     return Positioned(
-      right: _panelWidth + 10,
+      right: sidePanelWidth(total) + 10,
       top: isWhite ? total.height * 0.2 : null,
       bottom: isWhite ? null : total.height * 0.2,
       child: IgnorePointer(

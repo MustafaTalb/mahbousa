@@ -1,9 +1,12 @@
 // خلفية الطاولة: صورة جاهزة إذا الشكل إله صورة، وإلا الرسم بالكود.
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
 
 class BoardBackground extends StatelessWidget {
   final BoardTheme theme;
@@ -34,8 +37,11 @@ class BoardBackground extends StatelessWidget {
   }
 }
 
-/// تقدير حجم الطاولة من حجم الشاشة (ناقص لوحة الشخصيات، 215، والهوامش)، لنحمّل الصورة الصح مسبقاً.
-Size estimatedBoardSize(Size screen) => Size(screen.width - 215 - 30, screen.height - 16);
+/// تقدير حجم الطاولة من حجم الشاشة (ناقص لوحة الشخصيات والهوامش)، لنحمّل الصورة الصح مسبقاً.
+Size estimatedBoardSize(Size screen) {
+  final w = screen.width - sidePanelWidth(screen) - 24;
+  return Size(w, min(screen.height - 16, w / kMinBoardAspect));
+}
 
 /// صور الطاولات والحجار بتنحمّل من الشاشة الرئيسية: أول ما ينفتح الشوط بتكون جاهزة (بلا رمشة).
 Future<void> precacheBoardImages(BuildContext context, Size screen) async {
