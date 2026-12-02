@@ -9,7 +9,7 @@ String avatarAsset(Character c, Mood mood) =>
 
 /// بيحمّل كل الصور بالذاكرة لحتى ما ترمش وقت تغيير التعبير.
 Future<void> precacheAvatars(BuildContext context) async {
-  for (final c in <Character>[...characters, ...demons, ...villains]) {
+  for (final c in <Character>[...characters, ...computerPlayers, ...demons, ...villains]) {
     for (final m in Mood.values) {
       try {
         await precacheImage(AssetImage(avatarAsset(c, m)), context, onError: (e, s) {});

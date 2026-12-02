@@ -379,7 +379,7 @@ class GameViewModel extends ChangeNotifier {
     if (mode == GameMode.vsComputer) {
       return r.winner == white
           ? 'ربحت الشوط'
-          : 'الشيطان ربح الشوط... جرّب كمان مرة إذا بتتجرأ';
+          : 'روبو ربح الشوط... جرّب كمان مرة';
     }
     return '${playerName(r.winner)} ربح الشوط';
   }

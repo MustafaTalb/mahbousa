@@ -44,11 +44,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(GameScreen), findsOneWidget);
-    // حفظ قديم ضد العفريت على السهل: بيكمّل ضد شيطان العتمة على الأصعب.
+    // حفظ قديم ضد العفريت على السهل: بيكمّل مباراة سريعة ضد روبو عالأصعب، عالطاولة الكلاسيك.
     final game = tester.widget<GameScreen>(find.byType(GameScreen));
-    expect(game.players[1], shaitan);
+    expect(game.players[1], robot);
     expect(game.level, AiLevel.hard);
-    expect(game.theme, infernalThemes.first);
+    expect(game.theme, boardThemes.first);
     await tester.pump(const Duration(seconds: 1));
     expect(app.savedMatch.data?['score'], <int>[3, 1]);
     expect(app.savedMatch.data?['phase'], 'roll');

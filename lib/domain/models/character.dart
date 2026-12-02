@@ -38,11 +38,18 @@ const List<Character> characters = <Character>[
   Character(id: 'umabed', name: 'أم العبد', desc: 'ستّ الكل، ما بتنغلب', skin: 0xFFD9A983, bg: 0xFF6B4F26),
 ];
 
-/// خصم الكمبيوتر: شخصية وحدة وصعوبة وحدة (الأصعب).
+/// خصم المباراة السريعة (ضد الكمبيوتر، كلاسيك): روبوت لعّيب.
+const Character robot = Character(
+    id: 'robot', name: 'روبو', desc: 'روبوت لعّيب، ما بيغلط... تقريبًا', skin: 0xFF6FA8B8, bg: 0xFF14232A);
+
+/// البوس الأخير بالقصة (سري لحتى توصله).
 const Character shaitan = Character(
     id: 'shaitan', name: 'شيطان العتمة', desc: 'ما حدا بيهرب منه', skin: 0xFF3B0D10, bg: 0xFF0A0204, demon: 3, laughs: true);
 
 const List<Character> demons = <Character>[shaitan];
+
+/// خصوم الكمبيوتر خارج القصة.
+const List<Character> computerPlayers = <Character>[robot];
 
 /// سكان البيت (وضع القصة)، بالترتيب.
 const List<Character> villains = <Character>[
@@ -58,5 +65,5 @@ const List<Character> villains = <Character>[
 /// شخصية من الـ id (الحفظ القديم فيه العفريت والمارد: صاروا شيطان العتمة).
 Character characterById(String id) => switch (id) {
       'imp' || 'marid' => shaitan,
-      _ => <Character>[...characters, ...demons, ...villains].firstWhere((c) => c.id == id),
+      _ => <Character>[...characters, ...computerPlayers, ...demons, ...villains].firstWhere((c) => c.id == id),
     };

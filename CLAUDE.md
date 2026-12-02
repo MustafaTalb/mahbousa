@@ -16,7 +16,8 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
 - **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
 - **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
-- vs computer: one opponent (شيطان العتمة) at one difficulty, the hardest (AiLevel.hard). Old saves resume against him at hard.
+- Quick match (مباراة سريعة) vs computer: classic rules, no story extras, one opponent **روبو** (id `robot`, a cheeky robot) at the hardest level, on the classic shami board. Old saves vs شيطان العتمة / imp / marid resume against روبو at hard.
+- شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
@@ -75,7 +76,7 @@ lib/
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
-  ui/features/play/              vs demon (one opponent: shaitan, hardest AI only) / friend + match length (PlayViewModel)
+  ui/features/play/              quick match vs robot (hardest AI, classic) / friend + match length (PlayViewModel)
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
   ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)

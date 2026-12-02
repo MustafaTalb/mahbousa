@@ -1,6 +1,4 @@
-// الشاشة الرئيسية: القائمة نص عاليمين، والشيطان عاليسار.
-
-import 'dart:async';
+// الشاشة الرئيسية: القائمة نص عاليمين، وغرفة البيت المهجورة وراها.
 
 import 'package:flutter/material.dart';
 
@@ -31,7 +29,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final HomeViewModel _viewModel;
   late final AudioRepository _audio;
-  Timer? _laughTimer;
   bool _precached = false;
 
   @override
@@ -39,8 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _viewModel = HomeViewModel(context.read<SavedMatchRepository>());
     _audio = context.read<AudioRepository>();
-    // الشاشة الرئيسية بتنبنى مرة وحدة لما ينفتح التطبيق: الشيطان بيضحك مرة.
-    _laughTimer = Timer(const Duration(milliseconds: 700), () => _audio.voice('laugh_shaitan'));
   }
 
   @override
@@ -56,7 +51,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _laughTimer?.cancel();
     _viewModel.dispose();
     super.dispose();
   }

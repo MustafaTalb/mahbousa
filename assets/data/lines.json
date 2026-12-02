@@ -179,6 +179,21 @@
     "voice": "Umbriel",
     "style": "Voice actor: Abu Rijl Maslukha, the Levantine bogeyman parents used to scare children with. A hoarse, slow, creaking old voice that drags its words like he drags his skinned leg, mocking and menacing, sometimes a wet raspy chuckle. Levantine pronunciation."
    }
+  },
+  "robot": {
+   "edge": {
+    "voice": "ar-LB-RamiNeural",
+    "fallback": "ar-SY-LaithNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz"
+   },
+   "fx": "none",
+   "pitch": 0.0,
+   "tempo": 1.0,
+   "gemini": {
+    "voice": "Puck",
+    "style": "Voice actor: a friendly, cheeky robot that loves backgammon. Clear, slightly mechanical and precise rhythm, playful and a bit smug, like a talking calculator with a sense of humour. Levantine pronunciation."
+   }
   }
  },
  "lines": [
@@ -1077,6 +1092,69 @@
    "event": "lose",
    "text": "روح نام... بس ضل الضو مضوّي",
    "say": "روح نام... بس ضل الضو مضوّي"
+  },
+  {
+   "id": "robot_pinned_1",
+   "character": "robot",
+   "event": "pinned",
+   "text": "خطأ بالحسابات!",
+   "say": "خطأ بالحسابات!"
+  },
+  {
+   "id": "robot_pinned_2",
+   "character": "robot",
+   "event": "pinned",
+   "text": "حجري انحبس؟ بعيد التشغيل...",
+   "say": "حجري انحبس؟ بعيد التشغيل..."
+  },
+  {
+   "id": "robot_gloat_1",
+   "character": "robot",
+   "event": "gloat",
+   "text": "حسبتها قبل ما ترمي",
+   "say": "حسبتها قبل ما ترمي"
+  },
+  {
+   "id": "robot_gloat_2",
+   "character": "robot",
+   "event": "gloat",
+   "text": "احتمال تفلت: صفر بالمية",
+   "say": "احتمال تفلت: صفر بالمية"
+  },
+  {
+   "id": "robot_khashab_win_1",
+   "character": "robot",
+   "event": "khashab_win",
+   "text": "خشب! حسب الخطة",
+   "say": "خشب! حسب الخطة"
+  },
+  {
+   "id": "robot_khashab_lose_1",
+   "character": "robot",
+   "event": "khashab_lose",
+   "text": "خشب؟! هاد مش بالبرنامج",
+   "say": "خشب؟! هاد مش بالبرنامج"
+  },
+  {
+   "id": "robot_double_1",
+   "character": "robot",
+   "event": "double",
+   "text": "دوبارة! الحظ بيحب الآلات",
+   "say": "دوبارة! الحظ بيحب الآلات"
+  },
+  {
+   "id": "robot_win_1",
+   "character": "robot",
+   "event": "win",
+   "text": "ربحت... مبرمج عالربح",
+   "say": "ربحت... مبرمج عالربح"
+  },
+  {
+   "id": "robot_lose_1",
+   "character": "robot",
+   "event": "lose",
+   "text": "برافو، رح حدّث حالي وارجعلك",
+   "say": "برافو، رح حدّث حالي وارجعلك"
   }
  ]
 }

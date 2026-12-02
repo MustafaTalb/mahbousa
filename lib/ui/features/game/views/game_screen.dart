@@ -74,11 +74,18 @@ class GameScreen extends StatefulWidget {
     if (info == null) return null;
     try {
       final themeName = data['theme'] as String;
-      // طاولات العفريت والمارد انشالت: الحفظ القديم بيكمّل على طاولة الشيطان.
-      final theme = themeByName(themeName);
       final ids = (data['players'] as List<dynamic>).cast<String>();
       final players = <Character>[for (final id in ids) characterById(id)];
       if (players.length != 2) return null;
+      var theme = themeByName(themeName);
+      if (info.mode == GameMode.vsComputer) {
+        // المباراة السريعة صارت ضد روبو عالطاولة الكلاسيك (الشيطان سري للقصة):
+        // الحفظ القديم ضد الشيطان أو العفريت أو المارد بيكمّل هيك.
+        players[1] = robot;
+        if (infernalThemes.contains(theme) || !allThemes.any((t) => t.name == themeName)) {
+          theme = boardThemes.first;
+        }
+      }
       return GameScreen(
         mode: info.mode,
         // صعوبة وحدة: حتى الحفظ القديم بيكمّل عالأصعب.
@@ -500,8 +507,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    // ضد الشيطان: ضو شموع بيرجف حوالين الطاولة
-                    if (widget.mode == GameMode.vsComputer)
+                    // بالقصة: ضو شموع بيرجف حوالين الطاولة
+                    if (widget.story != null)
                       const Positioned.fill(
                         child: IgnorePointer(
                           child: CandleFlicker(key: Key('candle_flicker')),
