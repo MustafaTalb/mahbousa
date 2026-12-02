@@ -298,7 +298,7 @@ def majlis():
 
 
 def locked():
-    """صاحب البيت: heavy low strings, a dissonant cluster, a slow heart, a door creaking far away. Kurd on A."""
+    """أبو رجل مسلوخة: heavy low strings, a dissonant cluster, a slow heart, a door creaking far away. Kurd on A."""
     A = 110.0
     p = pad([(note(A, 0), note(A, 1), note(A, 7)), (note(A, 0), note(A, 3), note(A, 8)),
              (note(A, -1), note(A, 0), note(A, 6)), (note(A, 0), note(A, 1), note(A, 7))], cutoff=600)

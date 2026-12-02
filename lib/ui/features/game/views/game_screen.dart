@@ -53,6 +53,9 @@ class GameScreen extends StatefulWidget {
   /// دق من وضع القصة (ما بينحفظ).
   final StoryContext? story;
 
+  /// القصة: بعد ما تربح الشوط بينادى لحاله (أو بزر "كمّل") لينقل عالمرحلة الجاية.
+  final void Function(BuildContext context)? onStoryContinue;
+
   const GameScreen({
     super.key,
     required this.mode,
@@ -62,6 +65,7 @@ class GameScreen extends StatefulWidget {
     required this.players,
     this.resume,
     this.story,
+    this.onStoryContinue,
   });
 
   /// بيبني شاشة اللعب من شوط محفوظ، أو null إذا الحفظ مش صالح.
@@ -185,6 +189,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  bool _continued = false;
+
+  /// ربحت مرحلة بالقصة: منكمّل للجاية.
+  void _continueStory() {
+    final go = widget.onStoryContinue;
+    if (_continued || go == null || !mounted) return;
+    _continued = true;
+    go(context);
+  }
+
+  bool get _storyWon =>
+      viewModel.isStory && viewModel.phase == Phase.matchOver && (viewModel.starsEarned ?? 0) > 0;
+
   // ---------- ردود فعل الشخصيات ----------
 
   void _react(int player, String event, Mood mood,
@@ -272,6 +289,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           final good = viewModel.mode == GameMode.twoPlayers || r.winner == white;
           _audio.play(good ? Sound.win : Sound.lose);
           _overlay.forward(from: 0);
+          // القصة: بعد ما تشوف النجوم شوي، بتنتقل لحالك.
+          if (_storyWon && widget.onStoryContinue != null) {
+            Future<void>.delayed(const Duration(milliseconds: 4500), _continueStory);
+          }
           if (r.kind != WinKind.khashab) {
             _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
             _react(1 - r.winner, 'lose', Mood.sad);
@@ -492,7 +513,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               ),
             ),
             ..._hud(g),
-            ResultOverlay(viewModel: viewModel, players: widget.players, progress: _overlay.value),
+            ResultOverlay(
+              viewModel: viewModel,
+              players: widget.players,
+              progress: _overlay.value,
+              onContinue: widget.onStoryContinue == null ? null : _continueStory,
+            ),
           ],
         );
       },

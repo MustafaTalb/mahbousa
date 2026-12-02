@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
@@ -16,11 +17,15 @@ import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
+import 'package:mahbousa/ui/features/story/story_flow.dart';
 
 class ChapterIntroScreen extends StatelessWidget {
-  const ChapterIntroScreen({super.key, required this.story});
+  const ChapterIntroScreen({super.key, required this.story, this.replay = false});
 
   final StoryContext story;
+
+  /// من شاشة الغرف (بعد القصة): بعد الربح بيرجع عالغرف بدل ما يكمّل القصة.
+  final bool replay;
 
   BoardTheme get _theme => <BoardTheme>[...boardThemes, ...infernalThemes]
       .firstWhere((t) => t.name == story.chapter.themeName, orElse: () => infernalThemes.first);
@@ -36,6 +41,18 @@ class ChapterIntroScreen extends StatelessWidget {
         theme: _theme,
         players: <Character>[story.hero, ch.villain],
         story: story,
+        onStoryContinue: (ctx) {
+          final nav = Navigator.of(ctx);
+          if (replay) {
+            nav.maybePop();
+            return;
+          }
+          nav.pushReplacement(PageRouteBuilder<void>(
+            transitionDuration: const Duration(milliseconds: 1200),
+            pageBuilder: (c, a1, a2) => storyFlowScreen(ctx.read<StoryRepository>()),
+            transitionsBuilder: (c, a, a2, child) => FadeTransition(opacity: a, child: child),
+          ));
+        },
       ),
     ));
   }

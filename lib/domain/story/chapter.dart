@@ -126,14 +126,15 @@ final List<Chapter> chapters = <Chapter>[
   ),
   Chapter(
     id: 'locked',
-    villain: _v('sahib'),
+    villain: _v('maslukh'),
     room: 'الغرفة المقفولة',
     level: AiLevel.hard,
     target: 3,
     rerolls: 1,
     curses: const <Curse>{Curse.hunger, Curse.cursedDice},
     themeName: 'عرش العتمة',
-    intro: 'باب مقفول من زمان. صاحب البيت ناطرك من أول ما فتت، وما بيفلتك بسهولة.',
+    intro: 'الغرفة اللي كانت ستّك تقلك لا تقرب عليها. هون ساكن أبو رجل مسلوخة، اللي كانوا يخوّفوك فيه وأنت صغير... '
+        'وصوت جرّ رجله عم يقرب.',
   ),
   Chapter(
     id: 'abyss',
@@ -144,7 +145,7 @@ final List<Chapter> chapters = <Chapter>[
     rerolls: 2,
     curses: const <Curse>{Curse.darkness, Curse.cursedDice},
     themeName: 'عرش العتمة',
-    intro: 'ورا صاحب البيت في درج نازل للعتمة. هون قاعد صاحب البيت الحقيقي: شيطان العتمة. '
+    intro: 'تحت البيت، بآخر الدرج، قاعد صاحب البيت الحقيقي: شيطان العتمة. '
         'ما حدا بيهرب منه... إلا إذا غلبته.',
   ),
 ];

@@ -25,9 +25,10 @@ void main() {
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);
-    final sahib = chapters[6];
-    expect(sahib.curses, <Curse>{Curse.hunger, Curse.cursedDice});
-    expect(sahib.rerolls, 1);
+    final maslukh = chapters[6];
+    expect(maslukh.villain.id, 'maslukh');
+    expect(maslukh.curses, <Curse>{Curse.hunger, Curse.cursedDice});
+    expect(maslukh.rerolls, 1);
     // المرحلة الأخيرة: شيطان العتمة، الأصعب.
     final last = chapters.last;
     expect(last.villain, same(shaitan));

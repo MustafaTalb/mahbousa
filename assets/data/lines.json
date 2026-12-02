@@ -165,7 +165,7 @@
     "style": "Voice actor: a smooth, sly gambler in an old majlis. Charming, confident, teasing, always raising the stakes, a smile in every word. Levantine pronunciation."
    }
   },
-  "sahib": {
+  "maslukh": {
    "edge": {
     "voice": "ar-SA-HamedNeural",
     "fallback": "ar-SY-LaithNeural",
@@ -177,7 +177,7 @@
    "tempo": 0.88,
    "gemini": {
     "voice": "Umbriel",
-    "style": "Voice actor: the dark old master of a haunted Damascene house. Very deep, cold and patient, menacing calm, speaks as if the house itself is talking. Levantine pronunciation."
+    "style": "Voice actor: Abu Rijl Maslukha, the Levantine bogeyman parents used to scare children with. A hoarse, slow, creaking old voice that drags its words like he drags his skinned leg, mocking and menacing, sometimes a wet raspy chuckle. Levantine pronunciation."
    }
   }
  },
@@ -1016,67 +1016,67 @@
    "say": "أخدت الرهان... بس مش كل مرة"
   },
   {
-   "id": "sahib_pinned_1",
-   "character": "sahib",
+   "id": "maslukh_pinned_1",
+   "character": "maslukh",
    "event": "pinned",
-   "text": "بتحبس بيتي ببيتي؟",
-   "say": "بتحبس بيتي ببيتي؟"
+   "text": "آخ يا رجلي! حبستني؟",
+   "say": "آخ يا رجلي! حبستني؟"
   },
   {
-   "id": "sahib_pinned_2",
-   "character": "sahib",
+   "id": "maslukh_pinned_2",
+   "character": "maslukh",
    "event": "pinned",
-   "text": "غلطة... رح تدفع حقها",
-   "say": "غلطة... رح تدفع حقها"
+   "text": "ما حدا بيحبس أبو رجل مسلوخة",
+   "say": "ما حدا بيحبس أبو رجل مسلوخة"
   },
   {
-   "id": "sahib_gloat_1",
-   "character": "sahib",
+   "id": "maslukh_gloat_1",
+   "character": "maslukh",
    "event": "gloat",
-   "text": "البيت بيته لصاحبه",
-   "say": "البيت بيته لصاحبه"
+   "text": "نام بكّير يا شاطر...",
+   "say": "نام بكّير يا شاطر..."
   },
   {
-   "id": "sahib_gloat_2",
-   "character": "sahib",
+   "id": "maslukh_gloat_2",
+   "character": "maslukh",
    "event": "gloat",
-   "text": "كل حجر بيدخل ما بيطلع",
-   "say": "كل حجر بيدخل ما بيطلع"
+   "text": "سامع صوت رجلي؟ جاييك",
+   "say": "سامع صوت رجلي؟ جاييك"
   },
   {
-   "id": "sahib_khashab_win_1",
-   "character": "sahib",
+   "id": "maslukh_khashab_win_1",
+   "character": "maslukh",
    "event": "khashab_win",
-   "text": "خشب! وصرت من سكان البيت",
-   "say": "خشب! وصرت من سكان البيت"
+   "text": "خشب! وما في حدا يخبّيك",
+   "say": "خشب! وما في حدا يخبّيك"
   },
   {
-   "id": "sahib_khashab_lose_1",
-   "character": "sahib",
+   "id": "maslukh_khashab_lose_1",
+   "character": "maslukh",
    "event": "khashab_lose",
-   "text": "خشب؟! البيت... بيتك",
-   "say": "خشب؟! البيت... بيتك"
+   "text": "خشب؟! متل ولد صغير غلبني",
+   "say": "خشب؟! متل ولد صغير غلبني"
   },
   {
-   "id": "sahib_double_1",
-   "character": "sahib",
+   "id": "maslukh_double_1",
+   "character": "maslukh",
    "event": "double",
-   "text": "دوبارة! حتى الزهر من البيت",
-   "say": "دوبارة! حتى الزهر من البيت"
+   "text": "دوبارة... وأنا عم بقرّب",
+   "say": "دوبارة... وأنا عم بقرّب"
   },
   {
-   "id": "sahib_win_1",
-   "character": "sahib",
+   "id": "maslukh_win_1",
+   "character": "maslukh",
    "event": "win",
-   "text": "أهلا فيك... للأبد",
-   "say": "أهلا فيك... للأبد"
+   "text": "قلتلهم لا تسهروا",
+   "say": "قلتلهم لا تسهروا"
   },
   {
-   "id": "sahib_lose_1",
-   "character": "sahib",
+   "id": "maslukh_lose_1",
+   "character": "maslukh",
    "event": "lose",
-   "text": "الباب مفتوح... بس البيت بيتذكرك",
-   "say": "الباب مفتوح... بس البيت بيتذكرك"
+   "text": "روح نام... بس ضل الضو مضوّي",
+   "say": "روح نام... بس ضل الضو مضوّي"
   }
  ]
 }

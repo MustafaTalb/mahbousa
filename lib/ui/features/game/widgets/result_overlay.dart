@@ -12,7 +12,11 @@ import 'package:mahbousa/ui/features/game/widgets/action_button.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 
 class ResultOverlay extends StatelessWidget {
-  const ResultOverlay({super.key, required this.viewModel, required this.players, required this.progress});
+  const ResultOverlay(
+      {super.key, required this.viewModel, required this.players, required this.progress, this.onContinue});
+
+  /// القصة: "كمّل" للمرحلة الجاية بعد الربح.
+  final VoidCallback? onContinue;
 
   final GameViewModel viewModel;
   final List<Character> players;
@@ -57,20 +61,14 @@ class ResultOverlay extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Avatar(
-                        character: players[r.winner],
-                        mood: Mood.laugh,
-                        size: 64),
+                    Avatar(character: players[r.winner], mood: Mood.laugh, size: 64),
                     const SizedBox(height: 6),
                     Text(viewModel.resultTitle(r),
                         style: TextStyle(
-                            fontSize: khashab ? 36 : 28,
-                            fontWeight: FontWeight.bold,
-                            color: GameColors.gold)),
+                            fontSize: khashab ? 36 : 28, fontWeight: FontWeight.bold, color: GameColors.gold)),
                     const SizedBox(height: 6),
                     Text(viewModel.resultSubtitle(r),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 15, color: GameColors.cream)),
+                        textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: GameColors.cream)),
                     const SizedBox(height: 10),
                     _scoreLine(),
                     if (matchOver && (viewModel.starsEarned ?? 0) > 0) ...[
@@ -89,24 +87,23 @@ class ResultOverlay extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(viewModel.matchWinnerText(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white)),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     ],
                     const SizedBox(height: 14),
                     Wrap(
                       spacing: 10,
                       runSpacing: 8,
                       alignment: WrapAlignment.center,
-                      children: matchOver
-                          ? [
-                              ActionButton(viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
-                              ActionButton(viewModel.isStory ? 'رجوع للبيت' : 'القائمة',
-                                  () => Navigator.of(context).maybePop(),
-                                  color: GameColors.muted),
-                            ]
-                          : [ActionButton('الدق اللي بعده', viewModel.nextGame)],
+                      children: matchOver && onContinue != null && (viewModel.starsEarned ?? 0) > 0
+                          ? [ActionButton('كمّل', onContinue!, key: const Key('story_continue'))]
+                          : matchOver
+                              ? [
+                                  ActionButton(viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
+                                  ActionButton(viewModel.isStory ? 'رجوع للبيت' : 'القائمة',
+                                      () => Navigator.of(context).maybePop(),
+                                      color: GameColors.muted),
+                                ]
+                              : [ActionButton('الدق اللي بعده', viewModel.nextGame)],
                     ),
                   ],
                 ),
@@ -119,8 +116,7 @@ class ResultOverlay extends StatelessWidget {
   }
 
   Widget _scoreLine() {
-    const big = TextStyle(
-        fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white);
+    const big = TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white);
     const name = TextStyle(fontSize: 15, color: GameColors.muted);
     return Row(
       mainAxisSize: MainAxisSize.min,

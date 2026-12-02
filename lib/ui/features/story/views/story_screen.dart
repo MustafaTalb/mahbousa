@@ -14,6 +14,7 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/ui/features/story/view_models/story_view_model.dart';
+import 'package:mahbousa/ui/features/story/story_flow.dart';
 import 'package:mahbousa/ui/features/story/views/chapter_intro_screen.dart';
 
 class StoryScreen extends StatefulWidget {
@@ -93,6 +94,11 @@ class _StoryScreenState extends State<StoryScreen> {
       onTap: () {
         _click();
         _vm.chooseHero(c);
+        // القصة لسا ما خلصت: دغري على المشهد الجاي.
+        final repo = context.read<StoryRepository>();
+        if (!repo.finished) {
+          Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => storyFlowScreen(repo)));
+        }
       },
       child: LayoutBuilder(builder: (context, box) {
         final size = (box.maxHeight * 0.42).clamp(40.0, 120.0);
@@ -172,7 +178,7 @@ class _StoryScreenState extends State<StoryScreen> {
           : () {
               _click();
               Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => ChapterIntroScreen(story: _vm.contextFor(ch))));
+                  builder: (_) => ChapterIntroScreen(story: _vm.contextFor(ch), replay: true)));
             },
       child: LayoutBuilder(builder: (context, box) {
         final size = (box.maxHeight * 0.4).clamp(40.0, 140.0);

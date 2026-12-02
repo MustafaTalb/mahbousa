@@ -17,7 +17,8 @@ import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
 import 'package:mahbousa/ui/features/settings/views/settings_screen.dart';
-import 'package:mahbousa/ui/features/story/views/story_screen.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/ui/features/story/story_flow.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -147,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
           label: 'القصة',
           sub: 'البيت',
           size: itemSize,
-          onTap: () => _push(const StoryScreen()),
+          onTap: () => _push(storyFlowScreen(context.read<StoryRepository>())),
         ),
         const SizedBox(height: Sp.s),
         MenuItem(

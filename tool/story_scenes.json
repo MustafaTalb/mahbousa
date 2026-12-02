@@ -1,0 +1,28 @@
+{
+ "style": "Cinematic still, premium stylized 3D game art (same look as the game's character portraits), dark horror mood, old Damascus, volumetric light, film grain, no text, no letters, no watermark, wide 16:9 composition. The player is never shown except as a vague back silhouette or hands.",
+ "size": "16:9 landscape, at least 1280x720, output assets/story/<id>.webp",
+ "panels": {
+  "prologue_1": "an old handwritten Arabic-style letter with a broken red wax seal and an antique iron key on a dark wooden desk, a single candle, dust in the air",
+  "prologue_2": "a traditional Damascene courtyard house at night, dry cracked stone fountain in the middle, black-and-white striped ablaq stone walls, jasmine vines dead, moonlight, abandoned, dust",
+  "prologue_3": "an abandoned ornate Damascene reception room (diwan), a backgammon board set up on a low table between two chairs, candles flickering, a heavy carved wooden door slamming shut in the background, motion blur on the door",
+  "prologue_4": "a long dark corridor of the old house, many pale glowing eyes watching from the shadows, faint candlelight, very menacing",
+  "kitchen_1": "a translucent pale ghost of an old man in a fez fading into smoke above a backgammon board in a candlelit diwan, peaceful sad smile",
+  "kitchen_2": "an old kitchen door creaking open by itself, orange firelight and smoke spilling out, copper pots silhouettes, dark hallway",
+  "cellar_1": "a dark old stone kitchen, a huge clay oven with glowing fire, a long clawed green hand disappearing into the oven, copper pots boiling over on their own",
+  "cellar_2": "a wooden trapdoor open in an old kitchen floor, narrow stone stairs going down into a cellar lit by many small candles, mist",
+  "roof_1": "a stone cellar full of melted candles, the last candle flame going out, wax flowing like a figure melting, thin smoke",
+  "roof_2": "a long narrow stone staircase rising to an open rooftop door, a huge starry night sky and full moon beyond, wind blowing dust and leaves",
+  "clockroom_1": "a Damascene rooftop at night under stars, an ornate brass genie lamp lying broken on the tiles with blue smoke being sucked back into it, domes and minarets silhouettes far away",
+  "clockroom_2": "a dark room filled with dozens of old wall clocks and grandfather clocks, all pendulums swinging at the same moment, dust in the air, eerie blue light",
+  "majlis_1": "many old clocks in a dark room all frozen at twelve o'clock, broken gears and springs scattered on the floor, a pocket watch hanging still",
+  "majlis_2": "an old Arabic majlis room, floor cushions along the walls, a backgammon board and steaming coffee cups on a brass tray, dice resting on the board, warm dim light, someone waiting unseen",
+  "locked_1": "a gambler's hand in a black sleeve throwing dice onto a green felt backgammon board, coins and cards scattered, warm golden lamp light, smoke",
+  "locked_2": "the end of a dark corridor, an old wooden door wrapped in heavy iron chains, the chains unwinding by themselves, red light leaking from under the door",
+  "abyss_1": "a gaunt hunched bogeyman figure in a tattered dark cloak collapsing to his knees in a red-lit locked room, his leg wrapped in dirty rags, chains on the floor, defeated",
+  "abyss_2": "a hidden stone staircase opening in the floor behind a fallen chair, spiralling down into total darkness, faint red glow far below, smoke breathing out",
+  "abyss_3": "pitch black darkness at the bottom of stairs, only two glowing red eyes visible in the dark, embers floating, nothing else visible, terrifying",
+  "epilogue_1": "a burst of red embers and black smoke dissolving in a dark underground hall, light breaking through, the darkness pulling back",
+  "epilogue_2": "dawn light flooding a restored Damascene courtyard house, the stone fountain flowing again, white jasmine flowers blooming, the front door wide open, hopeful",
+  "epilogue_3": "a peaceful sunlit diwan of the old Damascene house, a backgammon board on the table with two empty chairs, dust motes in warm morning light, calm but slightly mysterious"
+ }
+}
