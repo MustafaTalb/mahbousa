@@ -1,0 +1,236 @@
+// وضع القصة "البيت": أول مرة بتختار شخصيتك، وبعدين غرف البيت وحدة ورا التانية.
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/ability.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
+import 'package:mahbousa/ui/features/story/view_models/story_view_model.dart';
+import 'package:mahbousa/ui/features/story/views/chapter_intro_screen.dart';
+
+class StoryScreen extends StatefulWidget {
+  const StoryScreen({super.key});
+
+  @override
+  State<StoryScreen> createState() => _StoryScreenState();
+}
+
+class _StoryScreenState extends State<StoryScreen> {
+  late final StoryViewModel _vm = StoryViewModel(context.read<StoryRepository>());
+
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
+  }
+
+  void _click() => context.read<AudioRepository>().play(Sound.click);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: MenuColors.bg,
+      body: DecoratedBox(
+        decoration: menuBackdrop,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(Sp.l),
+            child: ListenableBuilder(
+              listenable: _vm,
+              builder: (context, _) {
+                final hero = _vm.hero;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    MenuHeader(title: hero == null ? 'مين بدك تكون؟' : 'البيت'),
+                    const SizedBox(height: Sp.s),
+                    Expanded(child: hero == null ? _heroPicker() : _house(hero)),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _heroPicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
+            'لتطلع لازم تغلب سكان البيت واحد واحد.',
+            style: MenuText.small(color: MenuColors.ash, size: 16)),
+        const SizedBox(height: Sp.m),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final c in characters) ...[
+                Expanded(child: _heroCard(c)),
+                if (c != characters.last) const SizedBox(width: Sp.m),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _heroCard(Character c) {
+    final a = abilityOf(c.id);
+    return _Tile(
+      key: Key('hero_${c.id}'),
+      onTap: () {
+        _click();
+        _vm.chooseHero(c);
+      },
+      child: LayoutBuilder(builder: (context, box) {
+        final size = (box.maxHeight * 0.42).clamp(40.0, 120.0);
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              Avatar(character: c, mood: Mood.happy, size: size, circle: false),
+              const SizedBox(height: Sp.s),
+              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20)),
+              const SizedBox(height: Sp.xs),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(abilityIcon(a), size: 18, color: const Color(0xFF80DEEA)),
+                  const SizedBox(width: Sp.xs),
+                  Text('${abilityName(a)} ×${baseUses(a)}',
+                      style: MenuText.small(color: const Color(0xFF80DEEA), size: 16)),
+                ],
+              ),
+              Text(abilityDesc(a), textAlign: TextAlign.center, style: MenuText.small(size: 14)),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _house(Character hero) {
+    final rooms = _vm.rooms;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Avatar(character: hero, size: 36),
+            const SizedBox(width: Sp.s),
+            Expanded(
+              child: Text('${hero.name} • ${abilityName(abilityOf(hero.id))}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(color: MenuColors.ash, size: 16)),
+            ),
+            const Icon(Icons.star, color: MenuColors.gold, size: 20),
+            Text(' ${_vm.totalStars} / ${_vm.maxStars}', style: MenuText.small(color: MenuColors.gold, size: 16)),
+            const SizedBox(width: Sp.m),
+            TextButton(
+              key: const Key('change_hero'),
+              onPressed: () {
+                _click();
+                _vm.changeHero();
+              },
+              child: Text('غيّر الشخصية', style: MenuText.small(color: MenuColors.dim, size: 15)),
+            ),
+          ],
+        ),
+        const SizedBox(height: Sp.s),
+        Expanded(
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: rooms.length,
+            separatorBuilder: (context, i) => const SizedBox(width: Sp.m),
+            itemBuilder: (context, i) => LayoutBuilder(
+              builder: (context, box) => SizedBox(width: box.maxHeight * 0.72, child: _roomCard(rooms[i], i)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _roomCard(RoomInfo r, int i) {
+    final ch = r.chapter;
+    final locked = !r.unlocked;
+    return _Tile(
+      key: Key('room_${ch.id}'),
+      dim: locked,
+      onTap: locked
+          ? null
+          : () {
+              _click();
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => ChapterIntroScreen(story: _vm.contextFor(ch))));
+            },
+      child: LayoutBuilder(builder: (context, box) {
+        final size = (box.maxHeight * 0.4).clamp(40.0, 140.0);
+        return Column(
+          children: [
+            Text('${i + 1}. ${ch.room}', maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(18, color: MenuColors.ash)),
+            const SizedBox(height: Sp.s),
+            if (locked)
+              SizedBox(height: size, child: Icon(Icons.lock, size: size * 0.5, color: MenuColors.cardEdge))
+            else
+              Avatar(character: ch.villain, size: size, circle: false),
+            const SizedBox(height: Sp.s),
+            Text(locked ? '؟؟؟' : ch.villain.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20, color: locked ? MenuColors.dim : MenuColors.ember)),
+            if (!locked)
+              Text(ch.curses.isEmpty ? 'بدون لعنة' : ch.curses.map(curseName).join(' + '),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(size: 14)),
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var s = 0; s < 3; s++)
+                  Icon(s < r.stars ? Icons.star : Icons.star_border,
+                      size: 22, color: s < r.stars ? MenuColors.gold : MenuColors.cardEdge),
+              ],
+            ),
+          ],
+        );
+      }),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({super.key, required this.child, required this.onTap, this.dim = false});
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: onTap != null,
+      enabled: onTap != null,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(Sp.m),
+          decoration: BoxDecoration(
+            color: MenuColors.card,
+            borderRadius: BorderRadius.circular(Sp.m),
+            border: Border.all(color: dim ? MenuColors.cardEdge : const Color(0xFF7A1A14), width: 2),
+            boxShadow: dim ? null : const [BoxShadow(color: Color(0x33FF1744), blurRadius: 16)],
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

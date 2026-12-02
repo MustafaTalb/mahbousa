@@ -8,6 +8,10 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/story/ability.dart';
+import 'package:mahbousa/domain/story/story_context.dart';
+import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
@@ -46,6 +50,9 @@ class GameScreen extends StatefulWidget {
   /// شوط محفوظ نكمّله (من [SavedMatchRepository]).
   final Map<String, dynamic>? resume;
 
+  /// دق من وضع القصة (ما بينحفظ).
+  final StoryContext? story;
+
   const GameScreen({
     super.key,
     required this.mode,
@@ -54,6 +61,7 @@ class GameScreen extends StatefulWidget {
     required this.theme,
     required this.players,
     this.resume,
+    this.story,
   });
 
   /// بيبني شاشة اللعب من شوط محفوظ، أو null إذا الحفظ مش صالح.
@@ -123,7 +131,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       level: widget.level,
       target: widget.target,
       ai: context.read<AiPlayer>(),
-      savedMatch: context.read<SavedMatchRepository>(),
+      // القصة ما بتنحفظ، وما بتلمس الشوط المحفوظ.
+      savedMatch: widget.story == null ? context.read<SavedMatchRepository>() : null,
+      story: widget.story,
+      storyRepo: widget.story == null ? null : context.read<StoryRepository>(),
       saveExtras: <String, dynamic>{
         'theme': widget.theme.name,
         'players': <String>[for (final p in widget.players) p.id],
@@ -372,12 +383,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       slapT: _slap.isAnimating ? _slap.value : 0,
                       slapWinner: _slapWinner,
                       onSettings: _openSettings,
-                      hint: viewModel.mode == GameMode.vsComputer &&
-                              viewModel.phase == Phase.moving &&
-                              viewModel.isHumanTurn &&
-                              viewModel.hasMoves
-                          ? HintButton(key: const Key('hint_button'), left: viewModel.hintsLeft, onTap: viewModel.requestHint)
-                          : null,
+                      hint: _headerButtons(),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -453,6 +459,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           impactT: k,
                           impactBig: _impactBig,
                           impactSeed: _impactSeed,
+                          hidden: viewModel.hiddenPoints,
+                          shielded: viewModel.shieldedPoints,
+                          hungerMarks: viewModel.hungerMarks,
                         ),
                       ),
                     ),
@@ -496,7 +505,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final rollSize = rollButtonSize(g.trayRect.width);
     final offer = vm.resignOffer;
     return <Widget>[
-      if (canRoll && offer == null)
+      if (canRoll && offer == null && !vm.cubeThinking)
         Positioned(
           left: g.trayRect.center.dx - rollSize / 2,
           top: g.trayRect.center.dy - rollSize / 2,
@@ -504,6 +513,37 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             key: const Key('roll_button'),
             size: rollSize,
             onRoll: vm.phase == Phase.opening ? vm.rollOpening : vm.rollDice,
+          ),
+        ),
+      if (vm.clockMs > 0)
+        Positioned(
+          left: g.trayRect.center.dx - 28,
+          top: g.trayRect.center.dy - 28,
+          child: ClockRing(
+              key: const Key('clock_ring'), seq: vm.clockSeq, ms: vm.clockMs, graceMs: GameViewModel.clockGraceMs),
+        ),
+      if (vm.hasCube)
+        Positioned(
+          left: g.barRect.center.dx - 50,
+          width: 100,
+          top: g.barRect.center.dy - 20,
+          child: CubeBadge(
+            key: const Key('cube_badge'),
+            value: vm.cube.value,
+            canDouble: vm.canDouble,
+            onDouble: vm.offerDouble,
+          ),
+        ),
+      if (vm.cubeOffer != null)
+        Positioned.fill(
+          child: Center(
+            child: CubeOfferCard(
+              key: const Key('cube_offer'),
+              value: vm.cubeOffer!,
+              villain: widget.players[black],
+              onAccept: vm.acceptDouble,
+              onDrop: vm.dropDouble,
+            ),
           ),
         ),
       // مفتاح ثابت: زر الرمي والمساعدة بيطلعوا وبيختفوا قبلها، وبدونه كانت تنبنى من جديد.
@@ -523,6 +563,48 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
+
+  /// زر القدرة (بالقصة) وزر المساعدة، بالراس جنب الإعدادات.
+  Widget? _headerButtons() {
+    final vm = viewModel;
+    final showHint =
+        vm.mode == GameMode.vsComputer && vm.phase == Phase.moving && vm.isHumanTurn && vm.hasMoves;
+    final ability = vm.ability;
+    if (!showHint && ability == null) return null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (ability != null)
+          AbilityButton(
+            key: const Key('ability_button'),
+            ability: ability,
+            left: vm.abilityLeft,
+            enabled: vm.canUseAbility,
+            onTap: _useAbility,
+          ),
+        if (showHint)
+          HintButton(key: const Key('hint_button'), left: vm.hintsLeft, onTap: vm.requestHint),
+      ],
+    );
+  }
+
+  Future<void> _useAbility() async {
+    final vm = viewModel;
+    switch (vm.ability) {
+      case Ability.patience:
+        vm.usePatience();
+      case Ability.calculation:
+        final pick = await pickCalculation(context, vm.d1, vm.d2, vm.calculationChoices);
+        if (pick != null && mounted) vm.useCalculation(pick.$1, pick.$2);
+      case Ability.daring:
+        final v = await pickDaring(context);
+        if (v != null && mounted) vm.rollWithDaring(v);
+      case Ability.prayer:
+        vm.usePrayer();
+      case null:
+        break;
+    }
+  }
 
   /// أثناء الكف: الرابح معصّب وبعدين بيضحك، والخسران مصدوم بعد الضربة.
   Mood _moodOf(int p) {

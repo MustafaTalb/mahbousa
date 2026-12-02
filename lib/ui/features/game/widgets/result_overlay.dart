@@ -73,6 +73,18 @@ class ResultOverlay extends StatelessWidget {
                         style: const TextStyle(fontSize: 15, color: GameColors.cream)),
                     const SizedBox(height: 10),
                     _scoreLine(),
+                    if (matchOver && (viewModel.starsEarned ?? 0) > 0) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        key: const Key('story_stars'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < 3; i++)
+                            Icon(i < viewModel.starsEarned! ? Icons.star : Icons.star_border,
+                                color: GameColors.gold, size: 34),
+                        ],
+                      ),
+                    ],
                     if (matchOver) ...[
                       const SizedBox(height: 10),
                       Text(viewModel.matchWinnerText(),
@@ -89,8 +101,8 @@ class ResultOverlay extends StatelessWidget {
                       alignment: WrapAlignment.center,
                       children: matchOver
                           ? [
-                              ActionButton('شوط جديد', viewModel.newMatch),
-                              ActionButton('القائمة',
+                              ActionButton(viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
+                              ActionButton(viewModel.isStory ? 'رجوع للبيت' : 'القائمة',
                                   () => Navigator.of(context).maybePop(),
                                   color: GameColors.muted),
                             ]
