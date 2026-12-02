@@ -162,8 +162,26 @@ class BoardPainter extends CustomPainter {
     for (final p in <int>[white, black]) {
       final cols = p == white ? theme.light : theme.dark;
       final count = board.off[p] - (skipTray == p ? 1 : 0);
+      final sprite = sprites == null ? null : (p == white ? sprites!.light : sprites!.dark);
       for (var i = 0; i < count; i++) {
         final rect = g.slab(p, i);
+        if (sprite != null) {
+          // حجر من الجنب: من صورة الحجر نفسه (العظم/الأبنوس والطوق عالطرفين)، وظل رفيع تحته.
+          final rr = RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2));
+          canvas.drawRRect(rr.shift(Offset(0, rect.height * 0.22)), Paint()..color = const Color(0x8C000000));
+          canvas.save();
+          canvas.clipRRect(rr);
+          final w = sprite.width.toDouble();
+          final h = sprite.height.toDouble();
+          // شريحة النص بلا النجمة: القسم اليسار للنص اليسار واليمين لليمين (الطوق عالطرفين)
+          final paint = Paint()..filterQuality = FilterQuality.medium;
+          canvas.drawImageRect(sprite, Rect.fromLTWH(0, h * 0.36, w * 0.38, h * 0.28),
+              Rect.fromLTRB(rect.left, rect.top, rect.center.dx, rect.bottom), paint);
+          canvas.drawImageRect(sprite, Rect.fromLTWH(w * 0.62, h * 0.36, w * 0.38, h * 0.28),
+              Rect.fromLTRB(rect.center.dx, rect.top, rect.right, rect.bottom), paint);
+          canvas.restore();
+          continue;
+        }
         canvas.drawRRect(
             RRect.fromRectAndRadius(rect, const Radius.circular(2)),
             Paint()
