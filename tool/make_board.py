@@ -299,7 +299,7 @@ def villain(bid, W, H):
         light=lambda xx, yy, W, H: 1.0 - 0.45 * np.clip(np.hypot((xx - W * 0.45) / W, (yy - H * 0.45) / H) - 0.12, 0, 1))
 
 
-VILLAINS = ("khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "sahib")
+VILLAINS = ("khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "maslukh")
 
 if __name__ == "__main__":
     import sys

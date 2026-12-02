@@ -353,8 +353,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
     light: [Color(0xFFEDE6DA), Color(0xFFC8BEB0), Color(0xFF7A7064)],
     dark: [Color(0xFF4A4A50), Color(0xFF1C1C20), Color(0xFF000000)],
     rim: Color(0xFF5A5A5E),
-    image: 'sahib',
-    checkers: 'sahib',
+    image: 'maslukh',
+    checkers: 'maslukh',
   ),
 ];
 

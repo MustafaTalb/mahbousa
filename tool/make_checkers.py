@@ -43,7 +43,7 @@ def cut(src, dst):
 
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:] or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "sahib"]
+    names = sys.argv[1:] or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "maslukh"]
     for name in names:
         for c in ("light", "dark"):
             src = ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg"
