@@ -143,19 +143,23 @@ def transcribe(pcm, segs):
         parts += [{"text": f"Clip {k}:"}, {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(pcm[a:b])}}]
     body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json"}}
     last = None
-    for model in ["gemini-flash-latest", "gemini-2.5-flash", "gemini-3.5-flash"]:
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
-        try:
-            d = json.load(urllib.request.urlopen(req, timeout=300))
-            out = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
-            if len(out) == len(segs):
-                return [str(t) for t in out]
-            last = f"{model}: {len(out)} transcripts for {len(segs)} clips"
-        except Exception as e:  # noqa: BLE001
-            last = f"{model}: {e!r}"
-        print("  ", last, flush=True)
+    models = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.8-flash",
+              "gemini-flash-lite-latest"]
+    for attempt in range(3):
+        for model in models:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
+            try:
+                d = json.load(urllib.request.urlopen(req, timeout=300))
+                out = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
+                if len(out) == len(segs):
+                    return [str(t) for t in out]
+                last = f"{model}: {len(out)} transcripts for {len(segs)} clips"
+            except Exception as e:  # noqa: BLE001
+                last = f"{model}: {e!r}"
+            print("  ", last, flush=True)
+        time.sleep(30 * (attempt + 1))  # busy (503) or per-minute limit: wait, then try again
     raise RuntimeError(f"transcription failed: {last}")
 
 
