@@ -488,7 +488,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           top: g.margin * 0.4,
           child: HintButton(key: const Key('hint_button'), left: vm.hintsLeft, onTap: vm.requestHint),
         ),
-      Positioned.fill(child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
+      // مفتاح ثابت: زر الرمي والمساعدة بيطلعوا وبيختفوا قبلها، وبدونه كانت تنبنى من جديد.
+      Positioned.fill(key: const Key('notice'), child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
       if (offer != null)
         Positioned.fill(
           child: Center(

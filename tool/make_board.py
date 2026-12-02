@@ -35,6 +35,16 @@ def flat(im, sigma=60, strength=0.85):
     return Image.fromarray(np.clip(a * gain[..., None], 0, 255).astype(np.uint8))
 
 
+BAND_LEVEL = 58  # common median brightness of the frame pieces (the source's left band sits in candlelight)
+
+
+def level(im, target=BAND_LEVEL):
+    """Flatten the lighting of a frame piece and bring it to a common brightness."""
+    f = flat(im, sigma=25, strength=0.7)
+    a = np.asarray(f).astype(np.float32)
+    return Image.fromarray(np.clip(a * target / max(1.0, float(np.median(a.mean(2)))), 0, 255).astype(np.uint8))
+
+
 def maple_fill(c):
     """The source's light triangle is maple only above its mosaic band: fill the part below too."""
     a = np.asarray(c).astype(np.float32)
@@ -87,21 +97,38 @@ def build(W, H, out):
         size = (max(1, R(dst[2]) - R(dst[0])), max(1, R(dst[3]) - R(dst[1])))
         canvas.paste(piece.resize(size, Image.LANCZOS), (R(dst[0]), R(dst[1])))
 
-    # frame: side bands, then top/bottom (left and right half apart: the source is a folding board)
-    band = src.crop((138, 12, 190, 752))
-    put(band, (0, 0, margin, H))
-    put(band.transpose(Image.FLIP_LEFT_RIGHT), (tx1, 0, W, H))
+    # frame: straight pieces of the source bands only (its own corners do not line up once
+    # re-laid), all at the same brightness, joined with 45-degree mitres like a real frame
+    m = R(margin)
+    side = level(src.crop((138, 130, 190, 630)))                       # left band, no corners
+    # the right box's bands are the cleanest (the left top band is washed out by the candle);
+    # mirrored for the left half, which also makes the frame symmetric
+    top_r, bot_r = level(src.crop((752, 12, 1160, 59))), level(src.crop((752, 705, 1160, 752)))  # stop before the tray wall (x 1170)
+    top_l, bot_l = top_r.transpose(Image.FLIP_LEFT_RIGHT), bot_r.transpose(Image.FLIP_LEFT_RIGHT)
+    put(side, (0, 0, margin, H))
+    put(side.transpose(Image.FLIP_LEFT_RIGHT), (W - margin, 0, W, H))
     mid = (bx0 + bx1) / 2
-    put(src.crop((138, 12, 682, 64)), (0, 0, mid, margin))
-    put(src.crop((698, 12, 1312, 64)), (mid, 0, W, margin))
-    put(src.crop((138, 700, 682, 752)), (0, H - margin, mid, H))
-    put(src.crop((698, 700, 1312, 752)), (mid, H - margin, W, H))
+    put(top_l, (margin, 0, mid, margin))
+    put(top_r, (mid, 0, W - margin, margin))
+    put(bot_l, (margin, H - margin, mid, H))
+    put(bot_r, (mid, H - margin, W - margin, H))
+    yy, xx = np.mgrid[0:m, 0:m]
+    for (cx, cy), band, flip_x in (((0, 0), top_l, False), ((W - m, 0), top_r, True),
+                                    ((0, H - m), bot_l, False), ((W - m, H - m), bot_r, True)):
+        # the corner square: the horizontal band on the side of the diagonal away from the vertical band
+        piece = band.crop((0, 0, max(1, band.height), band.height)) if not flip_x else \
+            band.crop((band.width - band.height, 0, band.width, band.height))
+        piece = piece.resize((m, m), Image.LANCZOS)
+        a = xx if not flip_x else (m - 1 - xx)
+        b = yy if cy == 0 else (m - 1 - yy)
+        mask = Image.fromarray(((a >= b) * 255).astype(np.uint8))
+        canvas.paste(piece, (cx, cy), mask)
     # both fields use the same (clear) pattern; it continues correctly across the bar
     field, fields = field_image(src)
     put(field, (lx0, margin, lx1, H - margin))
     put(field, (rx0, margin, rx1, H - margin))
     put(src.crop((636, 12, 738, 752)), (bx0, 0, bx1, H))            # centre divider (bar)
-    put(src.crop((1144, 60, 1178, 700)), (rx1, margin, tx0, H - margin))  # wall between field and tray
+    put(src.crop((1144, 80, 1178, 690)), (rx1, margin, tx0, H - margin))  # wall between field and tray
     # tray: recessed wood (the middle strip's grain turned upright) with the source's mosaic divider
     th, tw = R(H - margin) - R(margin), R(tx1) - R(tx0)
     wood = fields.crop((10, 272, 400, 340)).rotate(90, expand=True).resize((tw, th), Image.LANCZOS)

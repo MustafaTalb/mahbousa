@@ -173,12 +173,8 @@ class NoticeLabel extends StatefulWidget {
 class _NoticeLabelState extends State<NoticeLabel> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.text != null && widget.seq > 0) _c.forward(from: 0);
-  }
-
+  // بتطلع بس لما توصل رسالة جديدة (seq بيتغير)، مش لما الويدجت ينبنى من جديد:
+  // كانت آخر رسالة (متل رمية البداية) ترجع تطلع كل ما تغيّر شي حواليها.
   @override
   void didUpdateWidget(NoticeLabel old) {
     super.didUpdateWidget(old);
