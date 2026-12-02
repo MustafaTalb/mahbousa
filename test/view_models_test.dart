@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/home/view_models/home_view_model.dart';
 import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
 import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
@@ -72,13 +75,53 @@ void main() {
     test('starts from and remembers the last board', () async {
       final settings = await _settings();
       settings.lastTheme = 2;
-      final vm = ThemePickerViewModel(settings);
+      final vm = ThemePickerViewModel(settings, StoryRepository(InMemoryKeyValueStore()));
       expect(vm.selected, 2);
       vm.select(4);
       expect(vm.selected, 4);
       expect(settings.lastTheme, 2);
       vm.confirm();
       expect(settings.lastTheme, 4);
+    });
+  });
+
+  group('ThemePickerViewModel villain boards', () {
+    test('a villain board shows up only after its chapter is won', () async {
+      final settings = await _settings();
+      final story = StoryRepository(InMemoryKeyValueStore());
+      final ghoulBoard = pickerThemes.indexWhere((t) => t.name == 'مطبخ الغولة');
+      expect(ghoulBoard, greaterThanOrEqualTo(boardThemes.length));
+      var vm = ThemePickerViewModel(settings, story);
+      expect(vm.available, List<int>.generate(boardThemes.length, (i) => i));
+      vm.select(ghoulBoard);
+      expect(vm.selected, isNot(ghoulBoard));
+
+      story.record('kitchen', won: false, stars: 0);
+      expect(ThemePickerViewModel(settings, story).isUnlocked(ghoulBoard), isFalse);
+      story.record('kitchen', won: true, stars: 1);
+      vm = ThemePickerViewModel(settings, story);
+      expect(vm.available, contains(ghoulBoard));
+      expect(vm.available.length, boardThemes.length + 1);
+      vm.select(ghoulBoard);
+      expect(vm.theme.name, 'مطبخ الغولة');
+      vm.confirm();
+      expect(ThemePickerViewModel(settings, story).selected, ghoulBoard);
+    });
+
+    test('a remembered board that is locked (or gone) falls back to the first', () async {
+      final settings = await _settings();
+      settings.lastTheme = pickerThemes.length - 1;
+      expect(ThemePickerViewModel(settings, StoryRepository(InMemoryKeyValueStore())).selected, 0);
+      settings.lastTheme = 99;
+      expect(ThemePickerViewModel(settings, StoryRepository(InMemoryKeyValueStore())).selected, 0);
+    });
+
+    test('every story chapter but the last plays on its own villain board', () {
+      for (final c in chapters.where((c) => c.villain.demon == 1)) {
+        final theme = themeByName(c.themeName);
+        expect(villainThemes, contains(theme), reason: c.id);
+        expect(theme.image, c.villain.id, reason: c.id);
+      }
     });
   });
 

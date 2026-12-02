@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/ui/features/setup/view_models/theme_picker_view_model.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
@@ -41,7 +42,7 @@ class ThemePickerScreen extends StatefulWidget {
 
 class _ThemePickerScreenState extends State<ThemePickerScreen> {
   late final ThemePickerViewModel _viewModel =
-      ThemePickerViewModel(context.read<SettingsRepository>());
+      ThemePickerViewModel(context.read<SettingsRepository>(), context.read<StoryRepository>());
   late final AudioRepository _audio = context.read<AudioRepository>();
 
   @override
@@ -82,7 +83,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
         mode: widget.mode,
         level: widget.level,
         target: widget.target,
-        theme: boardThemes[_viewModel.selected],
+        theme: _viewModel.theme,
       ),
     ));
   }
@@ -136,12 +137,13 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                     // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
                     final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
                     final cardW = previewH * 1.7 + Sp.m;
+                    final shown = _viewModel.available;
                     return ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: boardThemes.length,
+                      itemCount: shown.length,
                       separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
-                      itemBuilder: (context, i) =>
-                          _card(i, cardW),
+                      itemBuilder: (context, k) =>
+                          _card(shown[k], cardW),
                     );
                   },
                 ),
@@ -155,7 +157,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
   }
 
   Widget _card(int i, double w) {
-    final theme = boardThemes[i];
+    final theme = pickerThemes[i];
     final selected = _viewModel.selected == i;
     return GestureDetector(
       onTap: () {

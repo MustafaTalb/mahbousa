@@ -1,0 +1,64 @@
+{
+  "_comment": "Prompts for tool/make_board_sources.py: per villain, material pictures that tool/make_board.py assembles into a board on the exact game geometry (the model cannot draw 24 clean triangles itself), and two checker pictures for tool/make_checkers.py.",
+  "texture": "Seamless flat material texture, seen from directly above, orthographic, perfectly flat surface filling the whole image edge to edge, even soft lighting, no shadows, no objects, no perspective, no text, high detail, sharp focus:",
+  "band": "A long straight decorative border strip running horizontally across the whole image from the left edge to the right edge, seen from directly above, orthographic, flat even lighting, filling the image top to bottom, symmetric ornament repeating along its length, no perspective, no text:",
+  "checker": "A single round flat backgammon checker piece seen from directly above, perfectly centred, the whole disc visible with a small margin, on a plain solid flat black background, even soft lighting, no shadow, no text, high detail:",
+  "boards": {
+    "khayal": {
+      "frame": "old Damascene inlaid walnut border with fine pale mother-of-pearl and bone geometric mosaic, faded antique, ghostly pale blue-grey sheen",
+      "field": "faded antique dark walnut wood with soft straight grain, dusty, old",
+      "light": "pale ghostly mother-of-pearl inlay with a soft blue-grey shimmer",
+      "dark": "dark aged walnut wood, deep brown, fine grain",
+      "checker_light": "made of pale ghostly mother-of-pearl with a thin carved walnut ring",
+      "checker_dark": "made of dark antique walnut wood with a thin inlaid mother-of-pearl ring"
+    },
+    "ghoula": {
+      "frame": "scorched hammered copper band with dark soot stains and rivets along both edges",
+      "field": "old stained butcher block wood, scratched and knife-marked, dark brown with blackened stains",
+      "light": "pale scrubbed bone-coloured beech wood, scratched",
+      "dark": "scorched blackened copper with a dull red-brown patina",
+      "checker_light": "made of polished pale bone with faint scratches",
+      "checker_dark": "made of scorched dark copper with a hammered surface"
+    },
+    "shumu": {
+      "frame": "black carved stone border with dripping melted candle wax and thin gold leaf inlay lines",
+      "field": "rough black basalt stone with faint drips of old white candle wax",
+      "light": "creamy ivory candle wax, smooth with faint drips",
+      "dark": "black stone inlaid with thin gold veins",
+      "checker_light": "made of creamy ivory candle wax with a thin gold rim",
+      "checker_dark": "made of polished black stone with a thin gold rim"
+    },
+    "mared": {
+      "frame": "deep blue lapis lazuli border with silver star inlays and thin silver edges",
+      "field": "dark midnight blue lapis lazuli stone with tiny gold flecks like stars",
+      "light": "polished silver with a soft brushed shine",
+      "dark": "deep royal blue lapis lazuli with gold flecks",
+      "checker_light": "made of polished silver engraved with a small star",
+      "checker_dark": "made of deep blue lapis lazuli with a thin silver rim"
+    },
+    "abulwaqt": {
+      "frame": "dark polished mahogany border inlaid with a row of small brass clock gears",
+      "field": "dark polished mahogany wood with rich red-brown grain",
+      "light": "warm brushed brass with fine engraved lines",
+      "dark": "dark red-brown mahogany wood",
+      "checker_light": "made of polished brass engraved like a clock face",
+      "checker_dark": "made of dark mahogany wood with a thin brass rim"
+    },
+    "muqamir": {
+      "frame": "polished dark wood border with a gold rope inlay and small ivory diamonds, like a luxury gambling table rail",
+      "field": "deep green casino felt cloth, fine fabric texture",
+      "light": "aged ivory with a faint warm sheen",
+      "dark": "dark burgundy red lacquered wood",
+      "checker_light": "made of aged ivory with a thin gold rim",
+      "checker_dark": "made of dark burgundy lacquer with a thin gold rim"
+    },
+    "sahib": {
+      "frame": "dark blood-red lacquered wood border with black wrought iron straps and iron rivets",
+      "field": "very dark blood-red old wood, worn and cracked",
+      "light": "pale bone-grey aged wood",
+      "dark": "black wrought iron with faint rust",
+      "checker_light": "made of pale aged bone with a thin black iron ring",
+      "checker_dark": "made of black wrought iron with a dark red centre"
+    }
+  }
+}

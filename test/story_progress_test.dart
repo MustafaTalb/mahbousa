@@ -15,7 +15,7 @@ import 'package:mahbousa/ui/core/theme/board_theme.dart';
 void main() {
   test('eight chapters, each villain in the roster, themes exist', () {
     expect(chapters, hasLength(8));
-    final themeNames = <String>{for (final t in <BoardTheme>[...boardThemes, ...infernalThemes]) t.name};
+    final themeNames = <String>{for (final t in allThemes) t.name};
     for (final c in chapters) {
       expect(characterById(c.villain.id), same(c.villain));
       expect(themeNames, contains(c.themeName));

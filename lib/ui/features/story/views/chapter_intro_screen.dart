@@ -22,8 +22,7 @@ class ChapterIntroScreen extends StatelessWidget {
 
   final StoryContext story;
 
-  BoardTheme get _theme => <BoardTheme>[...boardThemes, ...infernalThemes]
-      .firstWhere((t) => t.name == story.chapter.themeName, orElse: () => infernalThemes.first);
+  BoardTheme get _theme => themeByName(story.chapter.themeName);
 
   void _start(BuildContext context) {
     context.read<AudioRepository>().play(Sound.click);

@@ -46,11 +46,11 @@ Size estimatedBoardSize(Size screen) {
 /// صور الطاولات والحجار بتنحمّل من الشاشة الرئيسية: أول ما ينفتح الشوط بتكون جاهزة (بلا رمشة).
 Future<void> precacheBoardImages(BuildContext context, Size screen) async {
   final board = estimatedBoardSize(screen);
-  for (final t in <BoardTheme>[...boardThemes, ...infernalThemes]) {
+  for (final t in allThemes) {
     for (final asset in <String?>[t.imageFor(board), t.checkerAsset(light: true), t.checkerAsset(light: false)]) {
       if (asset == null || !context.mounted) continue;
       try {
-        await precacheImage(AssetImage(asset), context);
+        await precacheImage(AssetImage(asset), context, onError: (e, s) {});
       } catch (_) {}
     }
   }
