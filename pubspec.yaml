@@ -27,6 +27,7 @@ flutter:
     - assets/data/
     - assets/avatars/
     - assets/menu/
+    - assets/boards/
   fonts:
     - family: ArefRuqaa
       fonts:

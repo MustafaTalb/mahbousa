@@ -6,7 +6,7 @@ enum FrameStyle { mosaic, marble, leather, lacquer, infernal }
 
 enum FieldStyle { wood, leather, velvet, obsidian }
 
-enum CheckerStyle { classic, pearl, goldRim, insert }
+enum CheckerStyle { classic, pearl, goldRim, insert, mosaic }
 
 class BoardTheme {
   final String name;
@@ -37,6 +37,9 @@ class BoardTheme {
   final List<Color> dark;
   final Color rim;
 
+  /// صورة جاهزة للطاولة بدل الرسم (`assets/boards/<image>_wide.webp` و `_tall.webp`، tool/make_board.py).
+  final String? image;
+
   const BoardTheme({
     required this.name,
     required this.subtitle,
@@ -55,7 +58,13 @@ class BoardTheme {
     required this.light,
     required this.dark,
     required this.rim,
+    this.image,
   });
+
+  /// الصورة الأقرب لنسبة الطاولة: عريضة للجوال (~1.62)، أطول للتابلت (~1.33).
+  String? imageFor(Size size) => image == null
+      ? null
+      : 'assets/boards/${image}_${size.aspectRatio < 1.47 ? 'tall' : 'wide'}.webp';
 
   Color get lightBase => light[1];
   Color get darkBase => dark[1];
@@ -81,10 +90,11 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
     pointEdge: Color(0xFF2E1A10),
     bar: Color(0xFF3B2114),
     tray: Color(0xFF2A160C),
-    checkerStyle: CheckerStyle.pearl,
-    light: [Color(0xFFFFFFFF), Color(0xFFEDE6D8), Color(0xFFB4A88F)],
-    dark: [Color(0xFF6A4A3A), Color(0xFF2E1D14), Color(0xFF120A06)],
-    rim: Color(0xFFD9C9A8),
+    checkerStyle: CheckerStyle.mosaic,
+    light: [Color(0xFFFFFBF2), Color(0xFFEFE3CC), Color(0xFFA88F6A)],
+    dark: [Color(0xFF5C4434), Color(0xFF261911), Color(0xFF0A0604)],
+    rim: Color(0xFFD8B46E),
+    image: 'shami',
   ),
   BoardTheme(
     name: 'رخام أبيض وجلد',

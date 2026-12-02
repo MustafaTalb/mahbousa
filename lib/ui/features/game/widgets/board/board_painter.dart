@@ -438,6 +438,38 @@ class BoardPainter extends CustomPainter {
               ..strokeWidth = rr * 0.05
               ..color = theme.rim.withAlpha(200));
         break;
+      case CheckerStyle.mosaic:
+        // تطعيم شامي: حلقة نحاس، طوق نقاط (صدف عالأسود، جوز عالأبيض)، ونجمة بالنص.
+        final inlay = color == white ? const Color(0xCC5A3A24) : null;
+        const pearl = <Color>[Color(0xFFF6F1E7), Color(0xFFDDEEF0), Color(0xFFF1E3EC)];
+        c.drawCircle(
+            center,
+            rr * 0.86,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.06
+              ..color = theme.rim);
+        for (var i = 0; i < 16; i++) {
+          final a = i * pi / 8;
+          c.drawCircle(center + Offset(cos(a), sin(a)) * (rr * 0.71), rr * 0.055,
+              Paint()..color = inlay ?? pearl[i % 3]);
+        }
+        c.drawCircle(
+            center,
+            rr * 0.56,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = rr * 0.035
+              ..color = theme.rim.withAlpha(210));
+        final star = Paint()..color = (inlay ?? pearl[0]).withAlpha(color == white ? 150 : 200);
+        for (final turn in <double>[0, pi / 4]) {
+          c.save();
+          c.translate(center.dx, center.dy);
+          c.rotate(turn);
+          c.drawRect(Rect.fromCenter(center: Offset.zero, width: rr * 0.34, height: rr * 0.34), star);
+          c.restore();
+        }
+        break;
       case CheckerStyle.insert:
         final inner = Rect.fromCircle(center: center, radius: rr * 0.6);
         c.drawCircle(

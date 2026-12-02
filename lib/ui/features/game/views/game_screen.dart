@@ -20,7 +20,7 @@ import 'package:mahbousa/ui/features/game/widgets/result_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/side_panel.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
 import 'package:mahbousa/ui/features/game/widgets/speech_bubble.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -406,12 +406,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 },
                 child: Stack(
                   children: [
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        size: size,
-                        painter: BoardBackgroundPainter(widget.theme),
-                      ),
-                    ),
+                    BoardBackground(theme: widget.theme, size: size),
                     CustomPaint(
                       size: size,
                       painter: BoardPainter(

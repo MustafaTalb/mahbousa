@@ -8,7 +8,7 @@ import 'package:mahbousa/ui/features/setup/view_models/theme_picker_view_model.d
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
@@ -188,8 +188,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                   final size = Size(c.maxWidth, c.maxHeight);
                   return Stack(
                     children: [
-                      CustomPaint(
-                          size: size, painter: BoardBackgroundPainter(theme)),
+                      BoardBackground(theme: theme, size: size),
                       CustomPaint(
                         size: size,
                         painter: BoardPainter(
