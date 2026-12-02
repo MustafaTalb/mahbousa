@@ -76,8 +76,9 @@ lib/
     widgets/                          side_panel (portrait cards + slap), game_hud (roll dice in the tray, hint bulb,
                                       notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
-    widgets/board/                    board_geometry, board_background_painter (static, per theme),
-                                      board_painter (checkers, trails, flight, sparks, chains), dice
+    widgets/board/                    board_geometry, board_background (theme image, else board_background_painter),
+                                      checker_sprites (loads theme checker images), board_painter (checkers, trails,
+                                      flight, sparks, chains), dice
 test/                            engine, save, repositories, view models, ai player, widget flows (via harness)
 android_overlay/                 copied over generated android/ in CI (launcher icons)
 tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin)
@@ -91,6 +92,8 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 |---|---|---|
 | `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art (nimer wears a cap with a die patch) | `python3 tool/make_avatars.py assets/avatars [ids...]` (rsvg-convert if present, else node `sharp`). 4 humans x 6 moods. Committed. |
 | `assets/avatars/shaitan_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 1 demon x 6 moods (imp and marid were removed: one opponent, one difficulty). Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
+| `assets/boards/shami_{wide,tall}.webp` | the owner's Gemini picture of a Damascene mosaic board (`tool/boards/shami_src.jpg`) | `python3 tool/make_board.py`: cuts the picture into pieces, evens out the lighting, alternates the triangles correctly (the source does not) and lays them out on the exact `BoardGeometry`; wide for phones (~1.62), tall for tablets (~1.33). Used by the first theme (`BoardTheme.image`); other themes are painted. Committed. |
+| `assets/boards/shami_checker_{light,dark}.webp` | the owner's Gemini checker pictures (`tool/boards/shami_checker_*_src.jpg`) | `python3 tool/make_checkers.py`: round 256 px sprites with alpha; `BoardTheme.checkers` + `CheckerSpritesBuilder`, drawn by `BoardPainter` in place of the painted face. Committed. |
 | `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
 | `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
