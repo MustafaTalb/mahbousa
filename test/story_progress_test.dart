@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -9,8 +10,8 @@ import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 
 void main() {
-  test('seven chapters, each villain in the roster, themes exist', () {
-    expect(chapters, hasLength(7));
+  test('eight chapters, each villain in the roster, themes exist', () {
+    expect(chapters, hasLength(8));
     final themeNames = <String>{for (final t in <BoardTheme>[...boardThemes, ...infernalThemes]) t.name};
     for (final c in chapters) {
       expect(characterById(c.villain.id), same(c.villain));
@@ -18,8 +19,15 @@ void main() {
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);
-    expect(chapters.last.curses, <Curse>{Curse.hunger, Curse.cursedDice});
-    expect(chapters.last.rerolls, 1);
+    final sahib = chapters[6];
+    expect(sahib.curses, <Curse>{Curse.hunger, Curse.cursedDice});
+    expect(sahib.rerolls, 1);
+    // المرحلة الأخيرة: شيطان العتمة، الأصعب.
+    final last = chapters.last;
+    expect(last.villain, same(shaitan));
+    expect(last.level, AiLevel.hard);
+    expect(last.target, 3);
+    expect(last.curses, <Curse>{Curse.darkness, Curse.cursedDice});
     // الحفظ القديم: المارد القديم صار شيطان العتمة.
     expect(characterById('marid'), same(shaitan));
   });

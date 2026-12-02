@@ -20,7 +20,7 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
-- **Story mode "البيت"** (القصة): 7 short duels against the house's residents, each with a curse (hunger, darkness,
+- **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with a curse (hunger, darkness,
   cursed dice, clock, bet) and a hero ability per character (patience, calculation, daring, prayer). Curses and
   abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
 

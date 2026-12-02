@@ -133,7 +133,19 @@ final List<Chapter> chapters = <Chapter>[
     rerolls: 1,
     curses: const <Curse>{Curse.hunger, Curse.cursedDice},
     themeName: 'عرش العتمة',
-    intro: 'آخر باب. صاحب البيت ناطرك من أول ما فتت. اربح، وبتطلع.',
+    intro: 'باب مقفول من زمان. صاحب البيت ناطرك من أول ما فتت، وما بيفلتك بسهولة.',
+  ),
+  Chapter(
+    id: 'abyss',
+    villain: shaitan,
+    room: 'تحت البيت',
+    level: AiLevel.hard,
+    target: 3,
+    rerolls: 2,
+    curses: const <Curse>{Curse.darkness, Curse.cursedDice},
+    themeName: 'عرش العتمة',
+    intro: 'ورا صاحب البيت في درج نازل للعتمة. هون قاعد صاحب البيت الحقيقي: شيطان العتمة. '
+        'ما حدا بيهرب منه... إلا إذا غلبته.',
   ),
 ];
 
