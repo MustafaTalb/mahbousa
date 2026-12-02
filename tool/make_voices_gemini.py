@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Character voice clips with Gemini TTS (expressive, natural Levantine delivery).
 
-    python3 tool/make_voices_gemini.py [character ...]     # default: every character
+    python3 tool/make_voices_gemini.py [character ...] [--force]   # default: every character
+
+Characters whose clips all exist are skipped, so after a quota error just run it again
+(the next day): it continues where it stopped. --force regenerates.
 
 Needs network access to generativelanguage.googleapis.com with an API key (the agent
 sandbox injects it; locally set GEMINI_API_KEY). Writes assets/voices/<line id>.ogg and
@@ -22,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -31,7 +35,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "voices"
-RAW = Path(os.environ.get("VOICES_RAW_DIR", "/tmp/voices_raw"))
+# Gemini audio not yet cut into clips (e.g. transcription failed): kept and committed as
+# FLAC so a later run does not spend TTS quota on it again. Deleted once the clips exist.
+RAW = ROOT / "tool" / "voices_raw"
 DATA = json.loads((ROOT / "assets" / "data" / "lines.json").read_text(encoding="utf-8"))
 MODELS = ["gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts",
           "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"]
@@ -202,7 +208,7 @@ def align(texts, lines):
 
 
 def encode(pcm, dst, demon):
-    tmp = RAW / (dst.stem + ".wav")
+    tmp = Path(tempfile.gettempdir()) / (dst.stem + ".wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1",
                     "-i", "-", "-af", DEMON if demon else HUMAN, str(tmp)],
                    input=pcm.tobytes(), check=True)
@@ -215,28 +221,45 @@ def encode(pcm, dst, demon):
     tmp.unlink()
 
 
+def write_flac(pcm, path):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                    str(path)], input=pcm.tobytes(), check=True)
+
+
+def read_flac(path):
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "s16le", "-ar", str(SR), "-ac", "1",
+                        "-"], capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype="<i2")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     RAW.mkdir(parents=True, exist_ok=True)
-    wanted = sys.argv[1:] or list(DATA["characters"])
-    failed = []
-    for k, cid in enumerate(wanted):
+    args = sys.argv[1:]
+    force = "--force" in args
+    wanted = [a for a in args if a != "--force"] or list(DATA["characters"])
+    failed, asked = [], False
+    for cid in wanted:
         lines = [l for l in DATA["lines"] if l["character"] == cid]
         ch = DATA["characters"][cid]
+        if not force and all((OUT / f"{l['id']}.ogg").exists() for l in lines):
+            print(f"{cid}: done already, skipped (--force to redo)")
+            continue
         print(f"{cid}: {len(lines)} lines, voice {ch['gemini']['voice']}", flush=True)
-        raw = RAW / f"{cid}.pcm"
-        if raw.exists():
-            model, pcm = "cached", np.fromfile(raw, dtype="<i2")
+        raw = RAW / f"{cid}.flac"
+        if raw.exists() and not force:
+            model, pcm = "saved audio", read_flac(raw)
         else:
-            if k:
+            if asked:
                 time.sleep(25)
+            asked = True
             try:
                 model, pcm = tts(prompt(cid, lines), ch["gemini"]["voice"])
             except RuntimeError as e:
                 print(f"  {cid} FAILED: {e}")
                 failed.append(cid)
                 continue
-            pcm.tofile(raw)
+            write_flac(pcm, raw)
         segs = segments(pcm)
         try:
             texts = transcribe(pcm, segs)
@@ -255,6 +278,7 @@ def main():
             continue
         for l, (a, b, _) in zip(lines, runs):
             encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
+        raw.unlink()
     if failed:
         print("failed:", ", ".join(failed))
         sys.exit(1)
