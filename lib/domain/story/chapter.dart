@@ -1,0 +1,145 @@
+// فصول وضع القصة "البيت": كل غرفة فيها ساكن، ولكل ساكن لعنة.
+
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/models/character.dart';
+
+/// لعنات السكان (بوضع القصة بس).
+enum Curse { hunger, darkness, cursedDice, clock, bet }
+
+class Chapter {
+  const Chapter({
+    required this.id,
+    required this.villain,
+    required this.room,
+    required this.level,
+    required this.target,
+    required this.intro,
+    required this.themeName,
+    this.curses = const <Curse>{},
+    this.rerolls = 0,
+    this.tutorial = false,
+  });
+
+  final String id;
+  final Character villain;
+  final String room;
+  final Set<Curse> curses;
+  final AiLevel level;
+
+  /// الشوط لكم نقطة.
+  final int target;
+
+  /// كم مرة الساكن بيعيد رمية الزهر بالدق (اللعنة: الزهر الملعون).
+  final int rerolls;
+
+  /// أول فصل: نصايح قصيرة وقت اللعب.
+  final bool tutorial;
+  final String intro;
+
+  /// اسم شكل الطاولة (من boardThemes أو infernalThemes).
+  final String themeName;
+
+  bool has(Curse c) => curses.contains(c);
+}
+
+Character _v(String id) => villains.firstWhere((c) => c.id == id);
+
+/// شرح اللعنة (لشاشة البداية).
+String curseName(Curse c) => switch (c) {
+      Curse.hunger => 'الجوع',
+      Curse.darkness => 'العتمة',
+      Curse.cursedDice => 'الزهر الملعون',
+      Curse.clock => 'الساعة',
+      Curse.bet => 'الرهان',
+    };
+
+String curseDesc(Curse c) => switch (c) {
+      Curse.hunger => 'إذا حبست حجرك 3 أدوار إلها، بتاكله: بيرجع لأول الطريق (مرتين بالدق بالكتير).',
+      Curse.darkness => 'ما بتشوف حجاره إلا إذا كانوا قريبين من حجارك (3 خانات).',
+      Curse.cursedDice => 'إذا ما عجبته الرمية، بيعيدها.',
+      Curse.clock => '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
+      Curse.bet => 'كل دق رهان: فيك تضاعف (لحد 4)، وهو كمان. اللي بيرفض المضاعفة بيخسر الدق.',
+    };
+
+final List<Chapter> chapters = <Chapter>[
+  Chapter(
+    id: 'diwan',
+    villain: _v('khayal'),
+    room: 'الديوان',
+    level: AiLevel.easy,
+    target: 1,
+    tutorial: true,
+    themeName: 'شامي صدف',
+    intro: 'الباب انقفل وراك. بالديوان في خيال قاعد عالطاولة من زمان، ناطر حدا يلاعبه. '
+        'دق واحد: احبس حجاره، وإذا حبست آخر حجر إله ببداية طريقه بتربح خشب.',
+  ),
+  Chapter(
+    id: 'kitchen',
+    villain: _v('ghoula'),
+    room: 'المطبخ',
+    level: AiLevel.easy,
+    target: 2,
+    curses: const <Curse>{Curse.hunger},
+    themeName: 'جلد أخضر كلاسيكي',
+    intro: 'ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
+  ),
+  Chapter(
+    id: 'cellar',
+    villain: _v('shumu'),
+    room: 'القبو',
+    level: AiLevel.medium,
+    target: 2,
+    curses: const <Curse>{Curse.darkness},
+    themeName: 'بورتورو أسود وذهب',
+    intro: 'نزلت عالقبو. شيخ الشموع بيطفي كل ضو إلا اللي حوالين حجارك.',
+  ),
+  Chapter(
+    id: 'roof',
+    villain: _v('mared'),
+    room: 'السطح',
+    level: AiLevel.medium,
+    target: 2,
+    rerolls: 2,
+    curses: const <Curse>{Curse.cursedDice},
+    themeName: 'ملكي كحلي وذهب',
+    intro: 'عالسطح الريح قوية، والمارد قاعد بين النجوم. الزهر بيطيعه... مرتين بالدق.',
+  ),
+  Chapter(
+    id: 'clockroom',
+    villain: _v('abulwaqt'),
+    room: 'غرفة الساعة',
+    level: AiLevel.medium,
+    target: 2,
+    curses: const <Curse>{Curse.clock},
+    themeName: 'رخام أبيض وجلد',
+    intro: 'تكتكة بكل الحيطان. أبو الوقت ما بيستنى حدا: إذا فكّرت كتير، بيلعب عنك.',
+  ),
+  Chapter(
+    id: 'majlis',
+    villain: _v('muqamir'),
+    room: 'المجلس',
+    level: AiLevel.hard,
+    target: 3,
+    curses: const <Curse>{Curse.bet},
+    themeName: 'شامي صدف',
+    intro: 'المقامر بيحط الرهان عالطاولة. كل دق ممكن يصير بنقطتين أو أربعة... إذا قبلت.',
+  ),
+  Chapter(
+    id: 'locked',
+    villain: _v('sahib'),
+    room: 'الغرفة المقفولة',
+    level: AiLevel.hard,
+    target: 3,
+    rerolls: 1,
+    curses: const <Curse>{Curse.hunger, Curse.cursedDice},
+    themeName: 'عرش العتمة',
+    intro: 'آخر باب. صاحب البيت ناطرك من أول ما فتت. اربح، وبتطلع.',
+  ),
+];
+
+Chapter? chapterById(String id) {
+  for (final c in chapters) {
+    if (c.id == id) return c;
+  }
+  return null;
+}

@@ -8,18 +8,20 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 
 class TestApp {
-  TestApp._(this.store, this.settings, this.savedMatch, this.lines, this.audio);
+  TestApp._(this.store, this.settings, this.savedMatch, this.lines, this.audio, this.story);
 
   final InMemoryKeyValueStore store;
   final SettingsRepository settings;
   final SavedMatchRepository savedMatch;
   final LinesRepository lines;
   final AudioRepository audio;
+  final StoryRepository story;
 
   static Future<TestApp> create() async {
     final store = InMemoryKeyValueStore();
@@ -27,10 +29,12 @@ class TestApp {
     final saved = SavedMatchRepository(store);
     await settings.load();
     await saved.load();
+    final story = StoryRepository(store);
+    await story.load();
     final audio = AudioRepository(engine: const SilentAudioEngine(), settings: settings);
     await audio.init();
     // بدون جمل محمّلة: الشخصيات بتتفاعل بالوجه بس (الاختبارات ما بتحتاج النصوص).
-    return TestApp._(store, settings, saved, LinesRepository(_EmptyBundle()), audio);
+    return TestApp._(store, settings, saved, LinesRepository(_EmptyBundle()), audio, story);
   }
 
   AppDependencies get dependencies => AppDependencies(
@@ -39,6 +43,7 @@ class TestApp {
         lines: lines,
         audio: audio,
         ai: const InlineAiPlayer(),
+        story: story,
       );
 
   /// بيفتح [screen] كأول شاشة بالتطبيق، بحجم شاشة جوال بالعرض.

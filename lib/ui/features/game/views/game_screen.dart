@@ -183,7 +183,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _pop[player].forward(from: 0);
     var delay = speakDelayMs;
     if (speak &&
-        ch.isDemon &&
+        ch.laughs &&
         (event == 'gloat' || event == 'khashab_win' || event == 'win' || event == 'double')) {
       Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
         if (mounted) _audio.voice('laugh_${ch.id}');
@@ -195,7 +195,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         if (mounted) _audio.voice(line.id);
       });
     }
-    Future<void>.delayed(Duration(milliseconds: 3200 + (ch.isDemon ? 1500 : 0)), () {
+    Future<void>.delayed(Duration(milliseconds: 3200 + (ch.laughs ? 1500 : 0)), () {
       if (!mounted) return;
       if (_reactions[player]?.id == id) {
         setState(() => _reactions[player] = null);
