@@ -159,3 +159,18 @@ jobs:
             mahbousa.apk
             mahbousa-armv7.apk
           make_latest: true
+
+      # The owner wants only the newest build on the releases page: delete every older
+      # release and its tag once the new one is published.
+      - name: Delete older releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: build-${{ github.run_number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name != \"$KEEP\") | \"\(.id) \(.tag_name)\"" |
+          while read -r id tag; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" || true
+            echo "deleted $tag"
+          done
