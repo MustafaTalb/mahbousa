@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!_precached) {
       _precached = true;
       precacheAvatars(context);
-      precacheImage(const AssetImage(menuSceneAsset), context);
+      precacheImage(const AssetImage(menuRoomAsset), context);
       precacheBoardImages(context, MediaQuery.sizeOf(context));
     }
   }
@@ -73,14 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
         final itemSize = (h * 0.075).clamp(22.0, 32.0);
         return Stack(
           children: [
-            // المشهد ياخد كل اليسار وبيدخل شوي تحت القائمة
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: c.maxWidth - panelW + Sp.xxl,
-              child: const MenuScene(),
-            ),
+            // الغرفة بتعبّي الشاشة: الطاولة عاليسار، ويمين الصورة معتم أصلاً تحت القائمة
+            const Positioned.fill(child: MenuScene()),
             // تلاشي المشهد بالسواد عند القائمة
             Positioned(
               right: panelW - Sp.xxl * 2,
