@@ -125,12 +125,19 @@ jobs:
 
       - run: flutter pub get
 
+      # One APK per CPU type instead of one fat APK with three copies of the engine
+      # (~52 MB -> ~20 MB). mahbousa.apk (the "latest" link) is arm64, every phone of
+      # the last years; mahbousa-armv7.apk is for old 32-bit phones. split-per-abi
+      # gives arm64 versionCode 2000+N (armv7 1000+N): higher than the old fat APK, so
+      # it updates the installed app, but never go back to a fat APK (lower code).
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 
       - name: Rename APK
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk mahbousa.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk mahbousa.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk mahbousa-armv7.apk
+          ls -l mahbousa*.apk
           # Show the signing cert (should start 64:1F:21:BC). Informational only.
           signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$signer" verify --print-certs mahbousa.apk | grep -E "DN|SHA-256" || true
@@ -138,13 +145,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mahbousa-apk
-          path: mahbousa.apk
+          path: mahbousa*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: المحبوسة - نسخة ${{ github.run_number }}
-          body: حمّل mahbousa.apk وثبّته على جوالك.
-          files: mahbousa.apk
+          body: |
+            حمّل mahbousa.apk وثبّته على جوالك.
+            إذا جوالك قديم كتير وما قبل يثبّتها، جرّب mahbousa-armv7.apk.
+          files: |
+            mahbousa.apk
+            mahbousa-armv7.apk
           make_latest: true

@@ -51,17 +51,24 @@ class _CheckerSpritesBuilderState extends State<CheckerSpritesBuilder> {
     if (light == null || dark == null) return;
     final images = <ui.Image?>[null, null];
     final config = createLocalImageConfiguration(context);
+    // صور جاهزة بالذاكرة بتوصل فوراً (وقت addListener): منحطها بلا setState لتطلع بأول إطار.
+    var sync = true;
     for (final (i, asset) in <(int, String)>[(0, light), (1, dark)]) {
       final stream = AssetImage(asset).resolve(config);
       final listener = ImageStreamListener((info, _) {
         images[i] = info.image;
-        if (mounted && images[0] != null && images[1] != null) {
-          setState(() => _sprites = CheckerSprites(images[0]!, images[1]!));
+        if (images[0] == null || images[1] == null || !mounted) return;
+        final sprites = CheckerSprites(images[0]!, images[1]!);
+        if (sync) {
+          _sprites = sprites;
+        } else {
+          setState(() => _sprites = sprites);
         }
       }, onError: (_, __) {});
       stream.addListener(listener);
       _streams.add((stream, listener));
     }
+    sync = false;
   }
 
   void _stop() {

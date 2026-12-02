@@ -33,3 +33,19 @@ class BoardBackground extends StatelessWidget {
     );
   }
 }
+
+/// تقدير حجم الطاولة من حجم الشاشة (ناقص لوحة الشخصيات، 215، والهوامش)، لنحمّل الصورة الصح مسبقاً.
+Size estimatedBoardSize(Size screen) => Size(screen.width - 215 - 30, screen.height - 16);
+
+/// صور الطاولات والحجار بتنحمّل من الشاشة الرئيسية: أول ما ينفتح الشوط بتكون جاهزة (بلا رمشة).
+Future<void> precacheBoardImages(BuildContext context, Size screen) async {
+  final board = estimatedBoardSize(screen);
+  for (final t in <BoardTheme>[...boardThemes, ...infernalThemes]) {
+    for (final asset in <String?>[t.imageFor(board), t.checkerAsset(light: true), t.checkerAsset(light: false)]) {
+      if (asset == null || !context.mounted) continue;
+      try {
+        await precacheImage(AssetImage(asset), context);
+      } catch (_) {}
+    }
+  }
+}

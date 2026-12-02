@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/core/widgets/menu_item.dart';
 import 'package:mahbousa/ui/features/home/view_models/home_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
@@ -47,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _precached = true;
       precacheAvatars(context);
       precacheImage(const AssetImage(menuSceneAsset), context);
+      precacheBoardImages(context, MediaQuery.sizeOf(context));
     }
   }
 

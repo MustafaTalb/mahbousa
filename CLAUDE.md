@@ -32,6 +32,7 @@ flutter build apk --release
 CI (`.github/workflows/build-apk.yml`) runs on every push to `main`: runs `flutter test` first (a failure stops the build, no release), generates audio, copies `android_overlay/` (launcher icon) over the generated `android/`, builds the APK, and publishes a GitHub release.
 
 Signing: the release APK is signed with the "debug" keystore `flutter create` wires up. CI copies a fixed one into `~/.android/debug.keystore` (PKCS12, alias `androiddebugkey`, password `android`), so every build updates the installed app. It is committed at `tool/signing/mahbousa.keystore`: the owner chose this because the agent cannot set Actions secrets, knowing the repo is public. The secret `MAHBOUSA_KEYSTORE` (base64), if ever set, takes priority. Never change the key, or installed apps stop updating. Cert SHA-256 starts `64:1F:21:BC`; CI prints it after the build. For the Play Store, use Play App Signing (Google holds the app key).
+APKs are split per CPU (`--split-per-abi`, arm + arm64; ~20 MB instead of ~52 MB): `mahbousa.apk` is arm64 (modern phones), `mahbousa-armv7.apk` is for old 32-bit phones. Flutter sets their versionCode to 2000+N / 1000+N, above the old fat APK's N, so they update it; **never go back to a fat APK** (its lower versionCode could not update installed apps).
 Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
 Add `[skip ci]` to commit messages for docs-only changes.
 
@@ -76,7 +77,8 @@ lib/
     widgets/                          side_panel (portrait cards + slap), game_hud (roll dice in the tray, hint bulb,
                                       notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
-    widgets/board/                    board_geometry, board_background (theme image, else board_background_painter),
+    widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
+                                      precacheBoardImages from the home screen),
                                       checker_sprites (loads theme checker images), board_painter (checkers, trails,
                                       flight, sparks, chains), dice
 test/                            engine, save, repositories, view models, ai player, widget flows (via harness)
