@@ -2,6 +2,8 @@
 
 Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto), Android-first, landscape, Arabic RTL UI.
 
+> **In flight:** read `docs/superpowers/handoff/2026-12-02-handoff.md` (pending voices, the automatic art pipeline on Cloudflare Workers AI, and the approved story mode design).
+
 ## Talking to the owner (Mustafa)
 
 - Reply in **Arabic, Levantine dialect**, short and phone-friendly. Never write progress notes or summaries in other languages (he can only read Arabic or English).
