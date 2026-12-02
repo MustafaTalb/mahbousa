@@ -1,0 +1,90 @@
+# Story mode "البيت" — design
+
+Approved by the owner (handoff 2026-12-02). This file fixes the decisions the handoff left open.
+
+## Story
+
+You inherit your grandfather's old house in Damascus. In the abandoned room (the home screen) the board is
+set, the door locks, and to leave you must beat the house's residents one by one.
+
+## Scope
+
+- Story mode only: curses and abilities never apply to "العب" (vs demon / vs friend). House rules unchanged there.
+- Story duels are **not saved** (they are short). Leaving a duel abandons it: no loss counted, nothing saved,
+  and the quick-play saved match is left untouched.
+- Rewards (villain boards) and the optional puzzles need villain art first: they are a follow-up plan.
+
+## Format
+
+- Duel to **2 points**; chapter 1 (tutorial) is **one game** (target 1); chapters 6 and 7 to **3**.
+  Khashab 5 / mars 2 still count.
+- Stars (best kept): won with a mars or khashab game in the duel = 3; else final margin >= 2 = 2; else 1.
+- Chapter `i` is unlocked when chapter `i-1` has at least one star. Replay any chapter any time.
+- Anti-frustration: after **3 lost duels** against a chapter, the hero gets **+1 ability use per game** there.
+- Hints as vs computer (by the chapter's AI level: easy 10, medium 6, hard 3).
+- Resign offers stay, except in bet chapters (the cube replaces them).
+
+## Villains
+
+| # | id | Name | Room | Curse | AI | Target |
+|---|---|---|---|---|---|---|
+| 1 | khayal | الخيال | الديوان | none, tutorial notices | easy | 1 |
+| 2 | ghoula | الغولة | المطبخ | hunger | easy | 2 |
+| 3 | shumu | شيخ الشموع | القبو | darkness | medium | 2 |
+| 4 | mared | المارد | السطح | cursed dice (2 rerolls) | medium | 2 |
+| 5 | abulwaqt | أبو الوقت | غرفة الساعة | clock | medium | 2 |
+| 6 | muqamir | المقامر | المجلس | bet (cube) | hard | 3 |
+| 7 | sahib | صاحب البيت | الغرفة المقفولة | hunger + cursed dice (1 reroll) | hard | 3 |
+
+Villains are `Character`s (`demon: 1`: red styling, no laugh clip; only shaitan has `laugh_shaitan`).
+Old saves store `marid` for the removed demon and `characterById('marid')` maps it to shaitan, so the story
+villain المارد uses the id **`mared`**.
+Until their art exists, avatars fall back to a dark tile with the villain's initial.
+
+## Curses
+
+- **Hunger** (`HungerTracker`, pure Dart): after each villain turn, every point where the villain pins a hero
+  checker gets +1; at 3 the checker is eaten: `pin[a] = none` and the checker goes to the hero's mother point
+  (23), only if that point is empty or the hero's own top (otherwise it waits and is checked again next turn).
+  At most 2 eaten per game. A counter is dropped when the pin is gone. The board shows the turns left (3-2-1)
+  on each counted pinned checker. Eating is a game event (pin sound, notice "الغولة أكلت حجرك!").
+- **Darkness** (`darkPoints`, pure, UI only): villain checkers on a point with no hero checker (top or pinned)
+  within 3 points are not drawn (a faint smoke disc instead); villain trails are hidden; the flight of a villain
+  checker is drawn only when it lands in light. Hero checkers and move highlights always visible.
+- **Cursed dice** (`shouldReroll`, pure, in the AI isolate via `AiPlayer.wantsReroll`): best 1-ply score of the
+  rolled dice vs the mean over the 21 rolls (weighted 1/36, 2/36); reroll when `best < mean - 25`. Rerolls per
+  game from the chapter (2 / 1). Notice "المارد لعن الزهر!" and a second dice throw.
+- **Clock** (VM only): 10 s per move, 15 s for the first move of a turn; the countdown starts 400 ms after the
+  turn starts / after each move (animations); timeout plays a random allowed move (`Random`) and restarts.
+  Not running during auto-played forced moves or while a hint is computed. A ring around the dice tray shows it.
+- **Bet** (`Cube`, pure; AI via `AiPlayer.winChance`): cube 1 -> 2 -> 4 (max 4), centred at start. Before
+  rolling, the player who owns the cube (or anyone while centred) may double. The villain doubles when its win
+  chance >= 0.70, takes when >= 0.25 (else drops). A drop ends the game: the doubler wins cube-value points
+  (normal win). Every game result is multiplied by the cube. Cube resets each game.
+
+## Hero abilities (per game; button next to the hint bulb)
+
+| Hero | Ability | Uses | When |
+|---|---|---|---|
+| hajji | صبر: reroll both dice | 1 | your turn, after rolling, before your first move |
+| fahad | حساب: +1 or -1 on one die (1..6) | 2 | your turn, after rolling, before your first move |
+| nimer | جرأة: choose one die's value, the other random | 1 | before rolling |
+| umabed | دعاء: your lone checkers cannot be pinned during the villain's next turn | 1 | your turn |
+
+- With a dice ability left, forced turns are **not** auto-played and a turn with no moves waits 2.5 s before
+  passing (so the ability can still be used).
+- Prayer: the AI chooses on a *view* of the board where each shielded hero blot has `cnt = 2`; the chosen
+  moves are applied to the real board (they are legal there). Shielded checkers get a soft glow.
+
+## Code
+
+- `lib/domain/story/`: `chapter.dart` (Curse, Chapter, chapters), `ability.dart` (Ability, heroAbility,
+  dice options), `hunger.dart`, `darkness.dart`, `cursed_dice.dart`, `cube.dart`, `prayer.dart`, `stars.dart`.
+- `lib/domain/game/ai_player.dart`: `wantsReroll`, `winChance`. `resign.dart`: public `estimateWinChance`.
+- `lib/data/repositories/story_repository.dart`: hero id, stars and losses per chapter, unlocked.
+- `GameViewModel(story: StoryContext?, storyRepo: StoryRepository?)` — curses, abilities, cube, clock, story
+  names, records the result at match over.
+- `ui/features/story/`: `StoryScreen` (hero picker on first visit, rooms row), `ChapterIntroScreen`;
+  game widgets: `AbilityButton`, `CubeControls`, `ClockRing`; `ResultOverlay` story buttons and stars.
+- Home menu gets "القصة" above "العب".
+- Lines for the 7 villains in `lines.json` (same events as the others); Gemini voice settings per villain.
