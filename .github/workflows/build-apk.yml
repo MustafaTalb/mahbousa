@@ -19,6 +19,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Gradle downloads (Kotlin, AGP...) cached between builds: Maven Central sometimes answers
+      # 429 Too Many Requests, and a warm cache avoids most of those downloads.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -134,7 +145,13 @@ jobs:
       # before (2000 + run number). With a fixed N every build was 2001 and some phones
       # refused to install a new build over an old one with the same code.
       - name: Build APK
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=${{ github.run_number }}
+        # Up to 3 tries: a 429 from Maven Central is temporary.
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=${{ github.run_number }} && exit 0
+            echo "build failed (try $i), waiting before retrying"; sleep $((60 * i))
+          done
+          exit 1
 
       - name: Rename APK
         run: |
