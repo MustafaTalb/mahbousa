@@ -11,14 +11,14 @@ const String menuSceneAsset = 'assets/menu/demon_scene.webp';
 /// خلفية الشاشة الرئيسية.
 const String menuRoomAsset = 'assets/menu/room_scene.webp';
 
-/// أبعاد صورة الغرفة (صورة الأونر، tool/menu/room_src.png)، ومراكز لهب الشموع البيضا،
-/// والشمعة الحمرا لحالها (تلميح للبوس السري).
-const Size _sceneSize = Size(1677, 938);
+/// أبعاد صورة الغرفة (صورة الأونر، tool/menu/room_src.png)، ومراكز لهب الشموع: 7 بيضا على عدد
+/// سكان البيت، والحمرا لحالها (تلميح للبوس السري).
+const Size _sceneSize = Size(1672, 941);
 const List<Offset> _candles = <Offset>[
-  Offset(526, 420), Offset(467, 498), Offset(771, 476),
-  Offset(222, 684), Offset(331, 768), Offset(760, 792),
+  Offset(750, 352), Offset(501, 420), Offset(829, 500), Offset(447, 504),
+  Offset(223, 705), Offset(338, 772), Offset(795, 801),
 ];
-const Offset _redCandle = Offset(1142, 655);
+const Offset _redCandle = Offset(1194, 654);
 
 /// الصورة بتعبّي الشاشة (cover): الطاولة عاليسار، واليمين معتم للقائمة؛ لتحت شوي لتبين شموع الأرض.
 const Alignment _align = Alignment(-1, 0.25);

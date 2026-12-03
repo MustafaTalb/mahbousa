@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// وبيوصل لأعتم شي عند النص.
   static List<double> _fadeStops(double width, double panelW) {
     // يمين الصورة معتم أصلًا: التلاشي بيبلّش عند القائمة، لتضل الشمعة الحمرا باينة.
-    final edge = ((width - panelW) / width).clamp(0.3, 0.8);
+    final edge = ((width - panelW) / width + 0.04).clamp(0.3, 0.84);
     final mid = (edge + 0.1).clamp(edge, 1.0);
     final dark = (edge + 0.2).clamp(mid, 1.0);
     final darker = (edge + 0.3).clamp(dark, 1.0);
