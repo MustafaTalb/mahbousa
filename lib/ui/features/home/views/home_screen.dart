@@ -134,9 +134,12 @@ class _HomeScreenState extends State<HomeScreen> {
   /// وين بيبلّش التلاشي وأديش بيعتم، حسب عرض القائمة: بيبلّش قبل القائمة بعرضها تقريبًا،
   /// وبيوصل لأعتم شي عند النص.
   static List<double> _fadeStops(double width, double panelW) {
+    // يمين الصورة معتم أصلًا: التلاشي بيبلّش عند القائمة، لتضل الشمعة الحمرا باينة.
     final edge = ((width - panelW) / width).clamp(0.3, 0.8);
-    final start = (edge - 0.28).clamp(0.05, edge);
-    return <double>[0, start, (start + edge) / 2, edge, (edge + 1) / 2, 1];
+    final mid = (edge + 0.1).clamp(edge, 1.0);
+    final dark = (edge + 0.2).clamp(mid, 1.0);
+    final darker = (edge + 0.3).clamp(dark, 1.0);
+    return <double>[0, edge, mid, dark, darker, 1];
   }
 
   Widget _menu(double titleSize, double itemSize) {
