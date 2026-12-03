@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
+import 'package:mahbousa/domain/story/web.dart';
+import 'dart:math';
 
 /// الأسود حابس حجر أبيض على الخانة 10.
 BoardState _pinnedAt10() {
@@ -101,6 +103,27 @@ void main() {
       s.tc[12] = black;
       s.cnt[12] = 1;
       expect(darkPoints(s), <int>{12});
+    });
+  });
+
+  group('web', () {
+    test('webs are empty points in the middle of the hero path, and block landing there', () {
+      final s = BoardState.initial();
+      final webs = spinWebs(s, white, Random(1));
+      expect(webs, hasLength(webCount));
+      for (final w in webs) {
+        expect(relOf(white, w), inInclusiveRange(6, 17));
+        expect(s.tc[w], none);
+      }
+      final v = webView(s, webs, white);
+      for (final w in webs) {
+        expect(v.canLand(white, w), isFalse);
+      }
+      for (final t in allTurns(v, white, 6, 5)) {
+        for (final m in t.moves) {
+          expect(webs.contains(m.to), isFalse);
+        }
+      }
     });
   });
 }

@@ -25,9 +25,9 @@ void main() {
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);
-    final mraya = chapters[6];
-    expect(mraya.villain.id, 'mraya');
-    expect(mraya.curses, <Curse>{Curse.mirror});
+    final ankabut = chapters[6];
+    expect(ankabut.villain.id, 'ankabut');
+    expect(ankabut.curses, <Curse>{Curse.web});
     // كل لعنة لساكن واحد بس (العتمة بتنعاد مع الشيطان، بطلب الأونر).
     final seen = <Curse>{};
     for (final c in chapters.take(chapters.length - 1)) {

@@ -150,19 +150,19 @@
     "style": "Voice actor: a smooth, sly gambler in an old majlis. Charming, confident, teasing, always raising the stakes, a smile in every word. Levantine pronunciation."
    }
   },
-  "mraya": {
+  "ankabut": {
    "edge": {
     "voice": "ar-SY-AmanyNeural",
     "fallback": "ar-LB-LaylaNeural",
-    "rate": "-14%",
-    "pitch": "-6Hz"
+    "rate": "-10%",
+    "pitch": "-4Hz"
    },
    "fx": "none",
    "pitch": -1.0,
-   "tempo": 0.9,
+   "tempo": 0.92,
    "gemini": {
     "voice": "Achernar",
-    "style": "Voice actor: Sitt al-Mraya, the ghostly Lady of the Mirror from old Damascene tales. A soft, slow, airy whisper with a cold echo-like calm, elegant and eerie, sometimes a faint sad giggle. Levantine pronunciation."
+    "style": "Voice actor: the Spider Witch, an elegant, cold and seductive dark witch who weaves webs. Slow, silky, aristocratic and cruel, a soft amused laugh, every word like a thread pulled tight. Levantine pronunciation."
    }
   },
   "robot": {
@@ -1913,146 +1913,6 @@
    "say": "شيش بيش: نتيجة ممتازة"
   },
   {
-   "id": "mraya_intro_1",
-   "character": "mraya",
-   "event": "intro",
-   "text": "تطلّعت بالمراية بالليل... متل ما قلتلك ستّك لا",
-   "say": "تطلّعت بالمراية بالليل... متل ما قلتلك ستّك لا"
-  },
-  {
-   "id": "mraya_mirror_1",
-   "character": "mraya",
-   "event": "mirror",
-   "text": "متل ما رميت... رميت",
-   "say": "متل ما رميت... رميت"
-  },
-  {
-   "id": "mraya_mirror_2",
-   "character": "mraya",
-   "event": "mirror",
-   "text": "أنا خيالك، بعمل متلك",
-   "say": "أنا خيالك، بعمل متلك"
-  },
-  {
-   "id": "mraya_pinned_1",
-   "character": "mraya",
-   "event": "pinned",
-   "text": "كسرت المراية؟",
-   "say": "كسرت المراية؟"
-  },
-  {
-   "id": "mraya_pinned_2",
-   "character": "mraya",
-   "event": "pinned",
-   "text": "حبستني؟ بس أنا فيك",
-   "say": "حبستني؟ بس أنا فيك"
-  },
-  {
-   "id": "mraya_gloat_1",
-   "character": "mraya",
-   "event": "gloat",
-   "text": "شوف حالك بالمراية... محبوس",
-   "say": "شوف حالك بالمراية... محبوس"
-  },
-  {
-   "id": "mraya_gloat_2",
-   "character": "mraya",
-   "event": "gloat",
-   "text": "خيالك صار إلي",
-   "say": "خيالك صار إلي"
-  },
-  {
-   "id": "mraya_pinned_deep_1",
-   "character": "mraya",
-   "event": "pinned_deep",
-   "text": "جنب اليك؟ المراية عم تتشقّق",
-   "say": "جنب اليك؟ المراية عم تتشقّق"
-  },
-  {
-   "id": "mraya_pinned_light_1",
-   "character": "mraya",
-   "event": "pinned_light",
-   "text": "خدش صغير عالزجاج",
-   "say": "خدش صغير عالزجاج"
-  },
-  {
-   "id": "mraya_gloat_deep_1",
-   "character": "mraya",
-   "event": "gloat_deep",
-   "text": "جنب اليك... قرّبت تصير جوّا المراية",
-   "say": "جنب اليك... قرّبت تصير جوّا المراية"
-  },
-  {
-   "id": "mraya_gloat_light_1",
-   "character": "mraya",
-   "event": "gloat_light",
-   "text": "شوية فضة عحجرك",
-   "say": "شوية فضة عحجرك"
-  },
-  {
-   "id": "mraya_forced_release_1",
-   "character": "mraya",
-   "event": "forced_release",
-   "text": "الزهر كسرلي المراية... فلت",
-   "say": "الزهر كسرلي المراية... فلت"
-  },
-  {
-   "id": "mraya_freed_1",
-   "character": "mraya",
-   "event": "freed",
-   "text": "رجع خيالي إلي",
-   "say": "رجع خيالي إلي"
-  },
-  {
-   "id": "mraya_khashab_win_1",
-   "character": "mraya",
-   "event": "khashab_win",
-   "text": "خشب! وصرت جوّا المراية للأبد",
-   "say": "خشب! وصرت جوّا المراية للأبد"
-  },
-  {
-   "id": "mraya_khashab_lose_1",
-   "character": "mraya",
-   "event": "khashab_lose",
-   "text": "خشب؟! المراية انكسرت",
-   "say": "خشب؟! المراية انكسرت"
-  },
-  {
-   "id": "mraya_double_1",
-   "character": "mraya",
-   "event": "double",
-   "text": "جوز... متل خيالين",
-   "say": "جوز... متل خيالين"
-  },
-  {
-   "id": "mraya_double_6_1",
-   "character": "mraya",
-   "event": "double_6",
-   "text": "دوشيش... حتى المراية بتشوفه",
-   "say": "دوشيش... حتى المراية بتشوفه"
-  },
-  {
-   "id": "mraya_sheshbesh_1",
-   "character": "mraya",
-   "event": "sheshbesh",
-   "text": "شيش بيش... انعكاس حلو",
-   "say": "شيش بيش... انعكاس حلو"
-  },
-  {
-   "id": "mraya_win_1",
-   "character": "mraya",
-   "event": "win",
-   "text": "خليك هون... المراية بتحب الضيوف",
-   "say": "خليك هون... المراية بتحب الضيوف"
-  },
-  {
-   "id": "mraya_lose_1",
-   "character": "mraya",
-   "event": "lose",
-   "text": "غطّي المراية... وما تطلّع فيها تاني",
-   "say": "غطّي المراية... وما تطلّع فيها تاني"
-  },
-  {
    "id": "shaitan_possess_1",
    "character": "shaitan",
    "event": "possess",
@@ -2233,6 +2093,146 @@
    "event": "freed",
    "text": "فلت حجري! هيييه",
    "say": "فلت حجري! هيييه"
+  },
+  {
+   "id": "ankabut_intro_1",
+   "character": "ankabut",
+   "event": "intro",
+   "text": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان",
+   "say": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان"
+  },
+  {
+   "id": "ankabut_web_1",
+   "character": "ankabut",
+   "event": "web",
+   "text": "حكتلك خيط جديد... انتبه",
+   "say": "حكتلك خيط جديد... انتبه"
+  },
+  {
+   "id": "ankabut_web_2",
+   "character": "ankabut",
+   "event": "web",
+   "text": "الشبكة عم تكبر حواليك",
+   "say": "الشبكة عم تكبر حواليك"
+  },
+  {
+   "id": "ankabut_pinned_1",
+   "character": "ankabut",
+   "event": "pinned",
+   "text": "قطعتلي خيط؟",
+   "say": "قطعتلي خيط؟"
+  },
+  {
+   "id": "ankabut_pinned_2",
+   "character": "ankabut",
+   "event": "pinned",
+   "text": "حبستني؟ بس الشبكة لسا إلي",
+   "say": "حبستني؟ بس الشبكة لسا إلي"
+  },
+  {
+   "id": "ankabut_gloat_1",
+   "character": "ankabut",
+   "event": "gloat",
+   "text": "علقت بالشبكة يا حلو",
+   "say": "علقت بالشبكة يا حلو"
+  },
+  {
+   "id": "ankabut_gloat_2",
+   "character": "ankabut",
+   "event": "gloat",
+   "text": "هدّي... كل ما تتحرك بتعلق أكتر",
+   "say": "هدّي... كل ما تتحرك بتعلق أكتر"
+  },
+  {
+   "id": "ankabut_pinned_deep_1",
+   "character": "ankabut",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟ رح احيك حواليك أكتر",
+   "say": "جنب اليك؟ رح احيك حواليك أكتر"
+  },
+  {
+   "id": "ankabut_pinned_light_1",
+   "character": "ankabut",
+   "event": "pinned_light",
+   "text": "خيط صغير انقطع",
+   "say": "خيط صغير انقطع"
+  },
+  {
+   "id": "ankabut_gloat_deep_1",
+   "character": "ankabut",
+   "event": "gloat_deep",
+   "text": "جنب اليك... الشبكة صارت حوالين رقبتك",
+   "say": "جنب اليك... الشبكة صارت حوالين رقبتك"
+  },
+  {
+   "id": "ankabut_gloat_light_1",
+   "character": "ankabut",
+   "event": "gloat_light",
+   "text": "خيط زغير عليك",
+   "say": "خيط زغير عليك"
+  },
+  {
+   "id": "ankabut_forced_release_1",
+   "character": "ankabut",
+   "event": "forced_release",
+   "text": "انفلت من شبكتي... غصب عني",
+   "say": "انفلت من شبكتي... غصب عني"
+  },
+  {
+   "id": "ankabut_freed_1",
+   "character": "ankabut",
+   "event": "freed",
+   "text": "رجع خيطي إلي",
+   "say": "رجع خيطي إلي"
+  },
+  {
+   "id": "ankabut_khashab_win_1",
+   "character": "ankabut",
+   "event": "khashab_win",
+   "text": "خشب! وصرت فريسة بشبكتي",
+   "say": "خشب! وصرت فريسة بشبكتي"
+  },
+  {
+   "id": "ankabut_khashab_lose_1",
+   "character": "ankabut",
+   "event": "khashab_lose",
+   "text": "خشب؟! انقطعت الشبكة كلها",
+   "say": "خشب؟! انقطعت الشبكة كلها"
+  },
+  {
+   "id": "ankabut_double_1",
+   "character": "ankabut",
+   "event": "double",
+   "text": "جوز... خيطين بنفس الوقت",
+   "say": "جوز... خيطين بنفس الوقت"
+  },
+  {
+   "id": "ankabut_double_6_1",
+   "character": "ankabut",
+   "event": "double_6",
+   "text": "دوشيش... شبكة كاملة",
+   "say": "دوشيش... شبكة كاملة"
+  },
+  {
+   "id": "ankabut_sheshbesh_1",
+   "character": "ankabut",
+   "event": "sheshbesh",
+   "text": "شيش بيش... حياكة حلوة",
+   "say": "شيش بيش... حياكة حلوة"
+  },
+  {
+   "id": "ankabut_win_1",
+   "character": "ankabut",
+   "event": "win",
+   "text": "نام بالشبكة... للأبد",
+   "say": "نام بالشبكة... للأبد"
+  },
+  {
+   "id": "ankabut_lose_1",
+   "character": "ankabut",
+   "event": "lose",
+   "text": "قطعت خيوطي... بس العناكب ما بتنسى",
+   "say": "قطعت خيوطي... بس العناكب ما بتنسى"
   }
  ]
 }

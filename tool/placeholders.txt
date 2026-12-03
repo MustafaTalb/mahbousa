@@ -1,9 +1,9 @@
-assets/avatars/mraya_angry.webp
-assets/avatars/mraya_happy.webp
-assets/avatars/mraya_laugh.webp
-assets/avatars/mraya_neutral.webp
-assets/avatars/mraya_sad.webp
-assets/avatars/mraya_shocked.webp
+assets/avatars/ankabut_angry.webp
+assets/avatars/ankabut_happy.webp
+assets/avatars/ankabut_laugh.webp
+assets/avatars/ankabut_neutral.webp
+assets/avatars/ankabut_sad.webp
+assets/avatars/ankabut_shocked.webp
 assets/avatars/robot_angry.webp
 assets/avatars/robot_happy.webp
 assets/avatars/robot_laugh.webp

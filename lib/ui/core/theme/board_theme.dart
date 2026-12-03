@@ -336,8 +336,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
     checkers: 'muqamir',
   ),
   BoardTheme(
-    name: 'الغرفة المقفولة',
-    subtitle: 'فضة قديمة وزجاج مراية',
+    name: 'عرش العناكب',
+    subtitle: 'خشب أسود وخيوط فضة',
     frameStyle: FrameStyle.infernal,
     frame: [Color(0xFF3A0A0C), Color(0xFF160304)],
     frameAccent: Color(0xFF5A5A5E),
@@ -353,8 +353,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
     light: [Color(0xFFEDE6DA), Color(0xFFC8BEB0), Color(0xFF7A7064)],
     dark: [Color(0xFF4A4A50), Color(0xFF1C1C20), Color(0xFF000000)],
     rim: Color(0xFF5A5A5E),
-    image: 'mraya',
-    checkers: 'mraya',
+    image: 'ankabut',
+    checkers: 'ankabut',
   ),
 ];
 

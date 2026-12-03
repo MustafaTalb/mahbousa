@@ -3,7 +3,7 @@
 
     python3 tool/make_placeholders.py
 
-- assets/avatars/{mraya,robot,yasmin}_<mood>.webp: simple drawn silhouettes (640x480), eyes/mouth vary per mood.
+- assets/avatars/{ankabut,robot,yasmin}_<mood>.webp: simple drawn silhouettes (640x480), eyes/mouth vary per mood.
 - assets/story/<key>.webp: graded crops of pictures already in the repo (1600x900); abyss_3 = two red eyes.
 Every file written is listed in tool/placeholders.txt. The real generators skip existing files, so run
 them with --force for these (or delete the listed files first), then delete tool/placeholders.txt.
@@ -73,7 +73,7 @@ def face(d, cx, cy, s, mood, colour, mouth=True):
         d.line((cx - mw * 0.7, my + s * 0.1, cx + mw * 0.7, my + s * 0.1), fill=colour, width=max(2, int(s * 0.15)))
 
 
-def mraya(mood):
+def ankabut(mood):
     im = gradient(640, 480, (14, 18, 34), (4, 4, 8))
     im = glow(im, (470, 360), 70, (255, 170, 60), 0.9)   # lantern
     d = ImageDraw.Draw(im)
@@ -176,7 +176,7 @@ def main():
         im.save(path, 'WEBP', **kw)
         out.append(rel)
 
-    for cid, draw in (('mraya', mraya), ('robot', robot), ('yasmin', yasmin)):
+    for cid, draw in (('ankabut', ankabut), ('robot', robot), ('yasmin', yasmin)):
         for m in MOODS:
             write(ROOT / 'assets' / 'avatars' / f'{cid}_{m}.webp', draw(m), quality=85)
     for key in json.loads((ROOT / 'tool' / 'story_scenes.json').read_text())['panels']:

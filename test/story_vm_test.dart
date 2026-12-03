@@ -284,22 +284,21 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('mirror: the villain rolls the dice the hero rolled before', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.mirror}), hero: 'nimer');
-    List<int>? lastHero;
-    var mirrored = 0;
-    var wrong = 0;
-    vm.onEvent = (e) {
-      if (e.type != GameEventType.dice || vm.phase == Phase.opening) return;
-      if (e.player == white) {
-        lastHero = e.dice;
-      } else if (lastHero != null) {
-        if (e.dice.join() != lastHero!.join()) wrong++;
-        mirrored++;
+  testWidgets('web: the hero can never land on a web, webs move every few villain turns', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.web}), hero: 'nimer');
+    expect(vm.webs, hasLength(2));
+    var bad = 0;
+    var checks = 0;
+    final seenWebs = <String>{};
+    await _drive(t, vm, () {
+      seenWebs.add((vm.webs.toList()..sort()).join(','));
+      if (vm.phase == Phase.moving && vm.isHumanTurn) {
+        checks++;
+        if (vm.allowed.any((m) => vm.webs.contains(m.to))) bad++;
       }
-    };
-    await _drive(t, vm, () => mirrored >= 3);
-    expect(wrong, 0);
+      return seenWebs.length >= 2 && checks > 10;
+    }, steps: 1500);
+    expect(bad, 0);
     await _done(t, vm);
   });
 
