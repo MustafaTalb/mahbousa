@@ -216,28 +216,40 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   // ---------- ردود فعل الشخصيات ----------
 
+  /// ردة فعل: الوجه بيتغيّر فورًا. إذا في جملة بتنحكى، الفقاعة بتطلع لحظة ما يبلّش صوتها
+  /// (الأصوات بالدور بـ [AudioRepository.voice]، فما حدا بيحكي فوق التاني).
   void _react(int player, String event, Mood mood,
       {bool speak = false, int speakDelayMs = 500, String? fallback}) {
     final ch = widget.players[player];
     final line = _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
     final id = ++_reactSeq;
-    setState(() => _reactions[player] = _Reaction(mood, line?.text, id));
+    final talking = speak && line != null;
+    setState(() => _reactions[player] = _Reaction(mood, talking ? null : line?.text, id));
     _pop[player].forward(from: 0);
-    var delay = speakDelayMs;
-    if (speak &&
-        ch.laughs &&
-        (event == 'gloat' || event == 'khashab_win' || event == 'win' || event == 'double')) {
-      Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
-        if (mounted) _audio.voice('laugh_${ch.id}');
-      });
-      delay += 2200;
+    if (!talking) {
+      _hideLater(player, id, 3200);
+      return;
     }
-    if (speak && line != null) {
-      Future<void>.delayed(Duration(milliseconds: delay), () {
-        if (mounted) _audio.voice(line.id);
+    final laugh = ch.laughs &&
+        (event == 'gloat' || event == 'gloat_deep' || event == 'khashab_win' || event == 'win' || event.startsWith('double'));
+    Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
+      if (!mounted) return;
+      if (laugh) _audio.voice('laugh_${ch.id}');
+      _audio.voice(line.id, onStart: () {
+        if (!mounted) return;
+        // الفقاعة مع الصوت؛ بس إذا لسا هي آخر ردة فعل لهالشخصية.
+        if (_reactions[player]?.id != id) return;
+        setState(() => _reactions[player] = _Reaction(mood, line.text, id));
+        _pop[player].forward(from: 0);
+        _hideLater(player, id, 3400);
       });
-    }
-    Future<void>.delayed(Duration(milliseconds: 3200 + (ch.laughs ? 1500 : 0)), () {
+    });
+    // إذا الجملة ما انحكت أبدًا (انلغت بالدور)، الوجه بيرجع عادي.
+    _hideLater(player, id, speakDelayMs + 9000);
+  }
+
+  void _hideLater(int player, int id, int ms) {
+    Future<void>.delayed(Duration(milliseconds: ms), () {
       if (!mounted) return;
       if (_reactions[player]?.id == id) {
         setState(() => _reactions[player] = null);
@@ -245,17 +257,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
   }
 
-  /// الرد: الوجه بيتغيّر فورًا، والجملة (فقاعة + صوت) بعد ما يخلص الأول حكي،
-  /// لحتى ما يحكوا الاتنين بنفس الوقت وتطلع كل فقاعة مع صوتها.
+  /// الرد على اللي حكى قبله: هلق الأصوات بالدور، فالرد بيحكي لحاله لما يخلص الأول.
   void _reply(int player, String event, Mood mood,
       {required int firstSpeakMs, required int firstPlayer, String? fallback}) {
-    final id = ++_reactSeq;
-    setState(() => _reactions[player] = _Reaction(mood, null, id));
-    final first = widget.players[firstPlayer];
-    final wait = firstSpeakMs + 2000 + (first.laughs ? 2200 : 0);
-    Future<void>.delayed(Duration(milliseconds: wait), () {
-      if (mounted) _react(player, event, mood, speak: true, speakDelayMs: 150, fallback: fallback);
-    });
+    _react(player, event, mood, speak: true, speakDelayMs: firstSpeakMs + 100, fallback: fallback);
   }
 
   // ---------- أصوات وأنميشن ----------

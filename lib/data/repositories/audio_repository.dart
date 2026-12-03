@@ -1,5 +1,8 @@
 // كل الصوت باللعبة: مؤثرات، أصوات الشخصيات، وموسيقى القوائم، حسب الإعدادات.
 
+import 'dart:async';
+import 'dart:collection';
+
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 
@@ -19,6 +22,16 @@ class AudioRepository {
   static String _effect(Sound s) => 'sounds/${s.name}.wav';
 
   bool _inGame = false;
+
+  /// الجمل بالدور: وحدة ورا التانية، ما حدا بيحكي فوق التاني.
+  final Queue<_Voice> _voiceQueue = Queue<_Voice>();
+  bool _speaking = false;
+
+  /// جملة استنت أكتر من هيك بالدور بتنلغى (صارت قديمة).
+  static const Duration staleVoice = Duration(seconds: 6);
+
+  /// استراحة صغيرة بين جملة والتانية.
+  static const Duration voiceGap = Duration(milliseconds: 250);
 
   /// موسيقى جوّا الدق (وضع القصة: لكل ساكن موسيقته)، أو null = سكوت.
   String? _gameMusic;
@@ -40,10 +53,37 @@ class AudioRepository {
     if (a.sfxOn) _engine.playEffect(_effect(s), a.sfxVolume);
   }
 
-  /// جملة لشخصية (ملف بـ assets/voices).
-  void voice(String clipId) {
-    final a = _settings.audio;
-    if (a.voiceOn) _engine.playVoice('voices/$clipId.ogg', a.voiceVolume);
+  /// جملة لشخصية (ملف بـ assets/voices)، بالدور بعد اللي قبلها.
+  /// [onStart] بينادى لحظة ما تبلّش (لتطلع الفقاعة مع الصوت)، أو فورًا إذا الأصوات مسكّرة.
+  /// إذا انلغت (قديمة) ما بينادى.
+  void voice(String clipId, {void Function()? onStart}) {
+    if (!_settings.audio.voiceOn) {
+      onStart?.call();
+      return;
+    }
+    _voiceQueue.add(_Voice(clipId, onStart, Stopwatch()..start()));
+    // ما منكدّس كتير: الأقدم بيروح.
+    while (_voiceQueue.length > 3) {
+      _voiceQueue.removeFirst();
+    }
+    unawaited(_nextVoice());
+  }
+
+  Future<void> _nextVoice() async {
+    if (_speaking) return;
+    _speaking = true;
+    try {
+      while (_voiceQueue.isNotEmpty) {
+        final v = _voiceQueue.removeFirst();
+        if (v.waited.elapsed > staleVoice) continue;
+        v.onStart?.call();
+        final a = _settings.audio;
+        if (a.voiceOn) await _engine.playVoice('voices/${v.clipId}.ogg', a.voiceVolume);
+        await Future<void>.delayed(voiceGap);
+      }
+    } finally {
+      _speaking = false;
+    }
   }
 
   /// موسيقى القوائم بتوقف جوّا الدق؛ إذا في [music] (القصة) بتشتغل هي بصوت أوطى.
@@ -74,4 +114,12 @@ class AudioRepository {
     }
     _engine.setMusic(_music, playing: a.musicOn && !_inGame && !_appPaused, volume: a.musicVolume);
   }
+}
+
+class _Voice {
+  _Voice(this.clipId, this.onStart, this.waited);
+
+  final String clipId;
+  final void Function()? onStart;
+  final Stopwatch waited;
 }

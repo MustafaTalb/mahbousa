@@ -11,7 +11,8 @@ abstract interface class AudioEngine {
 
   void playEffect(String asset, double volume);
 
-  void playVoice(String asset, double volume);
+  /// بيشغّل جملة، والـ Future بيخلص لما تخلص الجملة (أو إذا فشلت).
+  Future<void> playVoice(String asset, double volume);
 
   /// بيشغّل [asset] بلفّ، أو بيوقفه مؤقتًا.
   Future<void> setMusic(String asset, {required bool playing, required double volume});
@@ -26,7 +27,7 @@ class SilentAudioEngine implements AudioEngine {
   @override
   void playEffect(String asset, double volume) {}
   @override
-  void playVoice(String asset, double volume) {}
+  Future<void> playVoice(String asset, double volume) async {}
   @override
   Future<void> setMusic(String asset, {required bool playing, required double volume}) async {}
 }
@@ -98,11 +99,16 @@ class AudioPlayersEngine implements AudioEngine {
   }
 
   @override
-  void playVoice(String asset, double volume) {
+  Future<void> playVoice(String asset, double volume) async {
     if (_voices.isEmpty) return;
     final p = _voices[_nextVoice];
     _nextVoice = (_nextVoice + 1) % _voices.length;
-    unawaited(_play(p, AssetSource(asset), volume));
+    try {
+      final done = p.onPlayerComplete.first;
+      await _play(p, AssetSource(asset), volume);
+      // ما بتطول جملة أكتر من هيك؛ إذا ما وصل "خلص" منكمّل.
+      await done.timeout(const Duration(seconds: 7));
+    } catch (_) {}
   }
 
   @override
