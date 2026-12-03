@@ -1,5 +1,10 @@
 // لعنة الجوع (الغولة): الحجر اللي بيضل محبوس عندها 5 أدوار إلها بينأكل
-// وبيرجع لخانة بداية صاحبه (إذا فاضية أو إله)، مرتين بالدق بالكتير.
+// وبيرجع لخانة بداية صاحبه، مرتين بالدق بالكتير.
+//
+// بس لما الأكل بيفيدها:
+// - ما بتاكل حجر محبوس جوّا بيت البطل: هونيك الحبسة أقوى (بتسكّر عليه الشيل)، ولو أكلته
+//   بيضل حجرها لحاله بآخر طريقه جنب خانة بدايتها، وبيصير هو المحبوس وممكن ياكل خشب.
+// - بترجّعه بس إذا في حجار للبطل على خانة بدايته: لو رجع لحاله هونيك كانت حبسته خشب (قوية كتير).
 
 import 'package:mahbousa/domain/game/engine.dart';
 
@@ -7,32 +12,33 @@ class HungerTracker {
   static const int turns = 5;
   static const int maxEaten = 2;
 
+  /// الحبسة لازم تكون برّا بيت البطل (خانة 7 أو أبعد بالنسبة إله).
+  static const int minRel = 6;
+
   /// خانة -> كم دور للساكن مرّ والحجر محبوس فيها.
   final Map<int, int> counts = <int, int>{};
   int eaten = 0;
 
-  /// بعد ما يخلص دور الساكن: بيعدّ، وبياكل اللي وصل للـ 3.
+  /// خانة فيها حبسة بتنعدّ للجوع.
+  static bool countsFor(BoardState s, int a, int hero) =>
+      s.pin[a] == hero && s.tc[a] == 1 - hero && relOf(hero, a) >= minRel;
+
+  /// بعد ما يخلص دور الساكن: بيعدّ، وبياكل اللي وصل للـ [turns].
   ({BoardState board, List<int> eatenAt}) afterVillainTurn(BoardState s, {int hero = white}) {
-    final villain = 1 - hero;
-    counts.removeWhere((a, _) => !(s.pin[a] == hero && s.tc[a] == villain));
+    counts.removeWhere((a, _) => !countsFor(s, a, hero));
     var board = s;
     final eatenAt = <int>[];
     for (var a = 0; a < 24; a++) {
-      if (s.pin[a] != hero || s.tc[a] != villain) continue;
+      if (!countsFor(s, a, hero)) continue;
       final n = (counts[a] ?? 0) + 1;
       counts[a] = n;
       if (n < turns || eaten >= maxEaten) continue;
       final home = motherPoint(hero);
       final top = board.tc[home];
-      if (top != none && top != hero) continue; // ناطر لتفضى الخانة
+      if (top != hero) continue; // بس فوق حجاره؛ غير هيك بتستنى
       board = board.copy();
       board.pin[a] = none;
-      if (top == none) {
-        board.tc[home] = hero;
-        board.cnt[home] = 1;
-      } else {
-        board.cnt[home] += 1;
-      }
+      board.cnt[home] += 1;
       counts.remove(a);
       eaten++;
       eatenAt.add(a);
