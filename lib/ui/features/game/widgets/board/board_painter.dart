@@ -110,20 +110,8 @@ class BoardPainter extends CustomPainter {
       }
     }
 
-    // العتمة: عمود دخان أسود فوق كل خانة غرقانة (فاضية أو لأ، شكلها واحد)
-    if (hidden.isNotEmpty) {
-      final fog = Paint()
-        ..color = const Color(0xF5070506)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, g.colW * 0.22);
-      for (final p in hidden) {
-        final x = g.colX(g.colOf(p));
-        final top = g.isTop(p) ? g.margin : size.height / 2;
-        final bottom = g.isTop(p) ? size.height / 2 : size.height - g.margin;
-        canvas.drawRect(Rect.fromLTRB(x - g.colW * 0.05, top, x + g.colW * 1.05, bottom), fog);
-      }
-    }
+    // العتمة نفسها بتنرسم فوق بـ DarknessOverlay (دخان متحرك).
 
-    // تضوية الخانات اللي فيك تنزل عليها
     // ضو دافي طالع من قاعدة الخانة وبيخفت لعند راسها.
     for (final p in destinations) {
       if (p == bearOff) continue;

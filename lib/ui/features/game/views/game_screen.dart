@@ -28,6 +28,7 @@ import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
 import 'package:mahbousa/ui/features/settings/views/settings_screen.dart';
@@ -552,6 +553,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           hungerMarks: viewModel.hungerMarks,
                           webs: viewModel.webs,
                         ),
+                      ),
+                    ),
+                    // العتمة: دخان متحرك فوق الخانات الغرقانة
+                    Positioned.fill(
+                      child: DarknessOverlay(
+                        key: const Key('darkness'),
+                        hidden: viewModel.hiddenPoints,
+                        destinations: viewModel.destinations,
                       ),
                     ),
                     IgnorePointer(
