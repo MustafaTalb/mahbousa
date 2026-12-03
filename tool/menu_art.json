@@ -1,0 +1,15 @@
+{
+  "_comment": "Menu card pictures: python3 tool/make_story_scenes.py --data tool/menu_art.json",
+  "out": "assets/menu",
+  "style": "Premium stylized 3D video game cinematic still, high-end game art (same look as the game's character portraits), warm moody lighting, rich colour, no text, no letters, no watermark, wide 16:9 composition.",
+  "panels": {
+    "card_two_player": {
+      "text": "The older man from the first image (red-and-white shmagh, grey beard) and the young man from the second image (black cap with a die patch, keffiyeh scarf) sit facing each other across a small wooden table with an open Damascene inlaid backgammon board between them, in the middle of a tense friendly game, checkers on the board, dice just rolled, both leaning in, seen from the side so both faces are visible, warm lamp light in an old Damascene cafe at night. Keep both men exactly as in the reference images.",
+      "refs": [
+        "tool/boss_art/hajji_base.jpg",
+        "tool/boss_art/nimer_base.jpg"
+      ]
+    },
+    "card_quick_match": "A close-up of two dice tumbling in mid-air with motion blur above an open Damascene inlaid backgammon board, checkers set up, a small brass hourglass beside it, sparks of warm light, a sense of speed and a quick game, dark warm background."
+  }
+}

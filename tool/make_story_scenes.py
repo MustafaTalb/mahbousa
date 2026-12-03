@@ -5,7 +5,9 @@
 
 Prompts in tool/story_scenes.json (`style` + `panels[key]`), output assets/story/<key>.webp, 1600x900
 (generated at 1536x864, 16:9), WebP quality 85. Existing files are skipped (except temporary ones listed in tool/placeholders.txt); exit 3 = daily neurons used up
-(rerun after 00:00 UTC). The final boss stays secret: only abyss_3 hints at him.
+(rerun after 00:00 UTC).
+--data tool/menu_art.json makes the menu card pictures (assets/menu/); a panel may be {text, refs}:
+refs = character base pictures sent as input_image_0..n so the characters look the same. The final boss stays secret: only abyss_3 hints at him.
 """
 import argparse
 import io
@@ -24,20 +26,24 @@ OUT = ROOT / 'assets' / 'story'
 
 
 def main():
-    cfg = json.loads(DATA.read_text())
     ap = argparse.ArgumentParser()
-    ap.add_argument('keys', nargs='*', default=list(cfg['panels']))
+    ap.add_argument('keys', nargs='*')
+    ap.add_argument('--data', default=str(DATA), help='prompt file (tool/menu_art.json for the menu cards)')
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads(Path(a.data).read_text())
+    out_dir = ROOT / cfg.get('out', 'assets/story')
+    out_dir.mkdir(parents=True, exist_ok=True)
     failed = []
     try:
-        for key in a.keys:
-            out = OUT / f'{key}.webp'
+        for key in a.keys or list(cfg['panels']):
+            out = out_dir / f'{key}.webp'
             if is_real(out) and not a.force:
                 continue
             try:
-                jpg = run(f"{cfg['style']} {cfg['panels'][key]}", 1536, 864)
+                panel = cfg['panels'][key]
+                text, refs = (panel, []) if isinstance(panel, str) else (panel['text'], panel.get('refs', []))
+                jpg = run(f"{cfg['style']} {text}", 1536, 864, refs=[(ROOT / r).read_bytes() for r in refs])
             except RuntimeError as e:
                 failed.append(key)
                 print(f'  skipped {key}: {e}', file=sys.stderr)

@@ -81,8 +81,10 @@ def multipart(fields, files):
     return out.getvalue(), f'multipart/form-data; boundary={boundary}'
 
 
-def run(prompt, w, h, image=None, seed=None):
-    files = {'input_image_0': ('base.jpg', image, 'image/jpeg')} if image else {}
+def run(prompt, w, h, image=None, seed=None, refs=()):
+    """image: one JPEG to edit; refs: several JPEGs (input_image_0..n) as character references."""
+    imgs = [image] if image else list(refs)
+    files = {f'input_image_{i}': (f'ref{i}.jpg', b, 'image/jpeg') for i, b in enumerate(imgs)}
     token = os.environ.get('CLOUDFLARE_API_TOKEN', 'proxy-injected')
     for attempt in range(4):
         # a new seed on every retry: the safety filter judges the output, another seed usually passes
