@@ -2,7 +2,7 @@
   "_comment": "Prompts for tool/make_board_sources.py: per villain, material pictures that tool/make_board.py assembles into a board on the exact game geometry (the model cannot draw 24 clean triangles itself), and two checker pictures for tool/make_checkers.py.",
   "texture": "Seamless flat material texture, seen from directly above, orthographic, perfectly flat surface filling the whole image edge to edge, even soft lighting, no shadows, no objects, no perspective, no text, high detail, sharp focus:",
   "band": "A long straight decorative border strip running horizontally across the whole image from the left edge to the right edge, seen from directly above, orthographic, flat even lighting, filling the image top to bottom, symmetric ornament repeating along its length, no perspective, no text:",
-  "checker": "A single round flat backgammon checker piece seen from directly above, perfectly centred, the whole disc visible with a small margin, on a plain solid flat black background, even soft lighting, no shadow, no text, high detail:",
+  "checker": "A single round flat backgammon checker piece seen from directly above, perfectly centred, the whole disc visible with a small margin, on a plain solid flat medium grey background, even soft lighting, no shadow, no text, high detail:",
   "boards": {
     "khayal": {
       "frame": "old Damascene inlaid walnut border with fine pale mother-of-pearl and bone geometric mosaic, faded antique, ghostly pale blue-grey sheen",

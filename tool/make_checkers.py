@@ -19,14 +19,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZE = 256
 
 
-def cut(src, dst):
+def cut(src, dst, thresh=30):
     im = Image.open(src).convert("RGB")
     a = np.asarray(im).astype(np.float32)
     h, w = a.shape[:2]
     k = max(8, w // 40)
     bg = np.median(np.concatenate([a[:k, :k].reshape(-1, 3), a[:k, -k:].reshape(-1, 3),
                                    a[-k:, :k].reshape(-1, 3), a[-k:, -k:].reshape(-1, 3)]), axis=0)
-    diff = np.abs(a - bg).sum(2) > 30
+    diff = np.abs(a - bg).sum(2) > thresh  # raise it when a soft drop shadow is caught as disc
     rows, cols = np.flatnonzero(diff.mean(1) > 0.2), np.flatnonzero(diff.mean(0) > 0.2)
     cy, cx = (rows[0] + rows[-1]) / 2, (cols[0] + cols[-1]) / 2
     r = ((rows[-1] - rows[0]) + (cols[-1] - cols[0])) / 4
@@ -43,11 +43,13 @@ def cut(src, dst):
 
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:] or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "ankabut"]
+    args = [a for a in sys.argv[1:] if not a.startswith("--thresh=")]
+    thresh = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--thresh=")), 30)
+    names = args or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "ankabut"]
     for name in names:
         for c in ("light", "dark"):
             src = ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg"
             if not src.exists():
                 print("skip", src.relative_to(ROOT), "(not generated yet: tool/make_board_sources.py)")
                 continue
-            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp")
+            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp", thresh)
