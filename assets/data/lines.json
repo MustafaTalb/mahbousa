@@ -256,7 +256,7 @@
   {
    "id": "hajji_double_1",
    "character": "hajji",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! الله أكبر",
    "say": "دوبارَة! الله أَكْبَر"
   },
@@ -347,7 +347,7 @@
   {
    "id": "fahad_double_1",
    "character": "fahad",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! يا سلام",
    "say": "دوبارَة! يا سَلام"
   },
@@ -438,7 +438,7 @@
   {
    "id": "nimer_double_1",
    "character": "nimer",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة يا جماعة!",
    "say": "دوبارَة يا جَماعَة!"
   },
@@ -529,7 +529,7 @@
   {
    "id": "umabed_double_1",
    "character": "umabed",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! الحمد لله",
    "say": "دوبارَة! الحَمْدُ لِله"
   },
@@ -697,7 +697,7 @@
   {
    "id": "khayal_double_1",
    "character": "khayal",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! الحظ لسا بيعرفني",
    "say": "دوبارة! الحظ لسا بيعرفني"
   },
@@ -760,7 +760,7 @@
   {
    "id": "ghoula_double_1",
    "character": "ghoula",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! صحتين",
    "say": "دوبارة! صحتين"
   },
@@ -823,7 +823,7 @@
   {
    "id": "shumu_double_1",
    "character": "shumu",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة... والشمع عم يدوب",
    "say": "دوبارة... والشمع عم يدوب"
   },
@@ -886,7 +886,7 @@
   {
    "id": "mared_double_1",
    "character": "mared",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! قلتلك الزهر خدامي",
    "say": "دوبارة! قلتلك الزهر خدامي"
   },
@@ -949,7 +949,7 @@
   {
    "id": "abulwaqt_double_1",
    "character": "abulwaqt",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! وفّرنا وقت",
    "say": "دوبارة! وفّرنا وقت"
   },
@@ -1012,7 +1012,7 @@
   {
    "id": "muqamir_double_1",
    "character": "muqamir",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! منضاعف؟",
    "say": "دوبارة! منضاعف؟"
   },
@@ -1075,7 +1075,7 @@
   {
    "id": "maslukh_double_1",
    "character": "maslukh",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة... وأنا عم بقرّب",
    "say": "دوبارة... وأنا عم بقرّب"
   },
@@ -1138,7 +1138,7 @@
   {
    "id": "robot_double_1",
    "character": "robot",
-   "event": "double",
+   "event": "double_2",
    "text": "دوبارة! الحظ بيحب الآلات",
    "say": "دوبارة! الحظ بيحب الآلات"
   },
@@ -1351,6 +1351,895 @@
    "event": "intro",
    "text": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
    "say": "مرحبا! جاهز تخسر؟ أنا جاهز اربح"
+  },
+  {
+   "id": "hajji_pinned_deep_1",
+   "character": "hajji",
+   "event": "pinned_deep",
+   "text": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي",
+   "say": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي"
+  },
+  {
+   "id": "hajji_pinned_deep_2",
+   "character": "hajji",
+   "event": "pinned_deep",
+   "text": "يا ساتر... قرّبت عالخشب",
+   "say": "يا ساتر... قرّبت عالخشب"
+  },
+  {
+   "id": "hajji_pinned_light_1",
+   "character": "hajji",
+   "event": "pinned_light",
+   "text": "بسيطة، بيطلع بعدين",
+   "say": "بسيطة، بيطلع بعدين"
+  },
+  {
+   "id": "hajji_gloat_deep_1",
+   "character": "hajji",
+   "event": "gloat_deep",
+   "text": "هون جنب اليك؟ صلّي على النبي يا ابني",
+   "say": "هون جنب اليك؟ صلّي على النبي يا ابني"
+  },
+  {
+   "id": "hajji_gloat_deep_2",
+   "character": "hajji",
+   "event": "gloat_deep",
+   "text": "خطوة كمان وبيصير خشب",
+   "say": "خطوة كمان وبيصير خشب"
+  },
+  {
+   "id": "hajji_gloat_light_1",
+   "character": "hajji",
+   "event": "gloat_light",
+   "text": "حبسة صغيرة، بس بتعلّم",
+   "say": "حبسة صغيرة، بس بتعلّم"
+  },
+  {
+   "id": "hajji_forced_release_1",
+   "character": "hajji",
+   "event": "forced_release",
+   "text": "يا خسارة، الزهر جبرني أقوم عنه",
+   "say": "يا خسارة، الزهر جبرني أقوم عنه"
+  },
+  {
+   "id": "hajji_freed_1",
+   "character": "hajji",
+   "event": "freed",
+   "text": "الحمد لله، انفكّت",
+   "say": "الحمد لله، انفكّت"
+  },
+  {
+   "id": "hajji_double_11",
+   "character": "hajji",
+   "event": "double",
+   "text": "يا سلام عالزهر",
+   "say": "يا سلام عالزهر"
+  },
+  {
+   "id": "hajji_double_6_1",
+   "character": "hajji",
+   "event": "double_6",
+   "text": "دوشيش! هيك الزهر ولا بلا",
+   "say": "دوشيش! هيك الزهر ولا بلا"
+  },
+  {
+   "id": "hajji_sheshbesh_1",
+   "character": "hajji",
+   "event": "sheshbesh",
+   "text": "شيش بيش! أحلى رمية",
+   "say": "شيش بيش! أحلى رمية"
+  },
+  {
+   "id": "fahad_pinned_deep_1",
+   "character": "fahad",
+   "event": "pinned_deep",
+   "text": "ولك جنب اليك؟! شو عم تعمل فيي",
+   "say": "ولك جنب اليك؟! شو عم تعمل فيي"
+  },
+  {
+   "id": "fahad_pinned_deep_2",
+   "character": "fahad",
+   "event": "pinned_deep",
+   "text": "لا لا، هيك صار في خطر خشب",
+   "say": "لا لا، هيك صار في خطر خشب"
+  },
+  {
+   "id": "fahad_pinned_light_1",
+   "character": "fahad",
+   "event": "pinned_light",
+   "text": "ماشي، هالحجر ما بيهمني",
+   "say": "ماشي، هالحجر ما بيهمني"
+  },
+  {
+   "id": "fahad_gloat_deep_1",
+   "character": "fahad",
+   "event": "gloat_deep",
+   "text": "قرّبنا عالخشب يا حلو",
+   "say": "قرّبنا عالخشب يا حلو"
+  },
+  {
+   "id": "fahad_gloat_deep_2",
+   "character": "fahad",
+   "event": "gloat_deep",
+   "text": "جنب اليك؟ خلص، صلّي",
+   "say": "جنب اليك؟ خلص، صلّي"
+  },
+  {
+   "id": "fahad_gloat_light_1",
+   "character": "fahad",
+   "event": "gloat_light",
+   "text": "خليه شوي يرتاح",
+   "say": "خليه شوي يرتاح"
+  },
+  {
+   "id": "fahad_forced_release_1",
+   "character": "fahad",
+   "event": "forced_release",
+   "text": "الزهر ما رحمني، فكّيته غصب عني",
+   "say": "الزهر ما رحمني، فكّيته غصب عني"
+  },
+  {
+   "id": "fahad_freed_1",
+   "character": "fahad",
+   "event": "freed",
+   "text": "هيك! رجع حجري حر",
+   "say": "هيك! رجع حجري حر"
+  },
+  {
+   "id": "fahad_double_11",
+   "character": "fahad",
+   "event": "double",
+   "text": "جوز! مرتب",
+   "say": "جوز! مرتب"
+  },
+  {
+   "id": "fahad_double_6_1",
+   "character": "fahad",
+   "event": "double_6",
+   "text": "دوشيش! هيك بيرمي الكبار",
+   "say": "دوشيش! هيك بيرمي الكبار"
+  },
+  {
+   "id": "fahad_sheshbesh_1",
+   "character": "fahad",
+   "event": "sheshbesh",
+   "text": "شيش بيش، بدون تعليق",
+   "say": "شيش بيش، بدون تعليق"
+  },
+  {
+   "id": "nimer_pinned_deep_1",
+   "character": "nimer",
+   "event": "pinned_deep",
+   "text": "يا زلمة جنب اليك؟! رح موت",
+   "say": "يا زلمة جنب اليك؟! رح موت"
+  },
+  {
+   "id": "nimer_pinned_deep_2",
+   "character": "nimer",
+   "event": "pinned_deep",
+   "text": "لا لا لا، الخشب قريب!",
+   "say": "لا لا لا، الخشب قريب!"
+  },
+  {
+   "id": "nimer_pinned_light_1",
+   "character": "nimer",
+   "event": "pinned_light",
+   "text": "عادي، بيفلت",
+   "say": "عادي، بيفلت"
+  },
+  {
+   "id": "nimer_gloat_deep_1",
+   "character": "nimer",
+   "event": "gloat_deep",
+   "text": "جنب اليك! جهّز حالك للخشب",
+   "say": "جنب اليك! جهّز حالك للخشب"
+  },
+  {
+   "id": "nimer_gloat_deep_2",
+   "character": "nimer",
+   "event": "gloat_deep",
+   "text": "هاي حبسة محترمة!",
+   "say": "هاي حبسة محترمة!"
+  },
+  {
+   "id": "nimer_gloat_light_1",
+   "character": "nimer",
+   "event": "gloat_light",
+   "text": "حبسة صغيرة للتسلاية",
+   "say": "حبسة صغيرة للتسلاية"
+  },
+  {
+   "id": "nimer_forced_release_1",
+   "character": "nimer",
+   "event": "forced_release",
+   "text": "يا حرام، كان رح يصير خشب!",
+   "say": "يا حرام، كان رح يصير خشب!"
+  },
+  {
+   "id": "nimer_freed_1",
+   "character": "nimer",
+   "event": "freed",
+   "text": "فلت! هيييه",
+   "say": "فلت! هيييه"
+  },
+  {
+   "id": "nimer_double_11",
+   "character": "nimer",
+   "event": "double",
+   "text": "جوز يا جماعة!",
+   "say": "جوز يا جماعة!"
+  },
+  {
+   "id": "nimer_double_6_1",
+   "character": "nimer",
+   "event": "double_6",
+   "text": "دوشيش! شو هالحظ",
+   "say": "دوشيش! شو هالحظ"
+  },
+  {
+   "id": "nimer_sheshbesh_1",
+   "character": "nimer",
+   "event": "sheshbesh",
+   "text": "شيش بيش يا شباب!",
+   "say": "شيش بيش يا شباب!"
+  },
+  {
+   "id": "umabed_pinned_deep_1",
+   "character": "umabed",
+   "event": "pinned_deep",
+   "text": "يا ويلي، جنب اليك! الله يستر",
+   "say": "يا ويلي، جنب اليك! الله يستر"
+  },
+  {
+   "id": "umabed_pinned_deep_2",
+   "character": "umabed",
+   "event": "pinned_deep",
+   "text": "يا عيب الشوم، قرّبت عالخشب",
+   "say": "يا عيب الشوم، قرّبت عالخشب"
+  },
+  {
+   "id": "umabed_pinned_light_1",
+   "character": "umabed",
+   "event": "pinned_light",
+   "text": "معلش، بيروح وبيرجع",
+   "say": "معلش، بيروح وبيرجع"
+  },
+  {
+   "id": "umabed_gloat_deep_1",
+   "character": "umabed",
+   "event": "gloat_deep",
+   "text": "جنب اليك يا حبيبي؟ ستّك ما بتمزح",
+   "say": "جنب اليك يا حبيبي؟ ستّك ما بتمزح"
+  },
+  {
+   "id": "umabed_gloat_deep_2",
+   "character": "umabed",
+   "event": "gloat_deep",
+   "text": "شوية كمان وبتاكل خشب",
+   "say": "شوية كمان وبتاكل خشب"
+  },
+  {
+   "id": "umabed_gloat_light_1",
+   "character": "umabed",
+   "event": "gloat_light",
+   "text": "حبسة زغيرة، لا تزعل",
+   "say": "حبسة زغيرة، لا تزعل"
+  },
+  {
+   "id": "umabed_forced_release_1",
+   "character": "umabed",
+   "event": "forced_release",
+   "text": "يا حسرتي، الزهر جبرني",
+   "say": "يا حسرتي، الزهر جبرني"
+  },
+  {
+   "id": "umabed_freed_1",
+   "character": "umabed",
+   "event": "freed",
+   "text": "الحمد لله، فكّ عنا",
+   "say": "الحمد لله، فكّ عنا"
+  },
+  {
+   "id": "umabed_double_11",
+   "character": "umabed",
+   "event": "double",
+   "text": "زهر حلو، الحمد لله",
+   "say": "زهر حلو، الحمد لله"
+  },
+  {
+   "id": "umabed_double_6_1",
+   "character": "umabed",
+   "event": "double_6",
+   "text": "دوشيش! يا رب لك الحمد",
+   "say": "دوشيش! يا رب لك الحمد"
+  },
+  {
+   "id": "umabed_sheshbesh_1",
+   "character": "umabed",
+   "event": "sheshbesh",
+   "text": "شيش بيش! ستّك محظوظة",
+   "say": "شيش بيش! ستّك محظوظة"
+  },
+  {
+   "id": "shaitan_pinned_deep_1",
+   "character": "shaitan",
+   "event": "pinned_deep",
+   "text": "تقترب من نهايتي؟ لن أسمح",
+   "say": "تقترب من نهايتي؟ لن أسمح"
+  },
+  {
+   "id": "shaitan_pinned_deep_2",
+   "character": "shaitan",
+   "event": "pinned_deep",
+   "text": "جرأة... ستدفع ثمنها",
+   "say": "جرأة... ستدفع ثمنها"
+  },
+  {
+   "id": "shaitan_pinned_light_1",
+   "character": "shaitan",
+   "event": "pinned_light",
+   "text": "حجرٌ واحد لا يعني شيئًا",
+   "say": "حجرٌ واحد لا يعني شيئًا"
+  },
+  {
+   "id": "shaitan_gloat_deep_1",
+   "character": "shaitan",
+   "event": "gloat_deep",
+   "text": "قرب البيت الأول... نهايتك تقترب",
+   "say": "قرب البيت الأول... نهايتك تقترب"
+  },
+  {
+   "id": "shaitan_gloat_deep_2",
+   "character": "shaitan",
+   "event": "gloat_deep",
+   "text": "خطوة واحدة وتصير لي",
+   "say": "خطوة واحدة وتصير لي"
+  },
+  {
+   "id": "shaitan_gloat_light_1",
+   "character": "shaitan",
+   "event": "gloat_light",
+   "text": "تذوّق القيد",
+   "say": "تذوّق القيد"
+  },
+  {
+   "id": "shaitan_forced_release_1",
+   "character": "shaitan",
+   "event": "forced_release",
+   "text": "النرد خانني... هذه المرة",
+   "say": "النرد خانني... هذه المرة"
+  },
+  {
+   "id": "shaitan_freed_1",
+   "character": "shaitan",
+   "event": "freed",
+   "text": "لا قيد يحبسني",
+   "say": "لا قيد يحبسني"
+  },
+  {
+   "id": "shaitan_double_11",
+   "character": "shaitan",
+   "event": "double",
+   "text": "النرد ينحني لي",
+   "say": "النرد ينحني لي"
+  },
+  {
+   "id": "shaitan_double_6_1",
+   "character": "shaitan",
+   "event": "double_6",
+   "text": "ستة وستة... كما أمرت",
+   "say": "ستة وستة... كما أمرت"
+  },
+  {
+   "id": "shaitan_sheshbesh_1",
+   "character": "shaitan",
+   "event": "sheshbesh",
+   "text": "شيش بيش... الحظ عبدي",
+   "say": "شيش بيش... الحظ عبدي"
+  },
+  {
+   "id": "khayal_pinned_deep_1",
+   "character": "khayal",
+   "event": "pinned_deep",
+   "text": "حتى جنب اليك؟ يا زمن...",
+   "say": "حتى جنب اليك؟ يا زمن..."
+  },
+  {
+   "id": "khayal_pinned_light_1",
+   "character": "khayal",
+   "event": "pinned_light",
+   "text": "حجر صغير، متل أيامي",
+   "say": "حجر صغير، متل أيامي"
+  },
+  {
+   "id": "khayal_gloat_deep_1",
+   "character": "khayal",
+   "event": "gloat_deep",
+   "text": "جنب اليك؟ متل أيام زمان",
+   "say": "جنب اليك؟ متل أيام زمان"
+  },
+  {
+   "id": "khayal_gloat_light_1",
+   "character": "khayal",
+   "event": "gloat_light",
+   "text": "خليه يستنى معي",
+   "say": "خليه يستنى معي"
+  },
+  {
+   "id": "khayal_forced_release_1",
+   "character": "khayal",
+   "event": "forced_release",
+   "text": "آخ... الزهر جبرني أتركه",
+   "say": "آخ... الزهر جبرني أتركه"
+  },
+  {
+   "id": "khayal_freed_1",
+   "character": "khayal",
+   "event": "freed",
+   "text": "انفكّ... متل روحي",
+   "say": "انفكّ... متل روحي"
+  },
+  {
+   "id": "khayal_double_11",
+   "character": "khayal",
+   "event": "double",
+   "text": "زهر جوز، متل أول مرة",
+   "say": "زهر جوز، متل أول مرة"
+  },
+  {
+   "id": "khayal_double_6_1",
+   "character": "khayal",
+   "event": "double_6",
+   "text": "دوشيش! من زمان ما شفته",
+   "say": "دوشيش! من زمان ما شفته"
+  },
+  {
+   "id": "khayal_sheshbesh_1",
+   "character": "khayal",
+   "event": "sheshbesh",
+   "text": "شيش بيش... ذكريات",
+   "say": "شيش بيش... ذكريات"
+  },
+  {
+   "id": "ghoula_pinned_deep_1",
+   "character": "ghoula",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! رح آكلك حيّ",
+   "say": "جنب اليك؟! رح آكلك حيّ"
+  },
+  {
+   "id": "ghoula_pinned_light_1",
+   "character": "ghoula",
+   "event": "pinned_light",
+   "text": "حجر نحيف، ما بيشبّع",
+   "say": "حجر نحيف، ما بيشبّع"
+  },
+  {
+   "id": "ghoula_gloat_deep_1",
+   "character": "ghoula",
+   "event": "gloat_deep",
+   "text": "جنب اليك... العشا قرّب",
+   "say": "جنب اليك... العشا قرّب"
+  },
+  {
+   "id": "ghoula_gloat_light_1",
+   "character": "ghoula",
+   "event": "gloat_light",
+   "text": "مقبّلات",
+   "say": "مقبّلات"
+  },
+  {
+   "id": "ghoula_forced_release_1",
+   "character": "ghoula",
+   "event": "forced_release",
+   "text": "لا! العشا هرب من تمي",
+   "say": "لا! العشا هرب من تمي"
+  },
+  {
+   "id": "ghoula_freed_1",
+   "character": "ghoula",
+   "event": "freed",
+   "text": "رجعلي حجري... جوعانة أكتر",
+   "say": "رجعلي حجري... جوعانة أكتر"
+  },
+  {
+   "id": "ghoula_double_11",
+   "character": "ghoula",
+   "event": "double",
+   "text": "جوز! صحتين",
+   "say": "جوز! صحتين"
+  },
+  {
+   "id": "ghoula_double_6_1",
+   "character": "ghoula",
+   "event": "double_6",
+   "text": "دوشيش! وليمة",
+   "say": "دوشيش! وليمة"
+  },
+  {
+   "id": "ghoula_sheshbesh_1",
+   "character": "ghoula",
+   "event": "sheshbesh",
+   "text": "شيش بيش، طبخة حلوة",
+   "say": "شيش بيش، طبخة حلوة"
+  },
+  {
+   "id": "shumu_pinned_deep_1",
+   "character": "shumu",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟ ضو كتير هون",
+   "say": "جنب اليك؟ ضو كتير هون"
+  },
+  {
+   "id": "shumu_pinned_light_1",
+   "character": "shumu",
+   "event": "pinned_light",
+   "text": "شمعة صغيرة انطفت",
+   "say": "شمعة صغيرة انطفت"
+  },
+  {
+   "id": "shumu_gloat_deep_1",
+   "character": "shumu",
+   "event": "gloat_deep",
+   "text": "جنب اليك... والعتمة عم تقرّب",
+   "say": "جنب اليك... والعتمة عم تقرّب"
+  },
+  {
+   "id": "shumu_gloat_light_1",
+   "character": "shumu",
+   "event": "gloat_light",
+   "text": "شوية عتمة عليه",
+   "say": "شوية عتمة عليه"
+  },
+  {
+   "id": "shumu_forced_release_1",
+   "character": "shumu",
+   "event": "forced_release",
+   "text": "الريح طفت الشمعة... وفلت",
+   "say": "الريح طفت الشمعة... وفلت"
+  },
+  {
+   "id": "shumu_freed_1",
+   "character": "shumu",
+   "event": "freed",
+   "text": "رجع الضو لحجري",
+   "say": "رجع الضو لحجري"
+  },
+  {
+   "id": "shumu_double_11",
+   "character": "shumu",
+   "event": "double",
+   "text": "جوز... والشمع عم يدوب",
+   "say": "جوز... والشمع عم يدوب"
+  },
+  {
+   "id": "shumu_double_6_1",
+   "character": "shumu",
+   "event": "double_6",
+   "text": "دوشيش... كل الشموع ولعت",
+   "say": "دوشيش... كل الشموع ولعت"
+  },
+  {
+   "id": "shumu_sheshbesh_1",
+   "character": "shumu",
+   "event": "sheshbesh",
+   "text": "شيش بيش... ضو وعتمة",
+   "say": "شيش بيش... ضو وعتمة"
+  },
+  {
+   "id": "mared_pinned_deep_1",
+   "character": "mared",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! النجوم غضبانة",
+   "say": "جنب اليك؟! النجوم غضبانة"
+  },
+  {
+   "id": "mared_pinned_light_1",
+   "character": "mared",
+   "event": "pinned_light",
+   "text": "حبة رمل عالسطح",
+   "say": "حبة رمل عالسطح"
+  },
+  {
+   "id": "mared_gloat_deep_1",
+   "character": "mared",
+   "event": "gloat_deep",
+   "text": "جنب اليك يا ابن آدم... ركّع",
+   "say": "جنب اليك يا ابن آدم... ركّع"
+  },
+  {
+   "id": "mared_gloat_light_1",
+   "character": "mared",
+   "event": "gloat_light",
+   "text": "هيك بيبلّش العقاب",
+   "say": "هيك بيبلّش العقاب"
+  },
+  {
+   "id": "mared_forced_release_1",
+   "character": "mared",
+   "event": "forced_release",
+   "text": "الزهر عصاني! مستحيل",
+   "say": "الزهر عصاني! مستحيل"
+  },
+  {
+   "id": "mared_freed_1",
+   "character": "mared",
+   "event": "freed",
+   "text": "المارد ما بينحبس",
+   "say": "المارد ما بينحبس"
+  },
+  {
+   "id": "mared_double_11",
+   "character": "mared",
+   "event": "double",
+   "text": "جوز! قلتلك الزهر خدامي",
+   "say": "جوز! قلتلك الزهر خدامي"
+  },
+  {
+   "id": "mared_double_6_1",
+   "character": "mared",
+   "event": "double_6",
+   "text": "دوشيش! متل ما أمرت",
+   "say": "دوشيش! متل ما أمرت"
+  },
+  {
+   "id": "mared_sheshbesh_1",
+   "character": "mared",
+   "event": "sheshbesh",
+   "text": "شيش بيش، الزهر بيعرف سيده",
+   "say": "شيش بيش، الزهر بيعرف سيده"
+  },
+  {
+   "id": "abulwaqt_pinned_deep_1",
+   "character": "abulwaqt",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! ما في وقت",
+   "say": "جنب اليك؟! ما في وقت"
+  },
+  {
+   "id": "abulwaqt_pinned_light_1",
+   "character": "abulwaqt",
+   "event": "pinned_light",
+   "text": "دقيقة ضايعة، بسيطة",
+   "say": "دقيقة ضايعة، بسيطة"
+  },
+  {
+   "id": "abulwaqt_gloat_deep_1",
+   "character": "abulwaqt",
+   "event": "gloat_deep",
+   "text": "جنب اليك... وقتك عم يخلص",
+   "say": "جنب اليك... وقتك عم يخلص"
+  },
+  {
+   "id": "abulwaqt_gloat_light_1",
+   "character": "abulwaqt",
+   "event": "gloat_light",
+   "text": "تك... محبوس شوي",
+   "say": "تك... محبوس شوي"
+  },
+  {
+   "id": "abulwaqt_forced_release_1",
+   "character": "abulwaqt",
+   "event": "forced_release",
+   "text": "الساعة غلطت! فكّيته غصب عني",
+   "say": "الساعة غلطت! فكّيته غصب عني"
+  },
+  {
+   "id": "abulwaqt_freed_1",
+   "character": "abulwaqt",
+   "event": "freed",
+   "text": "رجع الوقت يمشي",
+   "say": "رجع الوقت يمشي"
+  },
+  {
+   "id": "abulwaqt_double_11",
+   "character": "abulwaqt",
+   "event": "double",
+   "text": "جوز! وفّرنا وقت",
+   "say": "جوز! وفّرنا وقت"
+  },
+  {
+   "id": "abulwaqt_double_6_1",
+   "character": "abulwaqt",
+   "event": "double_6",
+   "text": "دوشيش! بالدقيقة",
+   "say": "دوشيش! بالدقيقة"
+  },
+  {
+   "id": "abulwaqt_sheshbesh_1",
+   "character": "abulwaqt",
+   "event": "sheshbesh",
+   "text": "شيش بيش، عالوقت",
+   "say": "شيش بيش، عالوقت"
+  },
+  {
+   "id": "muqamir_pinned_deep_1",
+   "character": "muqamir",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟ الرهان صار تقيل",
+   "say": "جنب اليك؟ الرهان صار تقيل"
+  },
+  {
+   "id": "muqamir_pinned_light_1",
+   "character": "muqamir",
+   "event": "pinned_light",
+   "text": "خسارة صغيرة، منعوّضها",
+   "say": "خسارة صغيرة، منعوّضها"
+  },
+  {
+   "id": "muqamir_gloat_deep_1",
+   "character": "muqamir",
+   "event": "gloat_deep",
+   "text": "جنب اليك... منضاعف؟",
+   "say": "جنب اليك... منضاعف؟"
+  },
+  {
+   "id": "muqamir_gloat_light_1",
+   "character": "muqamir",
+   "event": "gloat_light",
+   "text": "ربحة صغيرة",
+   "say": "ربحة صغيرة"
+  },
+  {
+   "id": "muqamir_forced_release_1",
+   "character": "muqamir",
+   "event": "forced_release",
+   "text": "الزهر خانني، بس الرهان مكمّل",
+   "say": "الزهر خانني، بس الرهان مكمّل"
+  },
+  {
+   "id": "muqamir_freed_1",
+   "character": "muqamir",
+   "event": "freed",
+   "text": "رجعلي رأس مالي",
+   "say": "رجعلي رأس مالي"
+  },
+  {
+   "id": "muqamir_double_11",
+   "character": "muqamir",
+   "event": "double",
+   "text": "جوز! منضاعف؟",
+   "say": "جوز! منضاعف؟"
+  },
+  {
+   "id": "muqamir_double_6_1",
+   "character": "muqamir",
+   "event": "double_6",
+   "text": "دوشيش! الصندوق إلي",
+   "say": "دوشيش! الصندوق إلي"
+  },
+  {
+   "id": "muqamir_sheshbesh_1",
+   "character": "muqamir",
+   "event": "sheshbesh",
+   "text": "شيش بيش، ورقة رابحة",
+   "say": "شيش بيش، ورقة رابحة"
+  },
+  {
+   "id": "maslukh_pinned_deep_1",
+   "character": "maslukh",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! رجلي التانية كمان؟",
+   "say": "جنب اليك؟! رجلي التانية كمان؟"
+  },
+  {
+   "id": "maslukh_pinned_light_1",
+   "character": "maslukh",
+   "event": "pinned_light",
+   "text": "خدشة زغيرة",
+   "say": "خدشة زغيرة"
+  },
+  {
+   "id": "maslukh_gloat_deep_1",
+   "character": "maslukh",
+   "event": "gloat_deep",
+   "text": "جنب اليك... سامع صوت الجنزير؟",
+   "say": "جنب اليك... سامع صوت الجنزير؟"
+  },
+  {
+   "id": "maslukh_gloat_light_1",
+   "character": "maslukh",
+   "event": "gloat_light",
+   "text": "نام شوي هون",
+   "say": "نام شوي هون"
+  },
+  {
+   "id": "maslukh_forced_release_1",
+   "character": "maslukh",
+   "event": "forced_release",
+   "text": "آخ يا رجلي، جرّيته غصب عني",
+   "say": "آخ يا رجلي، جرّيته غصب عني"
+  },
+  {
+   "id": "maslukh_freed_1",
+   "character": "maslukh",
+   "event": "freed",
+   "text": "فلت حجري... وأنا جاي",
+   "say": "فلت حجري... وأنا جاي"
+  },
+  {
+   "id": "maslukh_double_11",
+   "character": "maslukh",
+   "event": "double",
+   "text": "جوز... وأنا عم بقرّب",
+   "say": "جوز... وأنا عم بقرّب"
+  },
+  {
+   "id": "maslukh_double_6_1",
+   "character": "maslukh",
+   "event": "double_6",
+   "text": "دوشيش... الليل طويل",
+   "say": "دوشيش... الليل طويل"
+  },
+  {
+   "id": "maslukh_sheshbesh_1",
+   "character": "maslukh",
+   "event": "sheshbesh",
+   "text": "شيش بيش... نام بكّير",
+   "say": "شيش بيش... نام بكّير"
+  },
+  {
+   "id": "robot_pinned_deep_1",
+   "character": "robot",
+   "event": "pinned_deep",
+   "text": "تحذير: خطر خشب مرتفع!",
+   "say": "تحذير: خطر خشب مرتفع!"
+  },
+  {
+   "id": "robot_pinned_light_1",
+   "character": "robot",
+   "event": "pinned_light",
+   "text": "خسارة بسيطة، تحت السيطرة",
+   "say": "خسارة بسيطة، تحت السيطرة"
+  },
+  {
+   "id": "robot_gloat_deep_1",
+   "character": "robot",
+   "event": "gloat_deep",
+   "text": "احتمال الخشب: عالي جدًا",
+   "say": "احتمال الخشب: عالي جدًا"
+  },
+  {
+   "id": "robot_gloat_light_1",
+   "character": "robot",
+   "event": "gloat_light",
+   "text": "حبسة محسوبة",
+   "say": "حبسة محسوبة"
+  },
+  {
+   "id": "robot_forced_release_1",
+   "character": "robot",
+   "event": "forced_release",
+   "text": "خطأ: الزهر أجبرني على الانسحاب",
+   "say": "خطأ: الزهر أجبرني على الانسحاب"
+  },
+  {
+   "id": "robot_freed_1",
+   "character": "robot",
+   "event": "freed",
+   "text": "تم تحرير الحجر بنجاح",
+   "say": "تم تحرير الحجر بنجاح"
+  },
+  {
+   "id": "robot_double_11",
+   "character": "robot",
+   "event": "double",
+   "text": "جوز! حسب الخطة",
+   "say": "جوز! حسب الخطة"
+  },
+  {
+   "id": "robot_double_6_1",
+   "character": "robot",
+   "event": "double_6",
+   "text": "دوشيش! أقصى قيمة",
+   "say": "دوشيش! أقصى قيمة"
+  },
+  {
+   "id": "robot_sheshbesh_1",
+   "character": "robot",
+   "event": "sheshbesh",
+   "text": "شيش بيش: نتيجة ممتازة",
+   "say": "شيش بيش: نتيجة ممتازة"
   }
  ]
 }
