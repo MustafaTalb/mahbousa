@@ -74,7 +74,8 @@ class BoardPainter extends CustomPainter {
     this.webs = const <int>{},
   });
 
-  static const _green = Color(0xFF43A047);
+  /// لون دليل النقلات: ضو شمعة دهبي دافي (بدل الأخضر).
+  static const _guide = Color(0xFFFFC46B);
   static const _gold = Color(0xFFFFCA28);
   static const _orange = Color(0xFFFF7043);
 
@@ -123,15 +124,31 @@ class BoardPainter extends CustomPainter {
     }
 
     // تضوية الخانات اللي فيك تنزل عليها
+    // ضو دافي طالع من قاعدة الخانة وبيخفت لعند راسها.
     for (final p in destinations) {
       if (p == bearOff) continue;
-      canvas.drawPath(g.triangle(p), Paint()..color = _green.withAlpha(110));
+      final tri = g.triangle(p);
+      final b = tri.getBounds();
+      final top = g.isTop(p);
+      canvas.drawPath(
+          tri,
+          Paint()
+            ..shader = LinearGradient(
+              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+              end: top ? Alignment.bottomCenter : Alignment.topCenter,
+              colors: [_guide.withAlpha(120), _guide.withAlpha(0)],
+            ).createShader(b));
     }
     if (destinations.contains(bearOff)) {
+      final tray = RRect.fromRectAndRadius(g.trayHalf(current).deflate(2), const Radius.circular(6));
+      canvas.drawRRect(tray, Paint()..color = _guide.withAlpha(60));
       canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              g.trayHalf(current).deflate(2), const Radius.circular(6)),
-          Paint()..color = _green.withAlpha(150));
+          tray,
+          Paint()
+            ..color = _guide.withAlpha(200)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
     }
 
     // الحجار
@@ -199,13 +216,24 @@ class BoardPainter extends CustomPainter {
       final pinnedFlag = own ? board.pin[p] != none : opp;
       // بالعتمة الحلقة دايمًا بأول الخانة، لحتى ما تفضح إذا في حجر تحبسه.
       final pos = hidden.contains(p) ? g.stackPositions(p, 1, false) : g.stackPositions(p, n, pinnedFlag);
+      // خيال حجر ناعم بيضوي مكان النزول.
+      final c = pos.last;
+      canvas.drawCircle(c, r * 0.92, Paint()..color = _guide.withAlpha(45));
       canvas.drawCircle(
-          pos.last,
-          r * 0.9,
+          c,
+          r * 0.92,
           Paint()
-            ..color = _green
+            ..color = _guide.withAlpha(150)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.22);
+            ..strokeWidth = r * 0.3
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.25));
+      canvas.drawCircle(
+          c,
+          r * 0.92,
+          Paint()
+            ..color = _guide.withAlpha(230)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.07);
     }
 
     // الحجار المشالة
