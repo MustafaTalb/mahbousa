@@ -68,6 +68,15 @@ class StoryRepository extends ChangeNotifier {
     return null;
   }
 
+  /// بلّش القصة (اختار بطل).
+  bool get started => _heroId != null;
+
+  /// الفصل اللي لازم يتكمّل (null إذا القصة خلصت).
+  Chapter? get currentChapter {
+    final i = currentIndex;
+    return i == null ? null : chapters[i];
+  }
+
   /// كل الفصول انربحت: شاشة الغرف بتنفتح.
   bool get finished => currentIndex == null;
 
@@ -85,6 +94,15 @@ class StoryRepository extends ChangeNotifier {
 
   /// قدرة زيادة بعد 3 خسارات قدام نفس الساكن.
   int extraUses(String chapterId) => losses(chapterId) >= 3 ? 1 : 0;
+
+  /// قصة جديدة: بيمسح البطل والنجوم والخسارات والمشاهد اللي انشافت.
+  void reset() {
+    _heroId = null;
+    _stars.clear();
+    _losses.clear();
+    _seen.clear();
+    _save();
+  }
 
   void record(String chapterId, {required bool won, required int stars}) {
     if (won) {

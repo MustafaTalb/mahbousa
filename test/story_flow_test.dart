@@ -37,8 +37,6 @@ void main() {
 
   testWidgets('home -> story -> hero -> prologue -> chapter 1 -> duel, nothing saved',
       (tester) async {
-    final saved = <String, dynamic>{'keep': 'me'};
-    app.savedMatch.save(saved);
     await app.pump(tester, const HomeScreen());
     await _go(tester, 'menu_story');
     expect(find.byKey(const Key('hero_hajji')), findsOneWidget);
@@ -61,9 +59,12 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back).first);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('بدك تطلع؟'), findsOneWidget);
+    await tester.tap(find.text('اطلع'));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(app.savedMatch.data, saved);
     await tester.pump(const Duration(seconds: 30));
   });
 

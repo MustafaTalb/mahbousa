@@ -1,12 +1,13 @@
 // نقطة البداية: بنبني الخدمات والـ repositories مرة وحدة وبنحقنهم بالتطبيق.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:mahbousa/app.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
@@ -23,17 +24,17 @@ Future<void> main() async {
 
   final store = await SharedPreferencesStore.create();
   final settings = SettingsRepository(store);
-  final savedMatch = SavedMatchRepository(store);
+  // الشوط ما عاد ينحفظ: بنمسح مفتاح الحفظ القديم.
+  unawaited(store.remove('savedMatch'));
   final lines = LinesRepository(rootBundle);
   final story = StoryRepository(store);
-  await Future.wait(<Future<void>>[settings.load(), savedMatch.load(), lines.load(), story.load()]);
+  await Future.wait(<Future<void>>[settings.load(), lines.load(), story.load()]);
   final audio = AudioRepository(engine: AudioPlayersEngine(), settings: settings);
   await audio.init().timeout(const Duration(seconds: 4), onTimeout: () {});
 
   runApp(MahbousaApp(
     dependencies: AppDependencies(
       settings: settings,
-      savedMatch: savedMatch,
       lines: lines,
       audio: audio,
       ai: const IsolateAiPlayer(),

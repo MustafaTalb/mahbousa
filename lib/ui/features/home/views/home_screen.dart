@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/core/widgets/menu_item.dart';
 import 'package:mahbousa/ui/features/home/view_models/home_view_model.dart';
-import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
@@ -34,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = HomeViewModel(context.read<SavedMatchRepository>());
+    _viewModel = HomeViewModel(context.read<StoryRepository>());
     _audio = context.read<AudioRepository>();
   }
 
@@ -121,11 +119,24 @@ class _HomeScreenState extends State<HomeScreen> {
               width: panelW,
               child: SafeArea(
                 left: false,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(Sp.m, Sp.l, Sp.l, Sp.l),
-                  child: ListenableBuilder(
-                    listenable: _viewModel,
-                    builder: (context, _) => _menu(titleSize, itemSize),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Sp.m, Sp.l, Sp.l, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // الاسم ثابت فوق، بس القائمة بتنزل وبتطلع إذا الشاشة قصيرة.
+                      Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
+                      Text('الخشب 5 • المارس 2 • العادي 1', style: MenuText.small()),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.only(top: Sp.l, bottom: Sp.l),
+                          child: ListenableBuilder(
+                            listenable: _viewModel,
+                            builder: (context, _) => _menu(itemSize),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -147,39 +158,32 @@ class _HomeScreenState extends State<HomeScreen> {
     return <double>[0, edge, mid, dark, darker, 1];
   }
 
-  Widget _menu(double titleSize, double itemSize) {
-    final resume = _viewModel.resume;
-    final saved = resume == null ? null : GameScreen.fromSaved(resume.data);
+  void _openStory() {
+    _audio.play(Sound.door);
+    _push(storyFlowScreen(context.read<StoryRepository>()));
+  }
+
+  Widget _menu(double itemSize) {
+    final storyLine = _viewModel.continueStoryLine;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
-        Text('الخشب 5 • المارس 2 • العادي 1', style: MenuText.small()),
-        const SizedBox(height: Sp.l),
-        if (saved != null) ...[
+        if (storyLine != null) ...[
           MenuItem(
-            key: const Key('menu_resume'),
-            label: 'كمّل الشوط',
-            sub: resume!.line,
+            key: const Key('menu_continue_story'),
+            label: 'كمّل القصة',
+            sub: storyLine,
             highlight: true,
             size: itemSize,
-            onTap: () => _push(saved),
+            onTap: _openStory,
           ),
           const SizedBox(height: Sp.s),
         ],
         MenuItem(
-          key: const Key('menu_story'),
-          label: 'القصة',
-          sub: 'البيت',
-          size: itemSize,
-          onTap: () => _push(storyFlowScreen(context.read<StoryRepository>())),
-        ),
-        const SizedBox(height: Sp.s),
-        MenuItem(
           key: const Key('menu_play'),
           label: 'العب',
-          highlight: saved == null,
+          highlight: storyLine == null,
           size: itemSize,
           onTap: () => _push(const PlayScreen()),
         ),
@@ -221,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
             '• مارس: إذا شلت كل حجارك قبل ما يشيل خصمك ولا حجر = نقطتين. الربح العادي = نقطة.\n'
             '• الرابح بيبلش الدق اللي بعده.\n'
             '• ما في تراجع: اللي بينلعب ما بيرجع.\n'
-            '• الشوط بينحفظ لحاله، وإذا طلعت بتكمّله من الشاشة الرئيسية.\n\n'
+            '• الشوط ما بينحفظ: إذا طلعت بنصّه بيروح.\n\n'
             'طريقة اللعب:\n'
             '• اضغط على الحجر، وبعدين على الخانة الخضرا اللي بدك تنقله عليها.\n'
             '• الخانات الخضرا بتشمل مجموع الزهرين (مثلًا 5 و 2 = 7)، يعني بتنقل نفس الحجر بضغطة وحدة.\n'

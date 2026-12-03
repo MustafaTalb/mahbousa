@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
@@ -16,6 +15,7 @@ import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
@@ -49,9 +49,6 @@ class GameScreen extends StatefulWidget {
   final BoardTheme theme;
   final List<Character> players;
 
-  /// شوط محفوظ نكمّله (من [SavedMatchRepository]).
-  final Map<String, dynamic>? resume;
-
   /// دق من وضع القصة (ما بينحفظ).
   final StoryContext? story;
 
@@ -65,42 +62,9 @@ class GameScreen extends StatefulWidget {
     required this.target,
     required this.theme,
     required this.players,
-    this.resume,
     this.story,
     this.onStoryContinue,
   });
-
-  /// بيبني شاشة اللعب من شوط محفوظ، أو null إذا الحفظ مش صالح.
-  static GameScreen? fromSaved(Map<String, dynamic> data) {
-    final info = GameViewModel.peek(data);
-    if (info == null) return null;
-    try {
-      final themeName = data['theme'] as String;
-      final ids = (data['players'] as List<dynamic>).cast<String>();
-      final players = <Character>[for (final id in ids) characterById(id)];
-      if (players.length != 2) return null;
-      var theme = themeByName(themeName);
-      if (info.mode == GameMode.vsComputer) {
-        // المباراة السريعة صارت ضد روبو عالطاولة الكلاسيك (الشيطان سري للقصة):
-        // الحفظ القديم ضد الشيطان أو العفريت أو المارد بيكمّل هيك.
-        players[1] = robot;
-        if (infernalThemes.contains(theme) || !allThemes.any((t) => t.name == themeName)) {
-          theme = boardThemes.first;
-        }
-      }
-      return GameScreen(
-        mode: info.mode,
-        // صعوبة وحدة: حتى الحفظ القديم بيكمّل عالأصعب.
-        level: AiLevel.hard,
-        target: info.target,
-        theme: theme,
-        players: players,
-        resume: <String, dynamic>{...data, 'level': AiLevel.hard.name},
-      );
-    } catch (_) {
-      return null;
-    }
-  }
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -143,23 +107,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       level: widget.level,
       target: widget.target,
       ai: context.read<AiPlayer>(),
-      // القصة ما بتنحفظ، وما بتلمس الشوط المحفوظ.
-      savedMatch: widget.story == null ? context.read<SavedMatchRepository>() : null,
       story: widget.story,
       storyRepo: widget.story == null ? null : context.read<StoryRepository>(),
-      saveExtras: <String, dynamic>{
-        'theme': widget.theme.name,
-        'players': <String>[for (final p in widget.players) p.id],
-      },
-      resume: widget.resume,
     );
     viewModel.onEvent = _onEvent;
-    // بعد أول فريم: الحفظ بيحدّث الشاشة الرئيسية، وما بصير نعمل هيك وقت البناء.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) viewModel.saveNow();
-    });
     // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
-    if (widget.mode == GameMode.vsComputer && widget.resume == null) {
+    if (widget.mode == GameMode.vsComputer) {
       Future<void>.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) _react(black, 'intro', Mood.laugh, speak: true, speakDelayMs: 200);
       });
@@ -178,10 +131,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
     ];
-    // رجعنا على شاشة نتيجة دق: نعرضها فورًا.
-    if (viewModel.phase == Phase.gameOver || viewModel.phase == Phase.matchOver) {
-      _overlay.value = 1;
-    }
   }
 
   @override
@@ -201,6 +150,48 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   bool _continued = false;
+
+  /// المستخدم أكّد الطلعة: الـ pop التاني مسموح.
+  bool _leaving = false;
+
+  Future<void> _confirmLeave() async {
+    final story = widget.story != null;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF0E0506),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Sp.m),
+          side: const BorderSide(color: MenuColors.cardEdge),
+        ),
+        title: Text('بدك تطلع؟', style: MenuText.item(24, color: MenuColors.ember)),
+        content: Text(
+            story
+                ? 'الدق ما بينحفظ: إذا طلعت هلأ بتعيده من أوله.'
+                : 'الشوط ما بينحفظ: إذا طلعت هلأ بيروح وما بتكمّله بعدين.',
+            style: MenuText.small(color: MenuColors.bone, size: 17)),
+        actions: [
+          TextButton(
+            onPressed: () {
+              _audio.play(Sound.click);
+              Navigator.of(context).pop(false);
+            },
+            child: Text('ضل والعب', style: MenuText.item(18, color: MenuColors.dim)),
+          ),
+          TextButton(
+            onPressed: () {
+              _audio.play(Sound.click);
+              Navigator.of(context).pop(true);
+            },
+            child: Text('اطلع', style: MenuText.item(18, color: MenuColors.ember)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _leaving = true);
+    Navigator.of(context).pop();
+  }
 
   /// ربحت مرحلة بالقصة: منكمّل للجاية.
   void _continueStory() {
@@ -449,59 +440,71 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: GameColors.bg,
-      body: SafeArea(
-        child: AnimatedBuilder(
-          animation: Listenable.merge(<Listenable>[
-            viewModel,
-            _flight,
-            _impact,
-            _overlay,
-            _diceThrow,
-            _slap,
-            _pop[0],
-            _pop[1],
-          ]),
-          builder: (context, _) {
-            return LayoutBuilder(builder: (context, root) {
-              final total = Size(root.maxWidth, root.maxHeight);
-              return Stack(children: [
-                Padding(
-                  padding: const EdgeInsets.all(Sp.s),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: sidePanelWidth(total),
-                        child: SidePanel(
-                          viewModel: viewModel,
-                          theme: widget.theme,
-                          players: widget.players,
-                          moods: <Mood>[_moodOf(0), _moodOf(1)],
-                          slapT: _slap.isAnimating ? _slap.value : 0,
-                          slapWinner: _slapWinner,
-                          onSettings: _openSettings,
-                          hint: _headerButtons(),
+    // الـ PopScope لازم يعيد البناء مع الـ ViewModel (canPop بيتغيّر لما تخلص المباراة).
+    return ListenableBuilder(
+      listenable: viewModel,
+      builder: (context, child) => PopScope(
+        canPop: _leaving || viewModel.phase == Phase.matchOver,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          await _confirmLeave();
+        },
+        child: child!,
+      ),
+      child: Scaffold(
+        backgroundColor: GameColors.bg,
+        body: SafeArea(
+          child: AnimatedBuilder(
+            animation: Listenable.merge(<Listenable>[
+              viewModel,
+              _flight,
+              _impact,
+              _overlay,
+              _diceThrow,
+              _slap,
+              _pop[0],
+              _pop[1],
+            ]),
+            builder: (context, _) {
+              return LayoutBuilder(builder: (context, root) {
+                final total = Size(root.maxWidth, root.maxHeight);
+                return Stack(children: [
+                  Padding(
+                    padding: const EdgeInsets.all(Sp.s),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: sidePanelWidth(total),
+                          child: SidePanel(
+                            viewModel: viewModel,
+                            theme: widget.theme,
+                            players: widget.players,
+                            moods: <Mood>[_moodOf(0), _moodOf(1)],
+                            slapT: _slap.isAnimating ? _slap.value : 0,
+                            slapWinner: _slapWinner,
+                            onSettings: _openSettings,
+                            hint: _headerButtons(),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: Sp.s),
-                      Expanded(
-                        child: LayoutBuilder(builder: (context, area) {
-                          // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
-                          final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
-                          return Center(
-                              child:
-                                  SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
-                        }),
-                      ),
-                    ],
+                        const SizedBox(width: Sp.s),
+                        Expanded(
+                          child: LayoutBuilder(builder: (context, area) {
+                            // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+                            final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
+                            return Center(
+                                child:
+                                    SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
+                          }),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                _bubble(white, total),
-                _bubble(black, total),
-              ]);
-            });
-          },
+                  _bubble(white, total),
+                  _bubble(black, total),
+                ]);
+              });
+            },
+          ),
         ),
       ),
     );

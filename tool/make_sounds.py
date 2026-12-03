@@ -238,8 +238,67 @@ def slap():
     return reverb(buf, wet=0.12, decay=0.3)
 
 
+# ---- door: an old wooden door creaking open in an empty house (story card).
+# Stick-slip friction: a pulse train whose rate wanders (slow ticks -> a groaning tone -> ticks)
+# rings the door's wooden plate modes and a little hinge metal; latch click first, big room after.
+def creak_train(dur, rate_pts, amp_pts):
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    rate = np.interp(t, *zip(*rate_pts))
+    # slow wobble of the pitch, like a hand pushing unevenly
+    rate *= 1 + 0.07 * np.sin(2 * np.pi * 3.1 * t + 1.3) + 0.04 * np.sin(2 * np.pi * 7.7 * t)
+    amp = np.interp(t, *zip(*amp_pts))
+    exc = np.zeros(n)
+    pos = 0.0
+    while True:
+        i = int(pos * SR)
+        if i >= n:
+            break
+        exc[i] += amp[i] * rng.uniform(0.7, 1.15)
+        # slow ticks are uneven; once it sings the period is steady (a tone with harmonics)
+        j = 0.08 if rate[i] < 40 else 0.012
+        pos += (1 / rate[i]) * rng.uniform(1 - j, 1 + j)
+    # the slip is a short, sharp kick
+    kick = np.exp(-np.arange(int(0.0006 * SR)) / (0.00015 * SR))
+    return np.convolve(exc, kick)[:n]
+
+
+def resonate(x, freqs, qs, gains):
+    y = np.zeros_like(x)
+    for f, q, g in zip(freqs, qs, gains):
+        b, a = signal.iirpeak(f, q, fs=SR)
+        y += g * signal.lfilter(b, a, x)
+    return y
+
+
+def door():
+    dur = 3.4
+    buf = np.zeros(int(SR * dur))
+    # latch: small metal click + the door leaving the frame
+    latch = modes(0.05, [2300, 3650, 5200], [0.008, 0.005, 0.003], [0.6, 0.45, 0.3])
+    place(buf, latch * 0.12, 0.0)
+    place(buf, highpass(sweep_sine(0.12, 160, 90, 0.03), 80) * 0.04, 0.01)
+    # two pushes: the first opens it a crack, the second swings it wide and slowly
+    rate = [(0, 16), (0.25, 22), (0.55, 95), (0.8, 150), (1.05, 120), (1.25, 40), (1.4, 14),
+            (1.6, 18), (1.9, 110), (2.3, 190), (2.6, 160), (2.85, 90), (3.05, 30), (3.3, 12)]
+    amp = [(0, 0), (0.12, 0.35), (0.55, 0.8), (1.1, 0.7), (1.38, 0.0), (1.55, 0.0), (1.7, 0.4),
+           (2.2, 1.0), (2.7, 0.8), (3.1, 0.25), (3.4, 0.0)]
+    exc = creak_train(dur - 0.1, rate, amp)
+    wood = resonate(exc, [190, 340, 560, 880, 1320, 1900, 2650, 3500],
+                    [6, 8, 9, 11, 12, 14, 14, 16], [0.5, 0.8, 1.0, 0.9, 0.7, 0.5, 0.35, 0.2])
+    hinge = resonate(exc, [4300, 6100], [30, 40], [0.12, 0.06])
+    # a little rubbing noise under the creak
+    rub = bandpass(rng.standard_normal(len(exc)), 700, 2600) * np.interp(
+        np.arange(len(exc)) / SR, *zip(*amp)) * 0.04
+    place(buf, (wood + hinge) / 6 + rub, 0.1)
+    buf = highpass(lowpass(buf, 7000), 90)
+    # empty stone room: long dark tail
+    return reverb(buf, wet=0.45, decay=1.6, predelay=0.03)
+
+
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
-          ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap)]
+          ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
+          ("door", door)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:
     x = fn()  # always run, so the random sequence (and every other sound) stays the same

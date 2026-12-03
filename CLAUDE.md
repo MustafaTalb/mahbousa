@@ -27,7 +27,7 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
 - **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
 - **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
-- Quick match (مباراة سريعة) vs computer: classic rules, no story extras, one opponent **روبو** (id `robot`, a cheeky robot) at the hardest level, on the classic shami board. Old saves vs شيطان العتمة / imp / marid resume against روبو at hard.
+- Quick match (مباراة سريعة) vs computer: classic rules, no story extras, one opponent **روبو** (id `robot`, a cheeky robot) at the hardest level, on the classic shami board.
 - شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
@@ -57,7 +57,7 @@ Add `[skip ci]` to commit messages for docs-only changes.
 
 - **domain/**: pure Dart game (rules, AI) + data-only models. No Flutter imports.
 - **data/services/**: wrap plugins behind interfaces (`KeyValueStore`, `AudioEngine`).
-- **data/repositories/**: single source of truth (`SettingsRepository`, `SavedMatchRepository`,
+- **data/repositories/**: single source of truth (`SettingsRepository`,
   `LinesRepository`, `AudioRepository`).
 - **ui/features/<feature>/**: `views/` (widgets), `view_models/` (`ChangeNotifier`, no widget imports),
   `widgets/`. **ui/core/**: shared theme + widgets.
@@ -84,18 +84,18 @@ lib/
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
                                  audioplayers' ReleaseMode.loop clicked on Android at every restart)
-  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music),
+  data/repositories/             settings (audio + last board/picks), lines, audio (Sound enum, menu music),
                                  story (hero, stars and losses per chapter)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
-  ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
+  ui/features/home/              title screen (HomeViewModel), widgets/menu_scene.dart
   ui/features/play/              quick match vs robot (hardest AI, classic) / friend + match length (PlayViewModel)
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
   ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
-                                      save/resume (turn-start board + dice + human moves + hints left), GameEvent for the view;
+                                      GameEvent for the view; no save: leaving mid-match warns that the match is lost;
                                       hints per game (vs computer always hard: 3), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
@@ -106,7 +106,7 @@ lib/
                                       precacheBoardImages from the home screen),
                                       checker_sprites (loads theme checker images), board_painter (checkers, trails,
                                       flight, sparks, chains), dice
-test/                            engine, save, repositories, view models, ai player, widget flows (via harness)
+test/                            engine, repositories, view models, ai player, widget flows (via harness)
 android_overlay/                 copied over generated android/ in CI (launcher icons)
 tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin)
 ```

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
-import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
@@ -57,27 +56,6 @@ void main() {
     await _go(tester, 'menu_play');
     await _go(tester, 'play_friend');
     expect(find.byType(ThemePickerScreen), findsOneWidget);
-  });
-
-  testWidgets('starting a new match over a saved one asks first', (tester) async {
-    app.savedMatch.save(<String, dynamic>{
-      'v': 1,
-      'mode': GameMode.vsComputer.name,
-      'level': AiLevel.easy.name,
-      'target': 5,
-      'score': <int>[3, 1],
-      'current': white,
-      'lastMoves': <List<int>>[],
-      'phase': 'roll',
-      'board': BoardState.initial().toJson(),
-      'theme': 'عرين العفريت',
-      'players': <String>['hajji', 'imp'],
-    });
-    await _pumpHome(tester);
-    await _go(tester, 'menu_play');
-    await _go(tester, 'play_quick');
-    expect(find.text('عندك شوط ما خلص'), findsOneWidget);
-    expect(find.byType(CharacterPickerScreen), findsNothing);
   });
 
   testWidgets('play and character picker screens fit a small landscape phone', (tester) async {

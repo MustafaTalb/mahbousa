@@ -11,7 +11,6 @@ import 'package:mahbousa/domain/game/dice_names.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/forced_release.dart';
 import 'package:mahbousa/domain/game/resign.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
@@ -77,26 +76,12 @@ class GameViewModel extends ChangeNotifier {
     required this.level,
     required this.target,
     required AiPlayer ai,
-    SavedMatchRepository? savedMatch,
-    Map<String, dynamic> saveExtras = const <String, dynamic>{},
-    Map<String, dynamic>? resume,
     Random? random,
     this.story,
     StoryRepository? storyRepo,
   })  : _ai = ai,
-        _savedMatch = savedMatch,
         _storyRepo = storyRepo,
-        _saveExtras = saveExtras,
         _rng = random ?? Random() {
-    if (resume != null) {
-      try {
-        _restore(resume);
-        return;
-      } catch (_) {
-        score[0] = 0;
-        score[1] = 0;
-      }
-    }
     _startGame(opening: true, starter: white);
   }
 
@@ -104,14 +89,11 @@ class GameViewModel extends ChangeNotifier {
   final AiLevel level;
   final int target;
   final AiPlayer _ai;
-  final SavedMatchRepository? _savedMatch;
 
   /// دق من وضع القصة (لعنات وقدرات)، أو null للعب العادي.
   final StoryContext? story;
   final StoryRepository? _storyRepo;
 
-  /// بيتخزّن مع الشوط (الطاولة والشخصيات) لحتى ترجع الشاشة متل ما كانت.
-  final Map<String, dynamic> _saveExtras;
   final Random _rng;
 
   BoardState board = BoardState.initial();
@@ -141,7 +123,6 @@ class GameViewModel extends ChangeNotifier {
 
   /// الكمبيوتر عم يلعب عنك حركة إجبارية (اللمسات بتنتجاهل).
   bool _autoPlaying = false;
-  int? _restoredHints;
   List<int>? openingDice;
   GameResult? lastResult;
   String message = '';
@@ -191,7 +172,7 @@ class GameViewModel extends ChangeNotifier {
   static const int clockFirstMs = 15000;
   static const int clockMoveMs = 10000;
 
-  /// اللوح ببداية الدور (للحفظ: النقلات بتنعاد عليه).
+  /// اللوح ببداية الدور.
   BoardState _turnStart = BoardState.initial();
   bool _disposed = false;
 
@@ -398,7 +379,6 @@ class GameViewModel extends ChangeNotifier {
 
   void _notify() {
     if (_disposed) return;
-    saveNow();
     notifyListeners();
   }
 
@@ -414,169 +394,16 @@ class GameViewModel extends ChangeNotifier {
     super.dispose();
   }
 
-  // ---------- الحفظ ----------
-
-  static const int _saveVersion = 1;
-
-  /// بيحفظ حالة الشوط (أو بيمسح الحفظ إذا الشوط خلص).
-  void saveNow() {
-    final repo = _savedMatch;
-    if (repo == null) return;
-    final snap = toJson();
-    repo.save(snap == null ? null : <String, dynamic>{...snap, ..._saveExtras});
-  }
-
-  /// حالة الشوط كـ JSON، أو null إذا الشوط خلص (ما في شي ينحفظ).
-  ///
-  /// ببداية الدور بينحفظ الزهر واللوح قبل النقلات، ونقلات اللاعب اللي
-  /// انلعبت (النقلات نهائية). دور الكمبيوتر بيرجع من أوله بنفس الزهر.
-  Map<String, dynamic>? toJson() {
-    final base = <String, dynamic>{
-      'v': _saveVersion,
-      'mode': mode.name,
-      'level': level.name,
-      'target': target,
-      'score': score,
-      'current': current,
-      'lastMoves': <List<int>>[for (final m in lastMoves) m.toJson()],
-      'hints': hintsLeft,
-    };
-    final r = lastResult;
-    switch (phase) {
-      case Phase.matchOver:
-        return null;
-      case Phase.ending:
-      case Phase.gameOver:
-        if (r == null) return null;
-        if (score[r.winner] >= target) return null;
-        return <String, dynamic>{
-          ...base,
-          'phase': 'over',
-          'board': board.toJson(),
-          'result': <int>[r.winner, r.kind.index],
-        };
-      case Phase.opening:
-        final od = openingDice;
-        if (od == null) {
-          return <String, dynamic>{...base, 'phase': 'opening'};
-        }
-        // الرمية الأولى انرمت: الدور الأول بهالزهر.
-        return <String, dynamic>{
-          ...base,
-          'phase': 'turn',
-          'board': board.toJson(),
-          'dice': <int>[od[0], od[1]],
-          'moves': const <List<int>>[],
-        };
-      case Phase.waitingRoll:
-        return <String, dynamic>{
-          ...base,
-          'phase': 'roll',
-          'board': board.toJson(),
-        };
-      case Phase.moving:
-      case Phase.confirm:
-      case Phase.aiThinking:
-        return <String, dynamic>{
-          ...base,
-          'phase': 'turn',
-          'board': _turnStart.toJson(),
-          'dice': <int>[d1, d2],
-          'moves': isHumanTurn
-              ? <List<int>>[for (final m in movesThisTurn) m.toJson()]
-              : const <List<int>>[],
-        };
-    }
-  }
-
-  /// معلومات الشوط المحفوظ بدون ما نبنيه (للشاشة الرئيسية).
-  static ({GameMode mode, AiLevel level, int target, List<int> score})? peek(
-      Map<String, dynamic> j) {
-    try {
-      if (j['v'] != _saveVersion) return null;
-      final sc = (j['score'] as List<dynamic>).cast<int>();
-      return (
-        mode: GameMode.values.byName(j['mode'] as String),
-        level: AiLevel.values.byName(j['level'] as String),
-        target: j['target'] as int,
-        score: <int>[sc[0], sc[1]],
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  void _restore(Map<String, dynamic> j) {
-    if (j['v'] != _saveVersion) throw const FormatException('version');
-    if (j['mode'] != mode.name || j['level'] != level.name || j['target'] != target) {
-      throw const FormatException('settings mismatch');
-    }
-    final sc = (j['score'] as List<dynamic>).cast<int>();
-    score[0] = sc[0];
-    score[1] = sc[1];
-    final cur = j['current'] as int;
-    if (cur != white && cur != black) throw const FormatException('current');
-    List<Move> moves(String k) => <Move>[
-          for (final m in (j[k] as List<dynamic>? ?? const <dynamic>[]))
-            Move.fromJson(m as List<dynamic>),
-        ];
-    final last = moves('lastMoves');
-    _restoredHints = j['hints'] as int?;
-    switch (j['phase']) {
-      case 'opening':
-        _startGame(opening: true, starter: white);
-      case 'roll':
-        _startGame(opening: false, starter: cur);
-        board = BoardState.fromJson(j['board'] as Map<String, dynamic>);
-        lastMoves = last;
-        _toWaitingRoll();
-      case 'over':
-        final r = (j['result'] as List<dynamic>).cast<int>();
-        final res = GameResult(r[0], WinKind.values[r[1]]);
-        if (score[res.winner] >= target) throw const FormatException('over');
-        _startGame(opening: false, starter: cur);
-        _token++;
-        board = BoardState.fromJson(j['board'] as Map<String, dynamic>);
-        lastMoves = last;
-        lastResult = res;
-        phase = Phase.gameOver;
-        message = resultTitle(res);
-      case 'turn':
-        final dice = (j['dice'] as List<dynamic>).cast<int>();
-        final a = dice[0];
-        final b = dice[1];
-        if (a < 1 || a > 6 || b < 1 || b > 6) throw const FormatException('dice');
-        _startGame(opening: false, starter: cur);
-        _token++;
-        board = BoardState.fromJson(j['board'] as Map<String, dynamic>);
-        lastMoves = last;
-        _beginTurn(a, b);
-        final done = isHumanTurn ? moves('moves') : const <Move>[];
-        if (done.isEmpty) return;
-        // دور اللاعب: نعيد النقلات اللي انلعبت.
-        final rules = _rules!;
-        for (final m in done) {
-          final ok = allowed.any((x) => x.from == m.from && x.to == m.to && x.die == m.die);
-          if (!ok) throw const FormatException('illegal saved move');
-          final ap = board.applyMove(current, m);
-          if (ap.result != null) throw const FormatException('saved win');
-          board = ap.state;
-          remaining.remove(m.die);
-          used++;
-          movesThisTurn = <Move>[...movesThisTurn, m];
-          allowed = rules.allowed(_rulesBoard, remaining, used);
-        }
-        if (allowed.isEmpty) {
-          phase = Phase.confirm;
-          message =
-              mode == GameMode.vsComputer ? 'خلصت نقلاتك' : 'خلصت نقلات ${playerName(current)}';
-          final id = _token;
-          _later(900, () {
-            if (id == _token && phase == Phase.confirm) _endTurn();
-          });
-        }
-      default:
-        throw const FormatException('phase');
+  /// للاختبارات: بيحط الطاولة جاهزة لدور اللاعب (مع زهر، أو بانتظار الرمي إذا [dice] null).
+  @visibleForTesting
+  void debugSetPosition(BoardState b, {List<int>? dice}) {
+    _startGame(opening: false, starter: white);
+    _token++;
+    board = b;
+    if (dice == null) {
+      _toWaitingRoll();
+    } else {
+      _beginTurn(dice[0], dice[1]);
     }
   }
 
@@ -598,8 +425,7 @@ class GameViewModel extends ChangeNotifier {
     hint = <Move>[];
     openingDice = null;
     lastResult = null;
-    hintsLeft = _restoredHints ?? hintLimit(mode, level);
-    _restoredHints = null;
+    hintsLeft = hintLimit(mode, level);
     resignOffer = null;
     _declined = null;
     notice = null;

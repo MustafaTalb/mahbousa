@@ -10,30 +10,11 @@ import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 GameViewModel _vm(
         {AiLevel level = AiLevel.hard,
         GameMode mode = GameMode.vsComputer,
-        Map<String, dynamic>? resume}) =>
+        BoardState? board,
+        List<int>? dice}) =>
     GameViewModel(
-        mode: mode,
-        level: level,
-        target: 5,
-        ai: const InlineAiPlayer(),
-        resume: resume,
-        random: Random(3));
-
-Map<String, dynamic> _snap(BoardState b,
-        {required String phase, int current = white, List<int>? dice}) =>
-    <String, dynamic>{
-      'v': 1,
-      'mode': GameMode.vsComputer.name,
-      'level': AiLevel.hard.name,
-      'target': 5,
-      'score': <int>[0, 0],
-      'current': current,
-      'lastMoves': <List<int>>[],
-      'phase': phase,
-      'board': b.toJson(),
-      if (dice != null) 'dice': dice,
-      if (dice != null) 'moves': <List<int>>[],
-    };
+        mode: mode, level: level, target: 5, ai: const InlineAiPlayer(), random: Random(3))
+      ..debugSetPosition(board ?? BoardState.initial(), dice: dice);
 
 /// Black (computer) has nearly everything home and borne off; white is stuck far back with pins.
 BoardState _crushed() {
@@ -66,25 +47,17 @@ void main() {
       expect(_vm(mode: GameMode.twoPlayers).hintsLeft, 0);
     });
 
-    test('each hint uses one, and the count is saved with the match', () async {
-      final b = BoardState.initial();
-      final vm = _vm(resume: _snap(b, phase: 'turn', dice: <int>[6, 5]));
+    test('each hint uses one', () async {
+      final vm = _vm(dice: <int>[6, 5]);
       await vm.requestHint();
       expect(vm.hint, isNotEmpty);
       expect(vm.hintsLeft, 2);
-      final again = _vm(resume: vm.toJson());
-      expect(again.hintsLeft, 2);
       vm.dispose();
-      again.dispose();
     });
 
     test('no hint when none are left', () async {
-      final b = BoardState.initial();
-      final vm = _vm(resume: <String, dynamic>{
-        ..._snap(b, phase: 'turn', dice: <int>[6, 5]),
-        'hints': 0
-      });
-      expect(vm.hintsLeft, 0);
+      final vm = _vm(dice: <int>[6, 5]);
+      vm.hintsLeft = 0;
       await vm.requestHint();
       expect(vm.hint, isEmpty);
       vm.dispose();
@@ -99,14 +72,14 @@ void main() {
       b.off[white] = 14;
       b.tc[12] = black;
       b.cnt[12] = 15;
-      final vm = _vm(resume: _snap(b, phase: 'turn', dice: <int>[6, 5]));
+      final vm = _vm(board: b, dice: <int>[6, 5]);
       await _settle();
       expect(vm.lastResult?.winner, white);
       vm.dispose();
     });
 
     test('no auto-play when there is a choice', () async {
-      final vm = _vm(resume: _snap(BoardState.initial(), phase: 'turn', dice: <int>[6, 5]));
+      final vm = _vm(dice: <int>[6, 5]);
       await _settle(900);
       expect(vm.movesThisTurn, isEmpty);
       expect(vm.phase, Phase.moving);
@@ -127,7 +100,7 @@ void main() {
     });
 
     test('the view model offers it before the human rolls; accepting scores it', () async {
-      final vm = _vm(resume: _snap(_crushed(), phase: 'roll'));
+      final vm = _vm(board: _crushed());
       await _settle(2500);
       final offer = vm.resignOffer;
       expect(offer, isNotNull);
@@ -139,7 +112,7 @@ void main() {
     });
 
     test('declining keeps playing and does not ask again at the same stake', () async {
-      final vm = _vm(resume: _snap(_crushed(), phase: 'roll'));
+      final vm = _vm(board: _crushed());
       await _settle(2500);
       expect(vm.resignOffer, isNotNull);
       vm.declineResign();

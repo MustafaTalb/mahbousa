@@ -1,0 +1,137 @@
+// مباراة سريعة (كلاسيك بلا لعنات): ضد روبو، أو ضد أي ساكن غلبته بالقصة (عطاولته وبمستواه).
+// اللي لسا ما غلبته باين معتّم ومقفول. شيطان العتمة سري: ما بيطلع هون.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'package:provider/provider.dart';
+
+import 'package:mahbousa/data/repositories/audio_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
+import 'package:mahbousa/ui/features/play/widgets/mode_card.dart';
+import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
+
+class QuickMatchScreen extends StatefulWidget {
+  const QuickMatchScreen({super.key});
+
+  @override
+  State<QuickMatchScreen> createState() => _QuickMatchScreenState();
+}
+
+class _QuickMatchScreenState extends State<QuickMatchScreen> {
+  late final PlayViewModel _viewModel = PlayViewModel(context.read<StoryRepository>());
+  late final AudioRepository _audio = context.read<AudioRepository>();
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  static String _levelName(QuickOpponent o) => o.chapter == null
+      ? 'الأصعب'
+      : switch (o.level) {
+          AiLevel.easy => 'سهل',
+          AiLevel.medium => 'متوسط',
+          AiLevel.hard => 'صعب',
+        };
+
+  /// طاولة الساكن إذا موجودة، وإلا الشامي الكلاسيك.
+  static BoardTheme _themeOf(QuickOpponent o) {
+    final ch = o.chapter;
+    if (ch == null) return boardThemes.first;
+    return allThemes.firstWhere((t) => t.name == ch.themeName, orElse: () => boardThemes.first);
+  }
+
+  void _pick(QuickOpponent o) {
+    _audio.play(Sound.click);
+    if (!o.unlocked) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          backgroundColor: MenuColors.card,
+          duration: const Duration(seconds: 2),
+          content: Text('اغلب ${o.character.name} بالقصة لتلعب ضده هون',
+              style: MenuText.small(color: MenuColors.bone)),
+        ));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => CharacterPickerScreen(
+              mode: GameMode.vsComputer,
+              level: o.level,
+              target: _viewModel.target,
+              theme: _themeOf(o),
+              opponent: o.character,
+            )));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: MenuColors.bg,
+      body: DecoratedBox(
+        decoration: menuBackdrop,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(Sp.l),
+            child: ListenableBuilder(
+              listenable: _viewModel,
+              builder: (context, _) {
+                final opponents = _viewModel.quickOpponents;
+                return Column(
+                  children: [
+                    const MenuHeader(title: 'مباراة سريعة: اختار خصمك'),
+                    const SizedBox(height: Sp.m),
+                    Expanded(
+                      child: LayoutBuilder(builder: (context, c) {
+                        final w = (c.maxHeight * 0.85).clamp(140.0, 320.0);
+                        return ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: opponents.length,
+                          separatorBuilder: (context, i) => const SizedBox(width: Sp.m),
+                          itemBuilder: (context, i) {
+                            final o = opponents[i];
+                            return SizedBox(
+                              width: w,
+                              child: ModeCard(
+                                key: Key('quick_${o.character.id}'),
+                                title: o.character.name,
+                                sub: o.unlocked ? _levelName(o) : 'اغلبه بالقصة',
+                                titleSize: 24,
+                                locked: !o.unlocked,
+                                onTap: () => _pick(o),
+                                art: Image.asset(avatarAsset(o.character, Mood.neutral),
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorBuilder: (context, e, s) => const SizedBox.shrink()),
+                              ),
+                            );
+                          },
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: Sp.m),
+                    LengthChips(
+                      lengths: PlayViewModel.lengths,
+                      selected: _viewModel.target,
+                      onSelect: _viewModel.selectTarget,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -14,29 +14,17 @@ import 'helpers/harness.dart';
 final _emoji = RegExp(r'[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]', unicode: true);
 
 /// White has one checker left on point 0 and must bear it off with the 2.
-Map<String, dynamic> _lastMove() {
+BoardState _lastMove() {
   final b = BoardState.empty();
   b.tc[0] = white;
   b.cnt[0] = 1;
   b.off[white] = 14;
   b.tc[12] = black;
   b.cnt[12] = 15;
-  return <String, dynamic>{
-    'v': 1,
-    'mode': GameMode.vsComputer.name,
-    'level': AiLevel.hard.name,
-    'target': 5,
-    'score': <int>[0, 0],
-    'current': white,
-    'lastMoves': <List<int>>[],
-    'phase': 'turn',
-    'board': b.toJson(),
-    'dice': <int>[2, 1],
-    'moves': <List<int>>[],
-  };
+  return b;
 }
 
-Future<void> _pumpGame(WidgetTester tester, {Map<String, dynamic>? resume}) async {
+Future<void> _pumpGame(WidgetTester tester, {BoardState? board, List<int>? dice}) async {
   final app = await TestApp.create();
   await app.pump(
     tester,
@@ -46,12 +34,16 @@ Future<void> _pumpGame(WidgetTester tester, {Map<String, dynamic>? resume}) asyn
       target: 5,
       theme: infernalThemes.first,
       players: <Character>[characters[2], shaitan],
-      resume: resume,
     ),
     size: const Size(1746, 786),
     dpr: 2,
   );
   await tester.pump(const Duration(milliseconds: 300));
+  if (board != null) {
+    final vm = (tester.state(find.byType(GameScreen)) as dynamic).viewModel as GameViewModel;
+    vm.debugSetPosition(board, dice: dice);
+    await tester.pump();
+  }
 }
 
 void main() {
@@ -81,7 +73,7 @@ void main() {
   });
 
   testWidgets('the winner slaps the loser before the result card', (tester) async {
-    await _pumpGame(tester, resume: _lastMove());
+    await _pumpGame(tester, board: _lastMove(), dice: <int>[2, 1]);
     // only one legal turn: it is played automatically (~0.55 s)
     await tester.pump(const Duration(milliseconds: 600));
     // ending pause (1 s), then the slap starts
@@ -99,11 +91,7 @@ void main() {
 
   testWidgets('HUD: dice button in the tray to roll, hint bulb while moving, no status text',
       (tester) async {
-    await _pumpGame(tester, resume: <String, dynamic>{
-      ..._lastMove(),
-      'phase': 'roll',
-      'board': BoardState.initial().toJson(),
-    });
+    await _pumpGame(tester, board: BoardState.initial());
     expect(find.byKey(const Key('roll_button')), findsOneWidget);
     expect(find.text('ارمِ الزهر'), findsNothing);
     expect(find.text('دورك، ارمِ الزهر'), findsNothing);

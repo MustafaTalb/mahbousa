@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
@@ -67,42 +66,6 @@ void main() {
       expect(again.audio.voiceVolume, 0.4);
       expect(again.lastTheme, 3);
       expect(again.lastPicks, <int>[2, 1]);
-    });
-  });
-
-  group('SavedMatchRepository', () {
-    test('save, reload, summary only changes with what the home screen shows, clear', () async {
-      final store = InMemoryKeyValueStore();
-      final repo = SavedMatchRepository(store);
-      await repo.load();
-      expect(repo.data, isNull);
-      expect(repo.summary.value, isNull);
-
-      final snap = <String, dynamic>{
-        'mode': 'vsComputer',
-        'level': 'easy',
-        'target': 5,
-        'score': <int>[1, 0],
-        'players': <String>['hajji', 'imp'],
-        'theme': 't',
-        'phase': 'roll'
-      };
-      var changes = 0;
-      repo.summary.addListener(() => changes++);
-      repo.save(snap);
-      repo.save(<String, dynamic>{...snap, 'phase': 'turn'}); // same summary
-      expect(changes, 1);
-      await repo.flush();
-
-      final again = SavedMatchRepository(store);
-      await again.load();
-      expect(again.data?['phase'], 'turn');
-
-      again.clear();
-      await again.flush();
-      final third = SavedMatchRepository(store);
-      await third.load();
-      expect(third.data, isNull);
     });
   });
 

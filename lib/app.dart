@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
@@ -15,7 +14,6 @@ import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 class AppDependencies {
   const AppDependencies({
     required this.settings,
-    required this.savedMatch,
     required this.lines,
     required this.audio,
     required this.ai,
@@ -23,7 +21,6 @@ class AppDependencies {
   });
 
   final SettingsRepository settings;
-  final SavedMatchRepository savedMatch;
   final LinesRepository lines;
   final AudioRepository audio;
   final AiPlayer ai;
@@ -33,7 +30,6 @@ class AppDependencies {
   Widget provide({required Widget child}) => MultiProvider(
         providers: [
           ChangeNotifierProvider<SettingsRepository>.value(value: settings),
-          Provider<SavedMatchRepository>.value(value: savedMatch),
           Provider<LinesRepository>.value(value: lines),
           Provider<AudioRepository>.value(value: audio),
           Provider<AiPlayer>.value(value: ai),

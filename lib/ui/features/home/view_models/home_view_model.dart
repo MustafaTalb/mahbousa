@@ -1,50 +1,25 @@
-// الشاشة الرئيسية: هل في شوط ما خلص، وشو بينكتب عنه.
+// الشاشة الرئيسية: إذا القصة بلّشت وما خلصت، زر "كمّل القصة" بيوصل محل ما وقف.
 
 import 'package:flutter/foundation.dart';
 
-import 'package:mahbousa/data/repositories/saved_match_repository.dart';
-import 'package:mahbousa/domain/models/character.dart';
-import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-
-/// معلومات الشوط المحفوظ للعرض.
-@immutable
-class ResumeInfo {
-  /// الحفظ كامل (لبناء شاشة اللعب).
-  final Map<String, dynamic> data;
-
-  /// مثلًا: "ضد روبو • 3 : 1".
-  final String line;
-
-  const ResumeInfo(this.data, this.line);
-}
+import 'package:mahbousa/data/repositories/story_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel(this._savedMatch) {
-    _savedMatch.summary.addListener(notifyListeners);
+  HomeViewModel(this._story) {
+    _story.addListener(notifyListeners);
   }
 
-  final SavedMatchRepository _savedMatch;
+  final StoryRepository _story;
 
-  /// null إذا ما في شوط صالح نكمّله.
-  ResumeInfo? get resume {
-    final d = _savedMatch.data;
-    if (d == null) return null;
-    final info = GameViewModel.peek(d);
-    if (info == null) return null;
-    try {
-      final ids = (d['players'] as List<dynamic>).cast<String>();
-      final names = <String>[for (final id in ids) characterById(id).name];
-      final vs =
-          info.mode == GameMode.vsComputer ? 'ضد ${robot.name}' : '${names[0]} ضد ${names[1]}';
-      return ResumeInfo(d, '$vs • ${info.score[0]} : ${info.score[1]}');
-    } catch (_) {
-      return null;
-    }
+  /// مثلًا: "الغولة • المطبخ"، أو null إذا القصة ما بلّشت أو خلصت.
+  String? get continueStoryLine {
+    final ch = _story.currentChapter;
+    return _story.started && ch != null ? '${ch.villain.name} • ${ch.room}' : null;
   }
 
   @override
   void dispose() {
-    _savedMatch.summary.removeListener(notifyListeners);
+    _story.removeListener(notifyListeners);
     super.dispose();
   }
 }

@@ -28,12 +28,16 @@ class CharacterPickerScreen extends StatefulWidget {
   final int target;
   final BoardTheme theme;
 
+  /// خصم الكمبيوتر (روبو، أو ساكن غلبته بالقصة).
+  final Character opponent;
+
   const CharacterPickerScreen({
     super.key,
     required this.mode,
     required this.level,
     required this.target,
     required this.theme,
+    this.opponent = robot,
   });
 
   @override
@@ -58,7 +62,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   bool get _vsComputer => widget.mode == GameMode.vsComputer;
 
-  Character get _demon => robot;
+  Character get _demon => widget.opponent;
 
   void _choose(int player, int index) {
     _viewModel.choose(player, index);
