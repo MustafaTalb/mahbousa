@@ -1,0 +1,63 @@
+{
+  "_comment": "Big chapter-intro portraits: python3 tool/make_story_scenes.py --data tool/intro_art.json (each edits the character's base picture).",
+  "out": "assets/story",
+  "size": [
+    1536,
+    1536
+  ],
+  "out_size": [
+    1200,
+    1200
+  ],
+  "style": "Keep the exact same character, face, clothes, colours, lighting, art style and background as the reference image. High detail, sharp focus, no text.",
+  "panels": {
+    "intro_khayal": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/khayal_base.jpg"
+      ]
+    },
+    "intro_ghoula": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/ghoula_base.jpg"
+      ]
+    },
+    "intro_shumu": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/shumu_base.jpg"
+      ]
+    },
+    "intro_mared": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/mared_base.jpg"
+      ]
+    },
+    "intro_abulwaqt": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/abulwaqt_base.jpg"
+      ]
+    },
+    "intro_muqamir": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/muqamir_base.jpg"
+      ]
+    },
+    "intro_ankabut": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/ankabut_base.jpg"
+      ]
+    },
+    "intro_shaitan": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+      "refs": [
+        "tool/boss_art/shaitan_base.jpg"
+      ]
+    }
+  }
+}

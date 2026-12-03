@@ -192,12 +192,19 @@ class _Portrait extends StatelessWidget {
           colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
           stops: const [0, 0.62, 1],
         ).createShader(r),
+        // صورة كبيرة للشاشة (tool/intro_art.json)، وإذا لسا ما انعملت: صورة الكرت
         child: Image.asset(
-          avatarAsset(character, Mood.laugh),
+          'assets/story/intro_${character.id}.webp',
           fit: BoxFit.cover,
           alignment: const Alignment(0, -0.3),
           filterQuality: FilterQuality.medium,
-          errorBuilder: (context, e, s) => ColoredBox(color: Color(character.bg)),
+          errorBuilder: (context, e, s) => Image.asset(
+            avatarAsset(character, Mood.laugh),
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.3),
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (context, e, s) => ColoredBox(color: Color(character.bg)),
+          ),
         ),
       ),
     );
