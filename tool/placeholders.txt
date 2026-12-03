@@ -1,9 +1,9 @@
-assets/avatars/maslukh_angry.webp
-assets/avatars/maslukh_happy.webp
-assets/avatars/maslukh_laugh.webp
-assets/avatars/maslukh_neutral.webp
-assets/avatars/maslukh_sad.webp
-assets/avatars/maslukh_shocked.webp
+assets/avatars/mraya_angry.webp
+assets/avatars/mraya_happy.webp
+assets/avatars/mraya_laugh.webp
+assets/avatars/mraya_neutral.webp
+assets/avatars/mraya_sad.webp
+assets/avatars/mraya_shocked.webp
 assets/avatars/robot_angry.webp
 assets/avatars/robot_happy.webp
 assets/avatars/robot_laugh.webp

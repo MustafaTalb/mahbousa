@@ -59,7 +59,7 @@ const List<Character> villains = <Character>[
   Character(id: 'mared', name: 'المارد', desc: 'الزهر بيطيعه', skin: 0xFF3E5A8A, bg: 0xFF060A14, demon: 1),
   Character(id: 'abulwaqt', name: 'أبو الوقت', desc: 'ما بيستنى حدا', skin: 0xFF9A8A6A, bg: 0xFF14100A, demon: 1),
   Character(id: 'muqamir', name: 'المقامر', desc: 'كل دق رهان', skin: 0xFFA0603A, bg: 0xFF1A0A06, demon: 1),
-  Character(id: 'maslukh', name: 'أبو رجل مسلوخة', desc: 'البعبع اللي كانوا يخوّفوا فيه الولاد', skin: 0xFF4A2A2A, bg: 0xFF0A0404, demon: 1),
+  Character(id: 'mraya', name: 'ستّ المراية', desc: 'لا تطلّع بالمراية بالليل', skin: 0xFF4A2A2A, bg: 0xFF0A0404, demon: 1),
 ];
 
 /// شخصية من الـ id (الحفظ القديم فيه العفريت والمارد: صاروا شيطان العتمة).

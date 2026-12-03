@@ -34,8 +34,8 @@ set, the door locks, and to leave you must beat the house's residents one by one
 | 4 | mared | المارد | السطح | cursed dice (2 rerolls) | medium | 2 |
 | 5 | abulwaqt | أبو الوقت | غرفة الساعة | clock | medium | 2 |
 | 6 | muqamir | المقامر | المجلس | bet (cube) | hard | 3 |
-| 7 | maslukh | أبو رجل مسلوخة (Levantine bogeyman) | الغرفة المقفولة | hunger + cursed dice (1 reroll) | hard | 3 |
-| 8 | shaitan | شيطان العتمة | تحت البيت | darkness + cursed dice (2 rerolls), final boss | hard | 3 |
+| 7 | mraya | ستّ المراية (Lady of the Mirror, Damascene tale) | الغرفة المقفولة | mirror: she rolls the dice the hero rolled just before | hard | 3 |
+| 8 | shaitan | شيطان العتمة | تحت البيت | darkness + possession: once per game (after the hero's 3rd turn, 40% per turn, only with 3+ choices) he plays the hero's turn with the worst move | hard | 3 |
 
 Villains are `Character`s (`demon: 1`: red styling, no laugh clip; only shaitan has `laugh_shaitan`).
 Old saves store `marid` for the removed demon and `characterById('marid')` maps it to shaitan, so the story

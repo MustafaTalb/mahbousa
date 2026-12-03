@@ -70,6 +70,8 @@ EVENT_MOOD = {
     "double_2": "excited: he just rolled double twos (dubara)",
     "double_6": "thrilled: he just rolled double sixes (doshesh)",
     "sheshbesh": "delighted: he just rolled six-five (shesh besh)",
+    "mirror": "eerie and mocking: she copies the player's dice like a reflection",
+    "possess": "cold, triumphant and menacing: he takes control of the player's hand and plays the turn for him",
 }
 
 # Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):

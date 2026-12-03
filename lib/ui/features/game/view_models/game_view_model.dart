@@ -18,6 +18,7 @@ import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/cube.dart';
 import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
+import 'package:mahbousa/domain/story/possession.dart';
 import 'package:mahbousa/domain/story/prayer.dart' as prayer;
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
@@ -159,6 +160,14 @@ class GameViewModel extends ChangeNotifier {
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
+
+  /// المراية: آخر زهر رماه البطل (ستّ المراية بترمي متله).
+  List<int>? _lastHeroDice;
+  bool _mirrorSaid = false;
+
+  /// الاستحواذ: كم مرة باقي الشيطان يلعب دورك عنك بهالدق، وكم دور لعبت.
+  int possessionLeft = 0;
+  int _heroTurns = 0;
 
   /// مكعب الرهان (بالرهان بس بيتغيّر عن 1).
   final Cube cube = Cube();
@@ -612,6 +621,10 @@ class GameViewModel extends ChangeNotifier {
     abilityLeft = story?.usesPerGame ?? 0;
     prayerActive = false;
     rerollsLeft = story?.chapter.rerolls ?? 0;
+    _lastHeroDice = null;
+    _mirrorSaid = false;
+    possessionLeft = _has(Curse.possession) ? 1 : 0;
+    _heroTurns = 0;
     cube.reset();
     cubeOffer = null;
     cubeThinking = false;
@@ -662,10 +675,24 @@ class GameViewModel extends ChangeNotifier {
     await _aiRoll(id);
   }
 
-  /// رمية الساكن، ومعها الزهر الملعون.
+  /// رمية الساكن، ومعها الزهر الملعون والمراية.
   Future<void> _aiRoll(int id) async {
     var a = _die();
     var b = _die();
+    final mirror = _lastHeroDice;
+    if (_has(Curse.mirror) && mirror != null) {
+      a = mirror[0];
+      b = mirror[1];
+      rollSeq++;
+      _showNotice('$_opp رمت متلك: ${rollName(a, b)}');
+      _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+      if (!_mirrorSaid || _rng.nextInt(4) == 0) {
+        _mirrorSaid = true;
+        _emit(GameEvent(GameEventType.say, player: current, tag: 'mirror'));
+      }
+      _beginTurn(a, b);
+      return;
+    }
     rollSeq++;
     _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
@@ -764,6 +791,11 @@ class GameViewModel extends ChangeNotifier {
     if (isHumanTurn) {
       phase = Phase.moving;
       allowed = rules.allowed(board, remaining, used);
+      if (mode == GameMode.vsComputer) {
+        _lastHeroDice = <int>[a, b];
+        _heroTurns++;
+      }
+      if (_maybePossess(a, b)) return;
       if ((story?.chapter.tutorial ?? false) && !_tipStart) {
         _tipStart = true;
         _showNotice('احبس حجاره: انزل على حجر وحيد إله');
@@ -1083,6 +1115,20 @@ class GameViewModel extends ChangeNotifier {
     if (forcedReleases(_turnStart, board, current, d1, d2).isNotEmpty) {
       _emit(GameEvent(GameEventType.say, player: current, tag: 'forced_release'));
     }
+  }
+
+  /// الاستحواذ: مرة بالدق (بعد كم دور، وبس إذا في خيارات)، الشيطان بيلعب دورك بأسوأ نقلة.
+  bool _maybePossess(int a, int b) {
+    if (possessionLeft <= 0 || _heroTurns < 3 || _rng.nextInt(100) >= 40) return false;
+    if (allTurns(board, current, a, b).length < 3) return false;
+    possessionLeft--;
+    final worst = worstTurn(board, current, a, b);
+    _showNotice('$_opp استحوذ على إيدك!');
+    _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'possess'));
+    message = '$_opp عم يلعب عنك...';
+    _notify();
+    unawaited(_autoPlay(worst.moves));
+    return true;
   }
 
   // ---------- وضع القصة: الجوع والساعة ----------
