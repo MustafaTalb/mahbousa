@@ -119,20 +119,21 @@ void main() {
   });
 
   group('darkness', () {
-    test('initial board: black start point is dark', () {
-      expect(darkPoints(BoardState.initial()), <int>{0});
+    test('the whole bottom half is dark at the start', () {
+      expect(darkPoints(BoardState.initial()), <int>{for (var a = 0; a <= 11; a++) a});
     });
 
-    test('a villain checker near a hero checker is visible', () {
+    test('a hero checker lights its point and the ones before and after', () {
       final s = BoardState.initial();
       s.cnt[23] = 14;
-      s.tc[3] = white;
-      s.cnt[3] = 1;
-      expect(darkPoints(s), isEmpty);
-      s.cnt[0] = 14;
-      s.tc[12] = black;
-      s.cnt[12] = 1;
-      expect(darkPoints(s), <int>{12});
+      s.tc[5] = white;
+      s.cnt[5] = 1;
+      final dark = darkPoints(s);
+      expect(dark.containsAll(<int>[4, 5, 6]), isFalse);
+      expect(dark.contains(3), isTrue);
+      expect(dark.contains(7), isTrue);
+      // النص الفوقاني ما بيعتم أبدًا.
+      expect(dark.any((a) => a >= 12), isFalse);
     });
   });
 

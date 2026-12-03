@@ -109,6 +109,19 @@ class BoardPainter extends CustomPainter {
       }
     }
 
+    // العتمة: عمود دخان أسود فوق كل خانة غرقانة (فاضية أو لأ، شكلها واحد)
+    if (hidden.isNotEmpty) {
+      final fog = Paint()
+        ..color = const Color(0xF5070506)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, g.colW * 0.22);
+      for (final p in hidden) {
+        final x = g.colX(g.colOf(p));
+        final top = g.isTop(p) ? g.margin : size.height / 2;
+        final bottom = g.isTop(p) ? size.height / 2 : size.height - g.margin;
+        canvas.drawRect(Rect.fromLTRB(x - g.colW * 0.05, top, x + g.colW * 1.05, bottom), fog);
+      }
+    }
+
     // تضوية الخانات اللي فيك تنزل عليها
     for (final p in destinations) {
       if (p == bearOff) continue;
@@ -127,10 +140,7 @@ class BoardPainter extends CustomPainter {
       if (c == none) continue;
       final hasPin = board.pin[p] != none;
       final pos = g.stackPositions(p, board.cnt[p], hasPin);
-      if (hidden.contains(p)) {
-        _smoke(canvas, pos.first, r);
-        continue;
-      }
+      if (hidden.contains(p)) continue; // بالعتمة: ولا شي بيبين
       var idx = 0;
       if (hasPin) {
         final animating = impactPoint == p && impactT > 0 && impactT < 1;
@@ -187,7 +197,8 @@ class BoardPainter extends CustomPainter {
       final opp = board.tc[p] != none && !own;
       final n = own ? board.cnt[p] + 1 : 1;
       final pinnedFlag = own ? board.pin[p] != none : opp;
-      final pos = g.stackPositions(p, n, pinnedFlag);
+      // بالعتمة الحلقة دايمًا بأول الخانة، لحتى ما تفضح إذا في حجر تحبسه.
+      final pos = hidden.contains(p) ? g.stackPositions(p, 1, false) : g.stackPositions(p, n, pinnedFlag);
       canvas.drawCircle(
           pos.last,
           r * 0.9,
@@ -695,16 +706,6 @@ class BoardPainter extends CustomPainter {
       }
       canvas.drawPath(path, line);
     }
-  }
-
-  /// دخان العتمة مكان حجار ما بتنشاف.
-  void _smoke(Canvas canvas, Offset c, double r) {
-    canvas.drawCircle(
-        c,
-        r * 1.4,
-        Paint()
-          ..shader = RadialGradient(colors: const [Color(0x99000000), Color(0x00000000)])
-              .createShader(Rect.fromCircle(center: c, radius: r * 1.4)));
   }
 
   @override

@@ -49,9 +49,7 @@ Until their art exists, avatars fall back to a dark tile with the villain's init
   (23), only if that point is empty or the hero's own top (otherwise it waits and is checked again next turn).
   At most 2 eaten per game. A counter is dropped when the pin is gone. The board shows the turns left (5-4-3-2-1)
   on each counted pinned checker. Eating is a game event (pin sound, notice "الغولة أكلت حجرك!").
-- **Darkness** (`darkPoints`, pure, UI only): villain checkers on a point with no hero checker (top or pinned)
-  within 3 points are not drawn (a faint smoke disc instead); villain trails are hidden; the flight of a villain
-  checker is drawn only when it lands in light. Hero checkers and move highlights always visible.
+- **Darkness** (`darkPoints`, pure, UI only): the bottom half of the board (points 0..11) is covered in black smoke; each hero checker (top or pinned) lights its point and the points before and after. Dark points look the same whether empty or not (no markers); destination rings on dark points sit at the base; villain trails and flights into the dark are hidden.
 - **Cursed dice** (`shouldReroll`, pure, in the AI isolate via `AiPlayer.wantsReroll`): best 1-ply score of the
   rolled dice vs the mean over the 21 rolls (weighted 1/36, 2/36); reroll when `best < mean - 25`. Rerolls per
   game from the chapter (2 / 1). Notice "المارد لعن الزهر!" and a second dice throw.
