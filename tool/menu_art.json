@@ -4,12 +4,12 @@
   "style": "Premium stylized 3D video game cinematic still, high-end game art (same look as the game's character portraits), warm moody lighting, rich colour, no text, no letters, no watermark, wide 16:9 composition.",
   "panels": {
     "card_two_player": {
-      "text": "The older man from the first image (red-and-white shmagh, grey beard) and the young man from the second image (black cap with a die patch, keffiyeh scarf) sit facing each other across a small wooden table with an open Damascene inlaid backgammon board between them, in the middle of a tense friendly game, checkers on the board, dice just rolled, both leaning in, seen from the side so both faces are visible, warm lamp light in an old Damascene cafe at night. Keep both men exactly as in the reference images.",
+      "text": "Render in exactly the same stylized 3D animated game art style as the two reference images (smooth stylized 3D characters, not photorealistic). The older man from the first image and the young man from the second image, with the same faces, beards, headwear and clothes, sit facing each other across a small wooden table with an open Damascene inlaid backgammon board between them (two rows of long triangles, round checkers), in the middle of a friendly tense game, dice just rolled, both leaning in, side view so both faces are visible, warm lamp light in an old Damascene cafe at night.",
       "refs": [
         "tool/boss_art/hajji_base.jpg",
         "tool/boss_art/nimer_base.jpg"
       ]
     },
-    "card_quick_match": "A close-up of two dice tumbling in mid-air with motion blur above an open Damascene inlaid backgammon board, checkers set up, a small brass hourglass beside it, sparks of warm light, a sense of speed and a quick game, dark warm background."
+    "card_quick_match": "Stylized 3D game art, not photorealistic: exactly two ivory dice tumbling in mid-air with motion blur above an open Damascene inlaid backgammon board (two rows of long triangles, round checkers), a small brass hourglass beside it, sparks of warm light, a sense of speed and a quick game, dark warm background."
   }
 }
