@@ -10,6 +10,17 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - He is a Flutter developer (back after a break), so technical terms are fine, but keep explanations short.
 - He cares a lot about feel: visuals, animations, sounds, and characters. When he sends a screenshot, treat it as the spec.
 
+## Saving tokens (owner's standing request)
+
+- Hand mechanical work with one clear right answer to a cheaper model: the Agent tool with `model: haiku`
+  (searches, finding unused files, running analyze/test/format and reporting, checking CI and releases, simple doc edits);
+  `sonnet` for routine code edits with an exact spec that tests cover. Free Gemini (injected key) only where it has
+  proved good: TTS and transcription in `tool/make_voices_gemini.py`.
+- Keep on the main model: anything the owner sees or hears (feel, animations, art and voice review), rules and AI,
+  architecture, story and character writing.
+- Never ship lower quality to save tokens: review the cheap model's result (diff + analyze + tests, or a look at the
+  pictures) before committing, and redo it yourself if it is not good enough.
+
 ## House rules (do not change without asking)
 
 - No hitting: landing on a lone opponent checker **pins** it until the pinner leaves.
