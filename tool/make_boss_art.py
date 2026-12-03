@@ -44,6 +44,29 @@ class QuotaError(Exception):
     pass
 
 
+PLACEHOLDERS = ROOT / 'tool' / 'placeholders.txt'
+
+
+def is_real(path):
+    """An existing file that is not a temporary picture from tool/make_placeholders.py."""
+    if not path.exists():
+        return False
+    listed = PLACEHOLDERS.read_text().split() if PLACEHOLDERS.exists() else []
+    return str(path.relative_to(ROOT)) not in listed
+
+
+def mark_real(path):
+    """Drop a freshly generated file from the placeholder list (the list file goes when empty)."""
+    if not PLACEHOLDERS.exists():
+        return
+    rel = str(path.relative_to(ROOT))
+    left = [x for x in PLACEHOLDERS.read_text().split() if x != rel]
+    if left:
+        PLACEHOLDERS.write_text('\n'.join(left) + '\n')
+    else:
+        PLACEHOLDERS.unlink()
+
+
 def multipart(fields, files):
     boundary = uuid.uuid4().hex
     out = io.BytesIO()
@@ -86,6 +109,7 @@ def save_webp(jpg, path, w, h):
     im = Image.open(io.BytesIO(jpg)).convert('RGB')
     im = im.resize((w, h), Image.LANCZOS)
     im.save(path, 'WEBP', quality=82, method=6)
+    mark_real(path)
     print(f'  wrote {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)')
 
 
@@ -119,13 +143,13 @@ def main():
                 Image.open(io.BytesIO(jpg)).convert('RGB').save(base, 'JPEG', quality=86)
                 print(f'  wrote {base.relative_to(ROOT)}')
                 save_webp(base.read_bytes(), OUT / f'{cid}_neutral.webp', ow, oh)
-            elif not (OUT / f'{cid}_neutral.webp').exists():
+            elif not is_real(OUT / f'{cid}_neutral.webp'):
                 save_webp(base.read_bytes(), OUT / f'{cid}_neutral.webp', ow, oh)
             for mood in a.moods:
                 if mood == 'neutral':
                     continue
                 out = OUT / f'{cid}_{mood}.webp'
-                if out.exists() and not a.force:
+                if is_real(out) and not a.force:
                     continue
                 own = {} if isinstance(entry, str) else entry.get('moods', {})
                 prompt = g['edit_template'].format(expression=own.get(mood, g['moods'][mood]))
