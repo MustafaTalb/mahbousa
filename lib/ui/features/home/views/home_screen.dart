@@ -71,28 +71,43 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // الغرفة بتعبّي الشاشة: الطاولة عاليسار، ويمين الصورة معتم أصلاً تحت القائمة
             const Positioned.fill(child: MenuScene()),
-            // تلاشي المشهد بالسواد عند القائمة
-            Positioned(
-              right: panelW - Sp.xxl * 2,
-              top: 0,
-              bottom: 0,
-              width: Sp.xxl * 3,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0x00000000), Colors.black],
+            // الغرفة بتكمّل ورا القائمة وبتغرق بالعتمة شوي شوي (بلا خط فاصل):
+            // تدرّج عريض من نص الشاشة لحد طرفها، والقائمة فوق أعتم جزء.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: const [
+                        Color(0x00000000),
+                        Color(0x00000000),
+                        Color(0x59000000),
+                        Color(0xB3000000),
+                        Color(0xE6000000),
+                        Color(0xF2000000),
+                      ],
+                      stops: _fadeStops(c.maxWidth, panelW),
+                    ),
                   ),
                 ),
               ),
             ),
-            Positioned(
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: panelW - Sp.xxl,
-              child: const ColoredBox(color: Colors.black),
+            // عتمة خفيفة فوق وتحت لتلمّ الصورة مع القائمة
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x66000000), Color(0x00000000), Color(0x00000000), Color(0x80000000)],
+                      stops: [0, 0.22, 0.7, 1],
+                    ),
+                  ),
+                ),
+              ),
             ),
             Positioned(
               right: 0,
@@ -114,6 +129,14 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }),
     );
+  }
+
+  /// وين بيبلّش التلاشي وأديش بيعتم، حسب عرض القائمة: بيبلّش قبل القائمة بعرضها تقريبًا،
+  /// وبيوصل لأعتم شي عند النص.
+  static List<double> _fadeStops(double width, double panelW) {
+    final edge = ((width - panelW) / width).clamp(0.3, 0.8);
+    final start = (edge - 0.28).clamp(0.05, edge);
+    return <double>[0, start, (start + edge) / 2, edge, (edge + 1) / 2, 1];
   }
 
   Widget _menu(double titleSize, double itemSize) {
