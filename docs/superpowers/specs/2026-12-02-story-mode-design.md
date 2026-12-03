@@ -45,9 +45,9 @@ Until their art exists, avatars fall back to a dark tile with the villain's init
 ## Curses
 
 - **Hunger** (`HungerTracker`, pure Dart): after each villain turn, every point where the villain pins a hero
-  checker gets +1; at 3 the checker is eaten: `pin[a] = none` and the checker goes to the hero's mother point
+  checker gets +1; at 5 the checker is eaten: `pin[a] = none` and the checker goes to the hero's mother point
   (23), only if that point is empty or the hero's own top (otherwise it waits and is checked again next turn).
-  At most 2 eaten per game. A counter is dropped when the pin is gone. The board shows the turns left (3-2-1)
+  At most 2 eaten per game. A counter is dropped when the pin is gone. The board shows the turns left (5-4-3-2-1)
   on each counted pinned checker. Eating is a game event (pin sound, notice "الغولة أكلت حجرك!").
 - **Darkness** (`darkPoints`, pure, UI only): villain checkers on a point with no hero checker (top or pinned)
   within 3 points are not drawn (a faint smoke disc instead); villain trails are hidden; the flight of a villain

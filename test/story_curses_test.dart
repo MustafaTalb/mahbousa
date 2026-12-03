@@ -18,10 +18,11 @@ BoardState _pinnedAt10() {
 
 void main() {
   group('hunger', () {
-    test('eaten on the third villain turn, back to the start point', () {
+    test('eaten on the fifth villain turn, back to the start point', () {
       final h = HungerTracker();
       var s = _pinnedAt10();
-      for (var i = 0; i < 2; i++) {
+      expect(HungerTracker.turns, 5);
+      for (var i = 0; i < HungerTracker.turns - 1; i++) {
         final r = h.afterVillainTurn(s);
         expect(r.eatenAt, isEmpty);
         s = r.board;
@@ -60,7 +61,7 @@ void main() {
       s.cnt[23] = 1;
       s.pin[23] = white;
       // هلق الأسود حابس حجرين؛ خانة 23 مش فاضية.
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < HungerTracker.turns + 1; i++) {
         expect(h.afterVillainTurn(s).eatenAt, isEmpty);
       }
       expect(h.eaten, 0);
@@ -76,7 +77,7 @@ void main() {
         b.cnt[a] = 1;
         b.pin[a] = white;
       }
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < HungerTracker.turns; i++) {
         b = h2.afterVillainTurn(b).board;
       }
       expect(h2.eaten, HungerTracker.maxEaten);
