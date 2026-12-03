@@ -156,6 +156,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) viewModel.saveNow();
     });
+    // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
+    if (widget.mode == GameMode.vsComputer && widget.resume == null) {
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) _react(black, 'intro', Mood.laugh, speak: true, speakDelayMs: 200);
+      });
+    }
     // القصة: موسيقى رعب خاصة بكل ساكن، بصوت واطي.
     final story = widget.story;
     _audio.setInGame(true, music: story == null ? null : AudioRepository.storyMusic(story.chapter.id));
@@ -211,9 +217,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   // ---------- ردود فعل الشخصيات ----------
 
   void _react(int player, String event, Mood mood,
-      {bool speak = false, int speakDelayMs = 500}) {
+      {bool speak = false, int speakDelayMs = 500, String? fallback}) {
     final ch = widget.players[player];
-    final line = _lines.pick(ch.id, event);
+    final line = _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
     final id = ++_reactSeq;
     setState(() => _reactions[player] = _Reaction(mood, line?.text, id));
     _pop[player].forward(from: 0);
@@ -277,8 +283,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _impactBig = false;
         _impactSeed++;
         _impact.forward(from: 0);
-        _react(black, 'gloat', Mood.laugh, speak: true);
+        _react(black, 'eat', Mood.laugh, speak: true, fallback: 'gloat');
         _react(white, 'pinned', Mood.shocked);
+        break;
+      case GameEventType.say:
+        final tag = e.tag;
+        if (tag == null) break;
+        _react(e.player, tag, switch (tag) {
+          'cube_drop' => Mood.sad,
+          'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
+          _ => Mood.happy,
+        }, speak: true, speakDelayMs: 300);
         break;
       case GameEventType.result:
         final r = e.result;
@@ -624,6 +639,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   Future<void> _useAbility() async {
     final vm = viewModel;
+    final before = vm.abilityLeft;
+    await _applyAbility(vm);
+    // انستعملت: البطل بيحكي جملته.
+    if (mounted && vm.abilityLeft < before) _react(white, 'ability', Mood.happy, speak: true, speakDelayMs: 200);
+  }
+
+  Future<void> _applyAbility(GameViewModel vm) async {
     switch (vm.ability) {
       case Ability.patience:
         vm.usePatience();

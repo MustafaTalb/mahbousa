@@ -103,6 +103,7 @@ void main() {
     expect(find.byKey(const Key('menu_play')), findsOneWidget);
     expect(find.byType(CharacterPickerScreen), findsNothing);
     expect(find.byType(PlayScreen), findsNothing);
-    await tester.pump(const Duration(seconds: 2));
+    // جملة ترحيب روبو ومؤقتاتها (بتتجاهل إذا الشاشة انسكّرت).
+    await tester.pump(const Duration(seconds: 8));
   });
 }

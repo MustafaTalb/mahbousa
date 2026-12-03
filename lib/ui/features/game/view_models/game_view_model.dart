@@ -34,7 +34,8 @@ enum Phase {
 }
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
-enum GameEventType { dice, move, result, eaten }
+/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا reroll).
+enum GameEventType { dice, move, result, eaten, say }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -48,6 +49,9 @@ class GameEvent {
   final GameResult? result;
   final List<int> dice;
 
+  /// للجمل ([GameEventType.say]).
+  final String? tag;
+
   const GameEvent(
     this.type, {
     this.player = white,
@@ -56,6 +60,7 @@ class GameEvent {
     this.pinned = false,
     this.result,
     this.dice = const <int>[],
+    this.tag,
   });
 }
 
@@ -645,6 +650,7 @@ class GameViewModel extends ChangeNotifier {
       if (_disposed || id != _token || phase != Phase.waitingRoll) return;
       if (chance >= cubeDoubleAt) {
         cubeOffer = cube.value * 2;
+        _emit(GameEvent(GameEventType.say, player: current, tag: 'cube_offer'));
         message = '$_opp بدّه يضاعف الرهان لـ ×$cubeOffer';
         _showNotice('$_opp بيضاعف الرهان!');
         _notify();
@@ -672,6 +678,7 @@ class GameViewModel extends ChangeNotifier {
         if (_disposed || id != _token || phase != Phase.waitingRoll) return;
         rerollsLeft--;
         _showNotice('$_opp لعن الزهر!');
+        _emit(GameEvent(GameEventType.say, player: current, tag: 'reroll'));
         a = _die();
         b = _die();
         rollSeq++;
@@ -1098,6 +1105,7 @@ class GameViewModel extends ChangeNotifier {
       if (allowed.isEmpty || _autoPlaying) return;
       final m = allowed[_rng.nextInt(allowed.length)];
       _showNotice('خلص الوقت!');
+      _emit(const GameEvent(GameEventType.say, player: black, tag: 'timeout'));
       _humanMoves(<Move>[m]);
     });
   }
@@ -1158,11 +1166,13 @@ class GameViewModel extends ChangeNotifier {
     cubeThinking = false;
     if (chance >= cubeTakeAt) {
       cube.take(1 - current);
+      _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'cube_take'));
       _showNotice('$_opp قبل: الرهان صار ×${cube.value}');
       message = 'دورك، ارمِ الزهر';
       _notify();
     } else {
       _showNotice('$_opp رفض الرهان');
+      _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'cube_drop'));
       _finishGame(GameResult(current, WinKind.normal));
     }
   }
