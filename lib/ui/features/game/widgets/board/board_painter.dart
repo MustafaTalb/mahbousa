@@ -49,6 +49,9 @@ class BoardPainter extends CustomPainter {
   final Set<int> hidden;
   final Map<int, int> hungerMarks;
 
+  /// الشبكة: خانات مسكّرة عالبطل بخيوط عنكبوت.
+  final Set<int> webs;
+
   BoardPainter({
     required this.board,
     required this.theme,
@@ -68,6 +71,7 @@ class BoardPainter extends CustomPainter {
     this.sprites,
     this.hidden = const <int>{},
     this.hungerMarks = const <int, int>{},
+    this.webs = const <int>{},
   });
 
   static const _green = Color(0xFF43A047);
@@ -150,6 +154,13 @@ class BoardPainter extends CustomPainter {
         _label(canvas, pos.last, '${board.cnt[p]}', r,
             c == white ? Colors.black : Colors.white);
       }
+    }
+
+    // الشبكة: خيوط عنكبوت فضية فوق الخانة
+    for (final p in webs) {
+      final pos = g.stackPositions(p, 3, false);
+      final c = pos[1];
+      _web(canvas, c, r * 2.1);
     }
 
     // الجوع: كم دور باقي قبل ما ينأكل الحجر المحبوس
@@ -652,6 +663,37 @@ class BoardPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: a, radius: r * 0.9);
     for (var k = 0; k < 12; k++) {
       c.drawArc(rect, k * pi / 6, pi / 10, false, dash);
+    }
+  }
+
+  /// شبكة عنكبوت: خيوط من المركز وحلقات متعرّجة.
+  void _web(Canvas canvas, Offset c, double radius) {
+    final line = Paint()
+      ..color = const Color(0xCCE8E8F0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = radius * 0.035;
+    canvas.drawCircle(c, radius * 1.05, Paint()..color = const Color(0x55000000));
+    const spokes = 8;
+    for (var i = 0; i < spokes; i++) {
+      final a = i * 2 * pi / spokes + 0.2;
+      canvas.drawLine(c, c + Offset(cos(a), sin(a)) * radius, line);
+    }
+    for (var ring = 1; ring <= 4; ring++) {
+      final rr = radius * ring / 4.4;
+      final path = Path();
+      for (var i = 0; i <= spokes; i++) {
+        final a = i * 2 * pi / spokes + 0.2;
+        final pt = c + Offset(cos(a), sin(a)) * rr;
+        if (i == 0) {
+          path.moveTo(pt.dx, pt.dy);
+        } else {
+          // الخيط بين خيطين بيرتخي شوي لجوّا
+          final mid = (i - 0.5) * 2 * pi / spokes + 0.2;
+          final ctrl = c + Offset(cos(mid), sin(mid)) * rr * 0.86;
+          path.quadraticBezierTo(ctrl.dx, ctrl.dy, pt.dx, pt.dy);
+        }
+      }
+      canvas.drawPath(path, line);
     }
   }
 

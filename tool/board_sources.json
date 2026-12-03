@@ -52,13 +52,13 @@
       "checker_light": "made of aged ivory with a thin gold rim",
       "checker_dark": "made of dark burgundy lacquer with a thin gold rim"
     },
-    "mraya": {
-      "frame": "ornate tarnished antique silver mirror frame border with fine Damascene floral engraving, dark patina",
-      "field": "old dark smoky mirror glass with faint silver flecks and fine hairline cracks, very dark grey",
-      "light": "pale tarnished silver with soft engraved floral texture",
-      "dark": "dark smoky mirror glass, almost black, faint reflections",
-      "checker_light": "made of pale tarnished silver with a fine engraved rim",
-      "checker_dark": "made of dark smoky mirror glass with a thin silver rim"
+    "ankabut": {
+      "frame": "black lacquered wood border with fine silver spider-web inlay and tiny silver spiders, gothic, dark patina",
+      "field": "deep black matte wood with very faint grey grain and wisps of fine silver threads",
+      "light": "pale ivory with faint fine silver web lines",
+      "dark": "glossy black lacquer with a subtle silver sheen",
+      "checker_light": "made of pale ivory with a fine silver spider-web engraving",
+      "checker_dark": "made of glossy black lacquer with a thin silver web-patterned rim"
     }
   }
 }

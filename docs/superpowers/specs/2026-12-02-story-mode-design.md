@@ -34,7 +34,7 @@ set, the door locks, and to leave you must beat the house's residents one by one
 | 4 | mared | المارد | السطح | cursed dice (2 rerolls) | medium | 2 |
 | 5 | abulwaqt | أبو الوقت | غرفة الساعة | clock | medium | 2 |
 | 6 | muqamir | المقامر | المجلس | bet (cube) | hard | 3 |
-| 7 | mraya | ستّ المراية (Lady of the Mirror, Damascene tale) | الغرفة المقفولة | mirror: she rolls the dice the hero rolled just before | hard | 3 |
+| 7 | ankabut | ساحرة العناكب (Spider Witch) | العلّية | web: 2 webs on empty points of the hero's middle path (rel 6..17); the hero cannot land there; re-spun every 3 villain turns | hard | 3 |
 | 8 | shaitan | شيطان العتمة | تحت البيت | darkness + possession: once per game (after the hero's 3rd turn, 40% per turn, only with 3+ choices) he plays the hero's turn with the worst move | hard | 3 |
 
 Villains are `Character`s (`demon: 1`: red styling, no laugh clip; only shaitan has `laugh_shaitan`).

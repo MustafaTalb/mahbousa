@@ -4,8 +4,8 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
-/// mirror: ستّ المراية بترمي نفس آخر زهر رميته. possession: الشيطان بيلعب دورك عنك مرة بالدق.
-enum Curse { hunger, darkness, cursedDice, clock, bet, mirror, possession }
+/// web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
+enum Curse { hunger, darkness, cursedDice, clock, bet, web, possession }
 
 class Chapter {
   const Chapter({
@@ -52,7 +52,7 @@ String curseName(Curse c) => switch (c) {
       Curse.cursedDice => 'الزهر الملعون',
       Curse.clock => 'الساعة',
       Curse.bet => 'الرهان',
-      Curse.mirror => 'المراية',
+      Curse.web => 'الشبكة',
       Curse.possession => 'الاستحواذ',
     };
 
@@ -62,7 +62,7 @@ String curseDesc(Curse c) => switch (c) {
       Curse.cursedDice => 'إذا ما عجبته الرمية، بيعيدها.',
       Curse.clock => '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
       Curse.bet => 'كل دق رهان: فيك تضاعف (لحد 4)، وهو كمان. اللي بيرفض المضاعفة بيخسر الدق.',
-      Curse.mirror => 'بترمي نفس الزهر اللي رميته إنت قبلها، متل خيالك بالمراية. بتعرف زهرها... وهي بتعرف شو بدك.',
+      Curse.web => 'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
       Curse.possession => 'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
     };
 
@@ -131,14 +131,14 @@ final List<Chapter> chapters = <Chapter>[
   ),
   Chapter(
     id: 'locked',
-    villain: _v('mraya'),
-    room: 'الغرفة المقفولة',
+    villain: _v('ankabut'),
+    room: 'العلّية',
     level: AiLevel.hard,
     target: 3,
-    curses: const <Curse>{Curse.mirror},
-    themeName: 'الغرفة المقفولة',
-    intro: 'بالغرفة المقفولة في مراية قديمة مغطاية بشرشف. ستّك كانت تقلك لا تطلّع فيها بالليل... '
-        'الشرشف وقع، واللي بالمراية مش خيالك.',
+    curses: const <Curse>{Curse.web},
+    themeName: 'عرش العناكب',
+    intro: 'العلّية مليانة خيوط من سقفها لأرضها. ساحرة العناكب قاعدة بنص شبكتها، '
+        'وكل ما تمشي بتحيكلك خيط جديد عطريقك.',
   ),
   Chapter(
     id: 'abyss',

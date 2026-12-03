@@ -550,6 +550,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           impactSeed: _impactSeed,
                           hidden: viewModel.hiddenPoints,
                           hungerMarks: viewModel.hungerMarks,
+                          webs: viewModel.webs,
                         ),
                       ),
                     ),

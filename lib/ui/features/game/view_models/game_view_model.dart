@@ -21,6 +21,7 @@ import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/possession.dart';
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
+import 'package:mahbousa/domain/story/web.dart';
 
 enum GameMode { vsComputer, twoPlayers }
 
@@ -157,9 +158,9 @@ class GameViewModel extends ChangeNotifier {
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
 
-  /// المراية: آخر زهر رماه البطل (ستّ المراية بترمي متله).
-  List<int>? _lastHeroDice;
-  bool _mirrorSaid = false;
+  /// الشبكة: خانات مسكّرة عالبطل، وكم دور للساحرة لحد ما تحيكهن من جديد.
+  Set<int> webs = const <int>{};
+  int _webTurns = 0;
 
   /// الاستحواذ: كم مرة باقي الشيطان يلعب دورك عنك بهالدق، وكم دور لعبت.
   int possessionLeft = 0;
@@ -225,6 +226,9 @@ class GameViewModel extends ChangeNotifier {
   bool get hintAvailable => mode == GameMode.vsComputer && hintsLeft > 0;
 
   bool get isStory => story != null;
+
+  /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
+  BoardState get _rulesBoard => isHumanTurn && webs.isNotEmpty ? webView(board, webs, white) : board;
   bool _has(Curse c) => story?.chapter.has(c) ?? false;
   bool get hasCube => _has(Curse.bet);
   Ability? get ability => story?.ability;
@@ -296,7 +300,7 @@ class GameViewModel extends ChangeNotifier {
     final result = <int, List<Move>>{};
     if (rules == null) return result;
     var frontier = <_PathNode>[
-      _PathNode(board, List<int>.of(remaining), used, from, <Move>[]),
+      _PathNode(_rulesBoard, List<int>.of(remaining), used, from, <Move>[]),
     ];
     while (frontier.isNotEmpty) {
       final next = <_PathNode>[];
@@ -564,7 +568,7 @@ class GameViewModel extends ChangeNotifier {
           remaining.remove(m.die);
           used++;
           movesThisTurn = <Move>[...movesThisTurn, m];
-          allowed = rules.allowed(board, remaining, used);
+          allowed = rules.allowed(_rulesBoard, remaining, used);
         }
         if (allowed.isEmpty) {
           phase = Phase.confirm;
@@ -611,8 +615,8 @@ class GameViewModel extends ChangeNotifier {
     _hunger.reset();
     abilityLeft = story?.usesPerGame ?? 0;
     rerollsLeft = story?.chapter.rerolls ?? 0;
-    _lastHeroDice = null;
-    _mirrorSaid = false;
+    webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
+    _webTurns = 0;
     possessionLeft = _has(Curse.possession) ? 1 : 0;
     _heroTurns = 0;
     cube.reset();
@@ -665,24 +669,10 @@ class GameViewModel extends ChangeNotifier {
     await _aiRoll(id);
   }
 
-  /// رمية الساكن، ومعها الزهر الملعون والمراية.
+  /// رمية الساكن، ومعها الزهر الملعون.
   Future<void> _aiRoll(int id) async {
     var a = _die();
     var b = _die();
-    final mirror = _lastHeroDice;
-    if (_has(Curse.mirror) && mirror != null) {
-      a = mirror[0];
-      b = mirror[1];
-      rollSeq++;
-      _showNotice('$_opp رمت متلك: ${rollName(a, b)}');
-      _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
-      if (!_mirrorSaid || _rng.nextInt(4) == 0) {
-        _mirrorSaid = true;
-        _emit(GameEvent(GameEventType.say, player: current, tag: 'mirror'));
-      }
-      _beginTurn(a, b);
-      return;
-    }
     rollSeq++;
     _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
@@ -759,7 +749,7 @@ class GameViewModel extends ChangeNotifier {
     _select(null);
     openingDice = null;
     _turnStart = board;
-    final rules = TurnRules(board, current, a, b);
+    final rules = TurnRules(_rulesBoard, current, a, b);
     _rules = rules;
 
     if (rules.maxLen == 0) {
@@ -780,11 +770,8 @@ class GameViewModel extends ChangeNotifier {
 
     if (isHumanTurn) {
       phase = Phase.moving;
-      allowed = rules.allowed(board, remaining, used);
-      if (mode == GameMode.vsComputer) {
-        _lastHeroDice = <int>[a, b];
-        _heroTurns++;
-      }
+      allowed = rules.allowed(_rulesBoard, remaining, used);
+      if (mode == GameMode.vsComputer) _heroTurns++;
       if (_maybePossess(a, b)) return;
       if ((story?.chapter.tutorial ?? false) && !_tipStart) {
         _tipStart = true;
@@ -797,7 +784,7 @@ class GameViewModel extends ChangeNotifier {
       // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو
       // (إلا إذا معك قدرة عالزهر: يمكن بدك تغيّر الرمية).
       if (mode == GameMode.vsComputer && !_diceAbilityReady) {
-        final turns = allTurns(board, current, a, b);
+        final turns = allTurns(_rulesBoard, current, a, b);
         if (turns.length == 1 && turns.first.moves.isNotEmpty) {
           unawaited(_autoPlay(turns.first.moves));
           return;
@@ -930,7 +917,7 @@ class GameViewModel extends ChangeNotifier {
       _finishGame(finalRes);
       return;
     }
-    allowed = rules.allowed(board, remaining, used);
+    allowed = rules.allowed(_rulesBoard, remaining, used);
     final last = path.last.to;
     if (allowed.isEmpty) {
       phase = Phase.confirm;
@@ -966,7 +953,7 @@ class GameViewModel extends ChangeNotifier {
     _select(null);
     hint = <Move>[];
     phase = Phase.moving;
-    allowed = rules.allowed(board, remaining, used);
+    allowed = rules.allowed(_rulesBoard, remaining, used);
     message = 'اختار حجر وبعدين الخانة الخضرا';
     _notify();
   }
@@ -986,7 +973,7 @@ class GameViewModel extends ChangeNotifier {
     final clockWasOn = clockMs > 0;
     _stopClock();
     _notify();
-    final choice = await _think(board, current, List<int>.of(remaining),
+    final choice = await _think(_rulesBoard, current, List<int>.of(remaining),
         AiLevel.hard, _rng.nextInt(1 << 30));
     if (_disposed || id != _token || movesThisTurn.length != at ||
         phase != Phase.moving) {
@@ -1005,6 +992,12 @@ class GameViewModel extends ChangeNotifier {
     _stopClock();
     _checkForcedRelease();
     if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
+    if (isStory && current == black && _has(Curse.web) && ++_webTurns >= webRespinTurns) {
+      _webTurns = 0;
+      webs = spinWebs(board, white, _rng);
+      _showNotice('$_opp حاكت شباك جديدة');
+      _emit(GameEvent(GameEventType.say, player: black, tag: 'web'));
+    }
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];
     current = 1 - current;
