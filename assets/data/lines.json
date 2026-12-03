@@ -165,19 +165,19 @@
     "style": "Voice actor: a smooth, sly gambler in an old majlis. Charming, confident, teasing, always raising the stakes, a smile in every word. Levantine pronunciation."
    }
   },
-  "maslukh": {
+  "mraya": {
    "edge": {
-    "voice": "ar-SA-HamedNeural",
-    "fallback": "ar-SY-LaithNeural",
-    "rate": "-16%",
-    "pitch": "-22Hz"
+    "voice": "ar-SY-AmanyNeural",
+    "fallback": "ar-LB-LaylaNeural",
+    "rate": "-14%",
+    "pitch": "-6Hz"
    },
-   "fx": "marid",
-   "pitch": -6.0,
-   "tempo": 0.88,
+   "fx": "none",
+   "pitch": -1.0,
+   "tempo": 0.9,
    "gemini": {
-    "voice": "Umbriel",
-    "style": "Voice actor: Abu Rijl Maslukha, the Levantine bogeyman parents used to scare children with. A hoarse, slow, creaking old voice that drags its words like he drags his skinned leg, mocking and menacing, sometimes a wet raspy chuckle. Levantine pronunciation."
+    "voice": "Achernar",
+    "style": "Voice actor: Sitt al-Mraya, the ghostly Lady of the Mirror from old Damascene tales. A soft, slow, airy whisper with a cold echo-like calm, elegant and eerie, sometimes a faint sad giggle. Levantine pronunciation."
    }
   },
   "robot": {
@@ -1031,69 +1031,6 @@
    "say": "أخدت الرهان... بس مش كل مرة"
   },
   {
-   "id": "maslukh_pinned_1",
-   "character": "maslukh",
-   "event": "pinned",
-   "text": "آخ يا رجلي! حبستني؟",
-   "say": "آخ يا رجلي! حبستني؟"
-  },
-  {
-   "id": "maslukh_pinned_2",
-   "character": "maslukh",
-   "event": "pinned",
-   "text": "ما حدا بيحبس أبو رجل مسلوخة",
-   "say": "ما حدا بيحبس أبو رجل مسلوخة"
-  },
-  {
-   "id": "maslukh_gloat_1",
-   "character": "maslukh",
-   "event": "gloat",
-   "text": "نام بكّير يا شاطر...",
-   "say": "نام بكّير يا شاطر..."
-  },
-  {
-   "id": "maslukh_gloat_2",
-   "character": "maslukh",
-   "event": "gloat",
-   "text": "سامع صوت رجلي؟ جاييك",
-   "say": "سامع صوت رجلي؟ جاييك"
-  },
-  {
-   "id": "maslukh_khashab_win_1",
-   "character": "maslukh",
-   "event": "khashab_win",
-   "text": "خشب! وما في حدا يخبّيك",
-   "say": "خشب! وما في حدا يخبّيك"
-  },
-  {
-   "id": "maslukh_khashab_lose_1",
-   "character": "maslukh",
-   "event": "khashab_lose",
-   "text": "خشب؟! متل ولد صغير غلبني",
-   "say": "خشب؟! متل ولد صغير غلبني"
-  },
-  {
-   "id": "maslukh_double_1",
-   "character": "maslukh",
-   "event": "double_2",
-   "text": "دوبارة... وأنا عم بقرّب",
-   "say": "دوبارة... وأنا عم بقرّب"
-  },
-  {
-   "id": "maslukh_win_1",
-   "character": "maslukh",
-   "event": "win",
-   "text": "قلتلهم لا تسهروا",
-   "say": "قلتلهم لا تسهروا"
-  },
-  {
-   "id": "maslukh_lose_1",
-   "character": "maslukh",
-   "event": "lose",
-   "text": "روح نام... بس ضل الضو مضوّي",
-   "say": "روح نام... بس ضل الضو مضوّي"
-  },
-  {
    "id": "robot_pinned_1",
    "character": "robot",
    "event": "pinned",
@@ -1309,27 +1246,6 @@
    "event": "cube_drop",
    "text": "لا، هالمرة بتركلك ياها",
    "say": "لا، هالمرة بتركلك ياها"
-  },
-  {
-   "id": "maslukh_intro_1",
-   "character": "maslukh",
-   "event": "intro",
-   "text": "كنت عارف إنك رح تيجي... الولاد دايمًا بيسهروا",
-   "say": "كنت عارف إنك رح تيجي... الولاد دايمًا بيسهروا"
-  },
-  {
-   "id": "maslukh_eat_1",
-   "character": "maslukh",
-   "event": "eat",
-   "text": "هالحجر صار إلي... رجّعته لأوله",
-   "say": "هالحجر صار إلي... رجّعته لأوله"
-  },
-  {
-   "id": "maslukh_reroll_1",
-   "character": "maslukh",
-   "event": "reroll",
-   "text": "لا لا، هيك ما بيمشي... منعيد",
-   "say": "لا لا، هيك ما بيمشي... منعيد"
   },
   {
    "id": "shaitan_intro_1",
@@ -2116,69 +2032,6 @@
    "say": "شيش بيش، ورقة رابحة"
   },
   {
-   "id": "maslukh_pinned_deep_1",
-   "character": "maslukh",
-   "event": "pinned_deep",
-   "text": "جنب اليك؟! رجلي التانية كمان؟",
-   "say": "جنب اليك؟! رجلي التانية كمان؟"
-  },
-  {
-   "id": "maslukh_pinned_light_1",
-   "character": "maslukh",
-   "event": "pinned_light",
-   "text": "خدشة زغيرة",
-   "say": "خدشة زغيرة"
-  },
-  {
-   "id": "maslukh_gloat_deep_1",
-   "character": "maslukh",
-   "event": "gloat_deep",
-   "text": "جنب اليك... سامع صوت الجنزير؟",
-   "say": "جنب اليك... سامع صوت الجنزير؟"
-  },
-  {
-   "id": "maslukh_gloat_light_1",
-   "character": "maslukh",
-   "event": "gloat_light",
-   "text": "نام شوي هون",
-   "say": "نام شوي هون"
-  },
-  {
-   "id": "maslukh_forced_release_1",
-   "character": "maslukh",
-   "event": "forced_release",
-   "text": "آخ يا رجلي، جرّيته غصب عني",
-   "say": "آخ يا رجلي، جرّيته غصب عني"
-  },
-  {
-   "id": "maslukh_freed_1",
-   "character": "maslukh",
-   "event": "freed",
-   "text": "فلت حجري... وأنا جاي",
-   "say": "فلت حجري... وأنا جاي"
-  },
-  {
-   "id": "maslukh_double_11",
-   "character": "maslukh",
-   "event": "double",
-   "text": "جوز... وأنا عم بقرّب",
-   "say": "جوز... وأنا عم بقرّب"
-  },
-  {
-   "id": "maslukh_double_6_1",
-   "character": "maslukh",
-   "event": "double_6",
-   "text": "دوشيش... الليل طويل",
-   "say": "دوشيش... الليل طويل"
-  },
-  {
-   "id": "maslukh_sheshbesh_1",
-   "character": "maslukh",
-   "event": "sheshbesh",
-   "text": "شيش بيش... نام بكّير",
-   "say": "شيش بيش... نام بكّير"
-  },
-  {
    "id": "robot_pinned_deep_1",
    "character": "robot",
    "event": "pinned_deep",
@@ -2240,6 +2093,160 @@
    "event": "sheshbesh",
    "text": "شيش بيش: نتيجة ممتازة",
    "say": "شيش بيش: نتيجة ممتازة"
+  },
+  {
+   "id": "mraya_intro_1",
+   "character": "mraya",
+   "event": "intro",
+   "text": "تطلّعت بالمراية بالليل... متل ما قلتلك ستّك لا",
+   "say": "تطلّعت بالمراية بالليل... متل ما قلتلك ستّك لا"
+  },
+  {
+   "id": "mraya_mirror_1",
+   "character": "mraya",
+   "event": "mirror",
+   "text": "متل ما رميت... رميت",
+   "say": "متل ما رميت... رميت"
+  },
+  {
+   "id": "mraya_mirror_2",
+   "character": "mraya",
+   "event": "mirror",
+   "text": "أنا خيالك، بعمل متلك",
+   "say": "أنا خيالك، بعمل متلك"
+  },
+  {
+   "id": "mraya_pinned_1",
+   "character": "mraya",
+   "event": "pinned",
+   "text": "كسرت المراية؟",
+   "say": "كسرت المراية؟"
+  },
+  {
+   "id": "mraya_pinned_2",
+   "character": "mraya",
+   "event": "pinned",
+   "text": "حبستني؟ بس أنا فيك",
+   "say": "حبستني؟ بس أنا فيك"
+  },
+  {
+   "id": "mraya_gloat_1",
+   "character": "mraya",
+   "event": "gloat",
+   "text": "شوف حالك بالمراية... محبوس",
+   "say": "شوف حالك بالمراية... محبوس"
+  },
+  {
+   "id": "mraya_gloat_2",
+   "character": "mraya",
+   "event": "gloat",
+   "text": "خيالك صار إلي",
+   "say": "خيالك صار إلي"
+  },
+  {
+   "id": "mraya_pinned_deep_1",
+   "character": "mraya",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟ المراية عم تتشقّق",
+   "say": "جنب اليك؟ المراية عم تتشقّق"
+  },
+  {
+   "id": "mraya_pinned_light_1",
+   "character": "mraya",
+   "event": "pinned_light",
+   "text": "خدش صغير عالزجاج",
+   "say": "خدش صغير عالزجاج"
+  },
+  {
+   "id": "mraya_gloat_deep_1",
+   "character": "mraya",
+   "event": "gloat_deep",
+   "text": "جنب اليك... قرّبت تصير جوّا المراية",
+   "say": "جنب اليك... قرّبت تصير جوّا المراية"
+  },
+  {
+   "id": "mraya_gloat_light_1",
+   "character": "mraya",
+   "event": "gloat_light",
+   "text": "شوية فضة عحجرك",
+   "say": "شوية فضة عحجرك"
+  },
+  {
+   "id": "mraya_forced_release_1",
+   "character": "mraya",
+   "event": "forced_release",
+   "text": "الزهر كسرلي المراية... فلت",
+   "say": "الزهر كسرلي المراية... فلت"
+  },
+  {
+   "id": "mraya_freed_1",
+   "character": "mraya",
+   "event": "freed",
+   "text": "رجع خيالي إلي",
+   "say": "رجع خيالي إلي"
+  },
+  {
+   "id": "mraya_khashab_win_1",
+   "character": "mraya",
+   "event": "khashab_win",
+   "text": "خشب! وصرت جوّا المراية للأبد",
+   "say": "خشب! وصرت جوّا المراية للأبد"
+  },
+  {
+   "id": "mraya_khashab_lose_1",
+   "character": "mraya",
+   "event": "khashab_lose",
+   "text": "خشب؟! المراية انكسرت",
+   "say": "خشب؟! المراية انكسرت"
+  },
+  {
+   "id": "mraya_double_1",
+   "character": "mraya",
+   "event": "double",
+   "text": "جوز... متل خيالين",
+   "say": "جوز... متل خيالين"
+  },
+  {
+   "id": "mraya_double_6_1",
+   "character": "mraya",
+   "event": "double_6",
+   "text": "دوشيش... حتى المراية بتشوفه",
+   "say": "دوشيش... حتى المراية بتشوفه"
+  },
+  {
+   "id": "mraya_sheshbesh_1",
+   "character": "mraya",
+   "event": "sheshbesh",
+   "text": "شيش بيش... انعكاس حلو",
+   "say": "شيش بيش... انعكاس حلو"
+  },
+  {
+   "id": "mraya_win_1",
+   "character": "mraya",
+   "event": "win",
+   "text": "خليك هون... المراية بتحب الضيوف",
+   "say": "خليك هون... المراية بتحب الضيوف"
+  },
+  {
+   "id": "mraya_lose_1",
+   "character": "mraya",
+   "event": "lose",
+   "text": "غطّي المراية... وما تطلّع فيها تاني",
+   "say": "غطّي المراية... وما تطلّع فيها تاني"
+  },
+  {
+   "id": "shaitan_possess_1",
+   "character": "shaitan",
+   "event": "possess",
+   "text": "إيدك صارت إلي... هالدور أنا بلعبه",
+   "say": "إيدك صارت إلي... هالدور أنا بلعبه"
+  },
+  {
+   "id": "shaitan_possess_2",
+   "character": "shaitan",
+   "event": "possess",
+   "text": "شوف كيف بيلعبوا بالعتمة",
+   "say": "شوف كيف بيلعبوا بالعتمة"
   }
  ]
 }

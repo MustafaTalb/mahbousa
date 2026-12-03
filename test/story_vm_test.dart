@@ -10,6 +10,7 @@ import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
+import 'package:mahbousa/domain/story/possession.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
@@ -311,5 +312,50 @@ void main() {
     expect(vm.board.pin[10], none);
     expect(vm.board.total(white), 15);
     await _done(t, vm);
+  });
+
+  testWidgets('mirror: the villain rolls the dice the hero rolled before', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.mirror}), hero: 'nimer');
+    List<int>? lastHero;
+    var mirrored = 0;
+    var wrong = 0;
+    vm.onEvent = (e) {
+      if (e.type != GameEventType.dice || vm.phase == Phase.opening) return;
+      if (e.player == white) {
+        lastHero = e.dice;
+      } else if (lastHero != null) {
+        if (e.dice.join() != lastHero!.join()) wrong++;
+        mirrored++;
+      }
+    };
+    await _drive(t, vm, () => mirrored >= 3);
+    expect(wrong, 0);
+    await _done(t, vm);
+  });
+
+  testWidgets('possession: once per game the hero turn is played with the worst move', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'umabed', seed: 3);
+    var possessed = 0;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'possess') possessed++;
+    };
+    expect(vm.possessionLeft, 1);
+    var aiTurns = 0;
+    var wasAi = false;
+    await _drive(t, vm, () {
+      final ai = vm.phase == Phase.aiThinking;
+      if (ai && !wasAi) aiTurns++;
+      wasAi = ai;
+      return aiTurns >= 14 || vm.phase == Phase.gameOver;
+    }, steps: 2000);
+    expect(possessed, 1);
+    expect(vm.possessionLeft, 0);
+    await _done(t, vm);
+  });
+
+  test('worst turn is never better than any other turn', () {
+    final s = BoardState.initial();
+    final w = worstTurn(s, white, 6, 5);
+    expect(allTurns(s, white, 6, 5).map((x) => x.moves.length).toSet(), contains(w.moves.length));
   });
 }

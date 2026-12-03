@@ -52,13 +52,13 @@
       "checker_light": "made of aged ivory with a thin gold rim",
       "checker_dark": "made of dark burgundy lacquer with a thin gold rim"
     },
-    "maslukh": {
-      "frame": "dark blood-red lacquered wood border with black wrought iron straps and iron rivets",
-      "field": "very dark blood-red old wood, worn and cracked",
-      "light": "pale bone-grey aged wood",
-      "dark": "black wrought iron with faint rust",
-      "checker_light": "made of pale aged bone with a thin black iron ring",
-      "checker_dark": "made of black wrought iron with a dark red centre"
+    "mraya": {
+      "frame": "ornate tarnished antique silver mirror frame border with fine Damascene floral engraving, dark patina",
+      "field": "old dark smoky mirror glass with faint silver flecks and fine hairline cracks, very dark grey",
+      "light": "pale tarnished silver with soft engraved floral texture",
+      "dark": "dark smoky mirror glass, almost black, faint reflections",
+      "checker_light": "made of pale tarnished silver with a fine engraved rim",
+      "checker_dark": "made of dark smoky mirror glass with a thin silver rim"
     }
   }
 }

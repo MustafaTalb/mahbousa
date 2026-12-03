@@ -25,16 +25,22 @@ void main() {
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);
-    final maslukh = chapters[6];
-    expect(maslukh.villain.id, 'maslukh');
-    expect(maslukh.curses, <Curse>{Curse.hunger, Curse.cursedDice});
-    expect(maslukh.rerolls, 1);
+    final mraya = chapters[6];
+    expect(mraya.villain.id, 'mraya');
+    expect(mraya.curses, <Curse>{Curse.mirror});
+    // كل لعنة لساكن واحد بس (العتمة بتنعاد مع الشيطان، بطلب الأونر).
+    final seen = <Curse>{};
+    for (final c in chapters.take(chapters.length - 1)) {
+      for (final k in c.curses) {
+        expect(seen.add(k), isTrue, reason: '${c.id} repeats $k');
+      }
+    }
     // المرحلة الأخيرة: شيطان العتمة، الأصعب.
     final last = chapters.last;
     expect(last.villain, same(shaitan));
     expect(last.level, AiLevel.hard);
     expect(last.target, 3);
-    expect(last.curses, <Curse>{Curse.darkness, Curse.cursedDice});
+    expect(last.curses, <Curse>{Curse.darkness, Curse.possession});
     // الحفظ القديم: المارد القديم صار شيطان العتمة.
     expect(characterById('marid'), same(shaitan));
   });
