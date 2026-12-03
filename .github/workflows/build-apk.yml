@@ -130,8 +130,11 @@ jobs:
       # Keep --split-per-abi even with one CPU type: it sets versionCode to 2000+N,
       # above the old fat APK's N, so it updates installed apps. Without it the code
       # would drop back to N and installed apps could not update.
+      # N = the CI run number, so every build has a higher versionCode than the one
+      # before (2000 + run number). With a fixed N every build was 2001 and some phones
+      # refused to install a new build over an old one with the same code.
       - name: Build APK
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=${{ github.run_number }}
 
       - name: Rename APK
         run: |
