@@ -10,6 +10,7 @@ them with --force for these (or delete the listed files first), then delete tool
 Never writes over a file that is not a placeholder.
 """
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -74,16 +75,26 @@ def face(d, cx, cy, s, mood, colour, mouth=True):
 
 
 def ankabut(mood):
-    im = gradient(640, 480, (14, 18, 34), (4, 4, 8))
-    im = glow(im, (470, 360), 70, (255, 170, 60), 0.9)   # lantern
+    im = gradient(640, 480, (16, 12, 26), (4, 3, 8))
+    im = glow(im, (320, 170), 150, (90, 100, 140), 0.45)
     d = ImageDraw.Draw(im)
-    d.polygon([(180, 480), (230, 220), (300, 120), (360, 115), (420, 190), (470, 480)], fill=(10, 9, 12))  # cloak
-    d.ellipse((265, 100, 395, 250), fill=(12, 10, 14))                                            # hood
-    d.ellipse((290, 140, 370, 230), fill=(2, 2, 3))                                               # face shadow
-    d.line([(440, 300), (470, 340)], fill=(70, 60, 50), width=4)
-    d.rectangle((455, 340, 485, 385), outline=(200, 140, 60), width=3)                             # lantern frame
-    face(d, 330, 175, 16, mood, (230, 200, 70), mouth=mood in ('laugh', 'shocked', 'angry'))
-    return vignette(im.filter(ImageFilter.GaussianBlur(0.6)))
+    cx, cy = 320, 170                                                                              # web behind her
+    for k in range(12):
+        a = k * math.pi / 6
+        d.line((cx, cy, cx + 330 * math.cos(a), cy + 330 * math.sin(a)), fill=(200, 205, 220), width=1)
+    for r in range(40, 340, 38):
+        pts = [(cx + r * math.cos(k * math.pi / 6), cy + r * math.sin(k * math.pi / 6)) for k in range(13)]
+        d.line(pts, fill=(170, 175, 195), width=1)
+    d.polygon([(170, 480), (220, 320), (320, 290), (420, 320), (470, 480)], fill=(8, 6, 10))       # black gown
+    for x in range(200, 460, 40):
+        d.line((x, 480, 320, 330), fill=(120, 125, 140), width=1)                                  # silver web on the gown
+    d.ellipse((222, 70, 418, 320), fill=(6, 5, 8))                                                 # long black hair
+    d.rectangle((222, 190, 418, 430), fill=(6, 5, 8))
+    d.rectangle((298, 250, 342, 300), fill=(205, 200, 210))                                        # neck
+    d.ellipse((255, 100, 385, 265), fill=(225, 220, 230))                                          # pale face
+    d.chord((245, 80, 395, 185), 180, 360, fill=(6, 5, 8))
+    face(d, 320, 180, 15, mood, (120, 20, 40))
+    return vignette(im, 0.6)
 
 
 def robot(mood):
