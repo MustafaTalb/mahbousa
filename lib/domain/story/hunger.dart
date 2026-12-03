@@ -1,10 +1,10 @@
-// لعنة الجوع (الغولة وأبو رجل مسلوخة): الحجر اللي بيضل محبوس عندها 3 أدوار إلها بينأكل
+// لعنة الجوع (الغولة وأبو رجل مسلوخة): الحجر اللي بيضل محبوس عندها 5 أدوار إلها بينأكل
 // وبيرجع لخانة بداية صاحبه (إذا فاضية أو إله)، مرتين بالدق بالكتير.
 
 import 'package:mahbousa/domain/game/engine.dart';
 
 class HungerTracker {
-  static const int turns = 3;
+  static const int turns = 5;
   static const int maxEaten = 2;
 
   /// خانة -> كم دور للساكن مرّ والحجر محبوس فيها.

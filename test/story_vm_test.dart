@@ -9,6 +9,7 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
@@ -272,7 +273,7 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('hunger: a hero checker pinned for three villain turns is eaten', (t) async {
+  testWidgets('hunger: a hero checker pinned for five villain turns is eaten', (t) async {
     final ai = FakeAi(avoidFrom: 10);
     final vm = _vm(ai, _chapter(curses: <Curse>{Curse.hunger}), hero: 'nimer');
     var eaten = 0;
@@ -304,7 +305,7 @@ void main() {
       final ai = vm.phase == Phase.aiThinking;
       if (ai && !wasAi) aiTurns++;
       wasAi = ai;
-      return eaten > 0 || aiTurns > 4;
+      return eaten > 0 || aiTurns > HungerTracker.turns + 1;
     });
     expect(eaten, 1);
     expect(vm.board.pin[10], none);
