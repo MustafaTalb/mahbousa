@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -21,7 +23,15 @@ class RecordingAudioEngine implements AudioEngine {
   void playEffect(String asset, double volume) => calls.add('effect $asset $volume');
 
   @override
-  void playVoice(String asset, double volume) => calls.add('voice $asset $volume');
+  Future<void> playVoice(String asset, double volume) async {
+    calls.add('voice $asset $volume');
+    final c = Completer<void>();
+    pendingVoices.add(c);
+    return c.future;
+  }
+
+  /// كل جملة بتضل "عم تنحكى" لحد ما الاختبار يخلّصها.
+  final List<Completer<void>> pendingVoices = <Completer<void>>[];
 
   @override
   Future<void> setMusic(String asset, {required bool playing, required double volume}) async {
@@ -123,6 +133,19 @@ void main() {
       audio.play(Sound.click);
       audio.voice('hajji_win_1');
       expect(engine.calls, isEmpty);
+    });
+
+    test('voices take turns: the second waits for the first, the bubble callback fires at its start', () async {
+      final started = <String>[];
+      audio.voice('a', onStart: () => started.add('a'));
+      audio.voice('b', onStart: () => started.add('b'));
+      expect(started, <String>['a']);
+      expect(engine.calls.where((c) => c.startsWith('voice')), <String>['voice voices/a.ogg 1.0']);
+      engine.pendingVoices.first.complete();
+      await Future<void>.delayed(AudioRepository.voiceGap + const Duration(milliseconds: 50));
+      expect(started, <String>['a', 'b']);
+      expect(engine.calls.where((c) => c.startsWith('voice')).last, 'voice voices/b.ogg 1.0');
+      engine.pendingVoices.last.complete();
     });
 
     test('menu music: plays on menus, pauses in game and when the app is paused, follows volume', () async {
