@@ -191,6 +191,9 @@ class GameViewModel extends ChangeNotifier {
   static const int clockFirstMs = 15000;
   static const int clockMoveMs = 10000;
 
+  /// حركة إجبارية ومعك قدرة عالزهر: هالمهلة لتستعملها قبل ما تنلعب لحالها.
+  static const int forcedAbilityWindowMs = 2500;
+
   /// اللوح ببداية الدور (للحفظ: النقلات بتنعاد عليه).
   BoardState _turnStart = BoardState.initial();
   final List<BoardState> _undoBoards = <BoardState>[];
@@ -781,12 +784,21 @@ class GameViewModel extends ChangeNotifier {
           ? 'اختار حجر وبعدين الخانة الخضرا'
           : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
       _notify();
-      // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو
-      // (إلا إذا معك قدرة عالزهر: يمكن بدك تغيّر الرمية).
-      if (mode == GameMode.vsComputer && !_diceAbilityReady) {
+      // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو. إذا معك قدرة عالزهر
+      // (صبر/حساب) في مهلة قصيرة لتستعملها قبل ما ينلعب.
+      if (mode == GameMode.vsComputer) {
         final turns = allTurns(_rulesBoard, current, a, b);
         if (turns.length == 1 && turns.first.moves.isNotEmpty) {
-          unawaited(_autoPlay(turns.first.moves));
+          final moves = turns.first.moves;
+          if (!_diceAbilityReady) {
+            unawaited(_autoPlay(moves));
+            return;
+          }
+          _showNotice('حركة إجبارية... إلا إذا بدك تستعمل قدرتك');
+          final id = _token;
+          _later(forcedAbilityWindowMs, () {
+            if (id == _token && phase == Phase.moving && used == 0) unawaited(_autoPlay(moves));
+          });
           return;
         }
       }
