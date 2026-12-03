@@ -88,6 +88,36 @@ void main() {
     });
   });
 
+  group('hunger only when it helps her', () {
+    test('a checker pinned inside the hero home is never counted nor eaten', () {
+      final h = HungerTracker();
+      final s = _pinnedAt10();
+      // نقل الحبسة لخانة 3 (جوّا بيت الأبيض).
+      s.tc[10] = none;
+      s.cnt[10] = 0;
+      s.pin[10] = none;
+      s.tc[3] = black;
+      s.cnt[3] = 1;
+      s.pin[3] = white;
+      for (var i = 0; i < HungerTracker.turns + 2; i++) {
+        expect(h.afterVillainTurn(s).eatenAt, isEmpty);
+      }
+      expect(h.turnsLeft(), isEmpty);
+    });
+
+    test('not eaten while the start point is empty (it would be an easy khashab)', () {
+      final h = HungerTracker();
+      final s = _pinnedAt10();
+      s.cnt[23] = 0;
+      s.tc[23] = none;
+      s.tc[20] = white;
+      s.cnt[20] = 14;
+      for (var i = 0; i < HungerTracker.turns + 2; i++) {
+        expect(h.afterVillainTurn(s).eatenAt, isEmpty);
+      }
+    });
+  });
+
   group('darkness', () {
     test('initial board: black start point is dark', () {
       expect(darkPoints(BoardState.initial()), <int>{0});
