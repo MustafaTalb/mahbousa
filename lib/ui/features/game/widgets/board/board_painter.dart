@@ -44,10 +44,9 @@ class BoardPainter extends CustomPainter {
   /// صور الحجار (إذا الشكل إله صور وجهزت)؛ وإلا بينرسم الحجر بالكود.
   final CheckerSprites? sprites;
 
-  /// وضع القصة: خانات بالعتمة (حجارها ما بتنرسم)، حجار محمية بالدعاء،
+  /// وضع القصة: خانات بالعتمة (حجارها ما بتنرسم)،
   /// وعدّاد الجوع (خانة الحجر المحبوس -> كم دور باقي).
   final Set<int> hidden;
-  final Set<int> shielded;
   final Map<int, int> hungerMarks;
 
   BoardPainter({
@@ -68,7 +67,6 @@ class BoardPainter extends CustomPainter {
     this.impactSeed = 0,
     this.sprites,
     this.hidden = const <int>{},
-    this.shielded = const <int>{},
     this.hungerMarks = const <int, int>{},
   });
 
@@ -152,20 +150,6 @@ class BoardPainter extends CustomPainter {
         _label(canvas, pos.last, '${board.cnt[p]}', r,
             c == white ? Colors.black : Colors.white);
       }
-    }
-
-    // الدعاء: هالة على الحجار المحمية
-    for (final p in shielded) {
-      if (board.tc[p] == none) continue;
-      final pos = g.stackPositions(p, board.cnt[p], board.pin[p] != none);
-      canvas.drawCircle(
-          pos.last,
-          r * 1.15,
-          Paint()
-            ..color = const Color(0xAAB3E5FC)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.18
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.15));
     }
 
     // الجوع: كم دور باقي قبل ما ينأكل الحجر المحبوس

@@ -54,7 +54,7 @@ EVENT_MOOD = {
     "win": "happy and proud: he won the game",
     "lose": "disappointed but a good sport: he lost the game",
     "intro": "greeting the player at the start of the duel, in character, a little menacing or teasing",
-    "ability": "confident: he is using his special ability",
+    "ability": "confident: the character is using their special ability",
     "eat": "greedy and pleased: he just ate the opponent's pinned checker",
     "reroll": "arrogant: he did not like his dice and throws them again",
     "timeout": "impatient and mocking: the player ran out of time",

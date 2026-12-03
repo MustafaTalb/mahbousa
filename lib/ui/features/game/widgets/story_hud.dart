@@ -16,7 +16,7 @@ IconData abilityIcon(Ability a) => switch (a) {
       Ability.patience => Icons.hourglass_bottom,
       Ability.calculation => Icons.exposure,
       Ability.daring => Icons.casino,
-      Ability.prayer => Icons.back_hand,
+      Ability.luck => Icons.auto_awesome,
     };
 
 /// زر قدرة البطل، وعليه كم مرة باقي.

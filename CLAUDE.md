@@ -22,7 +22,7 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
 - **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with its own curse (hunger, darkness,
-  cursed dice, clock, bet, mirror; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, prayer). Curses and
+  cursed dice, clock, bet, mirror; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, luck). Curses and
   abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
 
 ## Run and build
@@ -66,7 +66,7 @@ lib/
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
                                  wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
-  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, prayer (shielded view),
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, possession, scenes,
                                  cursed_dice (shouldReroll), cube, stars, story_context
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
@@ -104,7 +104,7 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 
 | Asset | Source | How |
 |---|---|---|
-| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | AI art (same pipeline as the villains, `human` style group: warmer light) | `python3 tool/make_boss_art.py hajji fahad nimer umabed`. 4 humans x 6 moods. Committed. `tool/make_avatars.py` (old SVG cartoons) is **legacy**: do not run it over these. |
+| `assets/avatars/{hajji,fahad,nimer,yasmin}_*.webp` | AI art (same pipeline as the villains, `human` style group: warmer light) | `python3 tool/make_boss_art.py hajji fahad nimer yasmin`. 4 humans x 6 moods. Committed. `tool/make_avatars.py` (old SVG cartoons) is **legacy**: do not run it over these. |
 | `assets/avatars/shaitan_*.webp` | AI art (`demon` style group): hooded skull demon with horns and dice, lit from below (after the owner's Gemini concept `docs/character-concepts/gemini/shaitan_gemini.jpg`) | `python3 tool/make_boss_art.py shaitan`. 1 demon x 6 moods. Committed. `tool/make_demons.py` is **legacy** (still the source of `tool/demon_art.py` for the icon and menu art). |
 | `assets/avatars/{khayal,ghoula,shumu,mared,abulwaqt,muqamir,mraya}_*.webp` | AI art: Cloudflare Workers AI `@cf/black-forest-labs/flux-2-klein-4b` (FLUX.2 [klein] 4B, **Apache 2.0** weights: outputs free to use and publish); original characters, no real people | `python3 tool/make_boss_art.py [id ...] [--moods ...] [--force]`: prompts in `tool/boss_art.json`; one base per villain (`tool/boss_art/<id>_base.jpg`, committed: the edits need it), then 5 expression edits of that base (`input_image_0`, same character). 640x480 (4:3, the in-game cards are wide). Owner's token injected by the proxy; free tier 10k neurons/day (~105 per image, ~125 per edit); exit 3 = quota used up, rerun after 00:00 UTC (existing files are skipped). Story villains, 7 x 6 moods. Per character in the JSON: `group` (style), `keep` (added to every edit, e.g. keep the sunglasses / the bare skull), `moods` (own wording for one mood). Committed. |
 | `assets/boards/{shami,shaitan}_{wide,tall}.webp` | the owner's Gemini pictures: Damascene mosaic board, demon board (`tool/boards/*_src.jpg`) | `python3 tool/make_board.py`: per board, cuts the picture into pieces (crop boxes in `shami()` / `shaitan()`), evens out the lighting, builds the frame from straight band pieces with 45-degree mitres, and lays everything out on the exact `BoardGeometry`; wide for phones (~1.62), tall for tablets (~1.33). Shami: one clean light and dark triangle re-alternated (the source does not alternate). Shaitan: fields used as they are; frame from the centre rune strip. Used by `BoardTheme.image` (first board theme, demon theme); other themes are painted. Committed. |
