@@ -245,6 +245,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
   }
 
+  /// الرد: الوجه بيتغيّر فورًا، والجملة (فقاعة + صوت) بعد ما يخلص الأول حكي،
+  /// لحتى ما يحكوا الاتنين بنفس الوقت وتطلع كل فقاعة مع صوتها.
+  void _reply(int player, String event, Mood mood, {required int firstSpeakMs, required int firstPlayer}) {
+    final id = ++_reactSeq;
+    setState(() => _reactions[player] = _Reaction(mood, null, id));
+    final first = widget.players[firstPlayer];
+    final wait = firstSpeakMs + 2000 + (first.laughs ? 2200 : 0);
+    Future<void>.delayed(Duration(milliseconds: wait), () {
+      if (mounted) _react(player, event, mood, speak: true, speakDelayMs: 150);
+    });
+  }
+
   // ---------- أصوات وأنميشن ----------
 
   void _onEvent(GameEvent e) {
@@ -284,7 +296,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _impactSeed++;
         _impact.forward(from: 0);
         _react(black, 'eat', Mood.laugh, speak: true, fallback: 'gloat');
-        _react(white, 'pinned', Mood.shocked);
+        _reply(white, 'pinned', Mood.shocked, firstSpeakMs: 500, firstPlayer: black);
         break;
       case GameEventType.say:
         final tag = e.tag;
@@ -316,7 +328,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           }
           if (r.kind != WinKind.khashab) {
             _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
-            _react(1 - r.winner, 'lose', Mood.sad);
+            _reply(1 - r.winner, 'lose', Mood.sad, firstSpeakMs: 1200, firstPlayer: r.winner);
           }
         });
         break;
@@ -338,13 +350,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _impact.forward(from: 0);
       if (khashab) {
         _react(e.player, 'khashab_win', Mood.laugh, speak: true, speakDelayMs: 900);
-        _react(opp, 'khashab_lose', Mood.shocked);
+        _reply(opp, 'khashab_lose', Mood.shocked, firstSpeakMs: 900, firstPlayer: e.player);
       } else {
-        final victimSpeaks = _rng.nextBool();
-        _react(opp, 'pinned', _rng.nextBool() ? Mood.angry : Mood.shocked,
-            speak: victimSpeaks);
-        _react(e.player, 'gloat', _rng.nextBool() ? Mood.laugh : Mood.happy,
-            speak: !victimSpeaks);
+        // الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي).
+        final victimMood = _rng.nextBool() ? Mood.angry : Mood.shocked;
+        final gloatMood = _rng.nextBool() ? Mood.laugh : Mood.happy;
+        if (_rng.nextBool()) {
+          _react(opp, 'pinned', victimMood, speak: true);
+          _reply(e.player, 'gloat', gloatMood, firstSpeakMs: 500, firstPlayer: opp);
+        } else {
+          _react(e.player, 'gloat', gloatMood, speak: true);
+          _reply(opp, 'pinned', victimMood, firstSpeakMs: 500, firstPlayer: e.player);
+        }
       }
     } else if (to == bearOff) {
       _audio.play(Sound.bearoff);
