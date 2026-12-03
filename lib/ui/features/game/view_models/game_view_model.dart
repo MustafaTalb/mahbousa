@@ -782,12 +782,12 @@ class GameViewModel extends ChangeNotifier {
           : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
       _notify();
       // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو. إذا معك قدرة عالزهر
-      // (صبر/حساب) منستنى لتقرر، إلا إذا الرمية أصلًا منيحة: جوز، أو كل النقلات شيل.
+      // (صبر/حساب) منستنى لتقرر، إلا إذا الرمية جوز وكل نقلاتها شيل (ما في داعي للقدرة).
       if (mode == GameMode.vsComputer) {
         final turns = allTurns(_rulesBoard, current, a, b);
         if (turns.length == 1 && turns.first.moves.isNotEmpty) {
           final moves = turns.first.moves;
-          final goodRoll = a == b || moves.every((m) => m.to == bearOff);
+          final goodRoll = a == b && moves.every((m) => m.to == bearOff);
           if (!_diceAbilityReady || goodRoll) {
             unawaited(_autoPlay(moves));
             return;
