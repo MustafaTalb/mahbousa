@@ -3,7 +3,7 @@
 
     python3 tool/make_placeholders.py
 
-- assets/avatars/{mraya,robot}_<mood>.webp: simple drawn silhouettes (640x480), eyes/mouth vary per mood.
+- assets/avatars/{mraya,robot,yasmin}_<mood>.webp: simple drawn silhouettes (640x480), eyes/mouth vary per mood.
 - assets/story/<key>.webp: graded crops of pictures already in the repo (1600x900); abyss_3 = two red eyes.
 Every file written is listed in tool/placeholders.txt. The real generators skip existing files, so run
 them with --force for these (or delete the listed files first), then delete tool/placeholders.txt.
@@ -102,6 +102,20 @@ def robot(mood):
     return vignette(im, 0.5)
 
 
+def yasmin(mood):
+    im = gradient(640, 480, (70, 40, 30), (26, 14, 10))
+    im = glow(im, (520, 110), 70, (255, 200, 130), 0.6)                                            # warm lamp
+    d = ImageDraw.Draw(im)
+    d.polygon([(170, 480), (215, 330), (320, 300), (425, 330), (470, 480)], fill=(120, 30, 50))     # dress
+    d.ellipse((215, 70, 425, 330), fill=(20, 12, 10))                                              # long dark hair
+    d.rectangle((215, 200, 425, 400), fill=(20, 12, 10))
+    d.rectangle((295, 250, 345, 310), fill=(206, 160, 125))                                        # neck
+    d.ellipse((250, 100, 390, 270), fill=(220, 172, 136))                                          # face
+    d.chord((240, 80, 400, 200), 180, 360, fill=(20, 12, 10))                                      # fringe
+    face(d, 320, 180, 16, mood, (60, 30, 25))
+    return vignette(im, 0.55)
+
+
 SCENES = {  # key: (source, colour grade multiplier r,g,b, brightness)
     'prologue_1': ('assets/menu/room_scene.webp', (1.1, 0.9, 0.7), 0.7),
     'prologue_2': ('assets/menu/room_scene.webp', (0.6, 0.75, 1.1), 0.55),
@@ -162,7 +176,7 @@ def main():
         im.save(path, 'WEBP', **kw)
         out.append(rel)
 
-    for cid, draw in (('mraya', mraya), ('robot', robot)):
+    for cid, draw in (('mraya', mraya), ('robot', robot), ('yasmin', yasmin)):
         for m in MOODS:
             write(ROOT / 'assets' / 'avatars' / f'{cid}_{m}.webp', draw(m), quality=85)
     for key in json.loads((ROOT / 'tool' / 'story_scenes.json').read_text())['panels']:
