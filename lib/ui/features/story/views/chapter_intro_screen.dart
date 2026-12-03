@@ -65,77 +65,129 @@ class ChapterIntroScreen extends StatelessWidget {
       backgroundColor: MenuColors.bg,
       body: DecoratedBox(
         decoration: menuBackdrop,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(Sp.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MenuHeader(title: ch.room),
-                const SizedBox(height: Sp.m),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(builder: (context, box) {
+          final portraitW = box.maxWidth * 0.46;
+          return Stack(
+            children: [
+              // الساكن كبير عاليمين، بلا إطار، وبيذوب بالخلفية من طرف النص ومن فوق وتحت.
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: portraitW,
+                child: _Portrait(character: ch.villain),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(Sp.l),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      LayoutBuilder(
-                        builder: (context, box) => Avatar(
-                          character: ch.villain,
-                          mood: Mood.laugh,
-                          size: (box.maxHeight * 0.8).clamp(80.0, 260.0),
-                          circle: false,
+                      MenuHeader(title: ch.room),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            SizedBox(width: portraitW * 0.82),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(ch.villain.name, style: MenuText.titleStyle(42).copyWith(height: 1.7)),
+                                    const SizedBox(height: Sp.s),
+                                    Text(ch.intro,
+                                        style: MenuText.small(color: MenuColors.bone, size: 17).copyWith(height: 1.6)),
+                                    const SizedBox(height: Sp.m),
+                                    for (final c in ch.curses) ...[
+                                      Text('اللعنة: ${curseName(c)}', style: MenuText.item(20, color: MenuColors.ember)),
+                                      Text(curseDesc(c),
+                                          style: MenuText.small(color: MenuColors.ash, size: 16).copyWith(height: 1.5)),
+                                      const SizedBox(height: Sp.s),
+                                    ],
+                                    Row(
+                                      children: [
+                                        Icon(abilityIcon(a), color: const Color(0xFF80DEEA), size: 20),
+                                        const SizedBox(width: Sp.xs),
+                                        Flexible(
+                                          child: Text('قدرتك: ${abilityName(a)} ×${story.usesPerGame} بكل دق',
+                                              style: MenuText.item(18, color: const Color(0xFF80DEEA))),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(abilityDesc(a),
+                                        style: MenuText.small(color: MenuColors.ash, size: 16).copyWith(height: 1.5)),
+                                    if (story.extraUses > 0)
+                                      Text('البيت شفق عليك: مرة زيادة.',
+                                          style: MenuText.small(color: MenuColors.gold, size: 15)),
+                                    const SizedBox(height: Sp.s),
+                                    Text(length, style: MenuText.small(color: MenuColors.dim, size: 16)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: Sp.l),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(ch.villain.name, style: MenuText.titleStyle(40)),
-                              Text(ch.intro, style: MenuText.small(color: MenuColors.bone, size: 17).copyWith(height: 1.5)),
-                              const SizedBox(height: Sp.m),
-                              for (final c in ch.curses) ...[
-                                Text('اللعنة: ${curseName(c)}', style: MenuText.item(20, color: MenuColors.ember)),
-                                Text(curseDesc(c), style: MenuText.small(color: MenuColors.ash, size: 16)),
-                                const SizedBox(height: Sp.s),
-                              ],
-                              Row(
-                                children: [
-                                  Icon(abilityIcon(a), color: const Color(0xFF80DEEA), size: 20),
-                                  const SizedBox(width: Sp.xs),
-                                  Text('قدرتك: ${abilityName(a)} ×${story.usesPerGame} بكل دق',
-                                      style: MenuText.item(18, color: const Color(0xFF80DEEA))),
-                                ],
-                              ),
-                              Text(abilityDesc(a), style: MenuText.small(color: MenuColors.ash, size: 16)),
-                              if (story.extraUses > 0)
-                                Text('البيت شفق عليك: مرة زيادة.', style: MenuText.small(color: MenuColors.gold, size: 15)),
-                              const SizedBox(height: Sp.s),
-                              Text(length, style: MenuText.small(color: MenuColors.dim, size: 16)),
-                            ],
+                      const SizedBox(height: Sp.s),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: SizedBox(
+                          height: Sp.touch,
+                          child: ElevatedButton(
+                            key: const Key('chapter_start'),
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
+                            onPressed: () => _start(context),
+                            child: Text('ادخل', style: MenuText.item(22)),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: Sp.s),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: SizedBox(
-                    height: Sp.touch,
-                    child: ElevatedButton(
-                      key: const Key('chapter_start'),
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
-                      onPressed: () => _start(context),
-                      child: Text('ادخل', style: MenuText.item(22)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+/// صورة الساكن بلا إطار: واضحة بالنص، وبتذوب بالخلفية من الطرف اللي جنب النص ومن فوق وتحت.
+class _Portrait extends StatelessWidget {
+  const _Portrait({required this.character});
+
+  final Character character;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // الصورة بطرف البداية (يمين بالعربي): التلاشي باتجاه النص.
+    final toText = rtl ? Alignment.centerLeft : Alignment.centerRight;
+    final fromEdge = rtl ? Alignment.centerRight : Alignment.centerLeft;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x00FFFFFF), Colors.white, Colors.white, Color(0x00FFFFFF)],
+        stops: [0, 0.14, 0.78, 1],
+      ).createShader(r),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => LinearGradient(
+          begin: fromEdge,
+          end: toText,
+          colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+          stops: const [0, 0.62, 1],
+        ).createShader(r),
+        child: Image.asset(
+          avatarAsset(character, Mood.laugh),
+          fit: BoxFit.cover,
+          alignment: const Alignment(0, -0.3),
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (context, e, s) => ColoredBox(color: Color(character.bg)),
         ),
       ),
     );
