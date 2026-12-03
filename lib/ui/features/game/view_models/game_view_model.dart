@@ -7,7 +7,9 @@ import 'package:flutter/foundation.dart';
 
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
+import 'package:mahbousa/domain/game/dice_names.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/game/forced_release.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
@@ -665,6 +667,7 @@ class GameViewModel extends ChangeNotifier {
     var a = _die();
     var b = _die();
     rollSeq++;
+    _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     if (_has(Curse.cursedDice) && rerollsLeft > 0) {
       d1 = a;
@@ -682,6 +685,7 @@ class GameViewModel extends ChangeNotifier {
         a = _die();
         b = _die();
         rollSeq++;
+        _showNotice('$_opp لعن الزهر! ${rollName(a, b)}');
         _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
       }
     }
@@ -719,6 +723,7 @@ class GameViewModel extends ChangeNotifier {
     final a = _die();
     final b = _die();
     rollSeq++;
+    _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _beginTurn(a, b);
   }
@@ -978,6 +983,7 @@ class GameViewModel extends ChangeNotifier {
   void _endTurn() {
     _token++;
     _stopClock();
+    _checkForcedRelease();
     if (isStory && current == black) {
       prayerActive = false;
       if (_has(Curse.hunger)) _feedHunger();
@@ -1069,6 +1075,14 @@ class GameViewModel extends ChangeNotifier {
     _declined = o;
     resignOffer = null;
     _notify();
+  }
+
+  /// الزهر جبر اللاعب يقوم عن حجر كان حابسه جنب خانة بداية الخصم (قريب من الخشب)؟
+  void _checkForcedRelease() {
+    if (d1 == 0) return;
+    if (forcedReleases(_turnStart, board, current, d1, d2).isNotEmpty) {
+      _emit(GameEvent(GameEventType.say, player: current, tag: 'forced_release'));
+    }
   }
 
   // ---------- وضع القصة: الجوع والساعة ----------

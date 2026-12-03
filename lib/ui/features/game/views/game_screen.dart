@@ -247,13 +247,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   /// الرد: الوجه بيتغيّر فورًا، والجملة (فقاعة + صوت) بعد ما يخلص الأول حكي،
   /// لحتى ما يحكوا الاتنين بنفس الوقت وتطلع كل فقاعة مع صوتها.
-  void _reply(int player, String event, Mood mood, {required int firstSpeakMs, required int firstPlayer}) {
+  void _reply(int player, String event, Mood mood,
+      {required int firstSpeakMs, required int firstPlayer, String? fallback}) {
     final id = ++_reactSeq;
     setState(() => _reactions[player] = _Reaction(mood, null, id));
     final first = widget.players[firstPlayer];
     final wait = firstSpeakMs + 2000 + (first.laughs ? 2200 : 0);
     Future<void>.delayed(Duration(milliseconds: wait), () {
-      if (mounted) _react(player, event, mood, speak: true, speakDelayMs: 150);
+      if (mounted) _react(player, event, mood, speak: true, speakDelayMs: 150, fallback: fallback);
     });
   }
 
@@ -267,8 +268,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _throwFrom = e.player;
         _throwSeed = _rng.nextInt(100000);
         _diceThrow.forward(from: 0);
-        if (e.dice.length == 2 && e.dice[0] == e.dice[1] && _rng.nextBool()) {
-          _react(e.player, 'double', Mood.happy, speak: true, speakDelayMs: 900);
+        if (e.dice.length == 2 && _rng.nextBool()) {
+          final a = e.dice[0];
+          final b = e.dice[1];
+          // كل جوز إلو اسمه (دوبارة للـ 2 و 2 بس)، وشيش بيش إلها جملتها.
+          if (a == b) {
+            _react(e.player, 'double_$a', Mood.happy, speak: true, speakDelayMs: 900, fallback: 'double');
+          } else if (a + b == 11) {
+            _react(e.player, 'sheshbesh', Mood.happy, speak: true, speakDelayMs: 900);
+          }
         }
         break;
       case GameEventType.move:
@@ -301,6 +309,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case GameEventType.say:
         final tag = e.tag;
         if (tag == null) break;
+        if (tag == 'forced_release') {
+          _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 300);
+          _reply(1 - e.player, 'freed', Mood.happy, firstSpeakMs: 300, firstPlayer: e.player);
+          break;
+        }
         _react(e.player, tag, switch (tag) {
           'cube_drop' => Mood.sad,
           'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
@@ -352,15 +365,25 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _react(e.player, 'khashab_win', Mood.laugh, speak: true, speakDelayMs: 900);
         _reply(opp, 'khashab_lose', Mood.shocked, firstSpeakMs: 900, firstPlayer: e.player);
       } else {
-        // الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي).
-        final victimMood = _rng.nextBool() ? Mood.angry : Mood.shocked;
-        final gloatMood = _rng.nextBool() ? Mood.laugh : Mood.happy;
+        // الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي). كل ما كان الحبس أقرب
+        // لخانة بداية المحبوس (جنب اليك، قريب من الخشب) الجملة أقوى.
+        final rel = relOf(opp, to);
+        final tier = rel >= 18 ? '_deep' : (rel <= 11 ? '_light' : '');
+        final deep = tier == '_deep';
+        final victimMood = deep ? Mood.shocked : (_rng.nextBool() ? Mood.angry : Mood.shocked);
+        final gloatMood = deep ? Mood.laugh : (_rng.nextBool() ? Mood.laugh : Mood.happy);
+        void victim({bool first = true}) => first
+            ? _react(opp, 'pinned$tier', victimMood, speak: true, fallback: 'pinned')
+            : _reply(opp, 'pinned$tier', victimMood, firstSpeakMs: 500, firstPlayer: e.player, fallback: 'pinned');
+        void pinner({bool first = true}) => first
+            ? _react(e.player, 'gloat$tier', gloatMood, speak: true, fallback: 'gloat')
+            : _reply(e.player, 'gloat$tier', gloatMood, firstSpeakMs: 500, firstPlayer: opp, fallback: 'gloat');
         if (_rng.nextBool()) {
-          _react(opp, 'pinned', victimMood, speak: true);
-          _reply(e.player, 'gloat', gloatMood, firstSpeakMs: 500, firstPlayer: opp);
+          victim();
+          pinner(first: false);
         } else {
-          _react(e.player, 'gloat', gloatMood, speak: true);
-          _reply(opp, 'pinned', victimMood, firstSpeakMs: 500, firstPlayer: e.player);
+          pinner();
+          victim(first: false);
         }
       }
     } else if (to == bearOff) {

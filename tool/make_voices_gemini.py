@@ -61,6 +61,15 @@ EVENT_MOOD = {
     "cube_offer": "sly and challenging: he offers to double the stake",
     "cube_take": "amused and confident: he accepts the doubled stake",
     "cube_drop": "grudging: he refuses the double and gives up the game",
+    "pinned_deep": "alarmed and dramatic: his checker was pinned right next to his start point, he is close to losing by khashab",
+    "pinned_light": "shrugging it off: a minor pin far from danger",
+    "gloat_deep": "menacing and thrilled: he pinned a checker right next to the opponent's start point, khashab is close",
+    "gloat_light": "lightly teasing: a small pin",
+    "forced_release": "frustrated: the dice forced him to release a checker he had pinned close to the khashab point",
+    "freed": "relieved and cheeky: his pinned checker was just set free",
+    "double_2": "excited: he just rolled double twos (dubara)",
+    "double_6": "thrilled: he just rolled double sixes (doshesh)",
+    "sheshbesh": "delighted: he just rolled six-five (shesh besh)",
 }
 
 # Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):
