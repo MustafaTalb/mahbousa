@@ -214,49 +214,19 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('prayer: the villain sees shielded blots as blocked for one turn', (t) async {
-    final ai = FakeAi();
-    final vm = _vm(ai, _chapter(), hero: 'umabed');
+  testWidgets('luck rolls a double before rolling', (t) async {
+    final vm = _vm(FakeAi(), _chapter(), hero: 'yasmin');
     await _drive(t, vm, _heroRoll(vm));
-    // حجر أبيض وحيد قدام حجار الأسود.
-    final b = vm.board.copy();
-    var from = -1;
-    for (var a = 23; a >= 0; a--) {
-      if (b.tc[a] == white && b.cnt[a] >= 2) {
-        from = a;
-        break;
-      }
-    }
-    b.cnt[from] -= 1;
-    var to = -1;
-    for (var a = 12; a < 20; a++) {
-      if (b.tc[a] == none) {
-        to = a;
-        break;
-      }
-    }
-    b.tc[to] = white;
-    b.cnt[to] = 1;
-    vm.debugSetBoard(b);
-    vm.usePrayer();
-    expect(vm.prayerActive, isTrue);
-    expect(vm.shieldedPoints, contains(to));
-    final seenBefore = ai.seen.length;
-    await _drive(t, vm, () => ai.seen.length > seenBefore);
-    final view = ai.seen.last;
-    for (var a = 0; a < 24; a++) {
-      if (vm.board.tc[a] == white && view.tc[a] == white && view.cnt[a] == 2 && vm.board.cnt[a] == 1) {
-        expect(view.pin[a], none);
-      }
-    }
-    expect(view.tc.indexed.where((e) => e.$2 == white).every((e) => view.cnt[e.$1] >= 2), isTrue);
-    await _drive(t, vm, _heroRoll(vm));
-    expect(vm.prayerActive, isFalse);
+    expect(vm.canUseAbility, isTrue);
+    vm.rollWithLuck();
+    expect(vm.d1, vm.d2);
+    expect(vm.abilityLeft, 0);
+    expect(vm.canUseAbility, isFalse);
     await _done(t, vm);
   });
 
   testWidgets('clock: a move is played for you after 15 s, nothing on the villain turn', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.clock}), hero: 'umabed');
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.clock}), hero: 'yasmin');
     final tags = <String?>[];
     vm.onEvent = (e) {
       if (e.type == GameEventType.say) tags.add(e.tag);
@@ -334,7 +304,7 @@ void main() {
   });
 
   testWidgets('possession: once per game the hero turn is played with the worst move', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'umabed', seed: 3);
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'yasmin', seed: 3);
     var possessed = 0;
     vm.onEvent = (e) {
       if (e.type == GameEventType.say && e.tag == 'possess') possessed++;

@@ -35,7 +35,7 @@ const List<Character> characters = <Character>[
   Character(id: 'hajji', name: 'الحجّي أبو صالح', desc: 'شماغ أحمر وعقال، خبرة سنين', skin: 0xFFC99068, bg: 0xFF2E5E4E),
   Character(id: 'fahad', name: 'أبو فهد', desc: 'غترة بيضا ونظارة سودا، ما بيرحم', skin: 0xFFB57A52, bg: 0xFF3E3260),
   Character(id: 'nimer', name: 'نمر', desc: 'شب حماسي بكاب وكوفية', skin: 0xFFD7A57E, bg: 0xFF7A2E22),
-  Character(id: 'umabed', name: 'أم العبد', desc: 'ستّ الكل، ما بتنغلب', skin: 0xFFD9A983, bg: 0xFF6B4F26),
+  Character(id: 'yasmin', name: 'ياسمين', desc: 'صبية شامية، حلوة وذكية', skin: 0xFFE2B48F, bg: 0xFF5A2A3A),
 ];
 
 /// خصم المباراة السريعة (ضد الكمبيوتر، كلاسيك): روبوت لعّيب.
@@ -65,5 +65,7 @@ const List<Character> villains = <Character>[
 /// شخصية من الـ id (الحفظ القديم فيه العفريت والمارد: صاروا شيطان العتمة).
 Character characterById(String id) => switch (id) {
       'imp' || 'marid' => shaitan,
+      // أم العبد انشالت: الحفظ القديم بيكمّل مع ياسمين.
+      'umabed' => characters[3],
       _ => <Character>[...characters, ...computerPlayers, ...demons, ...villains].firstWhere((c) => c.id == id),
     };

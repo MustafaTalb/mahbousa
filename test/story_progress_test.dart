@@ -56,7 +56,8 @@ void main() {
     expect(abilityOf('hajji'), Ability.patience);
     expect(abilityOf('fahad'), Ability.calculation);
     expect(abilityOf('nimer'), Ability.daring);
-    expect(abilityOf('umabed'), Ability.prayer);
+    expect(abilityOf('yasmin'), Ability.luck);
+    expect(abilityOf('umabed'), Ability.luck); // الحفظ القديم
     expect(baseUses(Ability.calculation), 2);
     expect(baseUses(Ability.patience), 1);
     expect(calculationOptions(1, 6), <(int, int)>[(2, 6), (1, 5)]);

@@ -45,21 +45,6 @@
     "style": "Voice actor: an energetic, cocky young Levantine man in his mid twenties. Fast, playful, street-smart, full of energy. Levantine colloquial Arabic pronunciation (Syrian / Lebanese)."
    }
   },
-  "umabed": {
-   "edge": {
-    "voice": "ar-SY-AmanyNeural",
-    "fallback": "ar-LB-LaylaNeural",
-    "rate": "-8%",
-    "pitch": "-3Hz"
-   },
-   "fx": "none",
-   "pitch": 5.0,
-   "tempo": 0.95,
-   "gemini": {
-    "voice": "Gacrux",
-    "style": "Voice actor: a warm but tough Levantine grandmother around sixty who never loses. Expressive, motherly, quick-witted and a little sassy. Levantine colloquial Arabic pronunciation (Palestinian / Jordanian)."
-   }
-  },
   "shaitan": {
    "edge": {
     "voice": "ar-SA-HamedNeural",
@@ -193,6 +178,21 @@
    "gemini": {
     "voice": "Puck",
     "style": "Voice actor: a friendly, cheeky robot that loves backgammon. Clear, slightly mechanical and precise rhythm, playful and a bit smug, like a talking calculator with a sense of humour. Levantine pronunciation."
+   }
+  },
+  "yasmin": {
+   "edge": {
+    "voice": "ar-SY-AmanyNeural",
+    "fallback": "ar-LB-LaylaNeural",
+    "rate": "+0%",
+    "pitch": "+2Hz"
+   },
+   "fx": "none",
+   "pitch": 1.0,
+   "tempo": 1.02,
+   "gemini": {
+    "voice": "Leda",
+    "style": "Voice actor: Yasmin, a charming, confident young Damascene woman in her mid twenties who loves backgammon. Warm, bright and playful, teasing with a smile, quick wit, never shy. Levantine (Damascene) pronunciation."
    }
   }
  },
@@ -469,97 +469,6 @@
    "event": "lose",
    "text": "يا خسارة",
    "say": "يا خَسارَة"
-  },
-  {
-   "id": "umabed_pinned_1",
-   "character": "umabed",
-   "event": "pinned",
-   "text": "يا ويلي! حبستلي حجري!",
-   "say": "يا وَيْلي! حَبَسْتِلّي حَجَري!"
-  },
-  {
-   "id": "umabed_pinned_2",
-   "character": "umabed",
-   "event": "pinned",
-   "text": "يا عيب الشوم!",
-   "say": "يا عيب الشّوم!"
-  },
-  {
-   "id": "umabed_pinned_3",
-   "character": "umabed",
-   "event": "pinned",
-   "text": "حرام عليك يا ابني",
-   "say": "حَرام عَلَيك يا ابْني"
-  },
-  {
-   "id": "umabed_gloat_1",
-   "character": "umabed",
-   "event": "gloat",
-   "text": "ستّك بتعرف تلعب!",
-   "say": "سِتَّك بْتِعْرَف تِلْعَب!"
-  },
-  {
-   "id": "umabed_gloat_2",
-   "character": "umabed",
-   "event": "gloat",
-   "text": "خذ هاي يا حبيبي",
-   "say": "خُذ هاي يا حَبيبي"
-  },
-  {
-   "id": "umabed_gloat_3",
-   "character": "umabed",
-   "event": "gloat",
-   "text": "شغل نضيف يا ولد!",
-   "say": "شُغُل نِضيف يا وَلَد!"
-  },
-  {
-   "id": "umabed_khashab_win_1",
-   "character": "umabed",
-   "event": "khashab_win",
-   "text": "خشب! تعلّم من ستّك",
-   "say": "خَشَب! تْعَلَّم مِن سِتَّك"
-  },
-  {
-   "id": "umabed_khashab_lose_1",
-   "character": "umabed",
-   "event": "khashab_lose",
-   "text": "يا ويلي! خشب!",
-   "say": "يا وَيْلي! خَشَب!"
-  },
-  {
-   "id": "umabed_double_1",
-   "character": "umabed",
-   "event": "double_2",
-   "text": "دوبارة! الحمد لله",
-   "say": "دوبارَة! الحَمْدُ لِله"
-  },
-  {
-   "id": "umabed_win_1",
-   "character": "umabed",
-   "event": "win",
-   "text": "الله يرضى عليك، بس أنا ربحت",
-   "say": "الله يِرْضى عَلَيك، بَس أَنا رْبِحْت"
-  },
-  {
-   "id": "umabed_win_2",
-   "character": "umabed",
-   "event": "win",
-   "text": "ستّك ما بتنغلب!",
-   "say": "سِتَّك ما بْتِنْغِلِب!"
-  },
-  {
-   "id": "umabed_lose_1",
-   "character": "umabed",
-   "event": "lose",
-   "text": "ما عليه يا حبيبي، مبروك",
-   "say": "ما عَلَيه يا حَبيبي، مَبْروك"
-  },
-  {
-   "id": "umabed_lose_2",
-   "character": "umabed",
-   "event": "lose",
-   "text": "إيدي تعبت اليوم",
-   "say": "إيدي تِعْبَت اليوم"
   },
   {
    "id": "shaitan_pinned_1",
@@ -1136,20 +1045,6 @@
    "say": "أنا اللي بختار الزهر"
   },
   {
-   "id": "umabed_ability_1",
-   "character": "umabed",
-   "event": "ability",
-   "text": "يا رب احميهن",
-   "say": "يا رب احميهن"
-  },
-  {
-   "id": "umabed_ability_2",
-   "character": "umabed",
-   "event": "ability",
-   "text": "الله يستر على حجاري",
-   "say": "الله يستر على حجاري"
-  },
-  {
    "id": "khayal_intro_1",
    "character": "khayal",
    "event": "intro",
@@ -1498,83 +1393,6 @@
    "event": "sheshbesh",
    "text": "شيش بيش يا شباب!",
    "say": "شيش بيش يا شباب!"
-  },
-  {
-   "id": "umabed_pinned_deep_1",
-   "character": "umabed",
-   "event": "pinned_deep",
-   "text": "يا ويلي، جنب اليك! الله يستر",
-   "say": "يا ويلي، جنب اليك! الله يستر"
-  },
-  {
-   "id": "umabed_pinned_deep_2",
-   "character": "umabed",
-   "event": "pinned_deep",
-   "text": "يا عيب الشوم، قرّبت عالخشب",
-   "say": "يا عيب الشوم، قرّبت عالخشب"
-  },
-  {
-   "id": "umabed_pinned_light_1",
-   "character": "umabed",
-   "event": "pinned_light",
-   "text": "معلش، بيروح وبيرجع",
-   "say": "معلش، بيروح وبيرجع"
-  },
-  {
-   "id": "umabed_gloat_deep_1",
-   "character": "umabed",
-   "event": "gloat_deep",
-   "text": "جنب اليك يا حبيبي؟ ستّك ما بتمزح",
-   "say": "جنب اليك يا حبيبي؟ ستّك ما بتمزح"
-  },
-  {
-   "id": "umabed_gloat_deep_2",
-   "character": "umabed",
-   "event": "gloat_deep",
-   "text": "شوية كمان وبتاكل خشب",
-   "say": "شوية كمان وبتاكل خشب"
-  },
-  {
-   "id": "umabed_gloat_light_1",
-   "character": "umabed",
-   "event": "gloat_light",
-   "text": "حبسة زغيرة، لا تزعل",
-   "say": "حبسة زغيرة، لا تزعل"
-  },
-  {
-   "id": "umabed_forced_release_1",
-   "character": "umabed",
-   "event": "forced_release",
-   "text": "يا حسرتي، الزهر جبرني",
-   "say": "يا حسرتي، الزهر جبرني"
-  },
-  {
-   "id": "umabed_freed_1",
-   "character": "umabed",
-   "event": "freed",
-   "text": "الحمد لله، فكّ عنا",
-   "say": "الحمد لله، فكّ عنا"
-  },
-  {
-   "id": "umabed_double_11",
-   "character": "umabed",
-   "event": "double",
-   "text": "زهر حلو، الحمد لله",
-   "say": "زهر حلو، الحمد لله"
-  },
-  {
-   "id": "umabed_double_6_1",
-   "character": "umabed",
-   "event": "double_6",
-   "text": "دوشيش! يا رب لك الحمد",
-   "say": "دوشيش! يا رب لك الحمد"
-  },
-  {
-   "id": "umabed_sheshbesh_1",
-   "character": "umabed",
-   "event": "sheshbesh",
-   "text": "شيش بيش! ستّك محظوظة",
-   "say": "شيش بيش! ستّك محظوظة"
   },
   {
    "id": "shaitan_pinned_deep_1",
@@ -2247,6 +2065,174 @@
    "event": "possess",
    "text": "شوف كيف بيلعبوا بالعتمة",
    "say": "شوف كيف بيلعبوا بالعتمة"
+  },
+  {
+   "id": "yasmin_pinned_1",
+   "character": "yasmin",
+   "event": "pinned",
+   "text": "لك لا! حبستلي حجري؟",
+   "say": "لك لا! حبستلي حجري؟"
+  },
+  {
+   "id": "yasmin_pinned_2",
+   "character": "yasmin",
+   "event": "pinned",
+   "text": "ولو! هيك بتعمل فيي؟",
+   "say": "ولو! هيك بتعمل فيي؟"
+  },
+  {
+   "id": "yasmin_pinned_3",
+   "character": "yasmin",
+   "event": "pinned",
+   "text": "ماشي... لسا ما خلصنا",
+   "say": "ماشي... لسا ما خلصنا"
+  },
+  {
+   "id": "yasmin_gloat_1",
+   "character": "yasmin",
+   "event": "gloat",
+   "text": "حبستك! شو رأيك؟",
+   "say": "حبستك! شو رأيك؟"
+  },
+  {
+   "id": "yasmin_gloat_2",
+   "character": "yasmin",
+   "event": "gloat",
+   "text": "لا تزعل، هيك اللعب",
+   "say": "لا تزعل، هيك اللعب"
+  },
+  {
+   "id": "yasmin_gloat_3",
+   "character": "yasmin",
+   "event": "gloat",
+   "text": "خليه عندي شوي",
+   "say": "خليه عندي شوي"
+  },
+  {
+   "id": "yasmin_khashab_win_1",
+   "character": "yasmin",
+   "event": "khashab_win",
+   "text": "خشب! قلتلك ما تستهين فيي",
+   "say": "خشب! قلتلك ما تستهين فيي"
+  },
+  {
+   "id": "yasmin_khashab_lose_1",
+   "character": "yasmin",
+   "event": "khashab_lose",
+   "text": "خشب؟! لا لا مش معقول",
+   "say": "خشب؟! لا لا مش معقول"
+  },
+  {
+   "id": "yasmin_double_1",
+   "character": "yasmin",
+   "event": "double",
+   "text": "جوز! يا حلو الحظ",
+   "say": "جوز! يا حلو الحظ"
+  },
+  {
+   "id": "yasmin_double_2_1",
+   "character": "yasmin",
+   "event": "double_2",
+   "text": "دوبارة! هيك بحبها",
+   "say": "دوبارة! هيك بحبها"
+  },
+  {
+   "id": "yasmin_double_6_1",
+   "character": "yasmin",
+   "event": "double_6",
+   "text": "دوشيش! شفت شو بيصير؟",
+   "say": "دوشيش! شفت شو بيصير؟"
+  },
+  {
+   "id": "yasmin_sheshbesh_1",
+   "character": "yasmin",
+   "event": "sheshbesh",
+   "text": "شيش بيش! الحظ ماشي معي",
+   "say": "شيش بيش! الحظ ماشي معي"
+  },
+  {
+   "id": "yasmin_win_1",
+   "character": "yasmin",
+   "event": "win",
+   "text": "ربحت! اعترف إني أشطر",
+   "say": "ربحت! اعترف إني أشطر"
+  },
+  {
+   "id": "yasmin_win_2",
+   "character": "yasmin",
+   "event": "win",
+   "text": "هيك بتلعب ياسمين",
+   "say": "هيك بتلعب ياسمين"
+  },
+  {
+   "id": "yasmin_lose_1",
+   "character": "yasmin",
+   "event": "lose",
+   "text": "برافو عليك، بس الجاي إلي",
+   "say": "برافو عليك، بس الجاي إلي"
+  },
+  {
+   "id": "yasmin_lose_2",
+   "character": "yasmin",
+   "event": "lose",
+   "text": "ماشي، بس رح ارجعلك",
+   "say": "ماشي، بس رح ارجعلك"
+  },
+  {
+   "id": "yasmin_ability_1",
+   "character": "yasmin",
+   "event": "ability",
+   "text": "الحظ معي اليوم!",
+   "say": "الحظ معي اليوم!"
+  },
+  {
+   "id": "yasmin_ability_2",
+   "character": "yasmin",
+   "event": "ability",
+   "text": "يلا يا زهر، جوز!",
+   "say": "يلا يا زهر، جوز!"
+  },
+  {
+   "id": "yasmin_pinned_deep_1",
+   "character": "yasmin",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! لا لا، الخشب قريب!",
+   "say": "جنب اليك؟! لا لا، الخشب قريب!"
+  },
+  {
+   "id": "yasmin_pinned_light_1",
+   "character": "yasmin",
+   "event": "pinned_light",
+   "text": "عادي، بيفلت",
+   "say": "عادي، بيفلت"
+  },
+  {
+   "id": "yasmin_gloat_deep_1",
+   "character": "yasmin",
+   "event": "gloat_deep",
+   "text": "جنب اليك! خطوة كمان وبيصير خشب",
+   "say": "جنب اليك! خطوة كمان وبيصير خشب"
+  },
+  {
+   "id": "yasmin_gloat_light_1",
+   "character": "yasmin",
+   "event": "gloat_light",
+   "text": "حبسة زغيرة للتسلاية",
+   "say": "حبسة زغيرة للتسلاية"
+  },
+  {
+   "id": "yasmin_forced_release_1",
+   "character": "yasmin",
+   "event": "forced_release",
+   "text": "يا خسارة! الزهر جبرني أفكه",
+   "say": "يا خسارة! الزهر جبرني أفكه"
+  },
+  {
+   "id": "yasmin_freed_1",
+   "character": "yasmin",
+   "event": "freed",
+   "text": "فلت حجري! هيييه",
+   "say": "فلت حجري! هيييه"
   }
  ]
 }

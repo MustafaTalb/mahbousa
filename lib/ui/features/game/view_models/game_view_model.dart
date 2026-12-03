@@ -19,7 +19,6 @@ import 'package:mahbousa/domain/story/cube.dart';
 import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/possession.dart';
-import 'package:mahbousa/domain/story/prayer.dart' as prayer;
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 
@@ -155,9 +154,6 @@ class GameViewModel extends ChangeNotifier {
   /// كم مرة باقي تستعمل القدرة بهالدق.
   int abilityLeft = 0;
 
-  /// الدعاء: بدور الخصم الجاي حجارك الوحيدة محمية.
-  bool prayerActive = false;
-
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
 
@@ -239,9 +235,6 @@ class GameViewModel extends ChangeNotifier {
   /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
   Map<int, int> get hungerMarks => _has(Curse.hunger) ? _hunger.turnsLeft() : const <int, int>{};
 
-  /// الدعاء: الحجار المحمية هلق.
-  Set<int> get shieldedPoints => prayerActive ? prayer.shieldedPoints(board, white) : const <int>{};
-
   bool get _diceAbilityReady {
     final a = ability;
     return a != null && isDiceAbility(a) && abilityLeft > 0;
@@ -254,9 +247,7 @@ class GameViewModel extends ChangeNotifier {
     return switch (a) {
       Ability.patience || Ability.calculation =>
         phase == Phase.moving && used == 0 && !_autoPlaying && d1 > 0,
-      Ability.daring => phase == Phase.waitingRoll,
-      Ability.prayer => !prayerActive &&
-          (phase == Phase.waitingRoll || phase == Phase.moving || phase == Phase.confirm),
+      Ability.daring || Ability.luck => phase == Phase.waitingRoll,
     };
   }
 
@@ -619,7 +610,6 @@ class GameViewModel extends ChangeNotifier {
     _autoPlaying = false;
     _hunger.reset();
     abilityLeft = story?.usesPerGame ?? 0;
-    prayerActive = false;
     rerollsLeft = story?.chapter.rerolls ?? 0;
     _lastHeroDice = null;
     _mirrorSaid = false;
@@ -830,10 +820,8 @@ class GameViewModel extends ChangeNotifier {
 
   Future<void> _runAi() async {
     final id = _token;
-    // الدعاء: الساكن بيشوف حجارك الوحيدة مسكّرة.
-    final view = prayerActive ? prayer.shieldedView(board, 1 - current) : board;
     final thinking = _think(
-        view, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
+        board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
     await Future<void>.delayed(const Duration(milliseconds: 850));
     final choice = await thinking;
     if (_disposed || id != _token) return;
@@ -1016,10 +1004,7 @@ class GameViewModel extends ChangeNotifier {
     _token++;
     _stopClock();
     _checkForcedRelease();
-    if (isStory && current == black) {
-      prayerActive = false;
-      if (_has(Curse.hunger)) _feedHunger();
-    }
+    if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];
     current = 1 - current;
@@ -1203,13 +1188,15 @@ class GameViewModel extends ChangeNotifier {
     _beginTurn(a, b);
   }
 
-  /// الدعاء: بدور الخصم الجاي حجارك الوحيدة ما بتنحبس.
-  void usePrayer() {
-    if (ability != Ability.prayer || !canUseAbility) return;
+  /// الحظ: بترمي جوز أكيد (الرقم عالحظ).
+  void rollWithLuck() {
+    if (ability != Ability.luck || !canUseAbility) return;
     abilityLeft--;
-    prayerActive = true;
-    _showNotice('دعيتي... حجارك الوحيدة محمية بدوره الجاي');
-    _notify();
+    final (a, b) = luckRoll(_rng);
+    rollSeq++;
+    _showNotice('الحظ معك: ${rollName(a, b)}!');
+    _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
+    _beginTurn(a, b);
   }
 
   // ---------- وضع القصة: الرهان ----------

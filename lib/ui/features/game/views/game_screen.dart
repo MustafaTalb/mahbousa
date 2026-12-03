@@ -549,7 +549,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           impactBig: _impactBig,
                           impactSeed: _impactSeed,
                           hidden: viewModel.hiddenPoints,
-                          shielded: viewModel.shieldedPoints,
                           hungerMarks: viewModel.hungerMarks,
                         ),
                       ),
@@ -700,8 +699,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case Ability.daring:
         final v = await pickDaring(context);
         if (v != null && mounted) vm.rollWithDaring(v);
-      case Ability.prayer:
-        vm.usePrayer();
+      case Ability.luck:
+        vm.rollWithLuck();
       case null:
         break;
     }

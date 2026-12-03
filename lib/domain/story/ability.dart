@@ -2,13 +2,13 @@
 
 import 'dart:math';
 
-enum Ability { patience, calculation, daring, prayer }
+enum Ability { patience, calculation, daring, luck }
 
 Ability abilityOf(String heroId) => switch (heroId) {
       'hajji' => Ability.patience,
       'fahad' => Ability.calculation,
       'nimer' => Ability.daring,
-      _ => Ability.prayer,
+      _ => Ability.luck,
     };
 
 /// كم مرة بالدق.
@@ -18,14 +18,14 @@ String abilityName(Ability a) => switch (a) {
       Ability.patience => 'الصبر',
       Ability.calculation => 'الحساب',
       Ability.daring => 'الجرأة',
-      Ability.prayer => 'الدعاء',
+      Ability.luck => 'الحظ',
     };
 
 String abilityDesc(Ability a) => switch (a) {
       Ability.patience => 'بعد ما ترمي وقبل ما تنقل: بتعيد رمية الزهرين.',
       Ability.calculation => 'بعد ما ترمي وقبل ما تنقل: زيد أو نقّص 1 على زهر واحد.',
       Ability.daring => 'قبل ما ترمي: بتختار رقم زهر واحد، والتاني بيطلع عشوائي.',
-      Ability.prayer => 'بدورك: بدور الخصم الجاي ما حدا بيقدر يحبس حجارك الوحيدة.',
+      Ability.luck => 'قبل ما ترمي: الرمية بتطلع جوز أكيد (الرقم عالحظ)، يعني بتلعب 4 نقلات.',
     };
 
 /// القدرة بتشتغل عالزهر بعد الرمية (لازم ما تكون نقلت ولا حجر).
@@ -46,6 +46,12 @@ List<(int, int)> calculationOptions(int d1, int d2) {
     add(d1, d2 - 1);
   }
   return out;
+}
+
+/// رمية بالحظ: جوز، والرقم عشوائي.
+(int, int) luckRoll(Random rng) {
+  final v = rng.nextInt(6) + 1;
+  return (v, v);
 }
 
 /// رمية بالجرأة: [value] للزهر الأول، والتاني عشوائي.

@@ -70,12 +70,10 @@ Until their art exists, avatars fall back to a dark tile with the villain's init
 | hajji | صبر: reroll both dice | 1 | your turn, after rolling, before your first move |
 | fahad | حساب: +1 or -1 on one die (1..6) | 2 | your turn, after rolling, before your first move |
 | nimer | جرأة: choose one die's value, the other random | 1 | before rolling |
-| umabed | دعاء: your lone checkers cannot be pinned during the villain's next turn | 1 | your turn |
+| yasmin | حظ: the roll is a double for sure (value random) | 1 | before rolling |
 
 - With a dice ability left, forced turns are **not** auto-played and a turn with no moves waits 2.5 s before
   passing (so the ability can still be used).
-- Prayer: the AI chooses on a *view* of the board where each shielded hero blot has `cnt = 2`; the chosen
-  moves are applied to the real board (they are legal there). Shielded checkers get a soft glow.
 
 ## Code
 

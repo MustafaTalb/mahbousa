@@ -79,7 +79,7 @@ jobs:
           fi
           python3 tool/make_voices.py assets/voices ~/piper-voices/ar_JO-kareem-medium.onnx /tmp/laughs
           ls assets/voices | wc -l
-          for f in assets/voices/hajji_gloat_1.ogg assets/voices/umabed_win_1.ogg assets/voices/shaitan_gloat_1.ogg assets/voices/laugh_shaitan.ogg; do
+          for f in assets/voices/hajji_gloat_1.ogg assets/voices/fahad_win_1.ogg assets/voices/shaitan_gloat_1.ogg assets/voices/laugh_shaitan.ogg; do
             [ -f "$f" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | sed "s|^|$f |" || echo "no $f"
           done
 
