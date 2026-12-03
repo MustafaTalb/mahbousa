@@ -89,16 +89,16 @@ void main() {
   });
 
   group('hunger only when it helps her', () {
-    test('a checker pinned inside the hero home is never counted nor eaten', () {
+    test('a checker pinned in the top half of the board is never counted nor eaten', () {
       final h = HungerTracker();
       final s = _pinnedAt10();
-      // نقل الحبسة لخانة 3 (جوّا بيت الأبيض).
+      // نقل الحبسة لخانة 15 (النص الفوقاني).
       s.tc[10] = none;
       s.cnt[10] = 0;
       s.pin[10] = none;
-      s.tc[3] = black;
-      s.cnt[3] = 1;
-      s.pin[3] = white;
+      s.tc[15] = black;
+      s.cnt[15] = 1;
+      s.pin[15] = white;
       for (var i = 0; i < HungerTracker.turns + 2; i++) {
         expect(h.afterVillainTurn(s).eatenAt, isEmpty);
       }
