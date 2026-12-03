@@ -19,9 +19,8 @@ void main() {
     s.cnt[19] = 15;
     final turns = allTurns(s, black, 4, 1);
     expect(
-        turns.any((t) =>
-            t.result != null && t.result!.kind == WinKind.khashab &&
-            t.result!.points == 5),
+        turns.any(
+            (t) => t.result != null && t.result!.kind == WinKind.khashab && t.result!.points == 5),
         isTrue);
   });
 

@@ -3,7 +3,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -26,7 +26,8 @@ class RollButton extends StatefulWidget {
 
 class _RollButtonState extends State<RollButton> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
+        ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -53,8 +54,13 @@ class _RollButtonState extends State<RollButton> with SingleTickerProviderStateM
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xE6120707),
-                  border: Border.all(color: GameColors.gold.withValues(alpha: 0.6 + 0.4 * v), width: 2),
-                  boxShadow: [BoxShadow(color: GameColors.gold.withValues(alpha: 0.25 + 0.35 * v), blurRadius: 10 + 10 * v)],
+                  border:
+                      Border.all(color: GameColors.gold.withValues(alpha: 0.6 + 0.4 * v), width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                        color: GameColors.gold.withValues(alpha: 0.25 + 0.35 * v),
+                        blurRadius: 10 + 10 * v)
+                  ],
                 ),
                 child: CustomPaint(painter: _DicePairPainter()),
               ),
@@ -74,12 +80,15 @@ class _DicePairPainter extends CustomPainter {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(angle);
-      final r = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: s, height: s), Radius.circular(s * 0.2));
+      final r = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: s, height: s), Radius.circular(s * 0.2));
       canvas.drawRRect(r, Paint()..color = const Color(0xFFF1E6CF));
-      canvas.drawRRect(r, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * 0.05
-        ..color = const Color(0xFF5A4A3A));
+      canvas.drawRRect(
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s * 0.05
+            ..color = const Color(0xFF5A4A3A));
       final dot = Paint()..color = const Color(0xFF8E1010);
       final o = s * 0.27;
       final spots = pips == 5
@@ -135,9 +144,11 @@ class HintButton extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: const Color(0xCC0E0506),
                   border: Border.all(color: on ? const Color(0xFFFFB74D) : const Color(0xFF4A3A30)),
-                  boxShadow: on ? const [BoxShadow(color: Color(0x55FFB74D), blurRadius: 10)] : null,
+                  boxShadow:
+                      on ? const [BoxShadow(color: Color(0x55FFB74D), blurRadius: 10)] : null,
                 ),
-                child: Icon(Icons.lightbulb_outline, size: 22, color: on ? const Color(0xFFFFCC80) : const Color(0xFF6E6055)),
+                child: Icon(Icons.lightbulb_outline,
+                    size: 22, color: on ? const Color(0xFFFFCC80) : const Color(0xFF6E6055)),
               ),
               Positioned(
                 right: 2,
@@ -148,7 +159,9 @@ class HintButton extends StatelessWidget {
                     color: on ? const Color(0xFFFF7043) : const Color(0xFF4A3A30),
                     borderRadius: BorderRadius.circular(Sp.s),
                   ),
-                  child: Text('$left', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
+                  child: Text('$left',
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
                 ),
               ),
             ],
@@ -171,7 +184,8 @@ class NoticeLabel extends StatefulWidget {
 }
 
 class _NoticeLabelState extends State<NoticeLabel> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
 
   // بتطلع بس لما توصل رسالة جديدة (seq بيتغير)، مش لما الويدجت ينبنى من جديد:
   // كانت آخر رسالة (متل رمية البداية) ترجع تطلع كل ما تغيّر شي حواليها.
@@ -206,7 +220,9 @@ class _NoticeLabelState extends State<NoticeLabel> with SingleTickerProviderStat
                 borderRadius: BorderRadius.circular(Sp.m),
                 border: Border.all(color: const Color(0x55FFB74D)),
               ),
-              child: Text(widget.text!, textAlign: TextAlign.center, style: const TextStyle(color: GameColors.cream, fontSize: 15)),
+              child: Text(widget.text!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: GameColors.cream, fontSize: 15)),
             ),
           ),
         );
@@ -252,7 +268,8 @@ class ResignOfferCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('الدق محسوم... بتسلّم $points؟',
-                    style: const TextStyle(color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(
+                        color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
                 const SizedBox(height: Sp.s),
                 Row(
                   children: [

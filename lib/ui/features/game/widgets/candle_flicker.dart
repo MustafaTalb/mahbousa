@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// عتمة على أطراف الطاولة بترجف متل ضو الشموع (ضد الكمبيوتر بس).
 class CandleFlicker extends StatefulWidget {
@@ -12,11 +12,9 @@ class CandleFlicker extends StatefulWidget {
   State<CandleFlicker> createState() => CandleFlickerState();
 }
 
-class CandleFlickerState extends State<CandleFlicker>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2400))
-    ..repeat();
+class CandleFlickerState extends State<CandleFlicker> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
 
   @override
   void dispose() {

@@ -36,9 +36,10 @@ jobs:
           cache: true
 
       # Rules and save/resume tests first: if one fails, nothing is built or published.
-      - name: Run tests
+      - name: Analyze and run tests
         run: |
           flutter pub get
+          flutter analyze
           flutter test
 
       - uses: actions/setup-python@v5

@@ -27,7 +27,8 @@ class FakeAi implements AiPlayer {
   int rerollAsks = 0;
 
   @override
-  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) async {
+  Future<TurnOption> choose(
+      BoardState board, int player, List<int> dice, AiLevel level, int seed) async {
     seen.add(board);
     final turns = allTurnsFromDice(board, player, dice);
     final avoid = avoidFrom;
@@ -63,7 +64,8 @@ Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int rerol
       rerolls: rerolls,
     );
 
-GameViewModel _vm(FakeAi ai, Chapter ch, {String hero = 'hajji', StoryRepository? repo, int seed = 1}) =>
+GameViewModel _vm(FakeAi ai, Chapter ch,
+        {String hero = 'hajji', StoryRepository? repo, int seed = 1}) =>
     GameViewModel(
       mode: GameMode.vsComputer,
       level: ch.level,
@@ -75,11 +77,15 @@ GameViewModel _vm(FakeAi ai, Chapter ch, {String hero = 'hajji', StoryRepository
     );
 
 /// بيلعب عن البطل (أول نقلة مسموحة) لحد ما يصير [until].
-Future<void> _drive(WidgetTester t, GameViewModel vm, bool Function() until, {int steps = 600}) async {
+Future<void> _drive(WidgetTester t, GameViewModel vm, bool Function() until,
+    {int steps = 600}) async {
   for (var i = 0; i < steps && !until(); i++) {
     if (vm.phase == Phase.opening && vm.openingDice == null) {
       vm.rollOpening();
-    } else if (vm.phase == Phase.waitingRoll && vm.isHumanTurn && vm.cubeOffer == null && !vm.cubeThinking) {
+    } else if (vm.phase == Phase.waitingRoll &&
+        vm.isHumanTurn &&
+        vm.cubeOffer == null &&
+        !vm.cubeThinking) {
       vm.rollDice();
     } else if (vm.phase == Phase.moving && vm.isHumanTurn && vm.allowed.isNotEmpty) {
       final m = vm.allowed.first;
@@ -102,7 +108,8 @@ Future<void> _done(WidgetTester t, GameViewModel vm) async {
   await t.pump(const Duration(seconds: 30));
 }
 
-bool Function() _heroRoll(GameViewModel vm) => () => vm.phase == Phase.waitingRoll && vm.isHumanTurn;
+bool Function() _heroRoll(GameViewModel vm) =>
+    () => vm.phase == Phase.waitingRoll && vm.isHumanTurn;
 bool Function() _heroFirstMove(GameViewModel vm) =>
     () => vm.phase == Phase.moving && vm.isHumanTurn && vm.used == 0 && vm.allowed.isNotEmpty;
 
@@ -233,7 +240,8 @@ void main() {
     };
     await _drive(t, vm, _heroFirstMove(vm));
     expect(vm.clockMs, GameViewModel.clockFirstMs);
-    await t.pump(const Duration(milliseconds: GameViewModel.clockFirstMs + GameViewModel.clockGraceMs - 300));
+    await t.pump(const Duration(
+        milliseconds: GameViewModel.clockFirstMs + GameViewModel.clockGraceMs - 300));
     expect(vm.used, 0);
     await t.pump(const Duration(milliseconds: 400));
     expect(vm.used, 1);
@@ -284,7 +292,8 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('web: the hero can never land on a web, webs move every few villain turns', (t) async {
+  testWidgets('web: the hero can never land on a web, webs move every few villain turns',
+      (t) async {
     final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.web}), hero: 'nimer');
     expect(vm.webs, hasLength(2));
     var bad = 0;

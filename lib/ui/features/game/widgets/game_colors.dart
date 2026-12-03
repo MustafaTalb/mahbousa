@@ -1,6 +1,6 @@
 // ألوان شاشة اللعب.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class GameColors {
   static const Color bg = Color(0xFF1B1210);

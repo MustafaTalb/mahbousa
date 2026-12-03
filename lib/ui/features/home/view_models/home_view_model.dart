@@ -34,7 +34,8 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final ids = (d['players'] as List<dynamic>).cast<String>();
       final names = <String>[for (final id in ids) characterById(id).name];
-      final vs = info.mode == GameMode.vsComputer ? 'ضد ${robot.name}' : '${names[0]} ضد ${names[1]}';
+      final vs =
+          info.mode == GameMode.vsComputer ? 'ضد ${robot.name}' : '${names[0]} ضد ${names[1]}';
       return ResumeInfo(d, '$vs • ${info.score[0]} : ${info.score[1]}');
     } catch (_) {
       return null;

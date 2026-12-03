@@ -48,8 +48,9 @@ class HungerTracker {
   }
 
   /// للرسم: خانة -> كم دور باقي قبل ما ينأكل.
-  Map<int, int> turnsLeft() =>
-      eaten >= maxEaten ? <int, int>{} : <int, int>{for (final e in counts.entries) e.key: turns - e.value};
+  Map<int, int> turnsLeft() => eaten >= maxEaten
+      ? <int, int>{}
+      : <int, int>{for (final e in counts.entries) e.key: turns - e.value};
 
   void reset() {
     counts.clear();

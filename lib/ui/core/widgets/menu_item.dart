@@ -1,6 +1,6 @@
 // عنصر قائمة نصي (ستايل الرعب).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -61,9 +61,8 @@ class _MenuItemState extends State<MenuItem> {
                 transformAlignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: MenuColors.ember,
-                  boxShadow: hot
-                      ? const [BoxShadow(color: MenuColors.ember, blurRadius: 10)]
-                      : null,
+                  boxShadow:
+                      hot ? const [BoxShadow(color: MenuColors.ember, blurRadius: 10)] : null,
                 ),
               ),
               Flexible(
@@ -73,13 +72,11 @@ class _MenuItemState extends State<MenuItem> {
                   children: [
                     Text(widget.label,
                         style: MenuText.item(widget.size, color: color).copyWith(
-                          shadows: hot
-                              ? const [Shadow(color: Color(0x99FF3B2F), blurRadius: 14)]
-                              : null,
+                          shadows:
+                              hot ? const [Shadow(color: Color(0x99FF3B2F), blurRadius: 14)] : null,
                         )),
                     if (widget.sub != null)
-                      Text(widget.sub!,
-                          style: MenuText.small(color: MenuColors.gold, size: 15)),
+                      Text(widget.sub!, style: MenuText.small(color: MenuColors.gold, size: 15)),
                   ],
                 ),
               ),

@@ -1,6 +1,6 @@
 // ذيل فقاعة الكلام.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// مثلث صغير بيدل على الشخصية اللي عم تحكي.
 class TailPainter extends CustomPainter {

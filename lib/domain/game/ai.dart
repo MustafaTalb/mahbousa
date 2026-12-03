@@ -91,13 +91,28 @@ class EvalWeights {
   static const EvalWeights legacy = EvalWeights(pinSlope: 0.5, stack: 1);
 
   List<double> toList() => <double>[
-        pinBase, pinSlope, block, prime, stack,
-        motherBase, motherProb, blotBase, blotSlope, oppMother,
+        pinBase,
+        pinSlope,
+        block,
+        prime,
+        stack,
+        motherBase,
+        motherProb,
+        blotBase,
+        blotSlope,
+        oppMother,
       ];
 
   static EvalWeights fromList(List<double> v) => EvalWeights(
-        pinBase: v[0], pinSlope: v[1], block: v[2], prime: v[3], stack: v[4],
-        motherBase: v[5], motherProb: v[6], blotBase: v[7], blotSlope: v[8],
+        pinBase: v[0],
+        pinSlope: v[1],
+        block: v[2],
+        prime: v[3],
+        stack: v[4],
+        motherBase: v[5],
+        motherProb: v[6],
+        blotBase: v[7],
+        blotSlope: v[8],
         oppMother: v[9],
       );
 }
@@ -117,8 +132,8 @@ double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
   }
 
   // البيوت والسور
-  final isBlock = List<bool>.generate(
-      24, (a) => s.tc[a] == p && (s.cnt[a] >= 2 || s.pin[a] != none));
+  final isBlock =
+      List<bool>.generate(24, (a) => s.tc[a] == p && (s.cnt[a] >= 2 || s.pin[a] != none));
   var blocks = 0;
   for (final b in isBlock) {
     if (b) blocks++;
@@ -197,8 +212,7 @@ double _turnScore1(TurnOption t, int p, EvalWeights w) {
 
 /// القيمة المتوقعة لوضع [s] (بعد دور [p]) من نظر [p]: لكل رمية للخصم،
 /// الخصم بيلعب أحسن دور إلو (حسب التقييم)، ومنحسب المعدل.
-double replyValue(BoardState s, int p,
-    {double win = winUnit, EvalWeights w = EvalWeights.base}) {
+double replyValue(BoardState s, int p, {double win = winUnit, EvalWeights w = EvalWeights.base}) {
   final q = 1 - p;
   var total = 0.0;
   for (final roll in _rolls) {
@@ -218,11 +232,8 @@ double replyValue(BoardState s, int p,
 
 /// بيختار أحسن دور. السهل والمتوسط: نظرة وحدة لقدام مع عشوائية.
 /// المحترف: بيفحص أحسن [hardBreadth] أدوار مقابل كل رميات الخصم الممكنة.
-TurnOption chooseTurn(
-    BoardState s, int p, List<int> dice, AiLevel level, Random rng,
-    {int breadth = hardBreadth,
-    double win = winUnit,
-    EvalWeights w = EvalWeights.base}) {
+TurnOption chooseTurn(BoardState s, int p, List<int> dice, AiLevel level, Random rng,
+    {int breadth = hardBreadth, double win = winUnit, EvalWeights w = EvalWeights.base}) {
   final turns = allTurnsFromDice(s, p, dice);
   if (turns.length == 1) return turns.first;
   final noise = switch (level) {
@@ -235,9 +246,7 @@ TurnOption chooseTurn(
       (
         t,
         _turnScore1(t, p, w) +
-            (t.result == null && noise > 0
-                ? (rng.nextDouble() * 2 - 1) * noise
-                : 0.0)
+            (t.result == null && noise > 0 ? (rng.nextDouble() * 2 - 1) * noise : 0.0)
       ),
   ]..sort((a, b) => b.$2.compareTo(a.$2));
   final top = scored.first.$1;

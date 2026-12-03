@@ -1,6 +1,6 @@
 // أشكال الطاولة الخمسة.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum FrameStyle { mosaic, marble, leather, lacquer, infernal }
 
@@ -65,12 +65,14 @@ class BoardTheme {
     this.checkers,
   });
 
-  String? checkerAsset({required bool light}) =>
-      checkers == null ? null : 'assets/boards/${checkers}_checker_${light ? 'light' : 'dark'}.webp';
+  String? checkerAsset({required bool light}) => checkers == null
+      ? null
+      : 'assets/boards/${checkers}_checker_${light ? 'light' : 'dark'}.webp';
 
   /// الصورة الأقرب لنسبة الطاولة: عريضة للجوال (~1.62)، أطول للتابلت (~1.33).
-  String? imageFor(Size size) =>
-      image == null ? null : 'assets/boards/${image}_${size.aspectRatio < 1.47 ? 'tall' : 'wide'}.webp';
+  String? imageFor(Size size) => image == null
+      ? null
+      : 'assets/boards/${image}_${size.aspectRatio < 1.47 ? 'tall' : 'wide'}.webp';
 
   Color get lightBase => light[1];
   Color get darkBase => dark[1];
@@ -359,10 +361,15 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
 ];
 
 /// كل الأشكال (للبحث بالاسم وللتحميل المسبق).
-const List<BoardTheme> allThemes = <BoardTheme>[...boardThemes, ...villainThemes, ...infernalThemes];
+const List<BoardTheme> allThemes = <BoardTheme>[
+  ...boardThemes,
+  ...villainThemes,
+  ...infernalThemes
+];
 
 /// أشكال شاشة الاختيار (بين لاعبين): الخمسة الكلاسيكية، وبعدها طاولات السكان (بتنفتح بالقصة).
 const List<BoardTheme> pickerThemes = <BoardTheme>[...boardThemes, ...villainThemes];
 
 /// الشكل من اسمه (الحفظ والقصة)، وإذا ما لقيناه: طاولة الشيطان.
-BoardTheme themeByName(String name) => allThemes.firstWhere((t) => t.name == name, orElse: () => infernalThemes.first);
+BoardTheme themeByName(String name) =>
+    allThemes.firstWhere((t) => t.name == name, orElse: () => infernalThemes.first);

@@ -1,6 +1,6 @@
 // بعد "العب": مباراة سريعة ضد روبو (كلاسيك) ولا ضد صاحبك، وطول الشوط.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -191,11 +191,9 @@ class _Card extends StatelessWidget {
           decoration: BoxDecoration(
             color: MenuColors.card,
             borderRadius: radius,
-            border: Border.all(
-                color: demon ? const Color(0xFFD50000) : MenuColors.cardEdge, width: 2),
-            boxShadow: demon
-                ? const [BoxShadow(color: Color(0x59FF1744), blurRadius: 24)]
-                : null,
+            border:
+                Border.all(color: demon ? const Color(0xFFD50000) : MenuColors.cardEdge, width: 2),
+            boxShadow: demon ? const [BoxShadow(color: Color(0x59FF1744), blurRadius: 24)] : null,
           ),
           child: ClipRRect(
             borderRadius: radius,
@@ -224,12 +222,12 @@ class _Card extends StatelessWidget {
                       Text(title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: MenuText.item(30,
-                                  color: demon ? MenuColors.ember : MenuColors.bone)
-                              .copyWith(
-                                  shadows: demon
-                                      ? const [Shadow(color: Color(0x80FF3B2F), blurRadius: 12)]
-                                      : null)),
+                          style:
+                              MenuText.item(30, color: demon ? MenuColors.ember : MenuColors.bone)
+                                  .copyWith(
+                                      shadows: demon
+                                          ? const [Shadow(color: Color(0x80FF3B2F), blurRadius: 12)]
+                                          : null)),
                       Text(sub,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -303,11 +301,9 @@ class _LengthChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: selected ? MenuColors.ember : MenuColors.cardEdge, width: 2),
-            boxShadow: selected
-                ? const [BoxShadow(color: Color(0x66FF3B2F), blurRadius: 12)]
-                : null,
+            border: Border.all(color: selected ? MenuColors.ember : MenuColors.cardEdge, width: 2),
+            boxShadow:
+                selected ? const [BoxShadow(color: Color(0x66FF3B2F), blurRadius: 12)] : null,
           ),
           child: Text('$n',
               style: MenuText.item(22, color: selected ? MenuColors.ember : MenuColors.ash)),

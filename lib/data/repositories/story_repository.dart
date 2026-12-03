@@ -40,7 +40,8 @@ class StoryRepository extends ChangeNotifier {
   void _save() {
     notifyListeners();
     _store.setString(
-        _key, jsonEncode(<String, dynamic>{
+        _key,
+        jsonEncode(<String, dynamic>{
           'hero': _heroId,
           'stars': _stars,
           'losses': _losses,
@@ -79,7 +80,8 @@ class StoryRepository extends ChangeNotifier {
   int get totalStars => _stars.values.fold(0, (a, b) => a + b);
 
   /// الفصل مفتوح إذا اللي قبله انربح.
-  bool unlocked(int index) => index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
+  bool unlocked(int index) =>
+      index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
 
   /// قدرة زيادة بعد 3 خسارات قدام نفس الساكن.
   int extraUses(String chapterId) => losses(chapterId) >= 3 ? 1 : 0;

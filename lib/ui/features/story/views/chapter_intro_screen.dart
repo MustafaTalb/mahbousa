@@ -1,6 +1,6 @@
 // قبل الدق: الساكن، الغرفة، الحكاية، اللعنة وقدرتك.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -93,34 +93,43 @@ class ChapterIntroScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(ch.villain.name, style: MenuText.titleStyle(42).copyWith(height: 1.7)),
+                                    Text(ch.villain.name,
+                                        style: MenuText.titleStyle(42).copyWith(height: 1.7)),
                                     const SizedBox(height: Sp.s),
                                     Text(ch.intro,
-                                        style: MenuText.small(color: MenuColors.bone, size: 17).copyWith(height: 1.6)),
+                                        style: MenuText.small(color: MenuColors.bone, size: 17)
+                                            .copyWith(height: 1.6)),
                                     const SizedBox(height: Sp.m),
                                     for (final c in ch.curses) ...[
-                                      Text('اللعنة: ${curseName(c)}', style: MenuText.item(20, color: MenuColors.ember)),
+                                      Text('اللعنة: ${curseName(c)}',
+                                          style: MenuText.item(20, color: MenuColors.ember)),
                                       Text(curseDesc(c),
-                                          style: MenuText.small(color: MenuColors.ash, size: 16).copyWith(height: 1.5)),
+                                          style: MenuText.small(color: MenuColors.ash, size: 16)
+                                              .copyWith(height: 1.5)),
                                       const SizedBox(height: Sp.s),
                                     ],
                                     Row(
                                       children: [
-                                        Icon(abilityIcon(a), color: const Color(0xFF80DEEA), size: 20),
+                                        Icon(abilityIcon(a),
+                                            color: const Color(0xFF80DEEA), size: 20),
                                         const SizedBox(width: Sp.xs),
                                         Flexible(
-                                          child: Text('قدرتك: ${abilityName(a)} ×${story.usesPerGame} بكل دق',
-                                              style: MenuText.item(18, color: const Color(0xFF80DEEA))),
+                                          child: Text(
+                                              'قدرتك: ${abilityName(a)} ×${story.usesPerGame} بكل دق',
+                                              style: MenuText.item(18,
+                                                  color: const Color(0xFF80DEEA))),
                                         ),
                                       ],
                                     ),
                                     Text(abilityDesc(a),
-                                        style: MenuText.small(color: MenuColors.ash, size: 16).copyWith(height: 1.5)),
+                                        style: MenuText.small(color: MenuColors.ash, size: 16)
+                                            .copyWith(height: 1.5)),
                                     if (story.extraUses > 0)
                                       Text('البيت شفق عليك: مرة زيادة.',
                                           style: MenuText.small(color: MenuColors.gold, size: 15)),
                                     const SizedBox(height: Sp.s),
-                                    Text(length, style: MenuText.small(color: MenuColors.dim, size: 16)),
+                                    Text(length,
+                                        style: MenuText.small(color: MenuColors.dim, size: 16)),
                                   ],
                                 ),
                               ),
@@ -136,7 +145,8 @@ class ChapterIntroScreen extends StatelessWidget {
                           child: ElevatedButton(
                             key: const Key('chapter_start'),
                             style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
+                                backgroundColor: const Color(0xFF8E1010),
+                                foregroundColor: Colors.white),
                             onPressed: () => _start(context),
                             child: Text('ادخل', style: MenuText.item(22)),
                           ),

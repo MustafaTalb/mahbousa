@@ -1,13 +1,14 @@
 // إيد الكف بآخر الدق.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// لحظة الضربة ضمن أنميشن الكف (0..1).
 const double slapImpact = 0.42;
 
 /// إيد مفتوحة بتنزل عوجه الخسران.
 class SlapHandPainter extends CustomPainter {
-  SlapHandPainter({required this.t, required this.fromTop, required this.skin, required this.claws});
+  SlapHandPainter(
+      {required this.t, required this.fromTop, required this.skin, required this.claws});
 
   final double t;
   final bool fromTop;
@@ -66,13 +67,19 @@ class SlapHandPainter extends CustomPainter {
     final fingers = <Path>[];
     for (var i = 0; i < 4; i++) {
       final base = Offset(-s * 0.22 + i * s * 0.147, -s * 0.08);
-      final len = s * (i == 0 ? 0.36 : i == 3 ? 0.32 : 0.44);
+      final len = s *
+          (i == 0
+              ? 0.36
+              : i == 3
+                  ? 0.32
+                  : 0.44);
       final m = Matrix4.identity()
         ..translateByDouble(base.dx, base.dy, 0, 1)
         ..rotateZ(spread[i]);
       final f = Path()
         ..addRRect(RRect.fromRectAndRadius(
-            Rect.fromLTWH(-s * 0.062, -len, s * 0.124, len + s * 0.08), Radius.circular(s * 0.062)));
+            Rect.fromLTWH(-s * 0.062, -len, s * 0.124, len + s * 0.08),
+            Radius.circular(s * 0.062)));
       fingers.add(f.transform(m.storage));
       tips.add(MatrixUtils.transformPoint(m, Offset(0, -len)));
     }

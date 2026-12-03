@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -91,20 +91,15 @@ class BoardPainter extends CustomPainter {
     Offset? flyEnd;
     final f = flight;
     if (f != null && flightT < 1 && !hidden.contains(f.to)) {
-      final landed = f.to == bearOff
-          ? board.off[f.player] > 0
-          : board.tc[f.to] == f.player;
+      final landed = f.to == bearOff ? board.off[f.player] > 0 : board.tc[f.to] == f.player;
       if (landed && f.before.tc[f.from] == f.player) {
         final b = f.before;
-        flyStart =
-            g.stackPositions(f.from, b.cnt[f.from], b.pin[f.from] != none).last;
+        flyStart = g.stackPositions(f.from, b.cnt[f.from], b.pin[f.from] != none).last;
         if (f.to == bearOff) {
           flyEnd = g.slab(f.player, board.off[f.player] - 1).center;
           skipTray = f.player;
         } else {
-          flyEnd = g
-              .stackPositions(f.to, board.cnt[f.to], board.pin[f.to] != none)
-              .last;
+          flyEnd = g.stackPositions(f.to, board.cnt[f.to], board.pin[f.to] != none).last;
           skipPoint = f.to;
         }
       }
@@ -128,7 +123,8 @@ class BoardPainter extends CustomPainter {
             ).createShader(b));
     }
     if (destinations.contains(bearOff)) {
-      final tray = RRect.fromRectAndRadius(g.trayHalf(current).deflate(2), const Radius.circular(6));
+      final tray =
+          RRect.fromRectAndRadius(g.trayHalf(current).deflate(2), const Radius.circular(6));
       canvas.drawRRect(tray, Paint()..color = _guide.withAlpha(60));
       canvas.drawRRect(
           tray,
@@ -150,8 +146,7 @@ class BoardPainter extends CustomPainter {
       if (hasPin) {
         final animating = impactPoint == p && impactT > 0 && impactT < 1;
         _checker(canvas, pos[0], r, board.pin[p],
-            pinned: true,
-            chain: animating ? min(1.0, impactT * 1.8) : 1.0);
+            pinned: true, chain: animating ? min(1.0, impactT * 1.8) : 1.0);
         idx = 1;
       }
       final end = skipPoint == p ? pos.length - 1 : pos.length;
@@ -166,8 +161,7 @@ class BoardPainter extends CustomPainter {
         _checker(canvas, pos[i], r, c, ring: ring);
       }
       if (board.cnt[p] > 5) {
-        _label(canvas, pos.last, '${board.cnt[p]}', r,
-            c == white ? Colors.black : Colors.white);
+        _label(canvas, pos.last, '${board.cnt[p]}', r, c == white ? Colors.black : Colors.white);
       }
     }
 
@@ -203,7 +197,8 @@ class BoardPainter extends CustomPainter {
       final n = own ? board.cnt[p] + 1 : 1;
       final pinnedFlag = own ? board.pin[p] != none : opp;
       // بالعتمة الحلقة دايمًا بأول الخانة، لحتى ما تفضح إذا في حجر تحبسه.
-      final pos = hidden.contains(p) ? g.stackPositions(p, 1, false) : g.stackPositions(p, n, pinnedFlag);
+      final pos =
+          hidden.contains(p) ? g.stackPositions(p, 1, false) : g.stackPositions(p, n, pinnedFlag);
       // خيال حجر ناعم بيضوي مكان النزول.
       final c = pos.last;
       canvas.drawCircle(c, r * 0.92, Paint()..color = _guide.withAlpha(45));
@@ -234,7 +229,8 @@ class BoardPainter extends CustomPainter {
         if (sprite != null) {
           // حجر من الجنب: من صورة الحجر نفسه (العظم/الأبنوس والطوق عالطرفين)، وظل رفيع تحته.
           final rr = RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2));
-          canvas.drawRRect(rr.shift(Offset(0, rect.height * 0.22)), Paint()..color = const Color(0x8C000000));
+          canvas.drawRRect(
+              rr.shift(Offset(0, rect.height * 0.22)), Paint()..color = const Color(0x8C000000));
           canvas.save();
           canvas.clipRRect(rr);
           final w = sprite.width.toDouble();
@@ -283,19 +279,17 @@ class BoardPainter extends CustomPainter {
           center,
           r * 1.9,
           Paint()
-            ..color = const Color(0xFFFFF59D)
-                .withAlpha((200 * max(0.0, 1 - impactT * 2.5)).round())
+            ..color = const Color(0xFFFFF59D).withAlpha((200 * max(0.0, 1 - impactT * 2.5)).round())
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.9));
       _sparks(canvas, center, r);
     }
 
     // آثار آخر نقلات الخصم: خيال الحجر مكان ما طلع، ودرب جمر لوين وصل
-    final trailColor = theme.frameStyle == FrameStyle.infernal
-        ? const Color(0xFFFF7A2A)
-        : const Color(0xFFFFE6A8);
+    final trailColor =
+        theme.frameStyle == FrameStyle.infernal ? const Color(0xFFFF7A2A) : const Color(0xFFFFE6A8);
     for (final m in trail) {
-      _trailPath(canvas, g, g.anchor(m.from, trailPlayer), g.anchor(m.to, trailPlayer),
-          trailColor, r);
+      _trailPath(
+          canvas, g, g.anchor(m.from, trailPlayer), g.anchor(m.to, trailPlayer), trailColor, r);
     }
 
     // الاقتراح: نفس الدرب بالبرتقالي، مع رقم الترتيب
@@ -345,8 +339,8 @@ class BoardPainter extends CustomPainter {
             ..strokeWidth = r * 0.12 * fade + 0.4
             ..strokeCap = StrokeCap.round
             ..color = color.withAlpha((255 * fade).round()));
-      c.drawCircle(pos, r * 0.1 * fade + 0.3,
-          Paint()..color = Colors.white.withAlpha((230 * fade).round()));
+      c.drawCircle(
+          pos, r * 0.1 * fade + 0.3, Paint()..color = Colors.white.withAlpha((230 * fade).round()));
     }
   }
 
@@ -379,8 +373,7 @@ class BoardPainter extends CustomPainter {
         c.translate(m.dx, m.dy);
         c.rotate(ang);
         if (i.isEven) {
-          final rect = Rect.fromCenter(
-              center: Offset.zero, width: len * 1.25, height: len * 0.62);
+          final rect = Rect.fromCenter(center: Offset.zero, width: len * 1.25, height: len * 0.62);
           c.drawOval(rect, outline);
           c.drawOval(rect, metal);
         } else {
@@ -397,8 +390,7 @@ class BoardPainter extends CustomPainter {
       final h = rr * 0.4 * k;
       if (w > 0.5) {
         c.drawArc(
-            Rect.fromCenter(
-                center: lc - Offset(0, h * 0.45), width: w * 0.7, height: h * 1.3),
+            Rect.fromCenter(center: lc - Offset(0, h * 0.45), width: w * 0.7, height: h * 1.3),
             pi,
             pi,
             false,
@@ -431,19 +423,13 @@ class BoardPainter extends CustomPainter {
         rr,
         Paint()
           ..color = Color.fromARGB((95 - lift * 35).round(), 0, 0, 0)
-          ..maskFilter =
-              MaskFilter.blur(BlurStyle.normal, r * (0.12 + 0.35 * lift)));
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * (0.12 + 0.35 * lift)));
 
     // سماكة الحجر (الجنب)
     final side = rr * 0.16;
     c.drawCircle(
-        center.translate(0, side),
-        rr,
-        Paint()..color = Color.lerp(cols[2], Colors.black, 0.35)!);
-    c.drawCircle(
-        center.translate(0, side * 0.5),
-        rr,
-        Paint()..color = cols[2]);
+        center.translate(0, side), rr, Paint()..color = Color.lerp(cols[2], Colors.black, 0.35)!);
+    c.drawCircle(center.translate(0, side * 0.5), rr, Paint()..color = cols[2]);
 
     final sprite = sprites == null ? null : (color == white ? sprites!.light : sprites!.dark);
     if (sprite != null) {
@@ -590,7 +576,8 @@ class BoardPainter extends CustomPainter {
           c.save();
           c.translate(center.dx, center.dy);
           c.rotate(turn);
-          c.drawRect(Rect.fromCenter(center: Offset.zero, width: rr * 0.34, height: rr * 0.34), star);
+          c.drawRect(
+              Rect.fromCenter(center: Offset.zero, width: rr * 0.34, height: rr * 0.34), star);
           c.restore();
         }
         break;
@@ -624,9 +611,7 @@ class BoardPainter extends CustomPainter {
           ..color = cols[2]);
     c.drawOval(
         Rect.fromCenter(
-            center: center.translate(-rr * 0.3, -rr * 0.38),
-            width: rr * 0.75,
-            height: rr * 0.38),
+            center: center.translate(-rr * 0.3, -rr * 0.38), width: rr * 0.75, height: rr * 0.38),
         Paint()..color = const Color(0x40FFFFFF));
   }
 
@@ -634,8 +619,7 @@ class BoardPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
-            color: color, fontSize: r * 0.9, fontWeight: FontWeight.bold),
+        style: TextStyle(color: color, fontSize: r * 0.9, fontWeight: FontWeight.bold),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -649,8 +633,7 @@ class BoardPainter extends CustomPainter {
     // القوس بيميل لنص الطاولة (متل حجر طاير)
     final bend = (g.size.height / 2 - mid.dy) * 0.45;
     final ctrlPt = mid + Offset(0, bend == 0 ? -r : bend);
-    Offset at(double t) =>
-        a * ((1 - t) * (1 - t)) + ctrlPt * (2 * (1 - t) * t) + b * (t * t);
+    Offset at(double t) => a * ((1 - t) * (1 - t)) + ctrlPt * (2 * (1 - t) * t) + b * (t * t);
     final dist = (b - a).distance;
     final n = max(5, (dist / (r * 0.85)).round());
     final glow = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.25);

@@ -78,7 +78,15 @@ void main() {
       expect(repo.data, isNull);
       expect(repo.summary.value, isNull);
 
-      final snap = <String, dynamic>{'mode': 'vsComputer', 'level': 'easy', 'target': 5, 'score': <int>[1, 0], 'players': <String>['hajji', 'imp'], 'theme': 't', 'phase': 'roll'};
+      final snap = <String, dynamic>{
+        'mode': 'vsComputer',
+        'level': 'easy',
+        'target': 5,
+        'score': <int>[1, 0],
+        'players': <String>['hajji', 'imp'],
+        'theme': 't',
+        'phase': 'roll'
+      };
       var changes = 0;
       repo.summary.addListener(() => changes++);
       repo.save(snap);
@@ -135,7 +143,9 @@ void main() {
       expect(engine.calls, isEmpty);
     });
 
-    test('voices take turns: the second waits for the first, the bubble callback fires at its start', () async {
+    test(
+        'voices take turns: the second waits for the first, the bubble callback fires at its start',
+        () async {
       final started = <String>[];
       audio.voice('a', onStart: () => started.add('a'));
       audio.voice('b', onStart: () => started.add('b'));
@@ -148,7 +158,8 @@ void main() {
       engine.pendingVoices.last.complete();
     });
 
-    test('menu music: plays on menus, pauses in game and when the app is paused, follows volume', () async {
+    test('menu music: plays on menus, pauses in game and when the app is paused, follows volume',
+        () async {
       expect(engine.musicPlaying, isTrue);
       audio.setInGame(true);
       expect(engine.musicPlaying, isFalse);

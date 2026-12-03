@@ -31,7 +31,6 @@ void main() {
     // 6 و 6: حجار الـ 10 بيقدروا يمشوا (10 -> 4)، فما في إجبار إذا قام عن الـ 3.
     final moved = s.applyMove(white, const Move(3, 0, 3)).state;
     expect(forcedReleases(s, moved, white, 3, 3), isEmpty);
-
   });
 
   test('forced release: a pin far from the start does not count', () {

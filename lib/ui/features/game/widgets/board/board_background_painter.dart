@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_colors.dart';
@@ -22,8 +22,7 @@ class BoardBackgroundPainter extends CustomPainter {
     final g = BoardGeometry(size);
     final t = theme;
     final full = Offset.zero & size;
-    final outer =
-        RRect.fromRectAndRadius(full, Radius.circular(size.height * 0.04));
+    final outer = RRect.fromRectAndRadius(full, Radius.circular(size.height * 0.04));
 
     canvas.save();
     canvas.clipRRect(outer);
@@ -111,11 +110,10 @@ class BoardBackgroundPainter extends CustomPainter {
         _stitch(
             canvas,
             Path()
-              ..addRRect(RRect.fromRectAndRadius(full.deflate(g.margin * 0.45),
-                  Radius.circular(size.height * 0.03))),
+              ..addRRect(RRect.fromRectAndRadius(
+                  full.deflate(g.margin * 0.45), Radius.circular(size.height * 0.03))),
             t.frameAccent);
-        _stitch(canvas, Path()..addRect(bar.deflate(g.barW * 0.25)),
-            t.frameAccent);
+        _stitch(canvas, Path()..addRect(bar.deflate(g.barW * 0.25)), t.frameAccent);
         break;
       case FrameStyle.lacquer:
         _goldTrim(canvas, g, full);
@@ -124,7 +122,8 @@ class BoardBackgroundPainter extends CustomPainter {
         _runes(canvas, g);
         _bloodDrips(canvas, g);
         _skull(canvas, Offset(g.barRect.center.dx, g.margin + g.barW * 0.75), g.barW * 0.82);
-        _skull(canvas, Offset(g.barRect.center.dx, g.size.height - g.margin - g.barW * 0.75), g.barW * 0.82);
+        _skull(canvas, Offset(g.barRect.center.dx, g.size.height - g.margin - g.barW * 0.75),
+            g.barW * 0.82);
         for (final r in <Rect>[g.leftField, g.rightField]) {
           canvas.drawRect(
               r.inflate(2),
@@ -316,12 +315,14 @@ class BoardBackgroundPainter extends CustomPainter {
         colors: [Color(0xFFBFB08E), Color(0xFF5E513E)],
       ).createShader(Rect.fromCenter(center: o, width: s, height: s));
     final black = Paint()..color = const Color(0xFF050202);
-    c.drawOval(Rect.fromCenter(center: o.translate(0, s * 0.08), width: s * 1.05, height: s * 1.05),
+    c.drawOval(
+        Rect.fromCenter(center: o.translate(0, s * 0.08), width: s * 1.05, height: s * 1.05),
         Paint()
           ..color = const Color(0x99000000)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.12));
     // الجمجمة والفك
-    c.drawOval(Rect.fromCenter(center: o.translate(0, -s * 0.08), width: s * 0.9, height: s * 0.8), bone);
+    c.drawOval(
+        Rect.fromCenter(center: o.translate(0, -s * 0.08), width: s * 0.9, height: s * 0.8), bone);
     c.drawRRect(
         RRect.fromRectAndRadius(
             Rect.fromCenter(center: o.translate(0, s * 0.3), width: s * 0.52, height: s * 0.3),
@@ -393,7 +394,8 @@ class BoardBackgroundPainter extends CustomPainter {
   void _stains(Canvas c, Rect r, int seed) {
     final rnd = Random(seed);
     for (var i = 0; i < 4; i++) {
-      final o = Offset(r.left + r.width * rnd.nextDouble(), r.top + r.height * (0.25 + 0.5 * rnd.nextDouble()));
+      final o = Offset(
+          r.left + r.width * rnd.nextDouble(), r.top + r.height * (0.25 + 0.5 * rnd.nextDouble()));
       final base = r.height * (0.05 + rnd.nextDouble() * 0.07);
       final p = Paint()
         ..color = const Color(0x553A0404)
@@ -519,8 +521,8 @@ class BoardBackgroundPainter extends CustomPainter {
   void _marble(Canvas c, Rect r, Color accent, int seed) {
     final rnd = Random(seed);
     for (var i = 0; i < 7; i++) {
-      final center = Offset(r.left + rnd.nextDouble() * r.width,
-          r.top + rnd.nextDouble() * r.height);
+      final center =
+          Offset(r.left + rnd.nextDouble() * r.width, r.top + rnd.nextDouble() * r.height);
       final rad = r.height * (0.2 + rnd.nextDouble() * 0.4);
       c.drawCircle(
           center,
@@ -539,11 +541,8 @@ class BoardBackgroundPainter extends CustomPainter {
       while (x < r.right + 20) {
         final nx = x + 30 + rnd.nextDouble() * 80;
         final ny = y + (rnd.nextDouble() - 0.5) * 70;
-        path.quadraticBezierTo(
-            (x + nx) / 2 + (rnd.nextDouble() - 0.5) * 30,
-            (y + ny) / 2 + (rnd.nextDouble() - 0.5) * 30,
-            nx,
-            ny);
+        path.quadraticBezierTo((x + nx) / 2 + (rnd.nextDouble() - 0.5) * 30,
+            (y + ny) / 2 + (rnd.nextDouble() - 0.5) * 30, nx, ny);
         x = nx;
         y = ny;
       }
@@ -561,11 +560,8 @@ class BoardBackgroundPainter extends CustomPainter {
     final paint = Paint()..color = color;
     final n = min(1500, max(50, (r.width * r.height / 180).round()));
     for (var i = 0; i < n; i++) {
-      c.drawCircle(
-          Offset(r.left + rnd.nextDouble() * r.width,
-              r.top + rnd.nextDouble() * r.height),
-          0.5 + rnd.nextDouble() * 1.2,
-          paint);
+      c.drawCircle(Offset(r.left + rnd.nextDouble() * r.width, r.top + rnd.nextDouble() * r.height),
+          0.5 + rnd.nextDouble() * 1.2, paint);
     }
   }
 
@@ -625,8 +621,7 @@ class BoardBackgroundPainter extends CustomPainter {
     _inlayStrip(c, Rect.fromLTWH(0, size.height - m, size.width, m), true, pearl);
     _inlayStrip(c, Rect.fromLTWH(0, m, m, size.height - 2 * m), false, pearl);
     final gapLeft = g.margin + 12 * g.colW + g.barW;
-    _inlayStrip(c, Rect.fromLTWH(gapLeft, m, m, size.height - 2 * m), false,
-        pearl);
+    _inlayStrip(c, Rect.fromLTWH(gapLeft, m, m, size.height - 2 * m), false, pearl);
     _inlayStrip(c, g.barRect, false, pearl);
     _star(c, g.barRect.center, g.barW * 0.42, pearl);
     final line = Paint()
@@ -702,6 +697,5 @@ class BoardBackgroundPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BoardBackgroundPainter oldDelegate) =>
-      oldDelegate.theme != theme;
+  bool shouldRepaint(covariant BoardBackgroundPainter oldDelegate) => oldDelegate.theme != theme;
 }

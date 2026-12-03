@@ -24,7 +24,9 @@ Widget storyFlowScreen(StoryRepository repo) {
   final i = repo.currentIndex;
   if (i == null) {
     // خلصت القصة: النهاية مرة وحدة، وبعدها شاشة الغرف.
-    if (!repo.seen(epilogue.id)) return CutsceneScreen(scene: epilogue, next: () => const StoryScreen());
+    if (!repo.seen(epilogue.id)) {
+      return CutsceneScreen(scene: epilogue, next: () => const StoryScreen());
+    }
     return const StoryScreen();
   }
   final ch = chapters[i];

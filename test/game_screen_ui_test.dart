@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -56,7 +56,8 @@ Future<void> _pumpGame(WidgetTester tester, {Map<String, dynamic>? resume}) asyn
 
 void main() {
   test('result titles and match texts have no emoji', () {
-    final c = GameViewModel(mode: GameMode.vsComputer, level: AiLevel.easy, target: 5, ai: const InlineAiPlayer());
+    final c = GameViewModel(
+        mode: GameMode.vsComputer, level: AiLevel.easy, target: 5, ai: const InlineAiPlayer());
     for (final k in WinKind.values) {
       expect(_emoji.hasMatch(c.resultTitle(GameResult(white, k))), isFalse, reason: '$k');
     }
@@ -96,7 +97,8 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('HUD: dice button in the tray to roll, hint bulb while moving, no status text', (tester) async {
+  testWidgets('HUD: dice button in the tray to roll, hint bulb while moving, no status text',
+      (tester) async {
     await _pumpGame(tester, resume: <String, dynamic>{
       ..._lastMove(),
       'phase': 'roll',
@@ -112,7 +114,8 @@ void main() {
     if (vm.phase == Phase.moving && vm.hasMoves) {
       expect(find.byKey(const Key('hint_button')), findsOneWidget);
       // off the board: it used to sit on the top-left point and block its checkers
-      final board = tester.getRect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
+      final board = tester
+          .getRect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
       expect(board.overlaps(tester.getRect(find.byKey(const Key('hint_button')))), isFalse);
     }
     await tester.pumpWidget(const SizedBox());

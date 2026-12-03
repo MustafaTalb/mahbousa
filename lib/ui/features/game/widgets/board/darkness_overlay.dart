@@ -4,7 +4,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
 
@@ -78,7 +78,8 @@ class _DarknessPainter extends CustomPainter {
     for (final p in hidden) {
       final col = _column(g, size, p);
       // لتحت لعند الإطار، ولفوق شوي فوق نص الطاولة
-      final grown = Rect.fromLTRB(col.left - w * 0.28, col.top - w * 0.3, col.right + w * 0.28, col.bottom + g.margin * 0.6);
+      final grown = Rect.fromLTRB(col.left - w * 0.28, col.top - w * 0.3, col.right + w * 0.28,
+          col.bottom + g.margin * 0.6);
       canvas.drawRect(grown, ink);
       area.addRect(grown);
     }
@@ -115,7 +116,8 @@ class _DarknessPainter extends CustomPainter {
       final x = rng.nextDouble() * size.width + sin((p + phase) * 6) * w * 0.15;
       final y = size.height - g.margin - p * (size.height / 2 - g.margin + w * 0.3);
       final a = sin(p * pi) * 0.8;
-      canvas.drawCircle(Offset(x, y), w * 0.035, Paint()..color = const Color(0xFFFF5A2A).withValues(alpha: a));
+      canvas.drawCircle(
+          Offset(x, y), w * 0.035, Paint()..color = const Color(0xFFFF5A2A).withValues(alpha: a));
     }
     canvas.restore();
 

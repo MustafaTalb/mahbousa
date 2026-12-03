@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
@@ -9,14 +9,21 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
-import 'package:mahbousa/domain/story/ability.dart';
-import 'package:mahbousa/domain/story/story_context.dart';
-import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/ability.dart';
+import 'package:mahbousa/domain/story/story_context.dart';
+import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
 import 'package:mahbousa/ui/features/game/widgets/candle_flicker.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_hud.dart';
@@ -24,13 +31,7 @@ import 'package:mahbousa/ui/features/game/widgets/result_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/side_panel.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
 import 'package:mahbousa/ui/features/game/widgets/speech_bubble.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
-import 'package:mahbousa/ui/core/theme/board_theme.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
+import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/ui/features/settings/views/settings_screen.dart';
 
 class _Reaction {
@@ -165,17 +166,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
     // القصة: موسيقى رعب خاصة بكل ساكن، بصوت واطي.
     final story = widget.story;
-    _audio.setInGame(true, music: story == null ? null : AudioRepository.storyMusic(story.chapter.id));
-    _flight = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: _flightMs));
-    _impact = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
-    _overlay = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 700));
-    _diceThrow = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 950), value: 1);
-    _slap = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: _slapMs));
+    _audio.setInGame(true,
+        music: story == null ? null : AudioRepository.storyMusic(story.chapter.id));
+    _flight = AnimationController(vsync: this, duration: const Duration(milliseconds: _flightMs));
+    _impact = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _overlay = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _diceThrow =
+        AnimationController(vsync: this, duration: const Duration(milliseconds: 950), value: 1);
+    _slap = AnimationController(vsync: this, duration: const Duration(milliseconds: _slapMs));
     _pop = <AnimationController>[
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
@@ -222,7 +220,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   void _react(int player, String event, Mood mood,
       {bool speak = false, int speakDelayMs = 500, String? fallback}) {
     final ch = widget.players[player];
-    final line = _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
+    final line =
+        _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
     final id = ++_reactSeq;
     final talking = speak && line != null;
     setState(() => _reactions[player] = _Reaction(mood, talking ? null : line?.text, id));
@@ -232,7 +231,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       return;
     }
     final laugh = ch.laughs &&
-        (event == 'gloat' || event == 'gloat_deep' || event == 'khashab_win' || event == 'win' || event.startsWith('double'));
+        (event == 'gloat' ||
+            event == 'gloat_deep' ||
+            event == 'khashab_win' ||
+            event == 'win' ||
+            event.startsWith('double'));
     Future<void>.delayed(Duration(milliseconds: speakDelayMs), () {
       if (!mounted) return;
       if (laugh) _audio.voice('laugh_${ch.id}');
@@ -279,7 +282,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           final b = e.dice[1];
           // كل جوز إلو اسمه (دوبارة للـ 2 و 2 بس)، وشيش بيش إلها جملتها.
           if (a == b) {
-            _react(e.player, 'double_$a', Mood.happy, speak: true, speakDelayMs: 900, fallback: 'double');
+            _react(e.player, 'double_$a', Mood.happy,
+                speak: true, speakDelayMs: 900, fallback: 'double');
           } else if (a + b == 11) {
             _react(e.player, 'sheshbesh', Mood.happy, speak: true, speakDelayMs: 900);
           }
@@ -293,8 +297,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         }
         final before = e.before;
         if (before == null || e.moves.isEmpty) break;
-        _flightInfo =
-            FlightInfo(e.player, e.moves.first.from, e.moves.last.to, before);
+        _flightInfo = FlightInfo(e.player, e.moves.first.from, e.moves.last.to, before);
         _flight.forward(from: 0);
         Future<void>.delayed(const Duration(milliseconds: _flightMs), () {
           if (mounted) _land(e, before);
@@ -320,11 +323,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           _reply(1 - e.player, 'freed', Mood.happy, firstSpeakMs: 300, firstPlayer: e.player);
           break;
         }
-        _react(e.player, tag, switch (tag) {
-          'cube_drop' => Mood.sad,
-          'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
-          _ => Mood.happy,
-        }, speak: true, speakDelayMs: 300);
+        _react(
+            e.player,
+            tag,
+            switch (tag) {
+              'cube_drop' => Mood.sad,
+              'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
+              _ => Mood.happy,
+            },
+            speak: true,
+            speakDelayMs: 300);
         break;
       case GameEventType.result:
         final r = e.result;
@@ -358,8 +366,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final to = e.moves.last.to;
     final khashab = e.result?.kind == WinKind.khashab;
     final opp = 1 - e.player;
-    final pinnedHere =
-        to != bearOff && before.tc[to] == opp && viewModel.board.pin[to] == opp;
+    final pinnedHere = to != bearOff && before.tc[to] == opp && viewModel.board.pin[to] == opp;
     if (khashab || pinnedHere) {
       _audio.play(khashab ? Sound.khashab : Sound.pin);
       HapticFeedback.heavyImpact();
@@ -380,10 +387,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         final gloatMood = deep ? Mood.laugh : (_rng.nextBool() ? Mood.laugh : Mood.happy);
         void victim({bool first = true}) => first
             ? _react(opp, 'pinned$tier', victimMood, speak: true, fallback: 'pinned')
-            : _reply(opp, 'pinned$tier', victimMood, firstSpeakMs: 500, firstPlayer: e.player, fallback: 'pinned');
+            : _reply(opp, 'pinned$tier', victimMood,
+                firstSpeakMs: 500, firstPlayer: e.player, fallback: 'pinned');
         void pinner({bool first = true}) => first
             ? _react(e.player, 'gloat$tier', gloatMood, speak: true, fallback: 'gloat')
-            : _reply(e.player, 'gloat$tier', gloatMood, firstSpeakMs: 500, firstPlayer: opp, fallback: 'gloat');
+            : _reply(e.player, 'gloat$tier', gloatMood,
+                firstSpeakMs: 500, firstPlayer: opp, fallback: 'gloat');
         if (_rng.nextBool()) {
           victim();
           pinner(first: false);
@@ -401,8 +410,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   void _openSettings() {
     _audio.play(Sound.click);
-    Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
   }
 
   // ---------- الزهر ----------
@@ -459,37 +467,39 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             return LayoutBuilder(builder: (context, root) {
               final total = Size(root.maxWidth, root.maxHeight);
               return Stack(children: [
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: sidePanelWidth(total),
-                    child: SidePanel(
-                      viewModel: viewModel,
-                      theme: widget.theme,
-                      players: widget.players,
-                      moods: <Mood>[_moodOf(0), _moodOf(1)],
-                      slapT: _slap.isAnimating ? _slap.value : 0,
-                      slapWinner: _slapWinner,
-                      onSettings: _openSettings,
-                      hint: _headerButtons(),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.all(Sp.s),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: sidePanelWidth(total),
+                        child: SidePanel(
+                          viewModel: viewModel,
+                          theme: widget.theme,
+                          players: widget.players,
+                          moods: <Mood>[_moodOf(0), _moodOf(1)],
+                          slapT: _slap.isAnimating ? _slap.value : 0,
+                          slapWinner: _slapWinner,
+                          onSettings: _openSettings,
+                          hint: _headerButtons(),
+                        ),
+                      ),
+                      const SizedBox(width: Sp.s),
+                      Expanded(
+                        child: LayoutBuilder(builder: (context, area) {
+                          // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+                          final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
+                          return Center(
+                              child:
+                                  SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
+                        }),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LayoutBuilder(builder: (context, area) {
-                      // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
-                      final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
-                      return Center(child: SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
-                    }),
-                  ),
-                ],
-              ),
-            ),
-            _bubble(white, total),
-            _bubble(black, total),
-          ]);
+                ),
+                _bubble(white, total),
+                _bubble(black, total),
+              ]);
             });
           },
         ),
@@ -507,8 +517,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         final dx = sin(k * pi * 10) * amp * (1 - k);
         final dieSize = g.colW * 0.66;
         final rest = Offset(g.leftField.center.dx, size.height / 2);
-        final start = Offset(size.width + dieSize,
-            _throwFrom == white ? size.height * 0.85 : size.height * 0.15);
+        final start = Offset(
+            size.width + dieSize, _throwFrom == white ? size.height * 0.85 : size.height * 0.15);
         return Stack(
           children: [
             Transform.translate(
@@ -623,7 +633,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           left: g.trayRect.center.dx - 28,
           top: g.trayRect.center.dy - 28,
           child: ClockRing(
-              key: const Key('clock_ring'), seq: vm.clockSeq, ms: vm.clockMs, graceMs: GameViewModel.clockGraceMs),
+              key: const Key('clock_ring'),
+              seq: vm.clockSeq,
+              ms: vm.clockMs,
+              graceMs: GameViewModel.clockGraceMs),
         ),
       if (vm.hasCube)
         Positioned(
@@ -650,7 +663,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           ),
         ),
       // مفتاح ثابت: زر الرمي والمساعدة بيطلعوا وبيختفوا قبلها، وبدونه كانت تنبنى من جديد.
-      Positioned.fill(key: const Key('notice'), child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
+      Positioned.fill(
+          key: const Key('notice'),
+          child: Center(child: NoticeLabel(text: vm.notice, seq: vm.noticeSeq))),
       if (offer != null)
         Positioned.fill(
           child: Center(
@@ -665,7 +680,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         ),
     ];
   }
-
 
   /// زر القدرة (بالقصة) وزر المساعدة، بالراس جنب الإعدادات.
   Widget? _headerButtons() {
@@ -696,7 +710,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final before = vm.abilityLeft;
     await _applyAbility(vm);
     // انستعملت: البطل بيحكي جملته.
-    if (mounted && vm.abilityLeft < before) _react(white, 'ability', Mood.happy, speak: true, speakDelayMs: 200);
+    if (mounted && vm.abilityLeft < before) {
+      _react(white, 'ability', Mood.happy, speak: true, speakDelayMs: 200);
+    }
   }
 
   Future<void> _applyAbility(GameViewModel vm) async {
@@ -755,8 +771,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       color: demon ? const Color(0xFFFF1744) : GameColors.gold, width: 2.5),
                   boxShadow: [
                     BoxShadow(
-                        color: (demon ? const Color(0xFFFF1744) : Colors.black)
-                            .withAlpha(110),
+                        color: (demon ? const Color(0xFFFF1744) : Colors.black).withAlpha(110),
                         blurRadius: 14),
                   ],
                 ),
@@ -781,8 +796,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               ),
               CustomPaint(
                 size: const Size(14, 22),
-                painter: TailPainter(
-                    demon ? const Color(0xFFFF1744) : GameColors.gold,
+                painter: TailPainter(demon ? const Color(0xFFFF1744) : GameColors.gold,
                     demon ? const Color(0xF21A0507) : const Color(0xF7FFFFFF)),
               ),
             ],

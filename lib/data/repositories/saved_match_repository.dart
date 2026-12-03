@@ -59,5 +59,6 @@ class SavedMatchRepository {
 
   static String? _summaryOf(Map<String, dynamic>? d) => d == null
       ? null
-      : jsonEncode(<Object?>[d['mode'], d['level'], d['target'], d['score'], d['players'], d['theme']]);
+      : jsonEncode(
+          <Object?>[d['mode'], d['level'], d['target'], d['score'], d['players'], d['theme']]);
 }

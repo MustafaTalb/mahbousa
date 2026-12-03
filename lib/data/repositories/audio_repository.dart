@@ -109,7 +109,8 @@ class AudioRepository {
     final a = _settings.audio;
     final game = _gameMusic;
     if (_inGame && game != null) {
-      _engine.setMusic(game, playing: a.musicOn && !_appPaused, volume: a.musicVolume * gameMusicFactor);
+      _engine.setMusic(game,
+          playing: a.musicOn && !_appPaused, volume: a.musicVolume * gameMusicFactor);
       return;
     }
     _engine.setMusic(_music, playing: a.musicOn && !_inGame && !_appPaused, volume: a.musicVolume);

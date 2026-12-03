@@ -11,8 +11,7 @@ import 'package:mahbousa/domain/game/engine.dart';
 
 typedef Picker = TurnOption Function(BoardState s, int p, List<int> dice);
 
-({int winner, int points, int turns, int ms}) play(
-    Picker whiteAi, Picker blackAi, int seed) {
+({int winner, int points, int turns, int ms}) play(Picker whiteAi, Picker blackAi, int seed) {
   final rng = Random(seed);
   var s = BoardState.initial();
   var p = seed.isEven ? white : black;
@@ -35,8 +34,7 @@ const double _win = int.fromEnvironment('WIN', defaultValue: 400) * 1.0;
 
 TurnOption newAi(BoardState s, int p, List<int> d) =>
     chooseTurn(s, p, d, AiLevel.hard, Random(1), breadth: _breadth, win: _win);
-TurnOption oldAi(BoardState s, int p, List<int> d) =>
-    chooseTurnGreedy(s, p, d, EvalWeights.legacy);
+TurnOption oldAi(BoardState s, int p, List<int> d) => chooseTurnGreedy(s, p, d, EvalWeights.legacy);
 
 Future<void> main(List<String> args) async {
   final games = args.isNotEmpty ? int.parse(args[0]) : 40;

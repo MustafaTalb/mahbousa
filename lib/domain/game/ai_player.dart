@@ -28,7 +28,8 @@ class IsolateAiPlayer implements AiPlayer {
   const IsolateAiPlayer();
 
   @override
-  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) =>
+  Future<TurnOption> choose(
+          BoardState board, int player, List<int> dice, AiLevel level, int seed) =>
       Isolate.run(() => chooseTurn(board, player, dice, level, Random(seed)));
 
   @override
@@ -49,7 +50,8 @@ class InlineAiPlayer implements AiPlayer {
   const InlineAiPlayer();
 
   @override
-  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) async =>
+  Future<TurnOption> choose(
+          BoardState board, int player, List<int> dice, AiLevel level, int seed) async =>
       chooseTurn(board, player, dice, level, Random(seed));
 
   @override

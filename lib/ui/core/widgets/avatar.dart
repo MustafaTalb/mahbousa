@@ -1,11 +1,10 @@
 // صور الشخصيات (مرسومة مسبقًا لكل تعبير).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/domain/models/character.dart';
 
-String avatarAsset(Character c, Mood mood) =>
-    'assets/avatars/${c.id}_${mood.name}.webp';
+String avatarAsset(Character c, Mood mood) => 'assets/avatars/${c.id}_${mood.name}.webp';
 
 /// بيحمّل كل الصور بالذاكرة لحتى ما ترمش وقت تغيير التعبير.
 Future<void> precacheAvatars(BuildContext context) async {
@@ -66,15 +65,12 @@ class Avatar extends StatelessWidget {
         borderRadius: radius,
         border: Border.all(
           color: borderColor ??
-              (character.isDemon
-                  ? const Color(0xCCFF3D00)
-                  : const Color(0xCCFFFFFF)),
+              (character.isDemon ? const Color(0xCCFF3D00) : const Color(0xCCFFFFFF)),
           width: size > 60 ? 3 : 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: (character.isDemon ? const Color(0xFFFF1744) : Colors.black)
-                .withAlpha(110),
+            color: (character.isDemon ? const Color(0xFFFF1744) : Colors.black).withAlpha(110),
             blurRadius: size * 0.12,
           ),
         ],

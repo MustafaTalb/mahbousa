@@ -6,9 +6,8 @@ import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
-GameViewModel _ctrl(GameMode mode, [Map<String, dynamic>? resume]) =>
-    GameViewModel(
-        mode: mode, level: AiLevel.medium, target: 5, resume: resume, ai: const InlineAiPlayer());
+GameViewModel _ctrl(GameMode mode, [Map<String, dynamic>? resume]) => GameViewModel(
+    mode: mode, level: AiLevel.medium, target: 5, resume: resume, ai: const InlineAiPlayer());
 
 /// JSON round trip, like shared_preferences does.
 Map<String, dynamic> _rt(Map<String, dynamic>? j) =>
@@ -58,9 +57,7 @@ void main() {
   });
 
   test('waiting for roll restores board, score and player', () {
-    final board = BoardState.initial()
-        .applyMove(white, const Move(23, 18, 5))
-        .state;
+    final board = BoardState.initial().applyMove(white, const Move(23, 18, 5)).state;
     final saved = <String, dynamic>{
       ...base(GameMode.twoPlayers),
       'current': black,
@@ -125,7 +122,6 @@ void main() {
     final c = _ctrl(GameMode.twoPlayers, _rt(saved));
     expect(c.phase, Phase.opening); // rejected, fresh match
     c.dispose();
-    expect(GameViewModel.peek(_rt(base(GameMode.vsComputer)))?.score,
-        <int>[2, 3]);
+    expect(GameViewModel.peek(_rt(base(GameMode.vsComputer)))?.score, <int>[2, 3]);
   });
 }

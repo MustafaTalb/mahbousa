@@ -40,11 +40,13 @@ ResignAdvice? adviseResign(BoardState board, int human, Random rng, {int rollout
   final win = aiWins / rollouts;
   if (win < resignWinThreshold) return null;
   final marsChance = mars / rollouts;
-  return ResignAdvice(points: marsChance >= resignMarsThreshold ? 2 : 1, winChance: win, marsChance: marsChance);
+  return ResignAdvice(
+      points: marsChance >= resignMarsThreshold ? 2 : 1, winChance: win, marsChance: marsChance);
 }
 
 /// فرصة ربح [forPlayer] من هالوضع ودور [toMove] يرمي، بـ [rollouts] دق سريع.
-double estimateWinChance(BoardState board, int toMove, int forPlayer, Random rng, {int rollouts = 60}) {
+double estimateWinChance(BoardState board, int toMove, int forPlayer, Random rng,
+    {int rollouts = 60}) {
   var wins = 0;
   var done = 0;
   for (var i = 0; i < rollouts; i++) {
@@ -76,7 +78,9 @@ bool _looksLost(BoardState s, int human, int ai) {
 /// تقييم سريع (بدون حساب كل رميات الخصم): سباق + حبس + شيل.
 double _quick(BoardState s, int p) {
   final q = 1 - p;
-  return (s.pips(q) - s.pips(p)) + 14.0 * (_pinned(s, q) - _pinned(s, p)) + 2.0 * (s.off[p] - s.off[q]);
+  return (s.pips(q) - s.pips(p)) +
+      14.0 * (_pinned(s, q) - _pinned(s, p)) +
+      2.0 * (s.off[p] - s.off[q]);
 }
 
 GameResult? _rollout(BoardState start, int toMove, Random rng) {

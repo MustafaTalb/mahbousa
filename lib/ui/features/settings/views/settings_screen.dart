@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
 
 const _bg = Color(0xFF1B1210);
@@ -55,15 +56,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: _cream,
                 ),
                 const Text('الإعدادات',
-                    style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: _cream)),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
               ],
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(Sp.m, 0, Sp.m, Sp.m),
                 children: [
                   _section(
                     icon: Icons.music_note,
@@ -98,7 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       if (line != null) _audio.voice(line.id);
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Sp.s),
                   const Text(
                     'أصوات الشخصيات: أصوات عربية عصبية (أردني، لبناني، سعودي، سوري). الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
                     style: TextStyle(color: _muted, fontSize: 12),
@@ -136,12 +134,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SizedBox(
             width: 220,
             child: Text(title,
-                style: const TextStyle(
-                    color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
           ),
           Switch(
             value: on,
-            activeColor: _gold,
+            activeThumbColor: _gold,
             onChanged: onToggle,
           ),
           Expanded(
@@ -154,8 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           SizedBox(
             width: 44,
-            child: Text('${(volume * 100).round()}%',
-                style: const TextStyle(color: _muted)),
+            child: Text('${(volume * 100).round()}%', style: const TextStyle(color: _muted)),
           ),
         ],
       ),

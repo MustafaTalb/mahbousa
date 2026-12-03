@@ -1,7 +1,6 @@
 // ستايل شاشات القوائم (رعب): ألوان، خطوط، وخلفية.
 
-import 'package:flutter/material.dart';
-
+import 'package:material_ui/material_ui.dart';
 
 class MenuColors {
   MenuColors._();

@@ -1,7 +1,6 @@
 """Shared demon art (original): dark, lit from below, no cartoon outlines.
 
-Used by make_menu_scene.py (the title screen) and make_demons.py (in-game avatars),
-so the demon you play against is the same one on the menu.
+Used by make_icon.py (the launcher icon).
 
 Coordinates are "scene" units: the face is centred on x=500, eyes at y=300.
 """
@@ -274,3 +273,30 @@ def render(svg_text, out, width):
         js = (f"const sharp=require('sharp');(async()=>{{await sharp(process.argv[1],{{density:216}})"
               f".resize({width}).{fmt}.toFile(process.argv[2]);}})();")
         subprocess.run(["node", "-e", js, str(src), str(out)], check=True)
+
+
+def die(s, cx, cy, size, rot, front=5, top=3):
+    h = size / 2
+    r = math.radians(rot)
+
+    def p(x, y):
+        return (cx + x * math.cos(r) - y * math.sin(r), cy + x * math.sin(r) + y * math.cos(r))
+
+    fr = [p(-h, -h * 0.2), p(h, -h * 0.2), p(h, h * 1.05), p(-h, h * 1.05)]
+    tp = [p(-h * 0.72, -h * 0.85), p(h * 1.12, -h * 0.85), p(h, -h * 0.2), p(-h, -h * 0.2)]
+    sd = [p(h, -h * 0.2), p(h * 1.12, -h * 0.85), p(h * 1.12, h * 0.42), p(h, h * 1.05)]
+
+    def poly(pts, fill):
+        return f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in pts)}" fill="{fill}" stroke="#120806" stroke-width="1.5" stroke-linejoin="round"/>'
+
+    s.a(poly(tp, "#a89880") + poly(fr, "#e8d8b8") + poly(sd, "#5a4a3a"))
+
+    def pips(q, n):
+        (ax, ay), (bx, by), _, (dx, dy) = q
+        lay = {3: [(0.22, 0.22), (0.5, 0.5), (0.78, 0.78)], 2: [(0.25, 0.25), (0.75, 0.75)],
+               5: [(0.24, 0.24), (0.76, 0.24), (0.5, 0.5), (0.24, 0.76), (0.76, 0.76)],
+               6: [(0.26, 0.2), (0.26, 0.5), (0.26, 0.8), (0.74, 0.2), (0.74, 0.5), (0.74, 0.8)]}[n]
+        return "".join(f'<circle cx="{ax + (bx - ax) * u + (dx - ax) * v:.1f}" cy="{ay + (by - ay) * u + (dy - ay) * v:.1f}" '
+                       f'r="{size * 0.065:.1f}" fill="#6e0a0a"/>' for u, v in lay)
+
+    s.a(pips(fr, front) + pips(tp, top))

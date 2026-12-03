@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
@@ -13,7 +13,8 @@ import 'helpers/harness.dart';
 
 late TestApp app;
 
-Future<void> _pumpHome(WidgetTester tester, {Size size = const Size(2400, 1080), double dpr = 2.5}) =>
+Future<void> _pumpHome(WidgetTester tester,
+        {Size size = const Size(2400, 1080), double dpr = 2.5}) =>
     app.pump(tester, const HomeScreen(), size: size, dpr: dpr);
 
 Future<void> _go(WidgetTester tester, String key) async {
@@ -87,7 +88,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('leaving a game started from the new flow goes back to the home menu', (tester) async {
+  testWidgets('leaving a game started from the new flow goes back to the home menu',
+      (tester) async {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     await _go(tester, 'play_quick');

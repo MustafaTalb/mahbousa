@@ -193,9 +193,6 @@ class GameViewModel extends ChangeNotifier {
 
   /// اللوح ببداية الدور (للحفظ: النقلات بتنعاد عليه).
   BoardState _turnStart = BoardState.initial();
-  final List<BoardState> _undoBoards = <BoardState>[];
-  final List<List<int>> _undoRemaining = <List<int>>[];
-  final List<int> _undoMoveCounts = <int>[];
   bool _disposed = false;
 
   /// لكل خانة ممكن يوصلها الحجر المختار: النقلات اللازمة (وحدة أو أكتر).
@@ -219,16 +216,14 @@ class GameViewModel extends ChangeNotifier {
   // ---------- معلومات للواجهة ----------
 
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
-  /// ما في تأكيد ولا تراجع: اللي بينلعب ما بيرجع.
-  bool get undoAvailable => false;
-  bool get canUndo => undoAvailable && _undoBoards.isNotEmpty;
   bool get hasMoves => allowed.isNotEmpty;
   bool get hintAvailable => mode == GameMode.vsComputer && hintsLeft > 0;
 
   bool get isStory => story != null;
 
   /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
-  BoardState get _rulesBoard => isHumanTurn && webs.isNotEmpty ? webView(board, webs, white) : board;
+  BoardState get _rulesBoard =>
+      isHumanTurn && webs.isNotEmpty ? webView(board, webs, white) : board;
   bool _has(Curse c) => story?.chapter.has(c) ?? false;
   bool get hasCube => _has(Curse.bet);
   Ability? get ability => story?.ability;
@@ -247,9 +242,12 @@ class GameViewModel extends ChangeNotifier {
   /// القدرة متاحة هلق؟
   bool get canUseAbility {
     final a = ability;
-    if (a == null || abilityLeft <= 0 || !isHumanTurn || cubeOffer != null || cubeThinking) return false;
+    if (a == null || abilityLeft <= 0 || !isHumanTurn || cubeOffer != null || cubeThinking) {
+      return false;
+    }
     return switch (a) {
-      Ability.patience || Ability.calculation =>
+      Ability.patience ||
+      Ability.calculation =>
         phase == Phase.moving && used == 0 && !_autoPlaying && d1 > 0,
       Ability.daring || Ability.luck => phase == Phase.waitingRoll,
     };
@@ -260,7 +258,11 @@ class GameViewModel extends ChangeNotifier {
 
   /// فيك تضاعف الرهان هلق (قبل ما ترمي).
   bool get canDouble =>
-      hasCube && isHumanTurn && phase == Phase.waitingRoll && cubeOffer == null && !cubeThinking &&
+      hasCube &&
+      isHumanTurn &&
+      phase == Phase.waitingRoll &&
+      cubeOffer == null &&
+      !cubeThinking &&
       cube.canDouble(white);
 
   String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
@@ -279,9 +281,8 @@ class GameViewModel extends ChangeNotifier {
     noticeSeq++;
   }
 
-  Set<int> get selectablePoints => (phase == Phase.moving && isHumanTurn)
-      ? allowed.map((m) => m.from).toSet()
-      : <int>{};
+  Set<int> get selectablePoints =>
+      (phase == Phase.moving && isHumanTurn) ? allowed.map((m) => m.from).toSet() : <int>{};
 
   Set<int> get destinations {
     if (selected == null || phase != Phase.moving) return <int>{};
@@ -305,9 +306,7 @@ class GameViewModel extends ChangeNotifier {
     while (frontier.isNotEmpty) {
       final next = <_PathNode>[];
       for (final node in frontier) {
-        final moves = (node.path.isEmpty
-                ? allowed
-                : rules.allowed(node.state, node.rem, node.used))
+        final moves = (node.path.isEmpty ? allowed : rules.allowed(node.state, node.rem, node.used))
             .where((m) => m.from == node.at)
             .toList()
           ..sort((x, y) => x.die.compareTo(y.die));
@@ -388,9 +387,7 @@ class GameViewModel extends ChangeNotifier {
           : '${st.chapter.villain.name} غلبك... جرّب كمان مرة';
     }
     if (mode == GameMode.vsComputer) {
-      return r.winner == white
-          ? 'ربحت الشوط'
-          : 'روبو ربح الشوط... جرّب كمان مرة';
+      return r.winner == white ? 'ربحت الشوط' : 'روبو ربح الشوط... جرّب كمان مرة';
     }
     return '${playerName(r.winner)} ربح الشوط';
   }
@@ -493,8 +490,8 @@ class GameViewModel extends ChangeNotifier {
   }
 
   /// معلومات الشوط المحفوظ بدون ما نبنيه (للشاشة الرئيسية).
-  static ({GameMode mode, AiLevel level, int target, List<int> score})?
-      peek(Map<String, dynamic> j) {
+  static ({GameMode mode, AiLevel level, int target, List<int> score})? peek(
+      Map<String, dynamic> j) {
     try {
       if (j['v'] != _saveVersion) return null;
       final sc = (j['score'] as List<dynamic>).cast<int>();
@@ -559,8 +556,7 @@ class GameViewModel extends ChangeNotifier {
         // دور اللاعب: نعيد النقلات اللي انلعبت.
         final rules = _rules!;
         for (final m in done) {
-          final ok = allowed.any(
-              (x) => x.from == m.from && x.to == m.to && x.die == m.die);
+          final ok = allowed.any((x) => x.from == m.from && x.to == m.to && x.die == m.die);
           if (!ok) throw const FormatException('illegal saved move');
           final ap = board.applyMove(current, m);
           if (ap.result != null) throw const FormatException('saved win');
@@ -572,9 +568,8 @@ class GameViewModel extends ChangeNotifier {
         }
         if (allowed.isEmpty) {
           phase = Phase.confirm;
-          message = mode == GameMode.vsComputer
-              ? 'خلصت نقلاتك'
-              : 'خلصت نقلات ${playerName(current)}';
+          message =
+              mode == GameMode.vsComputer ? 'خلصت نقلاتك' : 'خلصت نقلات ${playerName(current)}';
           final id = _token;
           _later(900, () {
             if (id == _token && phase == Phase.confirm) _endTurn();
@@ -598,9 +593,6 @@ class GameViewModel extends ChangeNotifier {
     allowed = <Move>[];
     _select(null);
     _rules = null;
-    _undoBoards.clear();
-    _undoRemaining.clear();
-    _undoMoveCounts.clear();
     movesThisTurn = <Move>[];
     lastMoves = <Move>[];
     hint = <Move>[];
@@ -742,9 +734,6 @@ class GameViewModel extends ChangeNotifier {
     remaining = diceList(a, b);
     used = 0;
     movesThisTurn = <Move>[];
-    _undoBoards.clear();
-    _undoRemaining.clear();
-    _undoMoveCounts.clear();
     hint = <Move>[];
     _select(null);
     openingDice = null;
@@ -755,9 +744,7 @@ class GameViewModel extends ChangeNotifier {
     if (rules.maxLen == 0) {
       allowed = <Move>[];
       phase = Phase.moving;
-      message = isHumanTurn
-          ? 'ما في ولا نقلة ممكنة، الدور رح ينتقل'
-          : 'الكمبيوتر ما عنده نقلات';
+      message = isHumanTurn ? 'ما في ولا نقلة ممكنة، الدور رح ينتقل' : 'الكمبيوتر ما عنده نقلات';
       _showNotice(isHumanTurn ? 'ما في نقلات' : 'ما عنده نقلات');
       _notify();
       final id = _token;
@@ -805,14 +792,12 @@ class GameViewModel extends ChangeNotifier {
   }
 
   /// الكمبيوتر بيفكّر من خلال [AiPlayer] (بالتطبيق: isolate لحاله، لحتى ما يعلّق الأنميشن).
-  Future<TurnOption> _think(
-          BoardState b, int p, List<int> dice, AiLevel level, int seed) =>
+  Future<TurnOption> _think(BoardState b, int p, List<int> dice, AiLevel level, int seed) =>
       _ai.choose(b, p, dice, level, seed);
 
   Future<void> _runAi() async {
     final id = _token;
-    final thinking = _think(
-        board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
+    final thinking = _think(board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
     await Future<void>.delayed(const Duration(milliseconds: 850));
     final choice = await thinking;
     if (_disposed || id != _token) return;
@@ -828,15 +813,11 @@ class GameViewModel extends ChangeNotifier {
         _showNotice('انحبس حجرك! ما بيتحرك لحتى يقوم عنه');
       }
       _emit(GameEvent(GameEventType.move,
-          player: current,
-          moves: <Move>[m],
-          before: before,
-          pinned: pinned,
-          result: ap.result));
+          player: current, moves: <Move>[m], before: before, pinned: pinned, result: ap.result));
       remaining.remove(m.die);
       used++;
       movesThisTurn = <Move>[...movesThisTurn, m];
-        final res = ap.result;
+      final res = ap.result;
       if (res != null) {
         _finishGame(res);
         return;
@@ -882,13 +863,10 @@ class GameViewModel extends ChangeNotifier {
     }
   }
 
-  /// بينفذ نقلة وحدة أو أكتر لنفس الحجر، وكلها بتنرجع بضغطة تراجع وحدة.
+  /// بينفذ نقلة وحدة أو أكتر لنفس الحجر (ما في تأكيد ولا تراجع: اللي بينلعب ما بيرجع).
   void _humanMoves(List<Move> path) {
     final rules = _rules;
     if (rules == null || path.isEmpty) return;
-    _undoBoards.add(board);
-    _undoRemaining.add(List<int>.of(remaining));
-    _undoMoveCounts.add(movesThisTurn.length);
     _select(null);
     hint = <Move>[];
     final before = board;
@@ -911,11 +889,7 @@ class GameViewModel extends ChangeNotifier {
       _showNotice('حبسته! ما بيتحرك لحتى تقوم عنه');
     }
     _emit(GameEvent(GameEventType.move,
-        player: current,
-        moves: done,
-        before: before,
-        pinned: pinned,
-        result: res));
+        player: current, moves: done, before: before, pinned: pinned, result: res));
     final finalRes = res;
     if (finalRes != null) {
       _finishGame(finalRes);
@@ -925,45 +899,17 @@ class GameViewModel extends ChangeNotifier {
     final last = path.last.to;
     if (allowed.isEmpty) {
       phase = Phase.confirm;
-      if (undoAvailable) {
-        message = 'خلصت نقلاتك، أكّد أو تراجع';
-      } else {
-        message = mode == GameMode.vsComputer
-            ? 'خلصت نقلاتك'
-            : 'خلصت نقلات ${playerName(current)}';
-        final id = _token;
-        _later(900, () {
-          if (id == _token && phase == Phase.confirm) _endTurn();
-        });
-      }
+      message = mode == GameMode.vsComputer ? 'خلصت نقلاتك' : 'خلصت نقلات ${playerName(current)}';
+      final id = _token;
+      _later(900, () {
+        if (id == _token && phase == Phase.confirm) _endTurn();
+      });
     } else if (last != bearOff && selectablePoints.contains(last)) {
       // كمّل بنفس الحجر إذا بدك.
       _select(last);
     }
     if (allowed.isNotEmpty) _startClock(clockMoveMs);
     _notify();
-  }
-
-  void undo() {
-    if (!undoAvailable || !isHumanTurn || _undoBoards.isEmpty) return;
-    if (phase != Phase.moving && phase != Phase.confirm) return;
-    final rules = _rules;
-    if (rules == null) return;
-    board = _undoBoards.removeLast();
-    remaining = _undoRemaining.removeLast();
-    final count = _undoMoveCounts.removeLast();
-    movesThisTurn = movesThisTurn.sublist(0, count);
-    used = count;
-    _select(null);
-    hint = <Move>[];
-    phase = Phase.moving;
-    allowed = rules.allowed(_rulesBoard, remaining, used);
-    message = 'اختار حجر وبعدين الخانة الخضرا';
-    _notify();
-  }
-
-  void confirmTurn() {
-    if (phase == Phase.confirm) _endTurn();
   }
 
   Future<void> requestHint() async {
@@ -977,10 +923,9 @@ class GameViewModel extends ChangeNotifier {
     final clockWasOn = clockMs > 0;
     _stopClock();
     _notify();
-    final choice = await _think(_rulesBoard, current, List<int>.of(remaining),
-        AiLevel.hard, _rng.nextInt(1 << 30));
-    if (_disposed || id != _token || movesThisTurn.length != at ||
-        phase != Phase.moving) {
+    final choice = await _think(
+        _rulesBoard, current, List<int>.of(remaining), AiLevel.hard, _rng.nextInt(1 << 30));
+    if (_disposed || id != _token || movesThisTurn.length != at || phase != Phase.moving) {
       return;
     }
     hint = choice.moves;
@@ -1008,9 +953,6 @@ class GameViewModel extends ChangeNotifier {
     allowed = <Move>[];
     _select(null);
     hint = <Move>[];
-    _undoBoards.clear();
-    _undoRemaining.clear();
-    _undoMoveCounts.clear();
     _rules = null;
     _toWaitingRoll();
     _notify();
@@ -1136,7 +1078,11 @@ class GameViewModel extends ChangeNotifier {
 
   /// الساعة: إذا ما نقلت خلال [ms] (بعد مهلة الأنميشن) بتنلعب نقلة عشوائية عنك.
   void _startClock(int ms) {
-    if (!_has(Curse.clock) || !isHumanTurn || phase != Phase.moving || allowed.isEmpty || _autoPlaying) {
+    if (!_has(Curse.clock) ||
+        !isHumanTurn ||
+        phase != Phase.moving ||
+        allowed.isEmpty ||
+        _autoPlaying) {
       return;
     }
     clockMs = ms;

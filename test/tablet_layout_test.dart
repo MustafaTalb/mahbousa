@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -25,7 +25,8 @@ Future<(Size card, Size board)> _layout(WidgetTester tester, Size screen, double
   );
   await tester.pump(const Duration(milliseconds: 300));
   final card = tester.getSize(find.byKey(const Key('card_0')));
-  final board = tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
+  final board =
+      tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
   await tester.pump(const Duration(seconds: 3));
   return (card, board);
 }
@@ -36,7 +37,8 @@ void main() {
     expect(card.width, 215);
   });
 
-  testWidgets('tablets get bigger character cards and a board that is not too tall', (tester) async {
+  testWidgets('tablets get bigger character cards and a board that is not too tall',
+      (tester) async {
     final (card, board) = await _layout(tester, const Size(2560, 1600), 2.0);
     expect(card.width, greaterThan(280));
     expect(board.width / board.height, greaterThanOrEqualTo(1.3));

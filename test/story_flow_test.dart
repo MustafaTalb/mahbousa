@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
@@ -35,7 +35,8 @@ void main() {
     app = await TestApp.create();
   });
 
-  testWidgets('home -> story -> hero -> prologue -> chapter 1 -> duel, nothing saved', (tester) async {
+  testWidgets('home -> story -> hero -> prologue -> chapter 1 -> duel, nothing saved',
+      (tester) async {
     final saved = <String, dynamic>{'keep': 'me'};
     app.savedMatch.save(saved);
     await app.pump(tester, const HomeScreen());
@@ -66,7 +67,8 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
   });
 
-  testWidgets('cutscene: taps finish the line, then go through the pictures to the next screen', (tester) async {
+  testWidgets('cutscene: taps finish the line, then go through the pictures to the next screen',
+      (tester) async {
     app.story.heroId = 'hajji';
     await app.pump(tester, storyFlowScreen(app.story));
     expect(find.byType(CutsceneScreen), findsOneWidget);

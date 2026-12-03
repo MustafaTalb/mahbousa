@@ -1,6 +1,6 @@
 // الشاشة الرئيسية: القائمة نص عاليمين، وغرفة البيت المهجورة وراها.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -102,7 +102,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x66000000), Color(0x00000000), Color(0x00000000), Color(0x80000000)],
+                      colors: [
+                        Color(0x66000000),
+                        Color(0x00000000),
+                        Color(0x00000000),
+                        Color(0x80000000)
+                      ],
                       stops: [0, 0.22, 0.7, 1],
                     ),
                   ),

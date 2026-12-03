@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -93,65 +93,60 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) => Scaffold(
-      backgroundColor: _bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Sp.l),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      _audio.play(Sound.click);
-                      Navigator.of(context).maybePop();
-                    },
-                    icon: const Icon(Icons.arrow_back),
-                    color: _cream,
-                  ),
-                  const Expanded(
-                    child: Text('اختار شكل الطاولة',
-                        style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: _cream)),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _gold,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 22, vertical: 12),
+        backgroundColor: _bg,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(Sp.l),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        _audio.play(Sound.click);
+                        Navigator.of(context).maybePop();
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                      color: _cream,
                     ),
-                    onPressed: _start,
-                    child: const Text('التالي ←',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Sp.m),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
-                    final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
-                    final cardW = previewH * 1.7 + Sp.m;
-                    final shown = _viewModel.available;
-                    return ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: shown.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
-                      itemBuilder: (context, k) =>
-                          _card(shown[k], cardW),
-                    );
-                  },
+                    const Expanded(
+                      child: Text('اختار شكل الطاولة',
+                          style:
+                              TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _gold,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                      ),
+                      onPressed: _start,
+                      child: const Text('التالي ←',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: Sp.m),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
+                      final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
+                      final cardW = previewH * 1.7 + Sp.m;
+                      final shown = _viewModel.available;
+                      return ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: shown.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
+                        itemBuilder: (context, k) => _card(shown[k], cardW),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -176,8 +171,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
           color: _panel,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: selected ? _gold : const Color(0xFF4E342E),
-              width: selected ? 3 : 1),
+              color: selected ? _gold : const Color(0xFF4E342E), width: selected ? 3 : 1),
           boxShadow: selected
               ? [BoxShadow(color: _gold.withAlpha(90), blurRadius: 16)]
               : const <BoxShadow>[],
@@ -223,12 +217,9 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: _cream,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold)),
+                          color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                if (selected)
-                  const Icon(Icons.check_circle, color: _gold, size: 20),
+                if (selected) const Icon(Icons.check_circle, color: _gold, size: 20),
               ],
             ),
             Text(theme.subtitle,

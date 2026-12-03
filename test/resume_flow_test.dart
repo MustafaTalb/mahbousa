@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
@@ -26,7 +26,8 @@ Map<String, dynamic> _saved() => <String, dynamic>{
 
 late TestApp app;
 
-Future<void> _pumpHome(WidgetTester tester, {Size size = const Size(2400, 1080), double dpr = 2.5}) =>
+Future<void> _pumpHome(WidgetTester tester,
+        {Size size = const Size(2400, 1080), double dpr = 2.5}) =>
     app.pump(tester, const HomeScreen(), size: size, dpr: dpr);
 
 void main() {

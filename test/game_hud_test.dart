@@ -7,10 +7,21 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
-GameViewModel _vm({AiLevel level = AiLevel.hard, GameMode mode = GameMode.vsComputer, Map<String, dynamic>? resume}) =>
-    GameViewModel(mode: mode, level: level, target: 5, ai: const InlineAiPlayer(), resume: resume, random: Random(3));
+GameViewModel _vm(
+        {AiLevel level = AiLevel.hard,
+        GameMode mode = GameMode.vsComputer,
+        Map<String, dynamic>? resume}) =>
+    GameViewModel(
+        mode: mode,
+        level: level,
+        target: 5,
+        ai: const InlineAiPlayer(),
+        resume: resume,
+        random: Random(3));
 
-Map<String, dynamic> _snap(BoardState b, {required String phase, int current = white, List<int>? dice}) => <String, dynamic>{
+Map<String, dynamic> _snap(BoardState b,
+        {required String phase, int current = white, List<int>? dice}) =>
+    <String, dynamic>{
       'v': 1,
       'mode': GameMode.vsComputer.name,
       'level': AiLevel.hard.name,
@@ -69,7 +80,10 @@ void main() {
 
     test('no hint when none are left', () async {
       final b = BoardState.initial();
-      final vm = _vm(resume: <String, dynamic>{..._snap(b, phase: 'turn', dice: <int>[6, 5]), 'hints': 0});
+      final vm = _vm(resume: <String, dynamic>{
+        ..._snap(b, phase: 'turn', dice: <int>[6, 5]),
+        'hints': 0
+      });
       expect(vm.hintsLeft, 0);
       await vm.requestHint();
       expect(vm.hint, isEmpty);

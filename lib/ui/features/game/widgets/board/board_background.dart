@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background_painter.dart';
@@ -47,7 +47,11 @@ Size estimatedBoardSize(Size screen) {
 Future<void> precacheBoardImages(BuildContext context, Size screen) async {
   final board = estimatedBoardSize(screen);
   for (final t in allThemes) {
-    for (final asset in <String?>[t.imageFor(board), t.checkerAsset(light: true), t.checkerAsset(light: false)]) {
+    for (final asset in <String?>[
+      t.imageFor(board),
+      t.checkerAsset(light: true),
+      t.checkerAsset(light: false)
+    ]) {
       if (asset == null || !context.mounted) continue;
       try {
         await precacheImage(AssetImage(asset), context, onError: (e, s) {});

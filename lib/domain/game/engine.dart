@@ -51,8 +51,7 @@ class Move {
 
   List<int> toJson() => <int>[from, to, die];
 
-  factory Move.fromJson(List<dynamic> j) =>
-      Move(j[0] as int, j[1] as int, j[2] as int);
+  factory Move.fromJson(List<dynamic> j) => Move(j[0] as int, j[1] as int, j[2] as int);
 }
 
 class Applied {
@@ -114,16 +113,14 @@ class BoardState {
       return List<int>.of(l);
     }
 
-    final s = BoardState._(ints('tc', 24), ints('cnt', 24), ints('pin', 24),
-        ints('off', 2));
+    final s = BoardState._(ints('tc', 24), ints('cnt', 24), ints('pin', 24), ints('off', 2));
     if (s.total(white) != 15 || s.total(black) != 15) {
       throw const FormatException('bad checker count');
     }
     return s;
   }
 
-  String get key =>
-      '${tc.join(',')}|${cnt.join(',')}|${pin.join(',')}|${off.join(',')}';
+  String get key => '${tc.join(',')}|${cnt.join(',')}|${pin.join(',')}|${off.join(',')}';
 
   /// كل حجار اللاعب (فوق + محبوسة + مشالة). لازم تكون 15 دايمًا.
   int total(int p) {
@@ -228,15 +225,13 @@ class BoardState {
     if (khashab) return Applied(n, GameResult(p, WinKind.khashab));
     if (n.off[p] == 15) {
       final q = 1 - p;
-      return Applied(
-          n, GameResult(p, n.off[q] == 0 ? WinKind.mars : WinKind.normal));
+      return Applied(n, GameResult(p, n.off[q] == 0 ? WinKind.mars : WinKind.normal));
     }
     return Applied(n, null);
   }
 }
 
-List<int> diceList(int d1, int d2) =>
-    d1 == d2 ? <int>[d1, d1, d1, d1] : <int>[d1, d2];
+List<int> diceList(int d1, int d2) => d1 == d2 ? <int>[d1, d1, d1, d1] : <int>[d1, d2];
 
 String _remKey(List<int> rem) {
   final c = List<int>.of(rem)..sort();
@@ -272,8 +267,7 @@ List<TurnOption> allTurnsFromDice(BoardState s, int p, List<int> dice) {
         final r2 = List<int>.of(rem)..remove(d);
         final np = <Move>[...path, m];
         if (ap.result != null) {
-          results.putIfAbsent(
-              'W${ap.state.key}', () => TurnOption(np, ap.state, ap.result));
+          results.putIfAbsent('W${ap.state.key}', () => TurnOption(np, ap.state, ap.result));
         } else {
           rec(ap.state, r2, np);
         }
@@ -339,8 +333,7 @@ class TurnRules {
   late final int maxLen;
   int? forceBig;
 
-  TurnRules(BoardState s, this.player, int d1, int d2)
-      : dice = diceList(d1, d2) {
+  TurnRules(BoardState s, this.player, int d1, int d2) : dice = diceList(d1, d2) {
     maxLen = bestLen(s, player, dice);
     if (maxLen == 1 && d1 != d2) {
       final big = max(d1, d2);

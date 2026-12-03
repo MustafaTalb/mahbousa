@@ -47,8 +47,18 @@ Future<(int, int)> match(List<double> a, List<double> b, int seeds, int seed0) a
 
 Future<void> main(List<String> args) async {
   final seeds = args.isNotEmpty ? int.parse(args[0]) : 300;
-  const names = ['pinBase', 'pinSlope', 'block', 'prime', 'stack',
-    'motherBase', 'motherProb', 'blotBase', 'blotSlope', 'oppMother'];
+  const names = [
+    'pinBase',
+    'pinSlope',
+    'block',
+    'prime',
+    'stack',
+    'motherBase',
+    'motherProb',
+    'blotBase',
+    'blotSlope',
+    'oppMother'
+  ];
   var cur = EvalWeights.base.toList();
   var seed0 = 50000;
   final rounds = args.length > 1 ? int.parse(args[1]) : 1;
@@ -59,7 +69,8 @@ Future<void> main(List<String> args) async {
         final (diff, games) = await match(cand, cur, seeds, seed0);
         seed0 += seeds;
         final pct = diff / games;
-        print('r$round ${names[i]} x$f -> ${cand[i]}: ${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(3)} pts/game');
+        print(
+            'r$round ${names[i]} x$f -> ${cand[i]}: ${pct >= 0 ? '+' : ''}${pct.toStringAsFixed(3)} pts/game');
         // لازم يكون الفرق واضح (أكبر من الضجيج تقريبًا).
         if (pct > 0.08) {
           cur = cand;
@@ -71,5 +82,6 @@ Future<void> main(List<String> args) async {
   }
   print('final: $cur');
   final (diff, games) = await match(cur, EvalWeights.base.toList(), seeds * 2, 900000);
-  print('final vs base (fresh dice): ${(diff / games).toStringAsFixed(3)} pts/game over $games games');
+  print(
+      'final vs base (fresh dice): ${(diff / games).toStringAsFixed(3)} pts/game over $games games');
 }

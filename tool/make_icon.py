@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""App launcher icon (original art): the hooded demon from the title screen, grinning,
-lit from below, with a die. Same drawing as the menu (tool/demon_art.py).
+"""App launcher icon (original art): the hooded demon, grinning,
+lit from below, with a die (tool/demon_art.py).
 
 Writes Android launcher icons (legacy + adaptive + Android 13 monochrome) into
 android_overlay/app/src/main/res/, which CI copies over the generated android/.
@@ -13,8 +13,7 @@ import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from demon_art import CLOAK, HOOD_HOLE, S, head, render  # noqa: E402
-from make_menu_scene import die  # noqa: E402
+from demon_art import CLOAK, HOOD_HOLE, S, die, head, render  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "android_overlay" / "app" / "src" / "main" / "res"

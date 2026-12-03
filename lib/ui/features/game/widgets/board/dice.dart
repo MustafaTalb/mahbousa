@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DieSpec {
   final int value;
@@ -10,8 +10,7 @@ class DieSpec {
   final Color pip;
   final bool used;
 
-  const DieSpec(this.value,
-      {required this.face, required this.pip, this.used = false});
+  const DieSpec(this.value, {required this.face, required this.pip, this.used = false});
 }
 
 const Map<int, List<List<double>>> _pips = {
@@ -51,8 +50,7 @@ const Map<int, List<List<double>>> _pips = {
 };
 
 /// بيرسم زهرة بشكل مجسّم. [height] من 0 (عالأرض) لفوق (لما تكون طايرة).
-void drawDie(Canvas c, Offset center, double size, int value, Color face,
-    Color pip,
+void drawDie(Canvas c, Offset center, double size, int value, Color face, Color pip,
     {double angle = 0, double height = 0, double opacity = 1}) {
   final s = size * (1 + 0.45 * height);
   final alpha = (255 * opacity).round();
@@ -144,8 +142,8 @@ class BoardDicePainter extends CustomPainter {
       } else {
         off = Offset(((i % 2) - 0.5) * gap * 0.95, ((i ~/ 2) - 0.5) * gap * 0.95);
       }
-      final jitter = Offset((rnd.nextDouble() - 0.5) * dieSize * 0.25,
-          (rnd.nextDouble() - 0.5) * dieSize * 0.25);
+      final jitter = Offset(
+          (rnd.nextDouble() - 0.5) * dieSize * 0.25, (rnd.nextDouble() - 0.5) * dieSize * 0.25);
       final restAngle = (rnd.nextDouble() - 0.5) * 0.5;
       final target = rest + off + jitter;
       final delay = i * 0.06;

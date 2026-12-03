@@ -6,8 +6,6 @@ analyzer:
   language:
     strict-casts: true
     strict-raw-types: true
-  errors:
-    deprecated_member_use: ignore   # material.dart -> material_ui migration: separate change
 
 linter:
   rules:
@@ -18,3 +16,6 @@ linter:
     - prefer_single_quotes
     - unawaited_futures
     - use_super_parameters
+
+formatter:
+  page_width: 100

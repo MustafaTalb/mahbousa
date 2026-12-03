@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
@@ -95,15 +95,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
       _vsComputer ? _demon : characters[pick[1]],
     ];
     // اللعبة فوق الشاشة الرئيسية مباشرة: الرجوع منها بيوصل عالقائمة.
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
-      builder: (_) => GameScreen(
-        mode: widget.mode,
-        level: widget.level,
-        target: widget.target,
-        theme: widget.theme,
-        players: players,
-      ),
-    ), (route) => route.isFirst);
+    Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => GameScreen(
+            mode: widget.mode,
+            level: widget.level,
+            target: widget.target,
+            theme: widget.theme,
+            players: players,
+          ),
+        ),
+        (route) => route.isFirst);
   }
 
   @override
@@ -128,22 +130,18 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   Expanded(
                     child: Text(_vsComputer ? 'اختار شخصيتك' : 'اختار الشخصيات',
                         style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: _cream)),
+                            fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, Sp.touch),
                       backgroundColor: _gold,
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 22, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
                     child: const Text('يلا نلعب',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 16)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ],
               ),
@@ -197,24 +195,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('خصمك',
-                style: TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
+            const Text('خصمك', style: TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
             const SizedBox(height: Sp.xs),
             Flexible(
               child: FittedBox(
-                child: Avatar(
-                    character: _demon,
-                    mood: _demonMood,
-                    size: size,
-                    circle: false),
+                child: Avatar(character: _demon, mood: _demonMood, size: size, circle: false),
               ),
             ),
             const SizedBox(height: Sp.xs),
             Text(_demon.name,
                 style: const TextStyle(
-                    color: Color(0xFF4FC3D7),
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold)),
+                    color: Color(0xFF4FC3D7), fontSize: 17, fontWeight: FontWeight.bold)),
             Text(_demon.desc,
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -235,8 +226,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
           SizedBox(
             width: 70,
             child: Text(label,
-                style: const TextStyle(
-                    color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         Expanded(
           child: ListView.separated(
@@ -256,8 +246,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                     color: _panel,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color: selected ? _gold : const Color(0xFF4E342E),
-                        width: selected ? 3 : 1),
+                        color: selected ? _gold : const Color(0xFF4E342E), width: selected ? 3 : 1),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -282,9 +271,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: _cream,
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold)),
+                              color: _cream, fontSize: 13, fontWeight: FontWeight.bold)),
                       Text(ch.desc,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

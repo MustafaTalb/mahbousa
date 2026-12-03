@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -21,7 +21,12 @@ IconData abilityIcon(Ability a) => switch (a) {
 
 /// زر قدرة البطل، وعليه كم مرة باقي.
 class AbilityButton extends StatelessWidget {
-  const AbilityButton({super.key, required this.ability, required this.left, required this.enabled, required this.onTap});
+  const AbilityButton(
+      {super.key,
+      required this.ability,
+      required this.left,
+      required this.enabled,
+      required this.onTap});
 
   final Ability ability;
   final int left;
@@ -57,9 +62,11 @@ class AbilityButton extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: const Color(0xCC0E0506),
                   border: Border.all(color: enabled ? on : off),
-                  boxShadow: enabled ? const [BoxShadow(color: Color(0x5580DEEA), blurRadius: 10)] : null,
+                  boxShadow:
+                      enabled ? const [BoxShadow(color: Color(0x5580DEEA), blurRadius: 10)] : null,
                 ),
-                child: Icon(abilityIcon(ability), size: 20, color: enabled ? on : const Color(0xFF6E6055)),
+                child: Icon(abilityIcon(ability),
+                    size: 20, color: enabled ? on : const Color(0xFF6E6055)),
               ),
               Positioned(
                 right: 2,
@@ -70,7 +77,9 @@ class AbilityButton extends StatelessWidget {
                     color: left > 0 ? const Color(0xFF00838F) : off,
                     borderRadius: BorderRadius.circular(Sp.s),
                   ),
-                  child: Text('$left', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
+                  child: Text('$left',
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
                 ),
               ),
             ],
@@ -83,7 +92,8 @@ class AbilityButton extends StatelessWidget {
 
 /// مكعب الرهان: قيمته، ومين معه.
 class CubeBadge extends StatelessWidget {
-  const CubeBadge({super.key, required this.value, required this.canDouble, required this.onDouble});
+  const CubeBadge(
+      {super.key, required this.value, required this.canDouble, required this.onDouble});
 
   final int value;
   final bool canDouble;
@@ -105,7 +115,8 @@ class CubeBadge extends StatelessWidget {
             boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 6)],
           ),
           child: Text('×$value',
-              style: const TextStyle(color: Color(0xFF8E1010), fontWeight: FontWeight.bold, fontSize: 16)),
+              style: const TextStyle(
+                  color: Color(0xFF8E1010), fontWeight: FontWeight.bold, fontSize: 16)),
         ),
         if (canDouble) ...[
           const SizedBox(height: Sp.xs),
@@ -113,7 +124,8 @@ class CubeBadge extends StatelessWidget {
             height: Sp.touch,
             child: ElevatedButton(
               key: const Key('double_button'),
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
               onPressed: () {
                 context.read<AudioRepository>().play(Sound.click);
                 onDouble();
@@ -129,7 +141,12 @@ class CubeBadge extends StatelessWidget {
 
 /// الساكن بيعرض مضاعفة الرهان.
 class CubeOfferCard extends StatelessWidget {
-  const CubeOfferCard({super.key, required this.value, required this.villain, required this.onAccept, required this.onDrop});
+  const CubeOfferCard(
+      {super.key,
+      required this.value,
+      required this.villain,
+      required this.onAccept,
+      required this.onDrop});
 
   final int value;
   final Character villain;
@@ -142,7 +159,8 @@ class CubeOfferCard extends StatelessWidget {
           child: SizedBox(
             height: Sp.touch,
             child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+              style:
+                  ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
               onPressed: () {
                 context.read<AudioRepository>().play(Sound.click);
                 onTap();
@@ -170,7 +188,8 @@ class CubeOfferCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${villain.name} بدّه يضاعف الرهان لـ ×$value. إذا رفضت بتخسر الدق.',
-                    style: const TextStyle(color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(
+                        color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
                 const SizedBox(height: Sp.s),
                 Row(
                   children: [
@@ -190,7 +209,8 @@ class CubeOfferCard extends StatelessWidget {
 
 /// ساعة أبو الوقت: حلقة بتفضى خلال [ms] بعد مهلة [graceMs]. بتبلّش من جديد كل ما تغيّر [seq].
 class ClockRing extends StatefulWidget {
-  const ClockRing({super.key, required this.seq, required this.ms, required this.graceMs, this.size = 56});
+  const ClockRing(
+      {super.key, required this.seq, required this.ms, required this.graceMs, this.size = 56});
 
   final int seq;
   final int ms;
@@ -296,7 +316,8 @@ class _RingPainter extends CustomPainter {
 }
 
 /// الحساب: اختار أي زهر بدك تغيّر.
-Future<(int, int)?> pickCalculation(BuildContext context, int d1, int d2, List<(int, int)> options) {
+Future<(int, int)?> pickCalculation(
+    BuildContext context, int d1, int d2, List<(int, int)> options) {
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => _ChoiceDialog<(int, int)>(
@@ -346,7 +367,8 @@ class _ChoiceDialog<T> extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00838F), foregroundColor: Colors.white),
                 onPressed: () => Navigator.of(context).pop(o),
-                child: Text(label(o), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text(label(o),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               ),
             ),
         ],

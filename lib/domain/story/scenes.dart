@@ -19,7 +19,8 @@ class StoryScene {
 }
 
 StoryScene _scene(String id, List<String> texts) => StoryScene(id, <ScenePanel>[
-      for (var i = 0; i < texts.length; i++) ScenePanel('assets/story/${id}_${i + 1}.webp', texts[i]),
+      for (var i = 0; i < texts.length; i++)
+        ScenePanel('assets/story/${id}_${i + 1}.webp', texts[i]),
     ]);
 
 /// المشهد قبل الفصل [chapterId] (أول فصل: البداية).

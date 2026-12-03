@@ -2,10 +2,11 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/action_button.dart';
@@ -13,7 +14,11 @@ import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 
 class ResultOverlay extends StatelessWidget {
   const ResultOverlay(
-      {super.key, required this.viewModel, required this.players, required this.progress, this.onContinue});
+      {super.key,
+      required this.viewModel,
+      required this.players,
+      required this.progress,
+      this.onContinue});
 
   /// القصة: "كمّل" للمرحلة الجاية بعد الربح.
   final VoidCallback? onContinue;
@@ -65,14 +70,17 @@ class ResultOverlay extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(viewModel.resultTitle(r),
                         style: TextStyle(
-                            fontSize: khashab ? 36 : 28, fontWeight: FontWeight.bold, color: GameColors.gold)),
+                            fontSize: khashab ? 36 : 28,
+                            fontWeight: FontWeight.bold,
+                            color: GameColors.gold)),
                     const SizedBox(height: 6),
                     Text(viewModel.resultSubtitle(r),
-                        textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: GameColors.cream)),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 15, color: GameColors.cream)),
                     const SizedBox(height: 10),
                     _scoreLine(),
                     if (matchOver && (viewModel.starsEarned ?? 0) > 0) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: Sp.s),
                       Row(
                         key: const Key('story_stars'),
                         mainAxisSize: MainAxisSize.min,
@@ -87,7 +95,8 @@ class ResultOverlay extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(viewModel.matchWinnerText(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     ],
                     const SizedBox(height: 14),
                     Wrap(
@@ -98,7 +107,8 @@ class ResultOverlay extends StatelessWidget {
                           ? [ActionButton('كمّل', onContinue!, key: const Key('story_continue'))]
                           : matchOver
                               ? [
-                                  ActionButton(viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
+                                  ActionButton(
+                                      viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
                                   ActionButton(viewModel.isStory ? 'رجوع للبيت' : 'القائمة',
                                       () => Navigator.of(context).maybePop(),
                                       color: GameColors.muted),
@@ -122,11 +132,11 @@ class ResultOverlay extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(viewModel.playerName(white), style: name),
-        const SizedBox(width: 8),
+        const SizedBox(width: Sp.s),
         Text('${viewModel.score[white]}', style: big),
         const Text('  :  ', style: big),
         Text('${viewModel.score[black]}', style: big),
-        const SizedBox(width: 8),
+        const SizedBox(width: Sp.s),
         Text(viewModel.playerName(black), style: name),
       ],
     );

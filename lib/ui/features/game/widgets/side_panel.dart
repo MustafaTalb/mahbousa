@@ -2,7 +2,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -95,8 +95,8 @@ class SidePanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.black,
         borderRadius: radius,
-        border: Border.all(
-            color: active ? accent : const Color(0xFF3A2A22), width: active ? 2.5 : 1),
+        border:
+            Border.all(color: active ? accent : const Color(0xFF3A2A22), width: active ? 2.5 : 1),
         boxShadow: active
             ? [BoxShadow(color: accent.withAlpha(110), blurRadius: 16)]
             : const <BoxShadow>[],
@@ -127,8 +127,7 @@ class SidePanel extends StatelessWidget {
                 ),
                 child: Text('${c.score[p]}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: accent)),
               ),
             ),
             // ومضة حمرا على الخسران وقت الكف
@@ -146,7 +145,8 @@ class SidePanel extends StatelessWidget {
       if (p == w) {
         final lunge = slapT < slapImpact
             ? Curves.easeIn.transform(slapT / slapImpact)
-            : 1 - Curves.easeOut.transform(((slapT - slapImpact) / (1 - slapImpact)).clamp(0.0, 1.0));
+            : 1 -
+                Curves.easeOut.transform(((slapT - slapImpact) / (1 - slapImpact)).clamp(0.0, 1.0));
         return Transform.translate(
           offset: Offset(0, toward * lunge * box.maxHeight * 0.18),
           child: card,
@@ -187,5 +187,4 @@ class SidePanel extends StatelessWidget {
     if (slapT <= 0 || w == null || p == w || slapT < slapImpact) return 0;
     return pow(1 - ((slapT - slapImpact) / 0.4).clamp(0.0, 1.0), 2).toDouble();
   }
-
 }

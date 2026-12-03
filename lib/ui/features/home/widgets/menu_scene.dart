@@ -3,10 +3,7 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-
-/// صورة الشيطان (tool/make_menu_scene.py): بس لكرت "ضد الشيطان" بشاشة اللعب.
-const String menuSceneAsset = 'assets/menu/demon_scene.webp';
+import 'package:material_ui/material_ui.dart';
 
 /// خلفية الشاشة الرئيسية.
 const String menuRoomAsset = 'assets/menu/room_scene.webp';
@@ -15,8 +12,13 @@ const String menuRoomAsset = 'assets/menu/room_scene.webp';
 /// سكان البيت، والحمرا لحالها (تلميح للبوس السري).
 const Size _sceneSize = Size(1672, 941);
 const List<Offset> _candles = <Offset>[
-  Offset(750, 352), Offset(501, 420), Offset(829, 500), Offset(447, 504),
-  Offset(223, 705), Offset(338, 772), Offset(795, 801),
+  Offset(750, 352),
+  Offset(501, 420),
+  Offset(829, 500),
+  Offset(447, 504),
+  Offset(223, 705),
+  Offset(338, 772),
+  Offset(795, 801),
 ];
 const Offset _redCandle = Offset(1194, 654);
 
@@ -31,9 +33,8 @@ class MenuScene extends StatefulWidget {
 }
 
 class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMixin {
-  late final AnimationController _t = AnimationController(
-      vsync: this, duration: const Duration(seconds: 6))
-    ..repeat();
+  late final AnimationController _t =
+      AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
 
   @override
   void dispose() {
@@ -66,8 +67,7 @@ class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMix
           fit: BoxFit.cover,
           alignment: _align,
           filterQuality: FilterQuality.medium,
-          errorBuilder: (context, error, stack) =>
-              const ColoredBox(color: Color(0xFF0A0203)),
+          errorBuilder: (context, error, stack) => const ColoredBox(color: Color(0xFF0A0203)),
         ),
       ),
     );
@@ -83,8 +83,8 @@ class _ScenePainter extends CustomPainter {
   /// ذرات غبرة ثابتة (نفس البذرة بكل مرة).
   static final List<_Ember> _embers = List<_Ember>.unmodifiable(List<_Ember>.generate(22, (i) {
     final r = Random(i * 7919 + 13);
-    return _Ember(r.nextDouble(), 0.35 + r.nextDouble() * 0.9, r.nextDouble(),
-        1.0 + r.nextDouble() * 1.6);
+    return _Ember(
+        r.nextDouble(), 0.35 + r.nextDouble() * 0.9, r.nextDouble(), 1.0 + r.nextDouble() * 1.6);
   }));
 
   /// مكان نقطة من المشهد الأصلي على الشاشة (نفس حساب BoxFit.cover).
@@ -97,8 +97,7 @@ class _ScenePainter extends CustomPainter {
     return Offset(dx + p.dx * scale, dy + p.dy * scale);
   }
 
-  double _scale(Size size) =>
-      max(size.width / _sceneSize.width, size.height / _sceneSize.height);
+  double _scale(Size size) => max(size.width / _sceneSize.width, size.height / _sceneSize.height);
 
   @override
   void paint(Canvas canvas, Size size) {

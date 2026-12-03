@@ -1,7 +1,7 @@
 // مشهد بين المراحل: صور بتتحرك ببطء (تقريب وانزلاق) وحكاية بتطلع تحتها.
 // لمسة بتكمّل الجملة أو بتنقل للصورة اللي بعدها، و"تخطّى" بيخلّص المشهد.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -26,10 +26,11 @@ class CutsceneScreen extends StatefulWidget {
 }
 
 class _CutsceneScreenState extends State<CutsceneScreen> with TickerProviderStateMixin {
-  late final AnimationController _panel = AnimationController(vsync: this, duration: CutsceneScreen.panelTime)
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) _advance();
-    });
+  late final AnimationController _panel =
+      AnimationController(vsync: this, duration: CutsceneScreen.panelTime)
+        ..addStatusListener((s) {
+          if (s == AnimationStatus.completed) _advance();
+        });
   late final AnimationController _text =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
   int _index = 0;
@@ -104,7 +105,8 @@ class _CutsceneScreenState extends State<CutsceneScreen> with TickerProviderStat
           children: [
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 1100),
-              child: _Picture(key: ValueKey<int>(_index), image: panel.image, panel: _panel, index: _index),
+              child: _Picture(
+                  key: ValueKey<int>(_index), image: panel.image, panel: _panel, index: _index),
             ),
             // عتمة بالأطراف وتحت لتنقرا الحكاية
             const DecoratedBox(

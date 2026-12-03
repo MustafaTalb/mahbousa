@@ -1,6 +1,6 @@
 // وضع القصة "البيت": أول مرة بتختار شخصيتك، وبعدين غرف البيت وحدة ورا التانية.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -68,7 +68,8 @@ class _StoryScreenState extends State<StoryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
+        Text(
+            'ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
             'لتطلع لازم تغلب سكان البيت واحد واحد.',
             style: MenuText.small(color: MenuColors.ash, size: 16)),
         const SizedBox(height: Sp.m),
@@ -97,7 +98,8 @@ class _StoryScreenState extends State<StoryScreen> {
         // القصة لسا ما خلصت: دغري على المشهد الجاي.
         final repo = context.read<StoryRepository>();
         if (!repo.finished) {
-          Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => storyFlowScreen(repo)));
+          Navigator.of(context)
+              .pushReplacement(MaterialPageRoute<void>(builder: (_) => storyFlowScreen(repo)));
         }
       },
       child: LayoutBuilder(builder: (context, box) {
@@ -137,10 +139,13 @@ class _StoryScreenState extends State<StoryScreen> {
             const SizedBox(width: Sp.s),
             Expanded(
               child: Text('${hero.name} • ${abilityName(abilityOf(hero.id))}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(color: MenuColors.ash, size: 16)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MenuText.small(color: MenuColors.ash, size: 16)),
             ),
             const Icon(Icons.star, color: MenuColors.gold, size: 20),
-            Text(' ${_vm.totalStars} / ${_vm.maxStars}', style: MenuText.small(color: MenuColors.gold, size: 16)),
+            Text(' ${_vm.totalStars} / ${_vm.maxStars}',
+                style: MenuText.small(color: MenuColors.gold, size: 16)),
             const SizedBox(width: Sp.m),
             TextButton(
               key: const Key('change_hero'),
@@ -159,7 +164,8 @@ class _StoryScreenState extends State<StoryScreen> {
             itemCount: rooms.length,
             separatorBuilder: (context, i) => const SizedBox(width: Sp.m),
             itemBuilder: (context, i) => LayoutBuilder(
-              builder: (context, box) => SizedBox(width: box.maxHeight * 0.72, child: _roomCard(rooms[i], i)),
+              builder: (context, box) =>
+                  SizedBox(width: box.maxHeight * 0.72, child: _roomCard(rooms[i], i)),
             ),
           ),
         ),
@@ -184,15 +190,22 @@ class _StoryScreenState extends State<StoryScreen> {
         final size = (box.maxHeight * 0.4).clamp(40.0, 140.0);
         return Column(
           children: [
-            Text('${i + 1}. ${ch.room}', maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(18, color: MenuColors.ash)),
+            Text('${i + 1}. ${ch.room}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MenuText.item(18, color: MenuColors.ash)),
             const SizedBox(height: Sp.s),
             if (locked)
-              SizedBox(height: size, child: Icon(Icons.lock, size: size * 0.5, color: MenuColors.cardEdge))
+              SizedBox(
+                  height: size,
+                  child: Icon(Icons.lock, size: size * 0.5, color: MenuColors.cardEdge))
             else
               Avatar(character: ch.villain, size: size, circle: false),
             const SizedBox(height: Sp.s),
             Text(locked ? '؟؟؟' : ch.villain.name,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20, color: locked ? MenuColors.dim : MenuColors.ember)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MenuText.item(20, color: locked ? MenuColors.dim : MenuColors.ember)),
             if (!locked)
               Text(ch.curses.isEmpty ? 'بدون لعنة' : ch.curses.map(curseName).join(' + '),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(size: 14)),
@@ -231,7 +244,8 @@ class _Tile extends StatelessWidget {
           decoration: BoxDecoration(
             color: MenuColors.card,
             borderRadius: BorderRadius.circular(Sp.m),
-            border: Border.all(color: dim ? MenuColors.cardEdge : const Color(0xFF7A1A14), width: 2),
+            border:
+                Border.all(color: dim ? MenuColors.cardEdge : const Color(0xFF7A1A14), width: 2),
             boxShadow: dim ? null : const [BoxShadow(color: Color(0x33FF1744), blurRadius: 16)],
           ),
           child: child,

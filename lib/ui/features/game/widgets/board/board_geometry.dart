@@ -2,13 +2,14 @@
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/domain/game/engine.dart';
 
 /// عرض لوحة الشخصيات جنب الطاولة: 215 عالجوال؛ عالتابلت (شاشة أعرض من 1000) ربع العرض،
 /// لحد 340، لتكبر الكروت.
-double sidePanelWidth(Size screen) => screen.width >= 1000 ? (screen.width * 0.25).clamp(215.0, 340.0) : 215.0;
+double sidePanelWidth(Size screen) =>
+    screen.width >= 1000 ? (screen.width * 0.25).clamp(215.0, 340.0) : 215.0;
 
 /// أطول ما بتصير الطاولة (عرض/ارتفاع): تحتها بتنحط بالنص وبيضل فراغ فوق وتحت.
 const double kMinBoardAspect = 1.3;
@@ -24,8 +25,7 @@ class BoardGeometry {
   final double triH;
   final double radius;
 
-  BoardGeometry._(this.size, this.margin, this.trayW, this.barW, this.colW,
-      this.triH, this.radius);
+  BoardGeometry._(this.size, this.margin, this.trayW, this.barW, this.colW, this.triH, this.radius);
 
   factory BoardGeometry(Size size) {
     final margin = size.height * 0.045;
@@ -41,8 +41,8 @@ class BoardGeometry {
 
   double get fieldH => size.height - 2 * margin;
 
-  Rect get trayRect => Rect.fromLTWH(
-      size.width - margin - trayW, margin, trayW, size.height - 2 * margin);
+  Rect get trayRect =>
+      Rect.fromLTWH(size.width - margin - trayW, margin, trayW, size.height - 2 * margin);
 
   Rect get barRect => Rect.fromLTWH(margin + 6 * colW, margin, barW, fieldH);
 
@@ -62,15 +62,11 @@ class BoardGeometry {
   Rect slab(int p, int i) {
     final half = trayHalf(p);
     final slabH = min((half.height - 8) / 15, radius * 0.55);
-    final y = p == white
-        ? half.bottom - 4 - (i + 1) * slabH
-        : half.top + 4 + i * slabH;
-    return Rect.fromLTWH(
-        half.left + half.width * 0.12, y, half.width * 0.76, slabH * 0.85);
+    final y = p == white ? half.bottom - 4 - (i + 1) * slabH : half.top + 4 + i * slabH;
+    return Rect.fromLTWH(half.left + half.width * 0.12, y, half.width * 0.76, slabH * 0.85);
   }
 
-  double colX(int c) =>
-      c < 6 ? margin + c * colW : margin + 6 * colW + barW + (c - 6) * colW;
+  double colX(int c) => c < 6 ? margin + c * colW : margin + 6 * colW + barW + (c - 6) * colW;
 
   /// الصف التحتاني: 0..11 من اليمين لليسار. الفوقاني: 12..23 من اليسار لليمين.
   int colOf(int point) => point < 12 ? 11 - point : point - 12;
@@ -129,9 +125,7 @@ class BoardGeometry {
   Offset anchor(int point, int mover) {
     if (point == bearOff) return trayHalf(mover).center;
     final cx = colX(colOf(point)) + colW / 2;
-    final y = isTop(point)
-        ? margin + triH * 0.55
-        : size.height - margin - triH * 0.55;
+    final y = isTop(point) ? margin + triH * 0.55 : size.height - margin - triH * 0.55;
     return Offset(cx, y);
   }
 

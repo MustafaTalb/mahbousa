@@ -4,7 +4,8 @@
 import 'package:mahbousa/domain/game/engine.dart';
 
 /// الخانات اللي [p] انجبر يفك الحبس فيها بهالدور (من [start] لـ [end] بالزهر [d1],[d2]).
-List<int> forcedReleases(BoardState start, BoardState end, int p, int d1, int d2, {int nearStart = 18}) {
+List<int> forcedReleases(BoardState start, BoardState end, int p, int d1, int d2,
+    {int nearStart = 18}) {
   final q = 1 - p;
   final released = <int>[
     for (var a = 0; a < 24; a++)

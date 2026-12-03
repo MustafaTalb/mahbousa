@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 
@@ -18,8 +18,7 @@ class CheckerSpritesBuilder extends StatefulWidget {
   final BoardTheme theme;
   final Widget Function(BuildContext context, CheckerSprites? sprites) builder;
 
-  const CheckerSpritesBuilder(
-      {super.key, required this.theme, required this.builder});
+  const CheckerSpritesBuilder({super.key, required this.theme, required this.builder});
 
   @override
   State<CheckerSpritesBuilder> createState() => _CheckerSpritesBuilderState();
