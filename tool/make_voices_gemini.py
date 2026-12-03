@@ -53,6 +53,14 @@ EVENT_MOOD = {
     "double": "excited: he just rolled a double",
     "win": "happy and proud: he won the game",
     "lose": "disappointed but a good sport: he lost the game",
+    "intro": "greeting the player at the start of the duel, in character, a little menacing or teasing",
+    "ability": "confident: he is using his special ability",
+    "eat": "greedy and pleased: he just ate the opponent's pinned checker",
+    "reroll": "arrogant: he did not like his dice and throws them again",
+    "timeout": "impatient and mocking: the player ran out of time",
+    "cube_offer": "sly and challenging: he offers to double the stake",
+    "cube_take": "amused and confident: he accepts the doubled stake",
+    "cube_drop": "grudging: he refuses the double and gives up the game",
 }
 
 # Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):

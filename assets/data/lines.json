@@ -1155,6 +1155,202 @@
    "event": "lose",
    "text": "برافو، رح حدّث حالي وارجعلك",
    "say": "برافو، رح حدّث حالي وارجعلك"
+  },
+  {
+   "id": "hajji_ability_1",
+   "character": "hajji",
+   "event": "ability",
+   "text": "الصبر مفتاح الفرج",
+   "say": "الصبر مفتاح الفرج"
+  },
+  {
+   "id": "hajji_ability_2",
+   "character": "hajji",
+   "event": "ability",
+   "text": "خلّينا نعيدها بهدوء",
+   "say": "خلّينا نعيدها بهدوء"
+  },
+  {
+   "id": "fahad_ability_1",
+   "character": "fahad",
+   "event": "ability",
+   "text": "حسبتها صح",
+   "say": "حسبتها صح"
+  },
+  {
+   "id": "fahad_ability_2",
+   "character": "fahad",
+   "event": "ability",
+   "text": "رقم واحد بيفرق",
+   "say": "رقم واحد بيفرق"
+  },
+  {
+   "id": "nimer_ability_1",
+   "character": "nimer",
+   "event": "ability",
+   "text": "هلق بتشوف الجرأة!",
+   "say": "هلق بتشوف الجرأة!"
+  },
+  {
+   "id": "nimer_ability_2",
+   "character": "nimer",
+   "event": "ability",
+   "text": "أنا اللي بختار الزهر",
+   "say": "أنا اللي بختار الزهر"
+  },
+  {
+   "id": "umabed_ability_1",
+   "character": "umabed",
+   "event": "ability",
+   "text": "يا رب احميهن",
+   "say": "يا رب احميهن"
+  },
+  {
+   "id": "umabed_ability_2",
+   "character": "umabed",
+   "event": "ability",
+   "text": "الله يستر على حجاري",
+   "say": "الله يستر على حجاري"
+  },
+  {
+   "id": "khayal_intro_1",
+   "character": "khayal",
+   "event": "intro",
+   "text": "أخيرًا حدا إجا يلاعبني...",
+   "say": "أخيرًا حدا إجا يلاعبني..."
+  },
+  {
+   "id": "ghoula_intro_1",
+   "character": "ghoula",
+   "event": "intro",
+   "text": "أهلا بالعشا!",
+   "say": "أهلا بالعشا!"
+  },
+  {
+   "id": "ghoula_eat_1",
+   "character": "ghoula",
+   "event": "eat",
+   "text": "يمّ! أكلته",
+   "say": "يمّ! أكلته"
+  },
+  {
+   "id": "ghoula_eat_2",
+   "character": "ghoula",
+   "event": "eat",
+   "text": "صحتين عليّي",
+   "say": "صحتين عليّي"
+  },
+  {
+   "id": "shumu_intro_1",
+   "character": "shumu",
+   "event": "intro",
+   "text": "هون العتمة إلي... انتبه لخطواتك",
+   "say": "هون العتمة إلي... انتبه لخطواتك"
+  },
+  {
+   "id": "mared_intro_1",
+   "character": "mared",
+   "event": "intro",
+   "text": "مين تجرّأ يطلع عسطحي؟",
+   "say": "مين تجرّأ يطلع عسطحي؟"
+  },
+  {
+   "id": "mared_reroll_1",
+   "character": "mared",
+   "event": "reroll",
+   "text": "الزهر بيطيعني... عيدها!",
+   "say": "الزهر بيطيعني... عيدها!"
+  },
+  {
+   "id": "abulwaqt_intro_1",
+   "character": "abulwaqt",
+   "event": "intro",
+   "text": "يلا يلا، الوقت ما بيستنى حدا",
+   "say": "يلا يلا، الوقت ما بيستنى حدا"
+  },
+  {
+   "id": "abulwaqt_timeout_1",
+   "character": "abulwaqt",
+   "event": "timeout",
+   "text": "خلص وقتك! أنا بلعب عنك",
+   "say": "خلص وقتك! أنا بلعب عنك"
+  },
+  {
+   "id": "abulwaqt_timeout_2",
+   "character": "abulwaqt",
+   "event": "timeout",
+   "text": "تك تك... راحت عليك",
+   "say": "تك تك... راحت عليك"
+  },
+  {
+   "id": "muqamir_intro_1",
+   "character": "muqamir",
+   "event": "intro",
+   "text": "أهلين... عالرهان ولا خايف؟",
+   "say": "أهلين... عالرهان ولا خايف؟"
+  },
+  {
+   "id": "muqamir_cube_offer_1",
+   "character": "muqamir",
+   "event": "cube_offer",
+   "text": "منضاعف؟ ولا قلبك ضعيف؟",
+   "say": "منضاعف؟ ولا قلبك ضعيف؟"
+  },
+  {
+   "id": "muqamir_cube_take_1",
+   "character": "muqamir",
+   "event": "cube_take",
+   "text": "قبلت. الرهان صار أحلى",
+   "say": "قبلت. الرهان صار أحلى"
+  },
+  {
+   "id": "muqamir_cube_drop_1",
+   "character": "muqamir",
+   "event": "cube_drop",
+   "text": "لا، هالمرة بتركلك ياها",
+   "say": "لا، هالمرة بتركلك ياها"
+  },
+  {
+   "id": "maslukh_intro_1",
+   "character": "maslukh",
+   "event": "intro",
+   "text": "كنت عارف إنك رح تيجي... الولاد دايمًا بيسهروا",
+   "say": "كنت عارف إنك رح تيجي... الولاد دايمًا بيسهروا"
+  },
+  {
+   "id": "maslukh_eat_1",
+   "character": "maslukh",
+   "event": "eat",
+   "text": "هالحجر صار إلي... رجّعته لأوله",
+   "say": "هالحجر صار إلي... رجّعته لأوله"
+  },
+  {
+   "id": "maslukh_reroll_1",
+   "character": "maslukh",
+   "event": "reroll",
+   "text": "لا لا، هيك ما بيمشي... منعيد",
+   "say": "لا لا، هيك ما بيمشي... منعيد"
+  },
+  {
+   "id": "shaitan_intro_1",
+   "character": "shaitan",
+   "event": "intro",
+   "text": "أخيرًا وصلت... هنا تنتهي حكايتك",
+   "say": "أخيرًا وصلت... هنا تنتهي حكايتك"
+  },
+  {
+   "id": "shaitan_reroll_1",
+   "character": "shaitan",
+   "event": "reroll",
+   "text": "النرد عبدٌ لي",
+   "say": "النرد عبدٌ لي"
+  },
+  {
+   "id": "robot_intro_1",
+   "character": "robot",
+   "event": "intro",
+   "text": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
+   "say": "مرحبا! جاهز تخسر؟ أنا جاهز اربح"
   }
  ]
 }

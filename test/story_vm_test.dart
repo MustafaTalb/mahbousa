@@ -154,7 +154,9 @@ void main() {
     final vm = _vm(ai, _chapter(curses: <Curse>{Curse.cursedDice}, rerolls: 2));
     var blackRolls = 0;
     var blackOpened = false;
+    var said = 0;
     vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'reroll') said++;
       if (e.type != GameEventType.dice) return;
       if (vm.phase == Phase.opening) {
         blackOpened = e.player == black; // الدور الأول بزهر البداية، بدون رمية
@@ -173,6 +175,7 @@ void main() {
     expect(vm.rerollsLeft, 0);
     expect(ai.rerollAsks, 2);
     expect(blackRolls, aiTurns - (blackOpened ? 1 : 0) + 2);
+    expect(said, 2);
     await _done(t, vm);
   });
 
@@ -252,12 +255,17 @@ void main() {
 
   testWidgets('clock: a move is played for you after 15 s, nothing on the villain turn', (t) async {
     final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.clock}), hero: 'umabed');
+    final tags = <String?>[];
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say) tags.add(e.tag);
+    };
     await _drive(t, vm, _heroFirstMove(vm));
     expect(vm.clockMs, GameViewModel.clockFirstMs);
     await t.pump(const Duration(milliseconds: GameViewModel.clockFirstMs + GameViewModel.clockGraceMs - 300));
     expect(vm.used, 0);
     await t.pump(const Duration(milliseconds: 400));
     expect(vm.used, 1);
+    expect(tags, <String>['timeout']);
     // دور الساكن: الساعة واقفة.
     await _drive(t, vm, () => vm.phase == Phase.aiThinking);
     expect(vm.clockMs, 0);

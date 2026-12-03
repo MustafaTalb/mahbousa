@@ -156,6 +156,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) viewModel.saveNow();
     });
+    // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
+    if (widget.mode == GameMode.vsComputer && widget.resume == null) {
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) _react(black, 'intro', Mood.laugh, speak: true, speakDelayMs: 200);
+      });
+    }
     // القصة: موسيقى رعب خاصة بكل ساكن، بصوت واطي.
     final story = widget.story;
     _audio.setInGame(true, music: story == null ? null : AudioRepository.storyMusic(story.chapter.id));
@@ -211,9 +217,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   // ---------- ردود فعل الشخصيات ----------
 
   void _react(int player, String event, Mood mood,
-      {bool speak = false, int speakDelayMs = 500}) {
+      {bool speak = false, int speakDelayMs = 500, String? fallback}) {
     final ch = widget.players[player];
-    final line = _lines.pick(ch.id, event);
+    final line = _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
     final id = ++_reactSeq;
     setState(() => _reactions[player] = _Reaction(mood, line?.text, id));
     _pop[player].forward(from: 0);
@@ -236,6 +242,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       if (_reactions[player]?.id == id) {
         setState(() => _reactions[player] = null);
       }
+    });
+  }
+
+  /// الرد: الوجه بيتغيّر فورًا، والجملة (فقاعة + صوت) بعد ما يخلص الأول حكي،
+  /// لحتى ما يحكوا الاتنين بنفس الوقت وتطلع كل فقاعة مع صوتها.
+  void _reply(int player, String event, Mood mood, {required int firstSpeakMs, required int firstPlayer}) {
+    final id = ++_reactSeq;
+    setState(() => _reactions[player] = _Reaction(mood, null, id));
+    final first = widget.players[firstPlayer];
+    final wait = firstSpeakMs + 2000 + (first.laughs ? 2200 : 0);
+    Future<void>.delayed(Duration(milliseconds: wait), () {
+      if (mounted) _react(player, event, mood, speak: true, speakDelayMs: 150);
     });
   }
 
@@ -277,8 +295,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _impactBig = false;
         _impactSeed++;
         _impact.forward(from: 0);
-        _react(black, 'gloat', Mood.laugh, speak: true);
-        _react(white, 'pinned', Mood.shocked);
+        _react(black, 'eat', Mood.laugh, speak: true, fallback: 'gloat');
+        _reply(white, 'pinned', Mood.shocked, firstSpeakMs: 500, firstPlayer: black);
+        break;
+      case GameEventType.say:
+        final tag = e.tag;
+        if (tag == null) break;
+        _react(e.player, tag, switch (tag) {
+          'cube_drop' => Mood.sad,
+          'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
+          _ => Mood.happy,
+        }, speak: true, speakDelayMs: 300);
         break;
       case GameEventType.result:
         final r = e.result;
@@ -301,7 +328,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           }
           if (r.kind != WinKind.khashab) {
             _react(r.winner, 'win', Mood.laugh, speak: true, speakDelayMs: 1200);
-            _react(1 - r.winner, 'lose', Mood.sad);
+            _reply(1 - r.winner, 'lose', Mood.sad, firstSpeakMs: 1200, firstPlayer: r.winner);
           }
         });
         break;
@@ -323,13 +350,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _impact.forward(from: 0);
       if (khashab) {
         _react(e.player, 'khashab_win', Mood.laugh, speak: true, speakDelayMs: 900);
-        _react(opp, 'khashab_lose', Mood.shocked);
+        _reply(opp, 'khashab_lose', Mood.shocked, firstSpeakMs: 900, firstPlayer: e.player);
       } else {
-        final victimSpeaks = _rng.nextBool();
-        _react(opp, 'pinned', _rng.nextBool() ? Mood.angry : Mood.shocked,
-            speak: victimSpeaks);
-        _react(e.player, 'gloat', _rng.nextBool() ? Mood.laugh : Mood.happy,
-            speak: !victimSpeaks);
+        // الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي).
+        final victimMood = _rng.nextBool() ? Mood.angry : Mood.shocked;
+        final gloatMood = _rng.nextBool() ? Mood.laugh : Mood.happy;
+        if (_rng.nextBool()) {
+          _react(opp, 'pinned', victimMood, speak: true);
+          _reply(e.player, 'gloat', gloatMood, firstSpeakMs: 500, firstPlayer: opp);
+        } else {
+          _react(e.player, 'gloat', gloatMood, speak: true);
+          _reply(opp, 'pinned', victimMood, firstSpeakMs: 500, firstPlayer: e.player);
+        }
       }
     } else if (to == bearOff) {
       _audio.play(Sound.bearoff);
@@ -624,6 +656,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   Future<void> _useAbility() async {
     final vm = viewModel;
+    final before = vm.abilityLeft;
+    await _applyAbility(vm);
+    // انستعملت: البطل بيحكي جملته.
+    if (mounted && vm.abilityLeft < before) _react(white, 'ability', Mood.happy, speak: true, speakDelayMs: 200);
+  }
+
+  Future<void> _applyAbility(GameViewModel vm) async {
     switch (vm.ability) {
       case Ability.patience:
         vm.usePatience();
