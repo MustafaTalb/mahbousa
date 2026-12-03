@@ -1,5 +1,5 @@
 // مشهد الشاشة الرئيسية: غرفة مهجورة فيها طاولة وكرسيين وشموع، بلا شخصيات
-// (صورة الأونر من Gemini، tool/menu/room_src.jpg) + تنفّس بطيء + شموع بترجف + غبرة بضو القمر.
+// (صورة الأونر، tool/menu/room_src.png) + تنفّس بطيء + شموع بترجف + غبرة بضو القمر.
 
 import 'dart:math';
 
@@ -11,12 +11,14 @@ const String menuSceneAsset = 'assets/menu/demon_scene.webp';
 /// خلفية الشاشة الرئيسية.
 const String menuRoomAsset = 'assets/menu/room_scene.webp';
 
-/// أبعاد صورة الغرفة، ومراكز لهب الشموع فيها (5 عالطاولة و5 عالأرض).
-const Size _sceneSize = Size(1376, 768);
+/// أبعاد صورة الغرفة (صورة الأونر، tool/menu/room_src.png)، ومراكز لهب الشموع البيضا،
+/// والشمعة الحمرا لحالها (تلميح للبوس السري).
+const Size _sceneSize = Size(1677, 938);
 const List<Offset> _candles = <Offset>[
-  Offset(422, 352), Offset(412, 382), Offset(588, 383), Offset(609, 392), Offset(322, 405),
-  Offset(188, 604), Offset(288, 610), Offset(263, 636), Offset(552, 656), Offset(516, 698),
+  Offset(526, 420), Offset(467, 498), Offset(771, 476),
+  Offset(222, 684), Offset(331, 768), Offset(760, 792),
 ];
+const Offset _redCandle = Offset(1142, 655);
 
 /// الصورة بتعبّي الشاشة (cover): الطاولة عاليسار، واليمين معتم للقائمة؛ لتحت شوي لتبين شموع الأرض.
 const Alignment _align = Alignment(-1, 0.25);
@@ -117,6 +119,19 @@ class _ScenePainter extends CustomPainter {
               const Color(0x00FF6A1A),
             ]).createShader(Rect.fromCircle(center: c, radius: r)));
     }
+
+    // الشمعة الحمرا: ضو أحمر بيرجف أبطأ وأتقل
+    final fr = 0.7 + 0.2 * sin(v * 5) + 0.1 * sin(v * 13 + 1.3);
+    final rc = _map(size, _redCandle);
+    final rr = 85 * k;
+    canvas.drawCircle(
+        rc,
+        rr,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            const Color(0xFFFF1A1A).withValues(alpha: 0.32 * fr),
+            const Color(0x00800000),
+          ]).createShader(Rect.fromCircle(center: rc, radius: rr)));
 
     // غبرة بطيئة بضو القمر: بتنزل وبتطوف
     final paint = Paint();
