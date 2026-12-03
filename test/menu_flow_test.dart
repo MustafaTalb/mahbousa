@@ -6,7 +6,9 @@ import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
+import 'package:mahbousa/ui/features/play/views/quick_match_screen.dart';
 import 'package:mahbousa/ui/features/setup/views/theme_picker_screen.dart';
+import 'package:mahbousa/ui/features/story/views/story_screen.dart';
 
 import 'helpers/harness.dart';
 
@@ -27,42 +29,106 @@ void main() {
     app = await TestApp.create();
   });
 
-  testWidgets('play -> demon goes straight to the character picker, hardest level', (tester) async {
+  testWidgets('home: no story yet -> no continue button; play opens the mode screen',
+      (tester) async {
     await _pumpHome(tester);
+    expect(find.byKey(const Key('menu_continue_story')), findsNothing);
+    expect(find.byKey(const Key('menu_story')), findsNothing);
     await _go(tester, 'menu_play');
     expect(find.byType(PlayScreen), findsOneWidget);
-    expect(find.byKey(const Key('len_5')), findsOneWidget);
+    expect(find.byKey(const Key('play_story')), findsOneWidget);
+    expect(find.byKey(const Key('play_friend')), findsOneWidget);
+    expect(find.byKey(const Key('play_quick')), findsOneWidget);
+  });
 
+  testWidgets('home: story started -> "continue story" with the current room', (tester) async {
+    app.story.heroId = 'nimer';
+    app.story.record('diwan', won: true, stars: 1);
+    await _pumpHome(tester);
+    expect(find.byKey(const Key('menu_continue_story')), findsOneWidget);
+    expect(find.text('الغولة • المطبخ'), findsOneWidget);
+  });
+
+  testWidgets('quick match: robot at the hardest level, match length carried', (tester) async {
+    await _pumpHome(tester);
+    await _go(tester, 'menu_play');
     await _go(tester, 'play_quick');
-    expect(find.text('روبو'), findsOneWidget);
+    expect(find.byType(QuickMatchScreen), findsOneWidget);
+    await _go(tester, 'len_7');
+    await _go(tester, 'quick_robot');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
+    expect(picker.opponent.id, 'robot');
     expect(picker.level, AiLevel.hard);
-    expect(picker.target, 5);
+    expect(picker.target, 7);
     expect(picker.mode, GameMode.vsComputer);
   });
 
-  testWidgets('match length choice is carried to the game setup', (tester) async {
+  testWidgets('quick match: villains open after you beat them; the final boss never shows',
+      (tester) async {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
-    await _go(tester, 'len_7');
     await _go(tester, 'play_quick');
+    expect(find.byKey(const Key('quick_shaitan')), findsNothing);
+    await _go(tester, 'quick_khayal');
+    expect(find.byType(CharacterPickerScreen), findsNothing);
+    expect(find.text('اغلب الخيال بالقصة لتلعب ضده هون'), findsOneWidget);
+
+    app.story.record('diwan', won: true, stars: 2);
+    await tester.pump();
+    await _go(tester, 'quick_khayal');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
-    expect(picker.target, 7);
-    expect(picker.level, AiLevel.hard);
+    expect(picker.opponent.id, 'khayal');
+    expect(picker.level, AiLevel.easy);
+    expect(picker.theme.name, 'ديوان الخيال');
   });
 
-  testWidgets('play -> friend opens the board picker', (tester) async {
+  testWidgets('two players: same phone opens the board picker, online is locked', (tester) async {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     await _go(tester, 'play_friend');
-    expect(find.byType(ThemePickerScreen), findsOneWidget);
+    await _go(tester, 'len_3');
+    await _go(tester, 'play_online');
+    expect(find.text('الأونلاين جاي قريبًا'), findsOneWidget);
+    await _go(tester, 'play_same_phone');
+    final picker = tester.widget<ThemePickerScreen>(find.byType(ThemePickerScreen));
+    expect(picker.mode, GameMode.twoPlayers);
+    expect(picker.target, 3);
   });
 
-  testWidgets('play and character picker screens fit a small landscape phone', (tester) async {
+  testWidgets('story card: new story goes straight in; a started one asks continue or new',
+      (tester) async {
+    await _pumpHome(tester);
+    await _go(tester, 'menu_play');
+    await _go(tester, 'play_story');
+    expect(find.byType(StoryScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(StoryScreen))).pop();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    app.story.heroId = 'hajji';
+    app.story.record('diwan', won: true, stars: 3);
+    await _go(tester, 'play_story');
+    expect(find.text('وقفت عند: الغولة • المطبخ'), findsOneWidget);
+    await _go(tester, 'dialog_قصة جديدة');
+    await _go(tester, 'dialog_لا');
+    expect(app.story.heroId, 'hajji');
+
+    await _go(tester, 'play_story');
+    await _go(tester, 'dialog_قصة جديدة');
+    await _go(tester, 'dialog_بلّش من جديد');
+    expect(app.story.heroId, isNull);
+    expect(app.story.stars('diwan'), 0);
+    expect(find.byType(StoryScreen), findsOneWidget);
+  });
+
+  testWidgets('menu screens fit a small landscape phone', (tester) async {
+    app.story.heroId = 'hajji';
     await _pumpHome(tester, size: const Size(1280, 640), dpr: 2.0);
+    expect(tester.takeException(), isNull);
     await _go(tester, 'menu_play');
     expect(tester.takeException(), isNull);
     await _go(tester, 'play_quick');
+    expect(tester.takeException(), isNull);
+    await _go(tester, 'quick_robot');
     expect(tester.takeException(), isNull);
   });
 
@@ -71,6 +137,7 @@ void main() {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     await _go(tester, 'play_quick');
+    await _go(tester, 'quick_robot');
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));

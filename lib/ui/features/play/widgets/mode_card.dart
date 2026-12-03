@@ -121,7 +121,7 @@ class ModeCard extends StatelessWidget {
                                       ? const [Shadow(color: Color(0x80FF3B2F), blurRadius: 12)]
                                       : null)),
                       Text(sub,
-                          maxLines: 2,
+                          maxLines: titleSize >= 30 ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                           style: MenuText.small(color: MenuColors.ash, size: 15)),
                     ],

@@ -27,7 +27,12 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
 - **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
 - **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
-- Quick match (مباراة سريعة) vs computer: classic rules, no story extras, one opponent **روبو** (id `robot`, a cheeky robot) at the hardest level, on the classic shami board.
+- Menus: home = [كمّل القصة if the story is started and not finished] + العب + settings + rules; the title stays fixed (only the items scroll).
+  العب -> mode screen: the story card is the biggest (door creak; if started: continue or new story, new asks to confirm), then smaller
+  "ضد لاعب تاني" (same phone; online locked "قريبًا") and "مباراة سريعة".
+- Quick match (مباراة سريعة) vs computer: classic rules, no story extras: **روبو** (id `robot`, a cheeky robot) at the hardest level on the classic shami board,
+  or any story villain the player has beaten (his chapter's AI level, on his board); unbeaten ones show dark and locked.
+- No match is saved: leaving mid-match asks first and the match is lost.
 - شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
@@ -88,8 +93,9 @@ lib/
                                  story (hero, stars and losses per chapter)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
-  ui/features/home/              title screen (HomeViewModel), widgets/menu_scene.dart
-  ui/features/play/              quick match vs robot (hardest AI, classic) / friend + match length (PlayViewModel)
+  ui/features/home/              title screen (HomeViewModel: continue-story line), widgets/menu_scene.dart
+  ui/features/play/              PlayScreen (mode select: story / two players / quick match), TwoPlayerScreen, QuickMatchScreen
+                                 (robot + beaten villains), widgets/mode_card.dart (ModeCard, LengthChips, showMenuDialog); PlayViewModel
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
   ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)
@@ -127,7 +133,7 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
 | `assets/voices/*.ogg` | Gemini TTS (generated with the owner's free Gemini API key, which the agent sandbox injects; committed) | `python3 tool/make_voices_gemini.py [character ...]`: one TTS request per character reads all its lines (voice + acting direction in `lines.json` under `gemini`), the audio is cut at pauses, a Gemini flash model transcribes the pieces and they are matched to the lines by text; nothing is written unless every line is recognised. Free tier quotas are small (a few TTS requests a day per model): the script falls back across TTS models. After editing or adding lines, regenerate that character. CI keeps committed clips and only fills missing lines with `tool/make_voices.py` (edge-tts, Piper fallback), and makes `laugh_shaitan.ogg` from a CC0 laugh (OpenGameArt) with ffmpeg fx. |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
-| `assets/sounds/{click,pin,khashab,win,lose,slap}.wav` | synthesized, original | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
+| `assets/sounds/{click,pin,khashab,win,lose,slap,door}.wav` | synthesized, original (door: stick-slip creak through wooden plate modes + big room reverb, for the story card) | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
 | `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
 | `assets/music/story_<chapter id>.ogg` | original synthesized horror loops, one per story room (8; maqam colours, soft, low-passed, ~-24 LUFS; the final boss is a driving 120 bpm drum ostinato) | `python3 tool/make_story_music.py [chapter ...]` (numpy, scipy, ffmpeg). Played during story duels at 0.7 x music volume (`AudioRepository.setInGame(music:)`). Committed. |
 | `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |

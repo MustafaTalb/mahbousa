@@ -405,6 +405,7 @@ class GameViewModel extends ChangeNotifier {
     } else {
       _beginTurn(dice[0], dice[1]);
     }
+    _notify();
   }
 
   // ---------- سير اللعبة ----------

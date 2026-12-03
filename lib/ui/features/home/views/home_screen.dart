@@ -125,11 +125,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // الاسم ثابت فوق، بس القائمة بتنزل وبتطلع إذا الشاشة قصيرة.
-                      Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
-                      Text('الخشب 5 • المارس 2 • العادي 1', style: MenuText.small()),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
+                      ),
+                      Text('الخشب 5 • المارس 2 • العادي 1',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small()),
                       Expanded(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(top: Sp.l, bottom: Sp.l),
+                          padding: const EdgeInsets.only(top: Sp.m, bottom: Sp.l),
                           child: ListenableBuilder(
                             listenable: _viewModel,
                             builder: (context, _) => _menu(itemSize),

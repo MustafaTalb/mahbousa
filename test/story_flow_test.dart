@@ -9,6 +9,7 @@ import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/scenes.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
+import 'package:mahbousa/ui/features/play/views/play_screen.dart';
 import 'package:mahbousa/ui/features/story/story_flow.dart';
 import 'package:mahbousa/ui/features/story/views/chapter_intro_screen.dart';
 import 'package:mahbousa/ui/features/story/views/cutscene_screen.dart';
@@ -38,7 +39,8 @@ void main() {
   testWidgets('home -> story -> hero -> prologue -> chapter 1 -> duel, nothing saved',
       (tester) async {
     await app.pump(tester, const HomeScreen());
-    await _go(tester, 'menu_story');
+    await _go(tester, 'menu_play');
+    await _go(tester, 'play_story');
     expect(find.byKey(const Key('hero_hajji')), findsOneWidget);
 
     await _go(tester, 'hero_nimer');
@@ -64,7 +66,8 @@ void main() {
     await tester.tap(find.text('اطلع'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
-    expect(find.byType(HomeScreen), findsOneWidget);
+    // رجع على شاشة اختيار المود اللي دخل منها.
+    expect(find.byType(PlayScreen), findsOneWidget);
     await tester.pump(const Duration(seconds: 30));
   });
 

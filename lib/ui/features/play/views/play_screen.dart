@@ -119,7 +119,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                 child: ModeCard(
                                   key: const Key('play_friend'),
                                   title: 'ضد لاعب تاني',
-                                  sub: 'على نفس الجوال • أونلاين قريبًا',
+                                  sub: 'نفس الجوال • أونلاين قريبًا',
                                   titleSize: 26,
                                   onTap: () => _tap(const TwoPlayerScreen()),
                                   art: const HumansArt(),
@@ -130,7 +130,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                 child: ModeCard(
                                   key: const Key('play_quick'),
                                   title: 'مباراة سريعة',
-                                  sub: 'ضد روبو أو سكان البيت اللي غلبتهم',
+                                  sub: 'روبو وسكان البيت اللي غلبتهم',
                                   titleSize: 26,
                                   onTap: () => _tap(const QuickMatchScreen()),
                                   art: Image.asset(avatarAsset(robot, Mood.happy),
@@ -162,27 +162,21 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 }
 
-/// تنين من الأبطال جنب بعض (كرت اللعب بين لاعبين).
+/// تنين من الأبطال جنب بعض (كرت اللعب بين لاعبين): صورتين بيعبّوا الكرت.
 class HumansArt extends StatelessWidget {
   const HumansArt({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      // مساحة فوق النص (النص حوالي 64 من تحت)
-      final size = ((c.maxHeight - Sp.xxl - Sp.l) * 0.9).clamp(0.0, 140.0);
-      if (size < 40) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: Sp.xxl + Sp.m),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Avatar(character: characters[0], mood: Mood.happy, size: size, circle: false),
-            const SizedBox(width: Sp.s),
-            Avatar(character: characters[2], mood: Mood.happy, size: size, circle: false),
-          ],
-        ),
-      );
-    });
+    Widget face(Character c) => Expanded(
+          child: Image.asset(avatarAsset(c, Mood.happy),
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (context, e, s) => const SizedBox.shrink()),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [face(characters[0]), face(characters[2])],
+    );
   }
 }
