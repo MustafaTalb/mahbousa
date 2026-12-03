@@ -89,16 +89,16 @@ void main() {
   });
 
   group('hunger only when it helps her', () {
-    test('a checker pinned inside the hero home is never counted nor eaten', () {
+    test('a checker pinned in the top half of the board is never counted nor eaten', () {
       final h = HungerTracker();
       final s = _pinnedAt10();
-      // نقل الحبسة لخانة 3 (جوّا بيت الأبيض).
+      // نقل الحبسة لخانة 15 (النص الفوقاني).
       s.tc[10] = none;
       s.cnt[10] = 0;
       s.pin[10] = none;
-      s.tc[3] = black;
-      s.cnt[3] = 1;
-      s.pin[3] = white;
+      s.tc[15] = black;
+      s.cnt[15] = 1;
+      s.pin[15] = white;
       for (var i = 0; i < HungerTracker.turns + 2; i++) {
         expect(h.afterVillainTurn(s).eatenAt, isEmpty);
       }
@@ -119,20 +119,21 @@ void main() {
   });
 
   group('darkness', () {
-    test('initial board: black start point is dark', () {
-      expect(darkPoints(BoardState.initial()), <int>{0});
+    test('the whole bottom half is dark at the start', () {
+      expect(darkPoints(BoardState.initial()), <int>{for (var a = 0; a <= 11; a++) a});
     });
 
-    test('a villain checker near a hero checker is visible', () {
+    test('a hero checker lights its point and the ones before and after', () {
       final s = BoardState.initial();
       s.cnt[23] = 14;
-      s.tc[3] = white;
-      s.cnt[3] = 1;
-      expect(darkPoints(s), isEmpty);
-      s.cnt[0] = 14;
-      s.tc[12] = black;
-      s.cnt[12] = 1;
-      expect(darkPoints(s), <int>{12});
+      s.tc[5] = white;
+      s.cnt[5] = 1;
+      final dark = darkPoints(s);
+      expect(dark.containsAll(<int>[4, 5, 6]), isFalse);
+      expect(dark.contains(3), isTrue);
+      expect(dark.contains(7), isTrue);
+      // النص الفوقاني ما بيعتم أبدًا.
+      expect(dark.any((a) => a >= 12), isFalse);
     });
   });
 
