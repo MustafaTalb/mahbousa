@@ -8,6 +8,7 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/saved_match_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
@@ -24,7 +25,8 @@ Future<void> main() async {
   final settings = SettingsRepository(store);
   final savedMatch = SavedMatchRepository(store);
   final lines = LinesRepository(rootBundle);
-  await Future.wait(<Future<void>>[settings.load(), savedMatch.load(), lines.load()]);
+  final story = StoryRepository(store);
+  await Future.wait(<Future<void>>[settings.load(), savedMatch.load(), lines.load(), story.load()]);
   final audio = AudioRepository(engine: AudioPlayersEngine(), settings: settings);
   await audio.init().timeout(const Duration(seconds: 4), onTimeout: () {});
 
@@ -35,6 +37,7 @@ Future<void> main() async {
       lines: lines,
       audio: audio,
       ai: const IsolateAiPlayer(),
+      story: story,
     ),
   ));
 }

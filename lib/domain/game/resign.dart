@@ -43,6 +43,19 @@ ResignAdvice? adviseResign(BoardState board, int human, Random rng, {int rollout
   return ResignAdvice(points: marsChance >= resignMarsThreshold ? 2 : 1, winChance: win, marsChance: marsChance);
 }
 
+/// فرصة ربح [forPlayer] من هالوضع ودور [toMove] يرمي، بـ [rollouts] دق سريع.
+double estimateWinChance(BoardState board, int toMove, int forPlayer, Random rng, {int rollouts = 60}) {
+  var wins = 0;
+  var done = 0;
+  for (var i = 0; i < rollouts; i++) {
+    final r = _rollout(board, toMove, rng);
+    if (r == null) continue;
+    done++;
+    if (r.winner == forPlayer) wins++;
+  }
+  return done == 0 ? 0.5 : wins / done;
+}
+
 int _pinned(BoardState s, int p) {
   var n = 0;
   for (var a = 0; a < 24; a++) {

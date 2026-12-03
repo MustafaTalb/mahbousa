@@ -1,0 +1,96 @@
+// تقدّم وضع القصة: الشخصية المختارة، والنجوم والخسارات لكل فصل.
+
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import 'package:mahbousa/data/services/key_value_store.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+
+class StoryRepository extends ChangeNotifier {
+  StoryRepository(this._store);
+
+  final KeyValueStore _store;
+  static const String _key = 'story';
+
+  String? _heroId;
+  final Map<String, int> _stars = <String, int>{};
+  final Map<String, int> _losses = <String, int>{};
+  final Set<String> _seen = <String>{};
+
+  Future<void> load() async {
+    try {
+      final raw = _store.getString(_key);
+      if (raw == null) return;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      _heroId = j['hero'] as String?;
+      (j['stars'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+          .forEach((k, v) => _stars[k] = v as int);
+      (j['losses'] as Map<String, dynamic>? ?? const <String, dynamic>{})
+          .forEach((k, v) => _losses[k] = v as int);
+      _seen.addAll((j['seen'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
+    } catch (_) {
+      _heroId = null;
+      _stars.clear();
+      _losses.clear();
+      _seen.clear();
+    }
+  }
+
+  void _save() {
+    notifyListeners();
+    _store.setString(
+        _key, jsonEncode(<String, dynamic>{
+          'hero': _heroId,
+          'stars': _stars,
+          'losses': _losses,
+          'seen': _seen.toList(),
+        }));
+  }
+
+  /// شخصية البطل (null = لسا ما اختار).
+  String? get heroId => _heroId;
+
+  set heroId(String? id) {
+    _heroId = id;
+    _save();
+  }
+
+  int stars(String chapterId) => _stars[chapterId] ?? 0;
+  int losses(String chapterId) => _losses[chapterId] ?? 0;
+
+  /// أول فصل لسا ما انربح (أو null إذا القصة خلصت).
+  int? get currentIndex {
+    for (var i = 0; i < chapters.length; i++) {
+      if (stars(chapters[i].id) == 0) return i;
+    }
+    return null;
+  }
+
+  /// كل الفصول انربحت: شاشة الغرف بتنفتح.
+  bool get finished => currentIndex == null;
+
+  bool seen(String sceneId) => _seen.contains(sceneId);
+
+  void markSeen(String sceneId) {
+    if (_seen.add(sceneId)) _save();
+  }
+
+  int get totalStars => _stars.values.fold(0, (a, b) => a + b);
+
+  /// الفصل مفتوح إذا اللي قبله انربح.
+  bool unlocked(int index) => index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
+
+  /// قدرة زيادة بعد 3 خسارات قدام نفس الساكن.
+  int extraUses(String chapterId) => losses(chapterId) >= 3 ? 1 : 0;
+
+  void record(String chapterId, {required bool won, required int stars}) {
+    if (won) {
+      if (stars > this.stars(chapterId)) _stars[chapterId] = stars;
+      if (this.stars(chapterId) == 0) _stars[chapterId] = 1;
+    } else {
+      _losses[chapterId] = losses(chapterId) + 1;
+    }
+    _save();
+  }
+}

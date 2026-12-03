@@ -1,0 +1,79 @@
+{
+  "_comment": "Prompts for tool/make_boss_art.py. style + character base -> <id>_neutral; each mood edits that base with edit_template.",
+  "width": 1024,
+  "height": 768,
+  "out_width": 640,
+  "out_height": 480,
+  "style": "Premium stylized 3D video game character portrait, high-end game cinematic render, painterly 3D, dark horror mood, low-key dramatic lighting, deep shadows, rich colour. Original character. Head and upper chest only, close-up, the face large and centred in the frame, looking straight at the viewer with a calm, cold neutral expression and closed mouth. Not cartoon, not chibi, not photorealistic, not a real person, no text, no watermark, no border. Landscape 4:3.",
+  "edit_template": "Keep the exact same character, face, age, skin, eye colour and eye glow, clothes, hair, pose, framing, camera angle, lighting, colours and background. Change only the facial expression: {expression}. He or she is still a menacing villain. Same art style.",
+  "moods": {
+    "happy": "a cold, cruel, smug villain's smile, lips closed or thin, eyes narrowed and gloating, sinister",
+    "laugh": "laughing cruelly and mockingly, mouth open, eyes narrowed with malice, a menacing villain's laugh, not friendly",
+    "shocked": "shocked and startled, eyes wide open, eyebrows raised high, mouth open in disbelief",
+    "angry": "furious, eyebrows pulled down hard, teeth bared, glaring with rage",
+    "sad": "defeated and sorrowful, eyes looking down, eyebrows raised in the middle, mouth turned down"
+  },
+  "characters": {
+    "khayal": "The ghost of an old Damascene backgammon player: a translucent pale blue-grey elderly man with a gaunt wrinkled face, a short white beard, softly glowing pale eyes, a faded red tarboosh fez and a worn embroidered waistcoat, cold mist dissolving from his shoulders. Behind him a dim old Damascene diwan at night with carved arches and one candle.",
+    "ghoula": "Al-Ghoula, a hungry ghoul woman from Levantine folk tales: a gaunt tall creature-woman with grey-green skin, long wild tangled black hair, hollow cheeks, sharp yellowed teeth, hungry burning amber eyes, a ragged dark headscarf and tattered old dress, long bony clawed fingers near her face. Behind her a dark old stone kitchen with copper pots, a hanging lamp and smoke.",
+    "shumu": "Sheikh of the Candles: an ancient very old man made partly of candle wax, his face and long white beard melting like wax, small candle flames burning on his shoulders and a crown of short candles on his head, deep-set glowing ember eyes, a brown old robe dripping wax. Behind him a black stone cellar lit only by many candles.",
+    "mared": "Al-Mared, a huge proud genie: a powerful broad-chested being with deep blue skin, a stern noble face, a thick black beard, glowing golden eyes, gold earrings and a gold band on his bald head, smoke trailing around him. Behind him a moonlit Damascene rooftop under a sky full of stars and old domes.",
+    "abulwaqt": "Abu al-Waqt, an impatient old clockmaker: a thin elderly man with sharp features, a grey moustache, small round brass spectacles with a jeweller's loupe, a dark waistcoat with a brass pocket watch chain, ink-stained fingers holding a pocket watch. Behind him a dim room crowded with old ticking wall clocks and pendulums.",
+    "muqamir": "Al-Muqamir, a sly sinister gambler: a gaunt middle-aged man with sallow skin, slicked-back black hair streaked with grey, a thin moustache, dark circles under half-closed cunning eyes, a scar on his cheek, a dark worn velvet jacket and a gold ring, two old bone dice between his fingers. Behind him an old Damascene majlis with low cushions, a brass coffee pot and cigarette smoke in dim amber light, heavy shadows.",
+    "maslukh": "Abu Rijl Maslukha, the Levantine bogeyman parents scare children with: a tall gaunt hunched old figure in a long tattered black cloak with a deep hood half open, long matted grey hair, sunken yellow eyes glowing faintly, a crooked grin with a few teeth, long dirty nails, one leg wrapped in old stained rags that he drags, a rusty chain hanging from his wrist, an old oil lantern. Behind him a narrow night alley of old Damascus seen through the half-open door of a locked room, cold blue moonlight against warm lantern light. Menacing, imposing, folk-tale horror, not gory.",
+    "hajji": {
+      "group": "human",
+      "text": "Al-Hajji Abu Saleh, a wise Levantine grandfather in his late sixties with warm tan skin, a full neat grey beard and grey moustache, kind but sharp knowing eyes with smile lines, a red-and-white checkered shmagh headscarf held by a black agal, a dark brown cloak over a white thobe, amber prayer beads in one hand. Behind him an old Damascene diwan in warm lamp light with carved wood and cushions.",
+      "keep": "He stays an old man in his late sixties: the beard and moustache stay grey."
+    },
+    "fahad": {
+      "group": "human",
+      "text": "Abu Fahad, a confident cold Gulf Arab man in his forties with brown skin, a neat short black beard and moustache, black sunglasses, a crisp white ghutra headscarf with a black agal, a white thobe, a faint smug expression. Behind him a dim elegant majlis with low cushions and a brass coffee pot in warm low light.",
+      "keep": "He keeps wearing the same opaque black sunglasses; his eyes stay completely hidden behind them, show the emotion with the eyebrows above the glasses and the mouth.",
+      "moods": {
+        "shocked": "startled: eyebrows shot up high above the dark sunglasses, forehead wrinkled, mouth dropped open in disbelief, head pulled back slightly"
+      }
+    },
+    "nimer": {
+      "group": "human",
+      "text": "Nimer, an energetic cocky young Levantine man in his mid twenties with light tan skin, short dark hair and light stubble, lively mischievous eyes, a black baseball cap with a patch on the front shaped like a white six-sided die showing five black dots, a red-and-white keffiyeh scarf wrapped loosely around his neck, a dark bomber jacket. Behind him a lively old street cafe at night with string lights and hookah smoke, softly blurred."
+    },
+    "umabed": {
+      "group": "human",
+      "text": "Um al-Abed, a warm but tough Levantine grandmother around sixty with fair warm skin, a few wrinkles, sharp lively dark eyes, a simple dark-red floral headscarf loosely tied in the traditional village style, a dark embroidered dress, holding a small cup of Arabic coffee. Behind her a cozy old Damascene living room with a warm lamp, copper pots and a patterned rug."
+    },
+    "shaitan": {
+      "group": "demon",
+      "text": "Shaitan al-Atmeh, the Demon of Darkness: a hooded grim-reaper-like demon with a grinning bone skull face, two curved black horns rising through a tattered black hood, glowing red-orange eyes, cracks of ember light glowing along the edges of the hood, bony clawed fingers holding two ivory dice near his face. Black void background with drifting embers and smoke, a few candles glowing at the bottom edge.",
+      "keep": "The face stays a bare bone skull with no skin, no flesh and no lips, the same skull shape; show the emotion with the jaw, the teeth and the glowing eye sockets."
+    },
+    "robot": {
+      "group": "human",
+      "text": "Robo, an original friendly and cheeky vintage tabletop robot backgammon player: a compact rounded body of polished brass and teal enamel with little rivets, a round glass dome head with a dark screen inside showing an expressive glowing amber LED face (two LED eyes and an LED mouth), small jointed brass hands holding two ivory dice. Sitting at a table with a backgammon board in a warm cozy old Damascene cafe at night with lanterns and hookah smoke, softly blurred. Not scary, not a copy of any known robot character.",
+      "keep": "The face is only shown by the glowing amber LED eyes and LED mouth on the dark screen inside the glass dome; change only the LED shapes, keep the same robot body, dice and pose.",
+      "moods": {
+        "happy": "LED eyes curved up like happy arcs and a wide LED smile",
+        "laugh": "LED eyes squeezed shut as upside-down arcs and a big open LED mouth laughing",
+        "shocked": "LED eyes big round circles and a small round open LED mouth",
+        "angry": "LED eyes slanted down sharply in a frown and a jagged zigzag LED mouth",
+        "sad": "LED eyes drooping down at the outer corners and a downturned LED mouth, a small LED tear"
+      }
+    }
+  },
+  "groups": {
+    "human": {
+      "style": "Premium stylized 3D video game character portrait, high-end game cinematic render, painterly 3D, moody but warm lighting, soft warm lamp light on the face, rich colour. Original character. Head and upper chest only, close-up, the face large and centred in the frame, looking straight at the viewer with a calm, confident neutral expression and closed mouth. Not cartoon, not chibi, not photorealistic, not a real person, no text, no watermark, no border. Landscape 4:3.",
+      "edit_template": "Keep the exact same character, face, age, skin, eye colour, clothes, headwear, hair, beard, pose, hands, framing, camera angle, lighting, colours and background. Change only the facial expression: {expression}. Same art style.",
+      "moods": {
+        "happy": "a warm, confident, pleased smile",
+        "laugh": "laughing heartily, mouth open, eyes crinkled with joy",
+        "shocked": "shocked and startled, eyes wide open, eyebrows raised high, mouth open in disbelief",
+        "angry": "angry and annoyed, eyebrows pulled down, jaw clenched, glaring",
+        "sad": "sad and disappointed, eyes looking down, eyebrows raised in the middle, mouth turned down"
+      }
+    },
+    "demon": {
+      "style": "Premium stylized 3D video game character portrait, high-end game cinematic render, painterly 3D, dark horror mood, lit from below by candles and embers, deep black shadows, glowing sparks. Original character. Head and upper chest, close-up, the face large and centred in the frame, looking straight at the viewer. Not cartoon, not chibi, not photorealistic, no text, no watermark, no border. Landscape 4:3."
+    }
+  }
+}

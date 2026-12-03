@@ -9,10 +9,10 @@ String avatarAsset(Character c, Mood mood) =>
 
 /// بيحمّل كل الصور بالذاكرة لحتى ما ترمش وقت تغيير التعبير.
 Future<void> precacheAvatars(BuildContext context) async {
-  for (final c in <Character>[...characters, ...demons]) {
+  for (final c in <Character>[...characters, ...computerPlayers, ...demons, ...villains]) {
     for (final m in Mood.values) {
       try {
-        await precacheImage(AssetImage(avatarAsset(c, m)), context);
+        await precacheImage(AssetImage(avatarAsset(c, m)), context, onError: (e, s) {});
       } catch (_) {}
     }
   }
@@ -45,8 +45,18 @@ class Avatar extends StatelessWidget {
       fit: BoxFit.cover,
       gaplessPlayback: true,
       filterQuality: FilterQuality.medium,
-      errorBuilder: (context, error, stack) =>
-          Container(width: size, height: size, color: Color(character.bg)),
+      // لسا ما في صورة (سكان البيت قبل ما تنرسم صورهم): أول حرف من الاسم.
+      errorBuilder: (context, error, stack) => Container(
+        width: size,
+        height: size,
+        color: Color(character.bg),
+        alignment: Alignment.center,
+        child: Text(
+          character.name.replaceAll('ال', '').characters.first,
+          style: TextStyle(
+              color: Color(character.skin), fontSize: size * 0.5, fontWeight: FontWeight.bold),
+        ),
+      ),
     );
     final radius = BorderRadius.circular(circle ? size : size * 0.16);
     return Container(

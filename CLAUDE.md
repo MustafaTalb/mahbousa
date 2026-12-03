@@ -2,6 +2,8 @@
 
 Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto), Android-first, landscape, Arabic RTL UI.
 
+> **In flight:** read `docs/superpowers/handoff/2026-12-02-handoff.md` (pending voices, the automatic art pipeline on Cloudflare Workers AI, and the approved story mode design).
+
 ## Talking to the owner (Mustafa)
 
 - Reply in **Arabic, Levantine dialect**, short and phone-friendly. Never write progress notes or summaries in other languages (he can only read Arabic or English).
@@ -14,10 +16,14 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
 - **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
 - **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
-- vs computer: one opponent (شيطان العتمة) at one difficulty, the hardest (AiLevel.hard). Old saves resume against him at hard.
+- Quick match (مباراة سريعة) vs computer: classic rules, no story extras, one opponent **روبو** (id `robot`, a cheeky robot) at the hardest level, on the classic shami board. Old saves vs شيطان العتمة / imp / marid resume against روبو at hard.
+- شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
+- **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with a curse (hunger, darkness,
+  cursed dice, clock, bet) and a hero ability per character (patience, calculation, daring, prayer). Curses and
+  abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
 
 ## Run and build
 
@@ -57,24 +63,30 @@ lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
   domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
-  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose + adviseResign
+  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
+                                 wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, prayer (shielded view),
+                                 cursed_dice (shouldReroll), cube, stars, story_context
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
-  data/services/                 key_value_store.dart, audio_engine.dart
-  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music)
+  data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
+                                 audioplayers' ReleaseMode.loop clicked on Android at every restart)
+  data/repositories/             settings (audio + last board/picks), saved_match, lines, audio (Sound enum, menu music),
+                                 story (hero, stars and losses per chapter)
   ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen (HomeViewModel: resume info), widgets/menu_scene.dart
-  ui/features/play/              vs demon (one opponent: shaitan, hardest AI only) / friend + match length (PlayViewModel)
+  ui/features/play/              quick match vs robot (hardest AI, classic) / friend + match length (PlayViewModel)
   ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
   ui/features/settings/          audio settings (SettingsViewModel)
+  ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
                                       save/resume (turn-start board + dice + human moves + hints left), GameEvent for the view;
                                       hints per game (vs computer always hard: 3), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          side_panel (portrait cards + slap; hint bulb in its header, off the board),
+    widgets/                          story_hud (ability button, cube, clock ring, pickers), side_panel (portrait cards + slap; hint bulb in its header, off the board),
                                       game_hud (roll dice in the tray, hint bulb widget, notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
     widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
@@ -92,17 +104,20 @@ Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0
 
 | Asset | Source | How |
 |---|---|---|
-| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | original SVG art (nimer wears a cap with a die patch) | `python3 tool/make_avatars.py assets/avatars [ids...]` (rsvg-convert if present, else node `sharp`). 4 humans x 6 moods. Committed. |
-| `assets/avatars/shaitan_*.webp` | original SVG art, dark style lit from below | `python3 tool/make_demons.py` (node `sharp`); shared drawing in `tool/demon_art.py`. 1 demon x 6 moods (imp and marid were removed: one opponent, one difficulty). Committed. Do not regenerate these with make_avatars.py (it would bring back the old cartoon demons). |
+| `assets/avatars/{hajji,fahad,nimer,umabed}_*.webp` | AI art (same pipeline as the villains, `human` style group: warmer light) | `python3 tool/make_boss_art.py hajji fahad nimer umabed`. 4 humans x 6 moods. Committed. `tool/make_avatars.py` (old SVG cartoons) is **legacy**: do not run it over these. |
+| `assets/avatars/shaitan_*.webp` | AI art (`demon` style group): hooded skull demon with horns and dice, lit from below (after the owner's Gemini concept `docs/character-concepts/gemini/shaitan_gemini.jpg`) | `python3 tool/make_boss_art.py shaitan`. 1 demon x 6 moods. Committed. `tool/make_demons.py` is **legacy** (still the source of `tool/demon_art.py` for the icon and menu art). |
+| `assets/avatars/{khayal,ghoula,shumu,mared,abulwaqt,muqamir,maslukh}_*.webp` | AI art: Cloudflare Workers AI `@cf/black-forest-labs/flux-2-klein-4b` (FLUX.2 [klein] 4B, **Apache 2.0** weights: outputs free to use and publish); original characters, no real people | `python3 tool/make_boss_art.py [id ...] [--moods ...] [--force]`: prompts in `tool/boss_art.json`; one base per villain (`tool/boss_art/<id>_base.jpg`, committed: the edits need it), then 5 expression edits of that base (`input_image_0`, same character). 640x480 (4:3, the in-game cards are wide). Owner's token injected by the proxy; free tier 10k neurons/day (~105 per image, ~125 per edit); exit 3 = quota used up, rerun after 00:00 UTC (existing files are skipped). Story villains, 7 x 6 moods. Per character in the JSON: `group` (style), `keep` (added to every edit, e.g. keep the sunglasses / the bare skull), `moods` (own wording for one mood). Committed. |
 | `assets/boards/{shami,shaitan}_{wide,tall}.webp` | the owner's Gemini pictures: Damascene mosaic board, demon board (`tool/boards/*_src.jpg`) | `python3 tool/make_board.py`: per board, cuts the picture into pieces (crop boxes in `shami()` / `shaitan()`), evens out the lighting, builds the frame from straight band pieces with 45-degree mitres, and lays everything out on the exact `BoardGeometry`; wide for phones (~1.62), tall for tablets (~1.33). Shami: one clean light and dark triangle re-alternated (the source does not alternate). Shaitan: fields used as they are; frame from the centre rune strip. Used by `BoardTheme.image` (first board theme, demon theme); other themes are painted. Committed. |
 | `assets/boards/{shami,shaitan}_checker_{light,dark}.webp` | the owner's Gemini checker pictures (`tool/boards/*_checker_*_src.jpg`) | `python3 tool/make_checkers.py`: round 256 px sprites with alpha; `BoardTheme.checkers` + `CheckerSpritesBuilder`, drawn by `BoardPainter` in place of the painted face. Committed. |
-| `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`; eye/candle coordinates used by `ui/menu_scene.dart`. Committed. |
+| `assets/menu/room_scene.webp` | the owner's Gemini picture: an abandoned room, a table with a Damascene board, two chairs, candles, no characters (`tool/menu/room_src.jpg`) | converted to WebP (quality 88). The home screen background (`menuRoomAsset`); `menu_scene.dart` holds its size and the 10 candle-flame positions for the flicker, plus slow moonlight dust. Committed. |
+| `assets/menu/demon_scene.webp` | original SVG art (hooded shaitan laughing, dice in his claws, board, candles) | `python3 tool/make_menu_scene.py`. Now only the art of the play screen's "vs demon" card (`menuSceneAsset`). Committed. |
 | `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
 | `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
 | `assets/voices/*.ogg` | Gemini TTS (generated with the owner's free Gemini API key, which the agent sandbox injects; committed) | `python3 tool/make_voices_gemini.py [character ...]`: one TTS request per character reads all its lines (voice + acting direction in `lines.json` under `gemini`), the audio is cut at pauses, a Gemini flash model transcribes the pieces and they are matched to the lines by text; nothing is written unless every line is recognised. Free tier quotas are small (a few TTS requests a day per model): the script falls back across TTS models. After editing or adding lines, regenerate that character. CI keeps committed clips and only fills missing lines with `tool/make_voices.py` (edge-tts, Piper fallback), and makes `laugh_shaitan.ogg` from a CC0 laugh (OpenGameArt) with ffmpeg fx. |
 | `assets/sounds/dice.wav, move.wav, bearoff.wav` | replaced in CI by Kenney Casino Audio (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
 | `assets/sounds/{click,pin,khashab,win,lose,slap}.wav` | synthesized, original | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
 | `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
+| `assets/music/story_<chapter id>.ogg` | original synthesized horror loops, one per story room (8; maqam colours, soft, low-passed, ~-24 LUFS; the final boss is a driving 120 bpm drum ostinato) | `python3 tool/make_story_music.py [chapter ...]` (numpy, scipy, ffmpeg). Played during story duels at 0.7 x music volume (`AudioRepository.setInGame(music:)`). Committed. |
 | `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
 
 Voice note: the committed voices are Gemini TTS output. `edge-tts` (CI fallback for missing lines only) uses Microsoft's online read-aloud service unofficially: fine for personal use, avoid relying on it for a Play Store release.

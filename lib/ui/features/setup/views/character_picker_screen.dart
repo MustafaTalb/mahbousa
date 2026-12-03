@@ -58,7 +58,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   bool get _vsComputer => widget.mode == GameMode.vsComputer;
 
-  Character get _demon => shaitan;
+  Character get _demon => robot;
 
   void _choose(int player, int index) {
     _viewModel.choose(player, index);
@@ -76,7 +76,12 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   void _tapDemon() {
     setState(() => _demonMood = Mood.laugh);
-    _audio.voice('laugh_${_demon.id}');
+    final line = _lines.pick(_demon.id, 'gloat');
+    if (line != null) {
+      _audio.voice(line.id);
+    } else {
+      _audio.play(Sound.click);
+    }
     Future<void>.delayed(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _demonMood = Mood.neutral);
     });
@@ -104,7 +109,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _vsComputer ? const Color(0xFF0E0506) : _bg,
+      backgroundColor: _bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Sp.l, vertical: Sp.m),
@@ -130,16 +135,14 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, Sp.touch),
-                      backgroundColor:
-                          _vsComputer ? const Color(0xFFD50000) : _gold,
-                      foregroundColor:
-                          _vsComputer ? Colors.white : Colors.black,
+                      backgroundColor: _gold,
+                      foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
-                    child: Text(_vsComputer ? 'واجه الشيطان' : 'يلا نلعب',
-                        style: const TextStyle(
+                    child: const Text('يلا نلعب',
+                        style: TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ],
@@ -184,18 +187,18 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
         width: size + Sp.xl,
         padding: const EdgeInsets.all(Sp.s),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A0507),
+          color: const Color(0xFF0E1A1F),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD50000), width: 2),
+          border: Border.all(color: const Color(0xFF4FC3D7), width: 2),
           boxShadow: const [
-            BoxShadow(color: Color(0x66FF1744), blurRadius: 18),
+            BoxShadow(color: Color(0x554FC3D7), blurRadius: 18),
           ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text('خصمك',
-                style: TextStyle(color: Color(0xFFFF8A80), fontSize: 13)),
+                style: TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
             const SizedBox(height: Sp.xs),
             Flexible(
               child: FittedBox(
@@ -209,7 +212,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
             const SizedBox(height: Sp.xs),
             Text(_demon.name,
                 style: const TextStyle(
-                    color: Color(0xFFFF5252),
+                    color: Color(0xFF4FC3D7),
                     fontSize: 17,
                     fontWeight: FontWeight.bold)),
             Text(_demon.desc,

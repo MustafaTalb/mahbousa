@@ -33,8 +33,8 @@ void main() {
     expect(find.byType(PlayScreen), findsOneWidget);
     expect(find.byKey(const Key('len_5')), findsOneWidget);
 
-    await _go(tester, 'play_demon');
-    expect(find.text('شيطان العتمة'), findsOneWidget);
+    await _go(tester, 'play_quick');
+    expect(find.text('روبو'), findsOneWidget);
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
     expect(picker.level, AiLevel.hard);
     expect(picker.target, 5);
@@ -45,7 +45,7 @@ void main() {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
     await _go(tester, 'len_7');
-    await _go(tester, 'play_demon');
+    await _go(tester, 'play_quick');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
     expect(picker.target, 7);
     expect(picker.level, AiLevel.hard);
@@ -74,7 +74,7 @@ void main() {
     });
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
-    await _go(tester, 'play_demon');
+    await _go(tester, 'play_quick');
     expect(find.text('عندك شوط ما خلص'), findsOneWidget);
     expect(find.byType(CharacterPickerScreen), findsNothing);
   });
@@ -83,14 +83,14 @@ void main() {
     await _pumpHome(tester, size: const Size(1280, 640), dpr: 2.0);
     await _go(tester, 'menu_play');
     expect(tester.takeException(), isNull);
-    await _go(tester, 'play_demon');
+    await _go(tester, 'play_quick');
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('leaving a game started from the new flow goes back to the home menu', (tester) async {
     await _pumpHome(tester);
     await _go(tester, 'menu_play');
-    await _go(tester, 'play_demon');
+    await _go(tester, 'play_quick');
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));

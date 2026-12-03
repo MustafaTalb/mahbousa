@@ -1,18 +1,25 @@
-// مشهد الشيطان بالشاشة الرئيسية: الصورة + تنفّس + عيون بتولّع + شموع بترجف + شرار.
+// مشهد الشاشة الرئيسية: غرفة مهجورة فيها طاولة وكرسيين وشموع، بلا شخصيات
+// (صورة الأونر من Gemini، tool/menu/room_src.jpg) + تنفّس بطيء + شموع بترجف + غبرة بضو القمر.
 
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+/// صورة الشيطان (tool/make_menu_scene.py): بس لكرت "ضد الشيطان" بشاشة اللعب.
 const String menuSceneAsset = 'assets/menu/demon_scene.webp';
 
-/// أبعاد المشهد الأصلي (tool/make_menu_scene.py).
-const Size _sceneSize = Size(1000, 760);
-const List<Offset> _eyes = <Offset>[Offset(456, 301), Offset(544, 301)];
-const List<Offset> _candles = <Offset>[Offset(408, 548), Offset(592, 548)];
+/// خلفية الشاشة الرئيسية.
+const String menuRoomAsset = 'assets/menu/room_scene.webp';
 
-/// المشهد بيعبّي المكان (cover) ومحاذاته لفوق شوي لحتى يبين الوجه.
-const Alignment _align = Alignment(0, -0.4);
+/// أبعاد صورة الغرفة، ومراكز لهب الشموع فيها (5 عالطاولة و5 عالأرض).
+const Size _sceneSize = Size(1376, 768);
+const List<Offset> _candles = <Offset>[
+  Offset(422, 352), Offset(412, 382), Offset(588, 383), Offset(609, 392), Offset(322, 405),
+  Offset(188, 604), Offset(288, 610), Offset(263, 636), Offset(552, 656), Offset(516, 698),
+];
+
+/// الصورة بتعبّي الشاشة (cover): الطاولة عاليسار، واليمين معتم للقائمة؛ لتحت شوي لتبين شموع الأرض.
+const Alignment _align = Alignment(-1, 0.25);
 
 class MenuScene extends StatefulWidget {
   const MenuScene({super.key});
@@ -39,13 +46,13 @@ class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMix
         animation: _t,
         builder: (context, child) {
           final v = _t.value * 2 * pi;
-          final breath = 1.0 + 0.012 * (0.5 + 0.5 * sin(v));
+          final breath = 1.0 + 0.008 * (0.5 + 0.5 * sin(v));
           return Stack(
             fit: StackFit.expand,
             children: [
               Transform.scale(
                 scale: breath,
-                alignment: Alignment.bottomCenter,
+                alignment: Alignment.centerLeft,
                 child: child,
               ),
               CustomPaint(painter: _ScenePainter(_t.value)),
@@ -53,7 +60,7 @@ class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMix
           );
         },
         child: Image.asset(
-          menuSceneAsset,
+          menuRoomAsset,
           fit: BoxFit.cover,
           alignment: _align,
           filterQuality: FilterQuality.medium,
@@ -71,7 +78,7 @@ class _ScenePainter extends CustomPainter {
   /// 0..1 على دورة 6 ثواني.
   final double t;
 
-  /// شرارات ثابتة (نفس البذرة بكل مرة).
+  /// ذرات غبرة ثابتة (نفس البذرة بكل مرة).
   static final List<_Ember> _embers = List<_Ember>.unmodifiable(List<_Ember>.generate(22, (i) {
     final r = Random(i * 7919 + 13);
     return _Ember(r.nextDouble(), 0.35 + r.nextDouble() * 0.9, r.nextDouble(),
@@ -96,45 +103,30 @@ class _ScenePainter extends CustomPainter {
     final k = _scale(size);
     final v = t * 2 * pi;
 
-    // العيون: نبض بطيء
-    final eye = 0.55 + 0.45 * (0.5 + 0.5 * sin(v * 2));
-    for (final e in _eyes) {
-      final c = _map(size, e);
-      final r = 26 * k;
-      canvas.drawCircle(
-          c,
-          r,
-          Paint()
-            ..shader = RadialGradient(colors: [
-              const Color(0xFFFF6A00).withValues(alpha: 0.55 * eye),
-              const Color(0x00FF2A00),
-            ]).createShader(Rect.fromCircle(center: c, radius: r)));
-    }
-
     // الشموع: رجفة عشوائية الشكل
     for (var i = 0; i < _candles.length; i++) {
       final f = 0.75 + 0.15 * sin(v * 9 + i * 2.1) + 0.1 * sin(v * 23 + i);
       final c = _map(size, _candles[i]);
-      final r = 120 * k;
+      final r = 70 * k;
       canvas.drawCircle(
           c,
           r,
           Paint()
             ..shader = RadialGradient(colors: [
-              const Color(0xFFFFB347).withValues(alpha: 0.22 * f),
+              const Color(0xFFFFB347).withValues(alpha: 0.26 * f),
               const Color(0x00FF6A1A),
             ]).createShader(Rect.fromCircle(center: c, radius: r)));
     }
 
-    // شرار طالع لفوق
+    // غبرة بطيئة بضو القمر: بتنزل وبتطوف
     final paint = Paint();
     for (final e in _embers) {
-      final p = (t * e.speed + e.phase) % 1.0;
-      final y = size.height * (1.0 - p);
-      final x = size.width * e.x + sin((p * 6 + e.phase * 10)) * 14;
-      final a = (sin(p * pi) * 0.85).clamp(0.0, 1.0);
-      paint.color = const Color(0xFFFF8A3A).withValues(alpha: a);
-      canvas.drawCircle(Offset(x, y), e.size, paint);
+      final p = (t * e.speed * 0.35 + e.phase) % 1.0;
+      final y = size.height * p;
+      final x = size.width * 0.75 * e.x + sin((p * 4 + e.phase * 10)) * 22;
+      final a = (sin(p * pi) * 0.35).clamp(0.0, 1.0);
+      paint.color = const Color(0xFFCFE0FF).withValues(alpha: a);
+      canvas.drawCircle(Offset(x, y), e.size * 0.7, paint);
     }
   }
 

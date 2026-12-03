@@ -1,6 +1,4 @@
-// الشاشة الرئيسية: القائمة نص عاليمين، والشيطان عاليسار.
-
-import 'dart:async';
+// الشاشة الرئيسية: القائمة نص عاليمين، وغرفة البيت المهجورة وراها.
 
 import 'package:flutter/material.dart';
 
@@ -17,6 +15,8 @@ import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/features/play/views/play_screen.dart';
 import 'package:mahbousa/ui/features/settings/views/settings_screen.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/ui/features/story/story_flow.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,7 +29,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final HomeViewModel _viewModel;
   late final AudioRepository _audio;
-  Timer? _laughTimer;
   bool _precached = false;
 
   @override
@@ -37,8 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _viewModel = HomeViewModel(context.read<SavedMatchRepository>());
     _audio = context.read<AudioRepository>();
-    // الشاشة الرئيسية بتنبنى مرة وحدة لما ينفتح التطبيق: الشيطان بيضحك مرة.
-    _laughTimer = Timer(const Duration(milliseconds: 700), () => _audio.voice('laugh_shaitan'));
   }
 
   @override
@@ -47,14 +44,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!_precached) {
       _precached = true;
       precacheAvatars(context);
-      precacheImage(const AssetImage(menuSceneAsset), context);
+      precacheImage(const AssetImage(menuRoomAsset), context);
       precacheBoardImages(context, MediaQuery.sizeOf(context));
     }
   }
 
   @override
   void dispose() {
-    _laughTimer?.cancel();
     _viewModel.dispose();
     super.dispose();
   }
@@ -73,14 +69,8 @@ class _HomeScreenState extends State<HomeScreen> {
         final itemSize = (h * 0.075).clamp(22.0, 32.0);
         return Stack(
           children: [
-            // المشهد ياخد كل اليسار وبيدخل شوي تحت القائمة
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: c.maxWidth - panelW + Sp.xxl,
-              child: const MenuScene(),
-            ),
+            // الغرفة بتعبّي الشاشة: الطاولة عاليسار، ويمين الصورة معتم أصلاً تحت القائمة
+            const Positioned.fill(child: MenuScene()),
             // تلاشي المشهد بالسواد عند القائمة
             Positioned(
               right: panelW - Sp.xxl * 2,
@@ -147,6 +137,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: Sp.s),
         ],
+        MenuItem(
+          key: const Key('menu_story'),
+          label: 'القصة',
+          sub: 'البيت',
+          size: itemSize,
+          onTap: () => _push(storyFlowScreen(context.read<StoryRepository>())),
+        ),
+        const SizedBox(height: Sp.s),
         MenuItem(
           key: const Key('menu_play'),
           label: 'العب',

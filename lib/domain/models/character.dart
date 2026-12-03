@@ -12,8 +12,11 @@ class Character {
   final int skin;
   final int bg;
 
-  /// 0 = إنسان، 3 = شيطان العتمة (الخصم الوحيد ضد الكمبيوتر).
+  /// 0 = إنسان، 1 = ساكن من سكان البيت (القصة)، 3 = شيطان العتمة (الخصم ضد الكمبيوتر).
   final int demon;
+
+  /// إلها صوت ضحكة (`laugh_<id>`).
+  final bool laughs;
 
   const Character({
     required this.id,
@@ -22,6 +25,7 @@ class Character {
     required this.skin,
     required this.bg,
     this.demon = 0,
+    this.laughs = false,
   });
 
   bool get isDemon => demon > 0;
@@ -34,14 +38,32 @@ const List<Character> characters = <Character>[
   Character(id: 'umabed', name: 'أم العبد', desc: 'ستّ الكل، ما بتنغلب', skin: 0xFFD9A983, bg: 0xFF6B4F26),
 ];
 
-/// خصم الكمبيوتر: شخصية وحدة وصعوبة وحدة (الأصعب).
+/// خصم المباراة السريعة (ضد الكمبيوتر، كلاسيك): روبوت لعّيب.
+const Character robot = Character(
+    id: 'robot', name: 'روبو', desc: 'روبوت لعّيب، ما بيغلط... تقريبًا', skin: 0xFF6FA8B8, bg: 0xFF14232A);
+
+/// البوس الأخير بالقصة (سري لحتى توصله).
 const Character shaitan = Character(
-    id: 'shaitan', name: 'شيطان العتمة', desc: 'ما حدا بيهرب منه', skin: 0xFF3B0D10, bg: 0xFF0A0204, demon: 3);
+    id: 'shaitan', name: 'شيطان العتمة', desc: 'ما حدا بيهرب منه', skin: 0xFF3B0D10, bg: 0xFF0A0204, demon: 3, laughs: true);
 
 const List<Character> demons = <Character>[shaitan];
+
+/// خصوم الكمبيوتر خارج القصة.
+const List<Character> computerPlayers = <Character>[robot];
+
+/// سكان البيت (وضع القصة)، بالترتيب.
+const List<Character> villains = <Character>[
+  Character(id: 'khayal', name: 'الخيال', desc: 'لاعب قديم ما فلّ من الديوان', skin: 0xFF8FA3A8, bg: 0xFF141C20, demon: 1),
+  Character(id: 'ghoula', name: 'الغولة', desc: 'جوعانة دايمًا', skin: 0xFF6E7A4A, bg: 0xFF1A1408, demon: 1),
+  Character(id: 'shumu', name: 'شيخ الشموع', desc: 'بيطفي الضو على اللي قدامه', skin: 0xFFB08850, bg: 0xFF120C04, demon: 1),
+  Character(id: 'mared', name: 'المارد', desc: 'الزهر بيطيعه', skin: 0xFF3E5A8A, bg: 0xFF060A14, demon: 1),
+  Character(id: 'abulwaqt', name: 'أبو الوقت', desc: 'ما بيستنى حدا', skin: 0xFF9A8A6A, bg: 0xFF14100A, demon: 1),
+  Character(id: 'muqamir', name: 'المقامر', desc: 'كل دق رهان', skin: 0xFFA0603A, bg: 0xFF1A0A06, demon: 1),
+  Character(id: 'maslukh', name: 'أبو رجل مسلوخة', desc: 'البعبع اللي كانوا يخوّفوا فيه الولاد', skin: 0xFF4A2A2A, bg: 0xFF0A0404, demon: 1),
+];
 
 /// شخصية من الـ id (الحفظ القديم فيه العفريت والمارد: صاروا شيطان العتمة).
 Character characterById(String id) => switch (id) {
       'imp' || 'marid' => shaitan,
-      _ => <Character>[...characters, ...demons].firstWhere((c) => c.id == id),
+      _ => <Character>[...characters, ...computerPlayers, ...demons, ...villains].firstWhere((c) => c.id == id),
     };

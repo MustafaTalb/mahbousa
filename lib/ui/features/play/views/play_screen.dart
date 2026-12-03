@@ -1,4 +1,4 @@
-// بعد "العب": ضد الشيطان ولا ضد صاحبك، وطول الشوط.
+// بعد "العب": مباراة سريعة ضد روبو (كلاسيك) ولا ضد صاحبك، وطول الشوط.
 
 import 'package:flutter/material.dart';
 
@@ -12,7 +12,6 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
-import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -67,13 +66,13 @@ class _PlayScreenState extends State<PlayScreen> {
   Future<void> _demon() async {
     if (!await _okToStartNew()) return;
     if (!mounted) return;
-    // خصم واحد وصعوبة وحدة (الأصعب): دغري على اختيار الشخصية.
+    // مباراة سريعة: خصم واحد (روبو) عالأصعب، عالطاولة الكلاسيك، دغري على اختيار الشخصية.
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => CharacterPickerScreen(
             mode: GameMode.vsComputer,
             level: AiLevel.hard,
             target: _viewModel.target,
-            theme: infernalThemes.first)));
+            theme: boardThemes.first)));
   }
 
   Future<void> _friend() async {
@@ -103,14 +102,14 @@ class _PlayScreenState extends State<PlayScreen> {
                     children: [
                       Expanded(
                         child: _Card(
-                          key: const Key('play_demon'),
-                          demon: true,
-                          title: 'ضد الشيطان',
-                          sub: 'شيطان العتمة، ما حدا بيهرب منه',
+                          key: const Key('play_quick'),
+                          demon: false,
+                          title: 'مباراة سريعة',
+                          sub: 'ضد روبو، كلاسيك بلا إضافات',
                           onTap: _demon,
-                          art: Image.asset(menuSceneAsset,
+                          art: Image.asset(avatarAsset(robot, Mood.happy),
                               fit: BoxFit.cover,
-                              alignment: const Alignment(0, -0.55)),
+                              errorBuilder: (context, e, s) => const _RobotPlaceholder()),
                         ),
                       ),
                       const SizedBox(width: Sp.l),
@@ -245,6 +244,17 @@ class _Card extends StatelessWidget {
       ),
     );
   }
+}
+
+/// لحد ما تنرسم صورة روبو.
+class _RobotPlaceholder extends StatelessWidget {
+  const _RobotPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(bottom: 80),
+        child: Center(child: Icon(Icons.smart_toy_outlined, size: 96, color: Color(0xFF4FC3D7))),
+      );
 }
 
 class _Humans extends StatelessWidget {

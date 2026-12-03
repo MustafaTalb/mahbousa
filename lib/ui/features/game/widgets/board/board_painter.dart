@@ -44,6 +44,12 @@ class BoardPainter extends CustomPainter {
   /// صور الحجار (إذا الشكل إله صور وجهزت)؛ وإلا بينرسم الحجر بالكود.
   final CheckerSprites? sprites;
 
+  /// وضع القصة: خانات بالعتمة (حجارها ما بتنرسم)، حجار محمية بالدعاء،
+  /// وعدّاد الجوع (خانة الحجر المحبوس -> كم دور باقي).
+  final Set<int> hidden;
+  final Set<int> shielded;
+  final Map<int, int> hungerMarks;
+
   BoardPainter({
     required this.board,
     required this.theme,
@@ -61,6 +67,9 @@ class BoardPainter extends CustomPainter {
     this.impactBig = false,
     this.impactSeed = 0,
     this.sprites,
+    this.hidden = const <int>{},
+    this.shielded = const <int>{},
+    this.hungerMarks = const <int, int>{},
   });
 
   static const _green = Color(0xFF43A047);
@@ -78,7 +87,7 @@ class BoardPainter extends CustomPainter {
     Offset? flyStart;
     Offset? flyEnd;
     final f = flight;
-    if (f != null && flightT < 1) {
+    if (f != null && flightT < 1 && !hidden.contains(f.to)) {
       final landed = f.to == bearOff
           ? board.off[f.player] > 0
           : board.tc[f.to] == f.player;
@@ -116,6 +125,10 @@ class BoardPainter extends CustomPainter {
       if (c == none) continue;
       final hasPin = board.pin[p] != none;
       final pos = g.stackPositions(p, board.cnt[p], hasPin);
+      if (hidden.contains(p)) {
+        _smoke(canvas, pos.first, r);
+        continue;
+      }
       var idx = 0;
       if (hasPin) {
         final animating = impactPoint == p && impactT > 0 && impactT < 1;
@@ -139,6 +152,37 @@ class BoardPainter extends CustomPainter {
         _label(canvas, pos.last, '${board.cnt[p]}', r,
             c == white ? Colors.black : Colors.white);
       }
+    }
+
+    // الدعاء: هالة على الحجار المحمية
+    for (final p in shielded) {
+      if (board.tc[p] == none) continue;
+      final pos = g.stackPositions(p, board.cnt[p], board.pin[p] != none);
+      canvas.drawCircle(
+          pos.last,
+          r * 1.15,
+          Paint()
+            ..color = const Color(0xAAB3E5FC)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.18
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.15));
+    }
+
+    // الجوع: كم دور باقي قبل ما ينأكل الحجر المحبوس
+    for (final e in hungerMarks.entries) {
+      final p = e.key;
+      if (board.pin[p] == none) continue;
+      final at = g.stackPositions(p, board.cnt[p], true).first;
+      final c = at + Offset(r * 0.75, -r * 0.75);
+      canvas.drawCircle(c, r * 0.48, Paint()..color = const Color(0xFFB71C1C));
+      canvas.drawCircle(
+          c,
+          r * 0.48,
+          Paint()
+            ..color = const Color(0xFFFFCDD2)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.08);
+      _label(canvas, c, '${e.value}', r * 0.8, Colors.white);
     }
 
     // وين رح ينزل الحجر
@@ -625,6 +669,16 @@ class BoardPainter extends CustomPainter {
     for (var k = 0; k < 12; k++) {
       c.drawArc(rect, k * pi / 6, pi / 10, false, dash);
     }
+  }
+
+  /// دخان العتمة مكان حجار ما بتنشاف.
+  void _smoke(Canvas canvas, Offset c, double r) {
+    canvas.drawCircle(
+        c,
+        r * 1.4,
+        Paint()
+          ..shader = RadialGradient(colors: const [Color(0x99000000), Color(0x00000000)])
+              .createShader(Rect.fromCircle(center: c, radius: r * 1.4)));
   }
 
   @override

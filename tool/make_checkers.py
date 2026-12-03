@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Checker sprites from the owner's Gemini checker pictures (top-down, plain background).
 
-    python3 tool/make_checkers.py     # writes assets/boards/{shami,shaitan}_checker_{light,dark}.webp
+    python3 tool/make_checkers.py [name ...]   # writes assets/boards/<name>_checker_{light,dark}.webp (default: all)
+
+The story villains' checker pictures come from tool/make_board_sources.py (plain black background).
 
 Finds the disc (pixels that differ from the background colour sampled in the corners), fits
 a circle to it, and cuts it out with an anti-aliased round mask (a hair inside the edge, so
@@ -40,6 +42,12 @@ def cut(src, dst):
 
 
 if __name__ == "__main__":
-    for name in ("shami", "shaitan"):
+    import sys
+    names = sys.argv[1:] or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "maslukh"]
+    for name in names:
         for c in ("light", "dark"):
-            cut(ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg", ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp")
+            src = ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg"
+            if not src.exists():
+                print("skip", src.relative_to(ROOT), "(not generated yet: tool/make_board_sources.py)")
+                continue
+            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp")

@@ -1,0 +1,306 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/data/services/key_value_store.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/game/ai_player.dart';
+import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/game/resign.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/story_context.dart';
+import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
+
+/// كمبيوتر وهمي: بيسجّل اللوح اللي انعطاه، وقراراته بالقصة محددة سلفًا.
+class FakeAi implements AiPlayer {
+  FakeAi({this.win = 0.5, this.reroll = false, this.avoidFrom});
+
+  double win;
+  bool reroll;
+
+  /// إذا محدد: الساكن ما بيحرّك من هالخانة إذا بيقدر.
+  int? avoidFrom;
+  final List<BoardState> seen = <BoardState>[];
+  int rerollAsks = 0;
+
+  @override
+  Future<TurnOption> choose(BoardState board, int player, List<int> dice, AiLevel level, int seed) async {
+    seen.add(board);
+    final turns = allTurnsFromDice(board, player, dice);
+    final avoid = avoidFrom;
+    if (avoid != null) {
+      final keep = turns.where((t) => t.moves.every((m) => m.from != avoid)).toList();
+      if (keep.isNotEmpty) return keep.first;
+    }
+    return chooseTurn(board, player, dice, AiLevel.easy, Random(seed));
+  }
+
+  @override
+  Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async => null;
+
+  @override
+  Future<bool> wantsReroll(BoardState board, int player, int d1, int d2) async {
+    rerollAsks++;
+    return reroll;
+  }
+
+  @override
+  Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) async => win;
+}
+
+Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int rerolls = 0}) => Chapter(
+      id: 'test',
+      villain: villains[1],
+      room: 'غرفة',
+      level: AiLevel.easy,
+      target: target,
+      intro: '',
+      themeName: 'شامي صدف',
+      curses: curses,
+      rerolls: rerolls,
+    );
+
+GameViewModel _vm(FakeAi ai, Chapter ch, {String hero = 'hajji', StoryRepository? repo, int seed = 1}) =>
+    GameViewModel(
+      mode: GameMode.vsComputer,
+      level: ch.level,
+      target: ch.target,
+      ai: ai,
+      random: Random(seed),
+      story: StoryContext(chapter: ch, hero: characterById(hero)),
+      storyRepo: repo,
+    );
+
+/// بيلعب عن البطل (أول نقلة مسموحة) لحد ما يصير [until].
+Future<void> _drive(WidgetTester t, GameViewModel vm, bool Function() until, {int steps = 600}) async {
+  for (var i = 0; i < steps && !until(); i++) {
+    if (vm.phase == Phase.opening && vm.openingDice == null) {
+      vm.rollOpening();
+    } else if (vm.phase == Phase.waitingRoll && vm.isHumanTurn && vm.cubeOffer == null && !vm.cubeThinking) {
+      vm.rollDice();
+    } else if (vm.phase == Phase.moving && vm.isHumanTurn && vm.allowed.isNotEmpty) {
+      final m = vm.allowed.first;
+      vm.onPointTap(m.from);
+      if (m.to == bearOff) {
+        vm.onOffTap();
+      } else {
+        vm.onPointTap(m.to);
+      }
+    } else if (vm.phase == Phase.gameOver) {
+      vm.nextGame();
+    }
+    await t.pump(const Duration(milliseconds: 200));
+  }
+  expect(until(), isTrue, reason: 'never reached the expected state');
+}
+
+Future<void> _done(WidgetTester t, GameViewModel vm) async {
+  vm.dispose();
+  await t.pump(const Duration(seconds: 30));
+}
+
+bool Function() _heroRoll(GameViewModel vm) => () => vm.phase == Phase.waitingRoll && vm.isHumanTurn;
+bool Function() _heroFirstMove(GameViewModel vm) =>
+    () => vm.phase == Phase.moving && vm.isHumanTurn && vm.used == 0 && vm.allowed.isNotEmpty;
+
+void main() {
+  testWidgets('story names: the villain instead of the computer', (t) async {
+    final vm = _vm(FakeAi(), _chapter());
+    expect(vm.playerName(black), villains[1].name);
+    expect(vm.isStory, isTrue);
+    expect(vm.abilityLeft, 1);
+    await _done(t, vm);
+  });
+
+  testWidgets('bet: villain drops the hero double, duel recorded with stars', (t) async {
+    final repo = StoryRepository(InMemoryKeyValueStore());
+    final ai = FakeAi(win: 0.0);
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.bet}, target: 1), repo: repo);
+    await _drive(t, vm, _heroRoll(vm));
+    expect(vm.canDouble, isTrue);
+    await vm.offerDouble();
+    expect(vm.score, <int>[1, 0]);
+    await t.pump(const Duration(seconds: 2));
+    expect(vm.phase, Phase.matchOver);
+    expect(vm.starsEarned, 1);
+    expect(repo.stars('test'), 1);
+    await _done(t, vm);
+  });
+
+  testWidgets('bet: villain takes, cube 2 owned by the villain', (t) async {
+    final vm = _vm(FakeAi(win: 0.5), _chapter(curses: <Curse>{Curse.bet}));
+    await _drive(t, vm, _heroRoll(vm));
+    await vm.offerDouble();
+    expect(vm.cube.value, 2);
+    expect(vm.cube.owner, black);
+    expect(vm.canDouble, isFalse);
+    expect(vm.phase, Phase.waitingRoll);
+    await _done(t, vm);
+  });
+
+  testWidgets('bet: villain doubles, hero drops, villain scores the cube value', (t) async {
+    final ai = FakeAi(win: 0.8);
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.bet}));
+    await _drive(t, vm, () => vm.cubeOffer != null);
+    expect(vm.cubeOffer, 2);
+    vm.dropDouble();
+    expect(vm.score, <int>[0, 1]);
+    await _done(t, vm);
+  });
+
+  testWidgets('cursed dice: rerolls twice per game at most', (t) async {
+    final ai = FakeAi(reroll: true);
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.cursedDice}, rerolls: 2));
+    var blackRolls = 0;
+    var blackOpened = false;
+    vm.onEvent = (e) {
+      if (e.type != GameEventType.dice) return;
+      if (vm.phase == Phase.opening) {
+        blackOpened = e.player == black; // الدور الأول بزهر البداية، بدون رمية
+      } else if (e.player == black) {
+        blackRolls++;
+      }
+    };
+    var aiTurns = 0;
+    var wasAi = false;
+    await _drive(t, vm, () {
+      final ai = vm.phase == Phase.aiThinking;
+      if (ai && !wasAi) aiTurns++;
+      wasAi = ai;
+      return aiTurns >= 4 && vm.isHumanTurn;
+    });
+    expect(vm.rerollsLeft, 0);
+    expect(ai.rerollAsks, 2);
+    expect(blackRolls, aiTurns - (blackOpened ? 1 : 0) + 2);
+    await _done(t, vm);
+  });
+
+  testWidgets('patience rerolls once, before the first move only', (t) async {
+    final vm = _vm(FakeAi(), _chapter(), hero: 'hajji');
+    await _drive(t, vm, _heroFirstMove(vm));
+    expect(vm.canUseAbility, isTrue);
+    final seq = vm.rollSeq;
+    vm.usePatience();
+    expect(vm.rollSeq, seq + 1);
+    expect(vm.abilityLeft, 0);
+    expect(vm.canUseAbility, isFalse);
+    await _done(t, vm);
+  });
+
+  testWidgets('calculation changes one die', (t) async {
+    final vm = _vm(FakeAi(), _chapter(), hero: 'fahad');
+    await _drive(t, vm, _heroFirstMove(vm));
+    final (a, b) = vm.calculationChoices.first;
+    vm.useCalculation(a, b);
+    expect(<int>[vm.d1, vm.d2], <int>[a, b]);
+    expect(vm.abilityLeft, 1);
+    vm.useCalculation(9, 9); // مش من الخيارات
+    expect(vm.abilityLeft, 1);
+    await _done(t, vm);
+  });
+
+  testWidgets('daring picks one die before rolling', (t) async {
+    final vm = _vm(FakeAi(), _chapter(), hero: 'nimer');
+    await _drive(t, vm, _heroRoll(vm));
+    vm.rollWithDaring(6);
+    expect(vm.d1, 6);
+    expect(vm.abilityLeft, 0);
+    await _done(t, vm);
+  });
+
+  testWidgets('prayer: the villain sees shielded blots as blocked for one turn', (t) async {
+    final ai = FakeAi();
+    final vm = _vm(ai, _chapter(), hero: 'umabed');
+    await _drive(t, vm, _heroRoll(vm));
+    // حجر أبيض وحيد قدام حجار الأسود.
+    final b = vm.board.copy();
+    var from = -1;
+    for (var a = 23; a >= 0; a--) {
+      if (b.tc[a] == white && b.cnt[a] >= 2) {
+        from = a;
+        break;
+      }
+    }
+    b.cnt[from] -= 1;
+    var to = -1;
+    for (var a = 12; a < 20; a++) {
+      if (b.tc[a] == none) {
+        to = a;
+        break;
+      }
+    }
+    b.tc[to] = white;
+    b.cnt[to] = 1;
+    vm.debugSetBoard(b);
+    vm.usePrayer();
+    expect(vm.prayerActive, isTrue);
+    expect(vm.shieldedPoints, contains(to));
+    final seenBefore = ai.seen.length;
+    await _drive(t, vm, () => ai.seen.length > seenBefore);
+    final view = ai.seen.last;
+    for (var a = 0; a < 24; a++) {
+      if (vm.board.tc[a] == white && view.tc[a] == white && view.cnt[a] == 2 && vm.board.cnt[a] == 1) {
+        expect(view.pin[a], none);
+      }
+    }
+    expect(view.tc.indexed.where((e) => e.$2 == white).every((e) => view.cnt[e.$1] >= 2), isTrue);
+    await _drive(t, vm, _heroRoll(vm));
+    expect(vm.prayerActive, isFalse);
+    await _done(t, vm);
+  });
+
+  testWidgets('clock: a move is played for you after 15 s, nothing on the villain turn', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.clock}), hero: 'umabed');
+    await _drive(t, vm, _heroFirstMove(vm));
+    expect(vm.clockMs, GameViewModel.clockFirstMs);
+    await t.pump(const Duration(milliseconds: GameViewModel.clockFirstMs + GameViewModel.clockGraceMs - 300));
+    expect(vm.used, 0);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(vm.used, 1);
+    // دور الساكن: الساعة واقفة.
+    await _drive(t, vm, () => vm.phase == Phase.aiThinking);
+    expect(vm.clockMs, 0);
+    await _done(t, vm);
+  });
+
+  testWidgets('hunger: a hero checker pinned for three villain turns is eaten', (t) async {
+    final ai = FakeAi(avoidFrom: 10);
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.hunger}), hero: 'nimer');
+    var eaten = 0;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.eaten) eaten++;
+    };
+    await _drive(t, vm, _heroRoll(vm));
+    final b = vm.board.copy();
+    // حجر أبيض محبوس تحت حجر أسود على الخانة 10.
+    var src = 0;
+    while (b.tc[src] != black || b.cnt[src] < 2) {
+      src++;
+    }
+    var wsrc = 23;
+    while (b.tc[wsrc] != white || b.cnt[wsrc] < 2) {
+      wsrc--;
+    }
+    expect(b.tc[10], none);
+    b.cnt[src] -= 1;
+    b.cnt[wsrc] -= 1;
+    b.tc[10] = black;
+    b.cnt[10] = 1;
+    b.pin[10] = white;
+    vm.debugSetBoard(b);
+    expect(vm.hungerMarks, isEmpty);
+    var aiTurns = 0;
+    var wasAi = false;
+    await _drive(t, vm, () {
+      final ai = vm.phase == Phase.aiThinking;
+      if (ai && !wasAi) aiTurns++;
+      wasAi = ai;
+      return eaten > 0 || aiTurns > 4;
+    });
+    expect(eaten, 1);
+    expect(vm.board.pin[10], none);
+    expect(vm.board.total(white), 15);
+    await _done(t, vm);
+  });
+}

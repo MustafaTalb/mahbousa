@@ -69,9 +69,8 @@ class BoardTheme {
       checkers == null ? null : 'assets/boards/${checkers}_checker_${light ? 'light' : 'dark'}.webp';
 
   /// الصورة الأقرب لنسبة الطاولة: عريضة للجوال (~1.62)، أطول للتابلت (~1.33).
-  String? imageFor(Size size) => image == null
-      ? null
-      : 'assets/boards/${image}_${size.aspectRatio < 1.47 ? 'tall' : 'wide'}.webp';
+  String? imageFor(Size size) =>
+      image == null ? null : 'assets/boards/${image}_${size.aspectRatio < 1.47 ? 'tall' : 'wide'}.webp';
 
   Color get lightBase => light[1];
   Color get darkBase => dark[1];
@@ -206,3 +205,164 @@ const List<BoardTheme> infernalThemes = <BoardTheme>[
     checkers: 'shaitan',
   ),
 ];
+
+/// طاولات سكان البيت (وضع القصة): كل فصل على طاولة ساكنه، وبتنفتح بين لاعبين بعد ما تربحه
+/// (`tool/make_board_sources.py` + `tool/make_board.py` + `tool/make_checkers.py`).
+const List<BoardTheme> villainThemes = <BoardTheme>[
+  BoardTheme(
+    name: 'ديوان الخيال',
+    subtitle: 'جوز عتيق وصدف شاحب',
+    frameStyle: FrameStyle.mosaic,
+    frame: [Color(0xFF4A3426), Color(0xFF241810)],
+    frameAccent: Color(0xFFC9D6DC),
+    fieldStyle: FieldStyle.wood,
+    field: [Color(0xFF3A2A20), Color(0xFF241A14)],
+    fieldAccent: Color(0x26000000),
+    pointA: [Color(0xFF2A1C14), Color(0xFF4A3426)],
+    pointB: [Color(0xFFB8C6CC), Color(0xFFE4EEF1)],
+    pointEdge: Color(0xFFC9D6DC),
+    bar: Color(0xFF2E2018),
+    tray: Color(0xFF1E140E),
+    checkerStyle: CheckerStyle.pearl,
+    light: [Color(0xFFF4F8FA), Color(0xFFD6E0E4), Color(0xFF8E9CA2)],
+    dark: [Color(0xFF5A4232), Color(0xFF2E2018), Color(0xFF100A06)],
+    rim: Color(0xFFC9D6DC),
+    image: 'khayal',
+    checkers: 'khayal',
+  ),
+  BoardTheme(
+    name: 'مطبخ الغولة',
+    subtitle: 'نحاس محروق وخشب تقطيع',
+    frameStyle: FrameStyle.leather,
+    frame: [Color(0xFF7A4326), Color(0xFF3A1E10)],
+    frameAccent: Color(0xFFD08A50),
+    fieldStyle: FieldStyle.wood,
+    field: [Color(0xFF5A3E28), Color(0xFF3A2818)],
+    fieldAccent: Color(0x33000000),
+    pointA: [Color(0xFF3A1E10), Color(0xFF7A4326)],
+    pointB: [Color(0xFFCDB894), Color(0xFFE8D8B8)],
+    pointEdge: Color(0xFFD08A50),
+    bar: Color(0xFF3A1E10),
+    tray: Color(0xFF26140A),
+    checkerStyle: CheckerStyle.classic,
+    light: [Color(0xFFF6EEDC), Color(0xFFE0D2B4), Color(0xFF9C8C6C)],
+    dark: [Color(0xFF8A5030), Color(0xFF4E2814), Color(0xFF1E0E06)],
+    rim: Color(0xFFD08A50),
+    image: 'ghoula',
+    checkers: 'ghoula',
+  ),
+  BoardTheme(
+    name: 'قبو الشموع',
+    subtitle: 'حجر أسود وشمع وذهب',
+    frameStyle: FrameStyle.marble,
+    frame: [Color(0xFF242220), Color(0xFF0C0B0A)],
+    frameAccent: Color(0xFFC9A44C),
+    fieldStyle: FieldStyle.obsidian,
+    field: [Color(0xFF1E1C1A), Color(0xFF0E0D0C)],
+    fieldAccent: Color(0xFFC9A44C),
+    pointA: [Color(0xFF151413), Color(0xFF2E2B28)],
+    pointB: [Color(0xFFE0D2B0), Color(0xFFF8F0DC)],
+    pointEdge: Color(0xFFC9A44C),
+    bar: Color(0xFF121110),
+    tray: Color(0xFF080807),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFFBEE), Color(0xFFEDE2C6), Color(0xFFB0A280)],
+    dark: [Color(0xFF444140), Color(0xFF171615), Color(0xFF000000)],
+    rim: Color(0xFFD4AF37),
+    image: 'shumu',
+    checkers: 'shumu',
+  ),
+  BoardTheme(
+    name: 'سطح المارد',
+    subtitle: 'لازورد وفضة النجوم',
+    frameStyle: FrameStyle.lacquer,
+    frame: [Color(0xFF1E3470), Color(0xFF0A1434)],
+    frameAccent: Color(0xFFD8DEE8),
+    fieldStyle: FieldStyle.velvet,
+    field: [Color(0xFF14224A), Color(0xFF080E24)],
+    fieldAccent: Color(0xFFD8DEE8),
+    pointA: [Color(0xFF14286A), Color(0xFF2E4A9A)],
+    pointB: [Color(0xFFAEB7C4), Color(0xFFEDF1F7)],
+    pointEdge: Color(0xFFD8DEE8),
+    bar: Color(0xFF0A1434),
+    tray: Color(0xFF060C22),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFFFFF), Color(0xFFDDE2EA), Color(0xFF8E96A4)],
+    dark: [Color(0xFF3A5AA8), Color(0xFF16286A), Color(0xFF060C28)],
+    rim: Color(0xFFD8DEE8),
+    image: 'mared',
+    checkers: 'mared',
+  ),
+  BoardTheme(
+    name: 'غرفة الساعة',
+    subtitle: 'نحاس أصفر وماهوغني',
+    frameStyle: FrameStyle.lacquer,
+    frame: [Color(0xFF5A2418), Color(0xFF2A0E08)],
+    frameAccent: Color(0xFFD0A850),
+    fieldStyle: FieldStyle.wood,
+    field: [Color(0xFF4A2016), Color(0xFF2A100A)],
+    fieldAccent: Color(0x33000000),
+    pointA: [Color(0xFF3A140C), Color(0xFF6A2A1A)],
+    pointB: [Color(0xFFB08A3A), Color(0xFFE6C878)],
+    pointEdge: Color(0xFFD0A850),
+    bar: Color(0xFF2A0E08),
+    tray: Color(0xFF1C0804),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFF0C0), Color(0xFFDDB860), Color(0xFF8E6E28)],
+    dark: [Color(0xFF7A3424), Color(0xFF441810), Color(0xFF1C0804)],
+    rim: Color(0xFFD0A850),
+    image: 'abulwaqt',
+    checkers: 'abulwaqt',
+  ),
+  BoardTheme(
+    name: 'مجلس المقامر',
+    subtitle: 'جوخ أخضر وذهب وعاج',
+    frameStyle: FrameStyle.lacquer,
+    frame: [Color(0xFF3A2216), Color(0xFF1A0E08)],
+    frameAccent: Color(0xFFD4AF37),
+    fieldStyle: FieldStyle.velvet,
+    field: [Color(0xFF1E5A3A), Color(0xFF0E3420)],
+    fieldAccent: Color(0xFFD4AF37),
+    pointA: [Color(0xFF5A1020), Color(0xFF8A2030)],
+    pointB: [Color(0xFFE0D4B8), Color(0xFFF8F0DC)],
+    pointEdge: Color(0xFFD4AF37),
+    bar: Color(0xFF1A0E08),
+    tray: Color(0xFF100804),
+    checkerStyle: CheckerStyle.goldRim,
+    light: [Color(0xFFFFFAEC), Color(0xFFEDE2C8), Color(0xFFAA9A78)],
+    dark: [Color(0xFF9A3445), Color(0xFF5A1020), Color(0xFF26050D)],
+    rim: Color(0xFFD4AF37),
+    image: 'muqamir',
+    checkers: 'muqamir',
+  ),
+  BoardTheme(
+    name: 'الغرفة المقفولة',
+    subtitle: 'خشب أحمر غامق وحديد',
+    frameStyle: FrameStyle.infernal,
+    frame: [Color(0xFF3A0A0C), Color(0xFF160304)],
+    frameAccent: Color(0xFF5A5A5E),
+    fieldStyle: FieldStyle.wood,
+    field: [Color(0xFF2E0A0C), Color(0xFF160405)],
+    fieldAccent: Color(0x33000000),
+    pointA: [Color(0xFF151517), Color(0xFF34343A)],
+    pointB: [Color(0xFFB8B0A4), Color(0xFFDCD4C8)],
+    pointEdge: Color(0xFF000000),
+    bar: Color(0xFF160304),
+    tray: Color(0xFF0C0202),
+    checkerStyle: CheckerStyle.classic,
+    light: [Color(0xFFEDE6DA), Color(0xFFC8BEB0), Color(0xFF7A7064)],
+    dark: [Color(0xFF4A4A50), Color(0xFF1C1C20), Color(0xFF000000)],
+    rim: Color(0xFF5A5A5E),
+    image: 'maslukh',
+    checkers: 'maslukh',
+  ),
+];
+
+/// كل الأشكال (للبحث بالاسم وللتحميل المسبق).
+const List<BoardTheme> allThemes = <BoardTheme>[...boardThemes, ...villainThemes, ...infernalThemes];
+
+/// أشكال شاشة الاختيار (بين لاعبين): الخمسة الكلاسيكية، وبعدها طاولات السكان (بتنفتح بالقصة).
+const List<BoardTheme> pickerThemes = <BoardTheme>[...boardThemes, ...villainThemes];
+
+/// الشكل من اسمه (الحفظ والقصة)، وإذا ما لقيناه: طاولة الشيطان.
+BoardTheme themeByName(String name) => allThemes.firstWhere((t) => t.name == name, orElse: () => infernalThemes.first);
