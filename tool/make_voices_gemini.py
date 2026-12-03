@@ -94,13 +94,18 @@ def tidy(pcm):
     rms = np.sqrt(np.mean((x[: n * hop] / 32768).reshape(n, hop) ** 2, axis=1) + 1e-12)
     loud = 20 * np.log10(rms) > 20 * np.log10(rms.max()) - 42
     idx = np.flatnonzero(loud)
-    first, last = max(0, idx[0] - 3), min(n, idx[-1] + 4)  # keep 60-80 ms around speech
+    # the end is cut tighter (-32 dB): a faint hiss/breath after the last word sounded like static
+    tail = np.flatnonzero(20 * np.log10(rms) > 20 * np.log10(rms.max()) - 32)
+    first, last = max(0, idx[0] - 3), min(n, tail[-1] + 4)  # keep 60-80 ms around speech
     keep, run, limit = [], 0, int(MAX_PAUSE / 0.02)
     for i in range(first, last):
         run = 0 if loud[i] else run + 1
         if run <= limit:
             keep.append(i)
-    return np.concatenate([x[i * hop:(i + 1) * hop] for i in keep]).astype("<i2")
+    y = np.concatenate([x[i * hop:(i + 1) * hop] for i in keep])
+    f = min(len(y), int(0.06 * SR))
+    y[-f:] *= np.linspace(1, 0, f)  # 60 ms fade-out, no click or hiss at the cut
+    return y.astype("<i2")
 
 
 def prompt(cid, lines):

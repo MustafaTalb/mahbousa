@@ -1,5 +1,5 @@
-"""Replace synthesized dice/checker sounds with real recordings from Kenney's
-Casino Audio pack (CC0). Usage: python3 tool/use_real_sounds.py <unzipped_dir> <assets/sounds>"""
+"""Replace synthesized dice/checker/door sounds with real recordings from Kenney's
+Casino Audio and RPG Audio packs (CC0). Usage: python3 tool/use_real_sounds.py <unzipped_dir> <assets/sounds>"""
 import re
 import subprocess
 import sys
@@ -45,5 +45,17 @@ if stack:
         str(dst / "bearoff.wav")])
     print("bearoff <-", stack[0].name)
 
-if not (throws or lay or stack):
+# the story card's haunted door: a slow creak, then the door swinging open, in a big empty room
+creaks, opens = find("creak"), find("dooropen")
+if creaks or opens:
+    parts = [str(p) for p in (creaks[:1] + opens[:1])]
+    inputs = sum((["-i", p] for p in parts), [])
+    chain = "".join(f"[{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1,"
+    ff([*inputs, "-filter_complex",
+        chain + "asetrate=44100*0.82,aresample=44100,lowpass=f=5000,"
+        "aecho=0.8:0.6:120|260|430:0.35|0.25|0.15,loudnorm=I=-16:TP=-1.5",
+        "-ar", "44100", "-ac", "1", str(dst / "door.wav")])
+    print("door <-", " + ".join(Path(p).name for p in parts))
+
+if not (throws or lay or stack or creaks or opens):
     print("no matching files; keeping synthesized sounds")
