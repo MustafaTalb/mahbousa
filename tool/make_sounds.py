@@ -296,9 +296,17 @@ def door():
     return reverb(buf, wet=0.45, decay=1.6, predelay=0.03)
 
 
+# ---- ready: the hero's ability is charged (two soft rising chimes, short)
+def ready():
+    buf = np.zeros(int(SR * 0.9))
+    place(buf, bell(1318.5, 0.6) * 0.35, 0.0)
+    place(buf, bell(1975.5, 0.7) * 0.3, 0.09)
+    return reverb(buf, wet=0.25, decay=0.6)
+
+
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
           ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
-          ("door", door)]
+          ("door", door), ("ready", ready)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:
     x = fn()  # always run, so the random sequence (and every other sound) stays the same

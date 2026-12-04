@@ -37,7 +37,7 @@ enum Phase {
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
 /// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا reroll).
-enum GameEventType { dice, move, result, eaten, say }
+enum GameEventType { dice, move, result, eaten, say, abilityReady }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -129,10 +129,11 @@ class GameViewModel extends ChangeNotifier {
 
   final HungerTracker _hunger = HungerTracker();
 
-  /// شحنة القدرة 0..100: بتبدأ فاضية كل دق، وبتعبّى مع تقدّم البطل ([abilityChargeMax] = جاهزة).
+  /// شحنة القدرة: بتبدأ فاضية كل دق، وبتعبّى مع تقدّم البطل ([abilityChargeMax] = جاهزة).
+  /// كل خانة 1 وكل حبسة 45 زيادة: الدق كله تقريبًا 360 خانة، يعني مرة أو مرتين بالدق، أكتر بس إذا حبست كتير.
   int abilityCharge = 0;
-  static const int abilityChargeMax = 100;
-  static const int pinCharge = 20;
+  static const int abilityChargeMax = 300;
+  static const int pinCharge = 45;
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
@@ -691,7 +692,8 @@ class GameViewModel extends ChangeNotifier {
     final pips = m.to == bearOff ? min(m.die, relOf(current, m.from) + 1) : m.die;
     final was = abilityReady;
     abilityCharge = min(abilityChargeMax, abilityCharge + pips + (pin ? pinCharge : 0));
-    if (!was && abilityReady) _showNotice('قدرتك جاهزة!');
+    // صوت صغير بس (بلا جملة)
+    if (!was && abilityReady) _emit(const GameEvent(GameEventType.abilityReady));
   }
 
   /// بينفذ نقلة وحدة أو أكتر لنفس الحجر (ما في تأكيد ولا تراجع: اللي بينلعب ما بيرجع).

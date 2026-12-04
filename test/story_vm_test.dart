@@ -192,7 +192,7 @@ void main() {
     final vm = _vm(FakeAi(), _chapter(), hero: 'hajji');
     await _drive(t, vm, _heroFirstMove(vm));
     expect(vm.canUseAbility, isFalse); // فاضية
-    vm.abilityCharge = 100;
+    vm.abilityCharge = GameViewModel.abilityChargeMax;
     expect(vm.canUseAbility, isTrue);
     final seq = vm.rollSeq;
     vm.usePatience();
@@ -205,10 +205,10 @@ void main() {
   testWidgets('calculation changes one die', (t) async {
     final vm = _vm(FakeAi(), _chapter(), hero: 'fahad');
     await _drive(t, vm, _heroFirstMove(vm));
-    vm.abilityCharge = 100;
+    vm.abilityCharge = GameViewModel.abilityChargeMax;
     final (a, b) = vm.calculationChoices.first;
     vm.useCalculation(9, 9); // مش من الخيارات
-    expect(vm.abilityCharge, 100);
+    expect(vm.abilityCharge, GameViewModel.abilityChargeMax);
     vm.useCalculation(a, b);
     expect(<int>[vm.d1, vm.d2], <int>[a, b]);
     expect(vm.abilityCharge, 0);
@@ -218,7 +218,7 @@ void main() {
   testWidgets('daring picks one die before rolling', (t) async {
     final vm = _vm(FakeAi(), _chapter(), hero: 'nimer');
     await _drive(t, vm, _heroRoll(vm));
-    vm.abilityCharge = 100;
+    vm.abilityCharge = GameViewModel.abilityChargeMax;
     vm.rollWithDaring(6);
     expect(vm.d1, 6);
     expect(vm.abilityCharge, 0);
@@ -228,7 +228,7 @@ void main() {
   testWidgets('luck rolls a double before rolling', (t) async {
     final vm = _vm(FakeAi(), _chapter(), hero: 'yasmin');
     await _drive(t, vm, _heroRoll(vm));
-    vm.abilityCharge = 100;
+    vm.abilityCharge = GameViewModel.abilityChargeMax;
     expect(vm.canUseAbility, isTrue);
     vm.rollWithLuck();
     expect(vm.d1, vm.d2);
@@ -373,42 +373,49 @@ void main() {
       await _done(t, vm);
     });
 
-    testWidgets('pinning adds 20 on top of the pips', (t) async {
+    testWidgets('pinning adds 45 on top of the pips', (t) async {
       final vm = mk(lone: true);
       vm.onPointTap(10);
       vm.onPointTap(7); // 3 pips + pin
-      expect(vm.abilityCharge, 23);
+      expect(vm.abilityCharge, 48);
       await _done(t, vm);
     });
 
-    testWidgets('capped at 100; ready notice fires once', (t) async {
+    testWidgets('capped at the max; the ready sound event fires once, no notice', (t) async {
       final vm = mk();
-      vm.abilityCharge = 97;
+      vm.abilityCharge = GameViewModel.abilityChargeMax - 3;
+      var ready = 0;
+      vm.onEvent = (e) {
+        if (e.type == GameEventType.abilityReady) ready++;
+      };
       final seq = vm.noticeSeq;
       vm.onPointTap(12);
-      vm.onPointTap(9); // +3 -> 100
-      expect(vm.abilityCharge, 100);
-      expect(vm.noticeSeq, seq + 1);
-      expect(vm.notice, 'قدرتك جاهزة!');
+      vm.onPointTap(9); // +3 -> full
+      expect(vm.abilityCharge, GameViewModel.abilityChargeMax);
+      expect(ready, 1);
+      expect(vm.noticeSeq, seq);
       vm.onPointTap(10);
       vm.onPointTap(8); // +2, already full
-      expect(vm.abilityCharge, 100);
-      expect(vm.noticeSeq, seq + 1);
+      expect(vm.abilityCharge, GameViewModel.abilityChargeMax);
+      expect(ready, 1);
       await _done(t, vm);
     });
 
     testWidgets('using it resets to 0 and it refills and is ready again', (t) async {
       final vm = _vm(FakeAi(), _chapter(), hero: 'yasmin')..debugSetPosition(pos(), dice: null);
-      vm.abilityCharge = 100;
+      vm.abilityCharge = GameViewModel.abilityChargeMax;
       vm.rollWithLuck();
       expect(vm.abilityCharge, 0);
       expect(vm.abilityReady, isFalse);
-      vm.abilityCharge = 99;
-      final seq = vm.noticeSeq;
+      vm.abilityCharge = GameViewModel.abilityChargeMax - 1;
+      var ready = 0;
+      vm.onEvent = (e) {
+        if (e.type == GameEventType.abilityReady) ready++;
+      };
       // double on a tiny board: the turn is auto-played for the hero, which charges too
       await t.pump(const Duration(seconds: 3));
       expect(vm.abilityReady, isTrue);
-      expect(vm.noticeSeq, seq + 1);
+      expect(ready, 1);
       await _done(t, vm);
     });
   });
