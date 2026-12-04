@@ -202,6 +202,9 @@ class GameViewModel extends ChangeNotifier {
 
   bool get isStory => story != null;
 
+  /// فصل من القصة نفسها (مش مباراة سريعة ضد ساكن): بيتسجّل وبيكمّل القصة.
+  bool get isStoryRun => story != null && !story!.quick;
+
   /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
   BoardState get _rulesBoard =>
       isHumanTurn && webs.isNotEmpty ? webView(board, webs, white) : board;
@@ -361,6 +364,11 @@ class GameViewModel extends ChangeNotifier {
     final r = lastResult;
     if (r == null) return '';
     final st = story;
+    if (st != null && st.quick) {
+      return r.winner == white
+          ? 'ربحت الشوط'
+          : '${st.chapter.villain.name} ربح الشوط... جرّب كمان مرة';
+    }
     if (st != null) {
       return r.winner == white
           ? 'غلبت ${st.chapter.villain.name}! الباب اللي بعده انفتح'
@@ -797,7 +805,7 @@ class GameViewModel extends ChangeNotifier {
     if (st != null && score[r.winner] >= target) {
       final won = r.winner == white;
       starsEarned = won ? starsFor(score: score, hadBigWin: _heroBigWin) : 0;
-      _storyRepo?.record(st.chapter.id, won: won, stars: starsEarned!);
+      if (!st.quick) _storyRepo?.record(st.chapter.id, won: won, stars: starsEarned!);
     }
     allowed = <Move>[];
     _select(null);

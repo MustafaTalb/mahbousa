@@ -31,7 +31,8 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
   العب -> mode screen: the story card is the biggest (door creak; if started: continue or new story, new asks to confirm), then smaller
   "ضد لاعب تاني" (same phone; online locked "قريبًا") and "مباراة سريعة".
 - Quick match (مباراة سريعة) vs computer: classic rules, no story extras: **روبو** (id `robot`, a cheeky robot) at the hardest level on the classic shami board,
-  or any story villain the player has beaten (his chapter's AI level, on his board); unbeaten ones show dark and locked.
+  or any story villain the player has beaten (his chapter's AI level, on his board, **with his curse** and the hero's ability; not recorded as story progress);
+  unbeaten ones are locked and hidden (no name, no face: '؟؟؟') so the story is not spoiled.
 - No match is saved: leaving mid-match asks first and the match is lost.
 - شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
 - Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.

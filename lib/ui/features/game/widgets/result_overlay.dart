@@ -107,9 +107,9 @@ class ResultOverlay extends StatelessWidget {
                           ? [ActionButton('كمّل', onContinue!, key: const Key('story_continue'))]
                           : matchOver
                               ? [
-                                  ActionButton(
-                                      viewModel.isStory ? 'عيد' : 'شوط جديد', viewModel.newMatch),
-                                  ActionButton(viewModel.isStory ? 'رجوع للبيت' : 'القائمة',
+                                  ActionButton(viewModel.isStoryRun ? 'عيد' : 'شوط جديد',
+                                      viewModel.newMatch),
+                                  ActionButton(viewModel.isStoryRun ? 'رجوع للبيت' : 'القائمة',
                                       () => Navigator.of(context).maybePop(),
                                       color: GameColors.muted),
                                 ]

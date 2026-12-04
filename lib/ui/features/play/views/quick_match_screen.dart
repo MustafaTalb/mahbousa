@@ -1,5 +1,5 @@
-// مباراة سريعة (كلاسيك بلا لعنات): ضد روبو، أو ضد أي ساكن غلبته بالقصة (عطاولته وبمستواه).
-// اللي لسا ما غلبته باين معتّم ومقفول. شيطان العتمة سري: ما بيطلع هون.
+// مباراة سريعة: ضد روبو (كلاسيك)، أو ضد أي ساكن غلبته بالقصة (عطاولته وبمستواه ومع لعنته).
+// اللي لسا ما غلبته مقفول ومخفي (لا اسم ولا وجه) لحتى ما تنحرق القصة. شيطان العتمة سري: ما بيطلع هون.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +9,7 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -36,12 +37,16 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     super.dispose();
   }
 
-  static String _levelName(QuickOpponent o) => o.chapter == null
-      ? 'الأصعب'
-      : switch (o.level) {
-          AiLevel.medium => 'متوسط',
-          AiLevel.hard => 'صعب',
-        };
+  static String _levelName(QuickOpponent o) {
+    final ch = o.chapter;
+    if (ch == null) return 'الأصعب';
+    final level = switch (o.level) {
+      AiLevel.medium => 'متوسط',
+      AiLevel.hard => 'صعب',
+    };
+    final curses = ch.curses.map(curseName).join(' + ');
+    return curses.isEmpty ? level : '$level • $curses';
+  }
 
   /// طاولة الساكن إذا موجودة، وإلا الشامي الكلاسيك.
   static BoardTheme _themeOf(QuickOpponent o) {
@@ -58,8 +63,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
         ..showSnackBar(SnackBar(
           backgroundColor: MenuColors.card,
           duration: const Duration(seconds: 2),
-          content: Text('اغلب ${o.character.name} بالقصة لتلعب ضده هون',
-              style: MenuText.small(color: MenuColors.bone)),
+          content: Text('كمّل القصة لتفتح هالخصم', style: MenuText.small(color: MenuColors.bone)),
         ));
       return;
     }
@@ -70,6 +74,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
               target: _viewModel.target,
               theme: _themeOf(o),
               opponent: o.character,
+              chapter: o.chapter,
             )));
   }
 
@@ -103,15 +108,17 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                               width: w,
                               child: ModeCard(
                                 key: Key('quick_${o.character.id}'),
-                                title: o.character.name,
-                                sub: o.unlocked ? _levelName(o) : 'اغلبه بالقصة',
+                                title: o.unlocked ? o.character.name : '؟؟؟',
+                                sub: o.unlocked ? _levelName(o) : 'كمّل القصة لتفتحه',
                                 titleSize: 24,
                                 locked: !o.unlocked,
                                 onTap: () => _pick(o),
-                                art: Image.asset(avatarAsset(o.character, Mood.neutral),
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
-                                    errorBuilder: (context, e, s) => const SizedBox.shrink()),
+                                art: o.unlocked
+                                    ? Image.asset(avatarAsset(o.character, Mood.neutral),
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                        errorBuilder: (context, e, s) => const SizedBox.shrink())
+                                    : const ColoredBox(color: Color(0xFF080506)),
                               ),
                             );
                           },

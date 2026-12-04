@@ -6,6 +6,8 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/setup/view_models/character_picker_view_model.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -31,6 +33,9 @@ class CharacterPickerScreen extends StatefulWidget {
   /// خصم الكمبيوتر (روبو، أو ساكن غلبته بالقصة).
   final Character opponent;
 
+  /// فصل الساكن (مباراة سريعة ضد ساكن غلبته): بتلعب مع لعنته وبقدرة بطلك.
+  final Chapter? chapter;
+
   const CharacterPickerScreen({
     super.key,
     required this.mode,
@@ -38,6 +43,7 @@ class CharacterPickerScreen extends StatefulWidget {
     required this.target,
     required this.theme,
     this.opponent = robot,
+    this.chapter,
   });
 
   @override
@@ -107,6 +113,9 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
             target: widget.target,
             theme: widget.theme,
             players: players,
+            story: widget.chapter == null
+                ? null
+                : StoryContext(chapter: widget.chapter!, hero: players[0], quick: true),
           ),
         ),
         (route) => route.isFirst);

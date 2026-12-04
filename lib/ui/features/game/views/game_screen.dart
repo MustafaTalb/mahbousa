@@ -202,7 +202,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   bool get _storyWon =>
-      viewModel.isStory && viewModel.phase == Phase.matchOver && (viewModel.starsEarned ?? 0) > 0;
+      viewModel.isStoryRun &&
+      viewModel.phase == Phase.matchOver &&
+      (viewModel.starsEarned ?? 0) > 0;
 
   // ---------- ردود فعل الشخصيات ----------
 

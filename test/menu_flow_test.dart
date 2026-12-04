@@ -71,7 +71,9 @@ void main() {
     expect(find.byKey(const Key('quick_shaitan')), findsNothing);
     await _go(tester, 'quick_khayal');
     expect(find.byType(CharacterPickerScreen), findsNothing);
-    expect(find.text('اغلب الخيال بالقصة لتلعب ضده هون'), findsOneWidget);
+    expect(find.text('كمّل القصة لتفتح هالخصم'), findsOneWidget);
+    // locked villains stay hidden: no name on the card
+    expect(find.text('الخيال'), findsNothing);
 
     app.story.record('diwan', won: true, stars: 2);
     await tester.pump();
@@ -80,6 +82,7 @@ void main() {
     expect(picker.opponent.id, 'khayal');
     expect(picker.level, AiLevel.medium);
     expect(picker.theme.name, 'ديوان الخيال');
+    expect(picker.chapter?.id, 'diwan'); // his curses come along
   });
 
   testWidgets('two players: same phone opens the board picker, online is locked', (tester) async {
