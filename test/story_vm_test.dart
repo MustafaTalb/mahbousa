@@ -373,11 +373,11 @@ void main() {
       await _done(t, vm);
     });
 
-    testWidgets('pinning adds 45 on top of the pips', (t) async {
+    testWidgets('pinning adds 20 on top of the pips', (t) async {
       final vm = mk(lone: true);
       vm.onPointTap(10);
       vm.onPointTap(7); // 3 pips + pin
-      expect(vm.abilityCharge, 48);
+      expect(vm.abilityCharge, 23);
       await _done(t, vm);
     });
 

@@ -130,10 +130,10 @@ class GameViewModel extends ChangeNotifier {
   final HungerTracker _hunger = HungerTracker();
 
   /// شحنة القدرة: بتبدأ فاضية كل دق، وبتعبّى مع تقدّم البطل ([abilityChargeMax] = جاهزة).
-  /// كل خانة 1 وكل حبسة 45 زيادة: الدق كله تقريبًا 360 خانة، يعني مرة أو مرتين بالدق، أكتر بس إذا حبست كتير.
+  /// كل خانة 1 وكل حبسة 20 زيادة: الدق كله تقريبًا 360 خانة، يعني 3-4 مرات بالدق (أكتر شوي مع الحبس).
   int abilityCharge = 0;
-  static const int abilityChargeMax = 300;
-  static const int pinCharge = 45;
+  static const int abilityChargeMax = 100;
+  static const int pinCharge = 20;
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
