@@ -84,6 +84,9 @@ class EvalWeights {
   /// خطر الحجر المكشوف بيتضرب بكلفة الحبسة بمكانه (نفس حساب قيمة الحبس)، مش بس باحتمالها.
   final double blotPin;
 
+  /// حابس لحاله وما ضل عنا حجار تانية كتير نلعب فيها: ممكن ننجبر نرفعه وتنفك الحبسة.
+  final double lonePin;
+
   const EvalWeights({
     this.pinBase = 12,
     this.pinSlope = 1.0,
@@ -99,6 +102,7 @@ class EvalWeights {
     this.blotNear = 0,
     this.mars = 0,
     this.blotPin = 0,
+    this.lonePin = 0,
   });
 
   static const EvalWeights base = EvalWeights();
@@ -121,6 +125,7 @@ class EvalWeights {
         blotNear,
         mars,
         blotPin,
+        lonePin,
       ];
 
   static EvalWeights fromList(List<double> v) => EvalWeights(
@@ -138,7 +143,17 @@ class EvalWeights {
         blotNear: v.length > 11 ? v[11] : 0,
         mars: v.length > 12 ? v[12] : 0,
         blotPin: v.length > 13 ? v[13] : 0,
+        lonePin: v.length > 14 ? v[14] : 0,
       );
+}
+
+/// كم حجر إلو [p] مش حابس لحاله (حجار فيه يلعب فيها بدل ما يرفع حابس وحيد).
+int _spare(BoardState s, int p) {
+  var n = 0;
+  for (var a = 0; a < 24; a++) {
+    if (s.tc[a] == p && !(s.cnt[a] == 1 && s.pin[a] != none)) n += s.cnt[a];
+  }
+  return n;
 }
 
 /// 0..1: قدّيش [p] قريب من مارس على خصمه (خصمه ما شال ولا حجر وعنده حجر محبوس تحت [p]).
@@ -165,8 +180,14 @@ double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
   final q = 1 - p;
   var score = (s.pips(q) - s.pips(p)).toDouble();
 
-  // الحبس
+  // الحبس (والحابس اللي لحاله: كل ما قلّوا حجارنا التانية، كل ما زاد خطر ننجبر نفكّها)
+  final spareP = _spare(s, p), spareQ = _spare(s, q);
   for (var a = 0; a < 24; a++) {
+    if (w.lonePin != 0 && s.cnt[a] == 1) {
+      final v = w.pinBase + (s.pin[a] == q ? relOf(q, a) : relOf(p, a)) * w.pinSlope;
+      if (s.pin[a] == q) score -= w.lonePin * v * max(0, 4 - spareP) / 4;
+      if (s.pin[a] == p) score += w.lonePin * v * max(0, 4 - spareQ) / 4;
+    }
     if (s.pin[a] == q) {
       score += w.pinBase + relOf(q, a) * w.pinSlope + (s.cnt[a] >= 2 ? w.cover : 0);
     } else if (s.pin[a] == p) {
