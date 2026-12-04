@@ -43,7 +43,6 @@ void main() {
     test('limit per game depends on the level; none between two players', () {
       expect(_vm(level: AiLevel.hard).hintsLeft, 3);
       expect(_vm(level: AiLevel.medium).hintsLeft, 6);
-      expect(_vm(level: AiLevel.easy).hintsLeft, 10);
       expect(_vm(mode: GameMode.twoPlayers).hintsLeft, 0);
     });
 

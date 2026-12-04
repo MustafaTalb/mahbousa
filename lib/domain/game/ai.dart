@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:mahbousa/domain/game/engine.dart';
 
-enum AiLevel { easy, medium, hard }
+enum AiLevel { medium, hard }
 
 class _Reach {
   final int weight;
@@ -243,14 +243,13 @@ double replyValue(BoardState s, int p, {double win = winUnit, EvalWeights w = Ev
   return -total / 36.0;
 }
 
-/// بيختار أحسن دور. السهل والمتوسط: نظرة وحدة لقدام مع عشوائية.
+/// بيختار أحسن دور. المتوسط: نظرة وحدة لقدام مع عشوائية.
 /// المحترف: بيفحص أحسن [hardBreadth] أدوار مقابل كل رميات الخصم الممكنة.
 TurnOption chooseTurn(BoardState s, int p, List<int> dice, AiLevel level, Random rng,
     {int breadth = hardBreadth, double win = winUnit, EvalWeights w = EvalWeights.base}) {
   final turns = allTurnsFromDice(s, p, dice);
   if (turns.length == 1) return turns.first;
   final noise = switch (level) {
-    AiLevel.easy => 35.0,
     AiLevel.medium => 12.0,
     AiLevel.hard => 0.0,
   };

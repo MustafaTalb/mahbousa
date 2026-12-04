@@ -80,7 +80,7 @@ Add `[skip ci]` to commit messages for docs-only changes.
 lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
-  domain/game/ai.dart            evaluate() + EvalWeights; easy/medium 1-ply + noise; hard 2-ply (replyValue)
+  domain/game/ai.dart            evaluate() + EvalWeights; two levels (no easy): medium 1-ply + noise, hard 2-ply (replyValue)
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
                                  wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6

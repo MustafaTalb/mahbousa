@@ -39,7 +39,6 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
   static String _levelName(QuickOpponent o) => o.chapter == null
       ? 'الأصعب'
       : switch (o.level) {
-          AiLevel.easy => 'سهل',
           AiLevel.medium => 'متوسط',
           AiLevel.hard => 'صعب',
         };

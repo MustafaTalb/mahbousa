@@ -78,7 +78,7 @@ void main() {
     await _go(tester, 'quick_khayal');
     final picker = tester.widget<CharacterPickerScreen>(find.byType(CharacterPickerScreen));
     expect(picker.opponent.id, 'khayal');
-    expect(picker.level, AiLevel.easy);
+    expect(picker.level, AiLevel.medium);
     expect(picker.theme.name, 'ديوان الخيال');
   });
 

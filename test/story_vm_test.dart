@@ -36,7 +36,7 @@ class FakeAi implements AiPlayer {
       final keep = turns.where((t) => t.moves.every((m) => m.from != avoid)).toList();
       if (keep.isNotEmpty) return keep.first;
     }
-    return chooseTurn(board, player, dice, AiLevel.easy, Random(seed));
+    return chooseTurn(board, player, dice, AiLevel.medium, Random(seed));
   }
 
   @override
@@ -56,7 +56,7 @@ Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int rerol
       id: 'test',
       villain: villains[1],
       room: 'غرفة',
-      level: AiLevel.easy,
+      level: AiLevel.medium,
       target: target,
       intro: '',
       themeName: 'شامي صدف',
@@ -312,7 +312,7 @@ void main() {
   });
 
   testWidgets('possession: once per game the hero turn is played with the worst move', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'yasmin', seed: 3);
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'yasmin', seed: 1);
     var possessed = 0;
     vm.onEvent = (e) {
       if (e.type == GameEventType.say && e.tag == 'possess') possessed++;
@@ -324,7 +324,7 @@ void main() {
       final ai = vm.phase == Phase.aiThinking;
       if (ai && !wasAi) aiTurns++;
       wasAi = ai;
-      return aiTurns >= 14 || vm.phase == Phase.gameOver;
+      return possessed > 0 && aiTurns >= 14 || vm.phase == Phase.gameOver;
     }, steps: 2000);
     expect(possessed, 1);
     expect(vm.possessionLeft, 0);

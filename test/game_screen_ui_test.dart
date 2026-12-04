@@ -49,7 +49,7 @@ Future<void> _pumpGame(WidgetTester tester, {BoardState? board, List<int>? dice}
 void main() {
   test('result titles and match texts have no emoji', () {
     final c = GameViewModel(
-        mode: GameMode.vsComputer, level: AiLevel.easy, target: 5, ai: const InlineAiPlayer());
+        mode: GameMode.vsComputer, level: AiLevel.medium, target: 5, ai: const InlineAiPlayer());
     for (final k in WinKind.values) {
       expect(_emoji.hasMatch(c.resultTitle(GameResult(white, k))), isFalse, reason: '$k');
     }

@@ -248,13 +248,12 @@ class GameViewModel extends ChangeNotifier {
 
   String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
 
-  /// حد المساعدات بكل دق: المحترف 3، المتوسط 6، السهل 10، وبين لاعبين ما في.
+  /// حد المساعدات بكل دق: المحترف 3، المتوسط 6، وبين لاعبين ما في.
   static int hintLimit(GameMode mode, AiLevel level) => mode == GameMode.twoPlayers
       ? 0
       : switch (level) {
           AiLevel.hard => 3,
           AiLevel.medium => 6,
-          AiLevel.easy => 10,
         };
 
   void _showNotice(String text) {
