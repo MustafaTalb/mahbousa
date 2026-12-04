@@ -78,6 +78,12 @@ class EvalWeights {
   /// زيادة على خطر الحجر المكشوف كل ما كان أقرب لبيته (حجار الخصم كلها هونيك وبتضل فوقه).
   final double blotNear;
 
+  /// خطر المارس: خصمنا عنده حجر محبوس تحتنا وما شال شي، وكل ما قرّبنا على الشيل بتكبر (من 0 لـ1).
+  final double mars;
+
+  /// خطر الحجر المكشوف بيتضرب بكلفة الحبسة بمكانه (نفس حساب قيمة الحبس)، مش بس باحتمالها.
+  final double blotPin;
+
   const EvalWeights({
     this.pinBase = 12,
     this.pinSlope = 1.0,
@@ -91,6 +97,8 @@ class EvalWeights {
     this.oppMother = 10,
     this.cover = 0,
     this.blotNear = 0,
+    this.mars = 0,
+    this.blotPin = 0,
   });
 
   static const EvalWeights base = EvalWeights();
@@ -111,6 +119,8 @@ class EvalWeights {
         oppMother,
         cover,
         blotNear,
+        mars,
+        blotPin,
       ];
 
   static EvalWeights fromList(List<double> v) => EvalWeights(
@@ -126,7 +136,28 @@ class EvalWeights {
         oppMother: v[9],
         cover: v.length > 10 ? v[10] : 0,
         blotNear: v.length > 11 ? v[11] : 0,
+        mars: v.length > 12 ? v[12] : 0,
+        blotPin: v.length > 13 ? v[13] : 0,
       );
+}
+
+/// 0..1: قدّيش [p] قريب من مارس على خصمه (خصمه ما شال ولا حجر وعنده حجر محبوس تحت [p]).
+double _marsEdge(BoardState s, int p) {
+  final q = 1 - p;
+  if (s.off[q] > 0) return 0;
+  var held = false;
+  for (var a = 0; a < 24; a++) {
+    if (s.pin[a] == q) {
+      held = true;
+      break;
+    }
+  }
+  if (!held) return 0;
+  var home = s.off[p];
+  for (var a = 0; a < 24; a++) {
+    if (s.tc[a] == p && relOf(p, a) < 6) home += s.cnt[a];
+  }
+  return home / 15.0;
 }
 
 /// تقييم الوضع من وجهة نظر [p] (بعد ما خلص دوره).
@@ -198,9 +229,18 @@ double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
         score -= w.motherBase + prob * w.motherProb;
       } else {
         final r = relOf(p, a);
-        score -= prob * (w.blotBase + r * w.blotSlope + max(0, 6 - r) * w.blotNear);
+        score -= prob *
+            (w.blotBase +
+                r * w.blotSlope +
+                max(0, 6 - r) * w.blotNear +
+                w.blotPin * (w.pinBase + r * w.pinSlope));
       }
     }
+  }
+
+  // المارس: حجر للخصم محبوس تحتنا وما شال شي = ما بيقدر يشيل؛ كل ما قرّبنا على الشيل، أقرب للنقطتين
+  if (w.mars != 0) {
+    score += w.mars * (_marsEdge(s, p) - _marsEdge(s, q));
   }
 
   // أم الخصم لحالها
