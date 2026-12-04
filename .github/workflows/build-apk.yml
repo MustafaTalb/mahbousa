@@ -61,6 +61,19 @@ jobs:
           find /tmp/casino -iname "*.ogg" | sort
           python3 tool/use_real_sounds.py /tmp/casino assets/sounds
 
+      - name: Ability-ready sound ("Teleport Spell" by Ogrebane, OpenGameArt, CC0)
+        continue-on-error: true
+        run: |
+          set -e
+          url=$(curl -fsSL https://opengameart.org/content/teleport-spell \
+            | grep -oE 'https://opengameart.org/sites/default/files/[^"]+\.(ogg|wav|mp3|flac)' | head -1)
+          echo "teleport spell: $url"
+          curl -fsSL -o /tmp/teleport "$url"
+          # first 1.6 s, quick fade out, same loudness as the other effects
+          ffmpeg -y -loglevel error -i /tmp/teleport -t 1.6 -af "afade=t=out:st=1.2:d=0.4,loudnorm=I=-18:TP=-1.5" \
+            -ar 44100 -ac 1 assets/sounds/ready.wav
+          echo "ready <- $url"
+
       # Character voices are committed (Gemini TTS, tool/make_voices_gemini.py). CI only
       # fills in lines that have no clip yet (edge-tts, Piper fallback) and makes the laugh.
       - name: Cache Arabic voice model
