@@ -72,6 +72,12 @@ class EvalWeights {
   final double pinBase, pinSlope, block, prime, stack;
   final double motherBase, motherProb, blotBase, blotSlope, oppMother;
 
+  /// حابس مغطّى (حجرين أو أكتر فوق المحبوس): ما بينفك إذا انجبرنا نحرّك حجر.
+  final double cover;
+
+  /// زيادة على خطر الحجر المكشوف كل ما كان أقرب لبيته (حجار الخصم كلها هونيك وبتضل فوقه).
+  final double blotNear;
+
   const EvalWeights({
     this.pinBase = 12,
     this.pinSlope = 1.0,
@@ -83,6 +89,8 @@ class EvalWeights {
     this.blotBase = 10,
     this.blotSlope = 0.6,
     this.oppMother = 10,
+    this.cover = 0,
+    this.blotNear = 0,
   });
 
   static const EvalWeights base = EvalWeights();
@@ -101,6 +109,8 @@ class EvalWeights {
         blotBase,
         blotSlope,
         oppMother,
+        cover,
+        blotNear,
       ];
 
   static EvalWeights fromList(List<double> v) => EvalWeights(
@@ -114,6 +124,8 @@ class EvalWeights {
         blotBase: v[7],
         blotSlope: v[8],
         oppMother: v[9],
+        cover: v.length > 10 ? v[10] : 0,
+        blotNear: v.length > 11 ? v[11] : 0,
       );
 }
 
@@ -125,9 +137,9 @@ double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
   // الحبس
   for (var a = 0; a < 24; a++) {
     if (s.pin[a] == q) {
-      score += w.pinBase + relOf(q, a) * w.pinSlope;
+      score += w.pinBase + relOf(q, a) * w.pinSlope + (s.cnt[a] >= 2 ? w.cover : 0);
     } else if (s.pin[a] == p) {
-      score -= w.pinBase + relOf(p, a) * w.pinSlope;
+      score -= w.pinBase + relOf(p, a) * w.pinSlope + (s.cnt[a] >= 2 ? w.cover : 0);
     }
   }
 
@@ -185,7 +197,8 @@ double evaluate(BoardState s, int p, [EvalWeights w = EvalWeights.base]) {
       if (a == myMother) {
         score -= w.motherBase + prob * w.motherProb;
       } else {
-        score -= prob * (w.blotBase + relOf(p, a) * w.blotSlope);
+        final r = relOf(p, a);
+        score -= prob * (w.blotBase + r * w.blotSlope + max(0, 6 - r) * w.blotNear);
       }
     }
   }
