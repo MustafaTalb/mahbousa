@@ -1,4 +1,4 @@
-// قدرات الشخصيات بوضع القصة (عدد محدود بكل دق).
+// قدرات الشخصيات بوضع القصة (بتنشحن مع التقدّم).
 
 import 'dart:math';
 
@@ -10,9 +10,6 @@ Ability abilityOf(String heroId) => switch (heroId) {
       'nimer' => Ability.daring,
       _ => Ability.luck,
     };
-
-/// كم مرة بالدق.
-int baseUses(Ability a) => a == Ability.calculation ? 2 : 1;
 
 String abilityName(Ability a) => switch (a) {
       Ability.patience => 'الصبر',

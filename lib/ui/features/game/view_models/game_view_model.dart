@@ -108,10 +108,6 @@ class GameViewModel extends ChangeNotifier {
   int? selected;
   List<Move> movesThisTurn = <Move>[];
   List<Move> lastMoves = <Move>[];
-  List<Move> hint = <Move>[];
-
-  /// كم مساعدة باقية بهالدق.
-  int hintsLeft = 0;
 
   /// عرض تسليم من الكمبيوتر (null = ما في عرض).
   ResignAdvice? resignOffer;
@@ -133,8 +129,10 @@ class GameViewModel extends ChangeNotifier {
 
   final HungerTracker _hunger = HungerTracker();
 
-  /// كم مرة باقي تستعمل القدرة بهالدق.
-  int abilityLeft = 0;
+  /// شحنة القدرة 0..100: بتبدأ فاضية كل دق، وبتعبّى مع تقدّم البطل ([abilityChargeMax] = جاهزة).
+  int abilityCharge = 0;
+  static const int abilityChargeMax = 100;
+  static const int pinCharge = 20;
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
   int rerollsLeft = 0;
@@ -198,7 +196,6 @@ class GameViewModel extends ChangeNotifier {
 
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
   bool get hasMoves => allowed.isNotEmpty;
-  bool get hintAvailable => mode == GameMode.vsComputer && hintsLeft > 0;
 
   bool get isStory => story != null;
 
@@ -218,15 +215,17 @@ class GameViewModel extends ChangeNotifier {
   /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
   Map<int, int> get hungerMarks => _has(Curse.hunger) ? _hunger.turnsLeft() : const <int, int>{};
 
+  bool get abilityReady => abilityCharge >= abilityChargeMax;
+
   bool get _diceAbilityReady {
     final a = ability;
-    return a != null && isDiceAbility(a) && abilityLeft > 0;
+    return a != null && isDiceAbility(a) && abilityReady;
   }
 
   /// القدرة متاحة هلق؟
   bool get canUseAbility {
     final a = ability;
-    if (a == null || abilityLeft <= 0 || !isHumanTurn || cubeOffer != null || cubeThinking) {
+    if (a == null || !abilityReady || !isHumanTurn || cubeOffer != null || cubeThinking) {
       return false;
     }
     return switch (a) {
@@ -250,14 +249,6 @@ class GameViewModel extends ChangeNotifier {
       cube.canDouble(white);
 
   String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
-
-  /// حد المساعدات بكل دق: المحترف 3، المتوسط 6، وبين لاعبين ما في.
-  static int hintLimit(GameMode mode, AiLevel level) => mode == GameMode.twoPlayers
-      ? 0
-      : switch (level) {
-          AiLevel.hard => 3,
-          AiLevel.medium => 6,
-        };
 
   void _showNotice(String text) {
     notice = text;
@@ -430,16 +421,14 @@ class GameViewModel extends ChangeNotifier {
     _rules = null;
     movesThisTurn = <Move>[];
     lastMoves = <Move>[];
-    hint = <Move>[];
     openingDice = null;
     lastResult = null;
-    hintsLeft = hintLimit(mode, level);
     resignOffer = null;
     _declined = null;
     notice = null;
     _autoPlaying = false;
     _hunger.reset();
-    abilityLeft = story?.usesPerGame ?? 0;
+    abilityCharge = 0;
     rerollsLeft = story?.chapter.rerolls ?? 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
@@ -568,7 +557,6 @@ class GameViewModel extends ChangeNotifier {
     remaining = diceList(a, b);
     used = 0;
     movesThisTurn = <Move>[];
-    hint = <Move>[];
     _select(null);
     openingDice = null;
     _turnStart = board;
@@ -697,18 +685,28 @@ class GameViewModel extends ChangeNotifier {
     }
   }
 
+  /// شحن قدرة البطل: +1 لكل خطوة فعلية (الشيل بالخطوات اللي انصرفت)، و+20 لما بيحبس حجر.
+  void _charge(Move m, bool pin) {
+    if (story == null || current != white) return;
+    final pips = m.to == bearOff ? min(m.die, relOf(current, m.from) + 1) : m.die;
+    final was = abilityReady;
+    abilityCharge = min(abilityChargeMax, abilityCharge + pips + (pin ? pinCharge : 0));
+    if (!was && abilityReady) _showNotice('قدرتك جاهزة!');
+  }
+
   /// بينفذ نقلة وحدة أو أكتر لنفس الحجر (ما في تأكيد ولا تراجع: اللي بينلعب ما بيرجع).
   void _humanMoves(List<Move> path) {
     final rules = _rules;
     if (rules == null || path.isEmpty) return;
     _select(null);
-    hint = <Move>[];
     final before = board;
     var pinned = false;
     GameResult? res;
     final done = <Move>[];
     for (final m in path) {
-      if (_isPin(board, m, current)) pinned = true;
+      final isPin = _isPin(board, m, current);
+      if (isPin) pinned = true;
+      _charge(m, isPin);
       final ap = board.applyMove(current, m);
       board = ap.state;
       remaining.remove(m.die);
@@ -746,30 +744,6 @@ class GameViewModel extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> requestHint() async {
-    if (!hintAvailable || phase != Phase.moving || !isHumanTurn || allowed.isEmpty) {
-      return;
-    }
-    // الاقتراح من بداية الدور الحالي (النقلات اللي انلعبت ما بترجع).
-    final id = _token;
-    final at = movesThisTurn.length;
-    message = 'عم فكّر...';
-    final clockWasOn = clockMs > 0;
-    _stopClock();
-    _notify();
-    final choice = await _think(
-        _rulesBoard, current, List<int>.of(remaining), AiLevel.hard, _rng.nextInt(1 << 30));
-    if (_disposed || id != _token || movesThisTurn.length != at || phase != Phase.moving) {
-      return;
-    }
-    hint = choice.moves;
-    hintsLeft--;
-    _select(null);
-    message = 'الدرب البرتقالي هو أحسن نقلة';
-    if (clockWasOn) _startClock(clockMoveMs);
-    _notify();
-  }
-
   void _endTurn() {
     _token++;
     _stopClock();
@@ -786,7 +760,6 @@ class GameViewModel extends ChangeNotifier {
     current = 1 - current;
     allowed = <Move>[];
     _select(null);
-    hint = <Move>[];
     _rules = null;
     _toWaitingRoll();
     _notify();
@@ -809,7 +782,6 @@ class GameViewModel extends ChangeNotifier {
     }
     allowed = <Move>[];
     _select(null);
-    hint = <Move>[];
     phase = Phase.ending;
     message = resultTitle(r);
     _notify();
@@ -937,7 +909,7 @@ class GameViewModel extends ChangeNotifier {
   /// الصبر: بتعيد رمية الزهرين.
   void usePatience() {
     if (ability != Ability.patience || !canUseAbility) return;
-    abilityLeft--;
+    abilityCharge = 0;
     _showNotice('صبرت... ورميت من جديد');
     final a = _die();
     final b = _die();
@@ -950,7 +922,7 @@ class GameViewModel extends ChangeNotifier {
   void useCalculation(int a, int b) {
     if (ability != Ability.calculation || !canUseAbility) return;
     if (!calculationChoices.contains((a, b))) return;
-    abilityLeft--;
+    abilityCharge = 0;
     _showNotice('حسبتها: $a و $b');
     _beginTurn(a, b);
   }
@@ -958,7 +930,7 @@ class GameViewModel extends ChangeNotifier {
   /// الجرأة: بترمي وأنت مختار رقم زهر واحد.
   void rollWithDaring(int value) {
     if (ability != Ability.daring || !canUseAbility || value < 1 || value > 6) return;
-    abilityLeft--;
+    abilityCharge = 0;
     final (a, b) = daringRoll(value, _rng);
     rollSeq++;
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
@@ -968,7 +940,7 @@ class GameViewModel extends ChangeNotifier {
   /// الحظ: بترمي جوز أكيد (الرقم عالحظ).
   void rollWithLuck() {
     if (ability != Ability.luck || !canUseAbility) return;
-    abilityLeft--;
+    abilityCharge = 0;
     final (a, b) = luckRoll(_rng);
     rollSeq++;
     _showNotice('الحظ معك: ${rollName(a, b)}!');

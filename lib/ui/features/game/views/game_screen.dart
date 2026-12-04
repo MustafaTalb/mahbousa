@@ -485,7 +485,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             slapT: _slap.isAnimating ? _slap.value : 0,
                             slapWinner: _slapWinner,
                             onSettings: _openSettings,
-                            hint: _headerButtons(),
+                            headerAction: _headerButtons(),
                           ),
                         ),
                         const SizedBox(width: Sp.s),
@@ -555,7 +555,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           selected: viewModel.selected,
                           selectable: viewModel.selectablePoints,
                           destinations: viewModel.destinations,
-                          hint: viewModel.hint,
                           trail: viewModel.trail,
                           trailPlayer: viewModel.trailPlayer,
                           flight: _flight.isAnimating ? _flightInfo : null,
@@ -686,36 +685,26 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
-  /// زر القدرة (بالقصة) وزر المساعدة، بالراس جنب الإعدادات.
+  /// زر القدرة (بالقصة)، بالراس جنب الإعدادات.
   Widget? _headerButtons() {
     final vm = viewModel;
-    final showHint =
-        vm.mode == GameMode.vsComputer && vm.phase == Phase.moving && vm.isHumanTurn && vm.hasMoves;
     final ability = vm.ability;
-    if (!showHint && ability == null) return null;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (ability != null)
-          AbilityButton(
-            key: const Key('ability_button'),
-            ability: ability,
-            left: vm.abilityLeft,
-            enabled: vm.canUseAbility,
-            onTap: _useAbility,
-          ),
-        if (showHint)
-          HintButton(key: const Key('hint_button'), left: vm.hintsLeft, onTap: vm.requestHint),
-      ],
+    if (ability == null) return null;
+    return AbilityButton(
+      key: const Key('ability_button'),
+      ability: ability,
+      charge: vm.abilityCharge / GameViewModel.abilityChargeMax,
+      enabled: vm.canUseAbility,
+      onTap: _useAbility,
     );
   }
 
   Future<void> _useAbility() async {
     final vm = viewModel;
-    final before = vm.abilityLeft;
+    final before = vm.abilityCharge;
     await _applyAbility(vm);
     // انستعملت: البطل بيحكي جملته.
-    if (mounted && vm.abilityLeft < before) {
+    if (mounted && vm.abilityCharge < before) {
       _react(white, 'ability', Mood.happy, speak: true, speakDelayMs: 200);
     }
   }

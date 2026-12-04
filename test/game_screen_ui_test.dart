@@ -7,7 +7,6 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 
 import 'helpers/harness.dart';
 
@@ -89,8 +88,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('HUD: dice button in the tray to roll, hint bulb while moving, no status text',
-      (tester) async {
+  testWidgets('HUD: dice button in the tray to roll, no status text', (tester) async {
     await _pumpGame(tester, board: BoardState.initial());
     expect(find.byKey(const Key('roll_button')), findsOneWidget);
     expect(find.text('ارمِ الزهر'), findsNothing);
@@ -98,14 +96,6 @@ void main() {
     await tester.tap(find.byKey(const Key('roll_button')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('roll_button')), findsNothing);
-    final vm = (tester.state(find.byType(GameScreen)) as dynamic).viewModel as GameViewModel;
-    if (vm.phase == Phase.moving && vm.hasMoves) {
-      expect(find.byKey(const Key('hint_button')), findsOneWidget);
-      // off the board: it used to sit on the top-left point and block its checkers
-      final board = tester
-          .getRect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoardPainter));
-      expect(board.overlaps(tester.getRect(find.byKey(const Key('hint_button')))), isFalse);
-    }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
   });

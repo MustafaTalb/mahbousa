@@ -92,9 +92,6 @@ class StoryRepository extends ChangeNotifier {
   bool unlocked(int index) =>
       index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
 
-  /// قدرة زيادة بعد 3 خسارات قدام نفس الساكن.
-  int extraUses(String chapterId) => losses(chapterId) >= 3 ? 1 : 0;
-
   /// قصة جديدة: بيمسح البطل والنجوم والخسارات والمشاهد اللي انشافت.
   void reset() {
     _heroId = null;

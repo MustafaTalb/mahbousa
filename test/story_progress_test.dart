@@ -9,7 +9,6 @@ import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/stars.dart';
-import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 
 void main() {
@@ -58,12 +57,8 @@ void main() {
     expect(abilityOf('nimer'), Ability.daring);
     expect(abilityOf('yasmin'), Ability.luck);
     expect(abilityOf('umabed'), Ability.luck); // الحفظ القديم
-    expect(baseUses(Ability.calculation), 2);
-    expect(baseUses(Ability.patience), 1);
     expect(calculationOptions(1, 6), <(int, int)>[(2, 6), (1, 5)]);
     expect(calculationOptions(3, 3), <(int, int)>[(4, 3), (2, 3)]);
-    final ctx = StoryContext(chapter: chapters[1], hero: characters[1], extraUses: 1);
-    expect(ctx.usesPerGame, 3);
   });
 
   test('repository: unlocking, best stars, losses, persistence', () async {
@@ -80,9 +75,9 @@ void main() {
     for (var i = 0; i < 2; i++) {
       repo.record('kitchen', won: false, stars: 0);
     }
-    expect(repo.extraUses('kitchen'), 0);
+    expect(repo.losses('kitchen'), 2);
     repo.record('kitchen', won: false, stars: 0);
-    expect(repo.extraUses('kitchen'), 1);
+    expect(repo.losses('kitchen'), 3);
     repo.heroId = 'nimer';
 
     final again = StoryRepository(store);

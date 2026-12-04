@@ -198,7 +198,6 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                             selected: null,
                             selectable: const <int>{},
                             destinations: const <int>{},
-                            hint: const <Move>[],
                             trail: const <Move>[],
                             trailPlayer: black,
                           ),

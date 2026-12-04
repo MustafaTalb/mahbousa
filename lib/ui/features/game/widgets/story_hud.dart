@@ -19,70 +19,122 @@ IconData abilityIcon(Ability a) => switch (a) {
       Ability.luck => Icons.auto_awesome,
     };
 
-/// زر قدرة البطل، وعليه كم مرة باقي.
-class AbilityButton extends StatelessWidget {
+/// زر قدرة البطل: حلقة شحن حواليه (0..1)، ولما بتجهز بينبض ويتوهّج لحتى تستعملها.
+class AbilityButton extends StatefulWidget {
   const AbilityButton(
       {super.key,
       required this.ability,
-      required this.left,
+      required this.charge,
       required this.enabled,
       required this.onTap});
 
   final Ability ability;
-  final int left;
+
+  /// الشحنة من 0 لـ 1.
+  final double charge;
   final bool enabled;
   final VoidCallback onTap;
 
   @override
+  State<AbilityButton> createState() => _AbilityButtonState();
+}
+
+class _AbilityButtonState extends State<AbilityButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  bool get _full => widget.charge >= 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant AbilityButton old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (_full) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else if (_pulse.isAnimating || _pulse.value != 0) {
+      _pulse.stop();
+      _pulse.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const on = Color(0xFF80DEEA);
+    const ready = Color(0xFFFFD54F);
+    const ring = Color(0xFF80DEEA);
     const off = Color(0xFF4A3A30);
+    final full = _full;
+    final pct = (widget.charge.clamp(0.0, 1.0) * 100).round();
     return Semantics(
       button: true,
-      enabled: enabled,
-      label: '${abilityName(ability)}، باقي $left',
+      enabled: widget.enabled,
+      label:
+          full ? '${abilityName(widget.ability)}، جاهزة' : '${abilityName(widget.ability)}، $pct%',
       child: GestureDetector(
-        onTap: enabled
+        onTap: widget.enabled
             ? () {
                 context.read<AudioRepository>().play(Sound.click);
-                onTap();
+                widget.onTap();
               }
             : null,
         child: SizedBox(
           width: Sp.touch,
           height: Sp.touch,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xCC0E0506),
-                  border: Border.all(color: enabled ? on : off),
-                  boxShadow:
-                      enabled ? const [BoxShadow(color: Color(0x5580DEEA), blurRadius: 10)] : null,
+          child: AnimatedBuilder(
+            animation: _pulse,
+            builder: (context, _) {
+              final t = Curves.easeInOut.transform(_pulse.value);
+              return Transform.scale(
+                scale: full ? 1.0 + 0.12 * t : 1.0,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: full ? const Color(0xFF3A2A06) : const Color(0xCC0E0506),
+                        boxShadow: full
+                            ? [
+                                BoxShadow(
+                                    color: ready.withValues(alpha: 0.35 + 0.35 * t),
+                                    blurRadius: 8 + 10 * t,
+                                    spreadRadius: 1 + 2 * t)
+                              ]
+                            : null,
+                      ),
+                      child: Icon(abilityIcon(widget.ability),
+                          size: 20, color: full ? ready : const Color(0xFF6E6055)),
+                    ),
+                    SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: CircularProgressIndicator(
+                        value: widget.charge.clamp(0.0, 1.0),
+                        strokeWidth: 3,
+                        backgroundColor: off,
+                        valueColor: AlwaysStoppedAnimation<Color>(full ? ready : ring),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Icon(abilityIcon(ability),
-                    size: 20, color: enabled ? on : const Color(0xFF6E6055)),
-              ),
-              Positioned(
-                right: 2,
-                bottom: 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: left > 0 ? const Color(0xFF00838F) : off,
-                    borderRadius: BorderRadius.circular(Sp.s),
-                  ),
-                  child: Text('$left',
-                      style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

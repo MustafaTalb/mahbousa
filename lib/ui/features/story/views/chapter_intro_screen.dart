@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
-import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -16,7 +15,6 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
-import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/ui/features/story/story_flow.dart';
 
 class ChapterIntroScreen extends StatelessWidget {
@@ -59,7 +57,6 @@ class ChapterIntroScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ch = story.chapter;
-    final a = story.ability;
     final length = ch.target == 1 ? 'دق واحد' : 'الشوط لـ ${ch.target}';
     return Scaffold(
       backgroundColor: MenuColors.bg,
@@ -108,25 +105,6 @@ class ChapterIntroScreen extends StatelessWidget {
                                               .copyWith(height: 1.5)),
                                       const SizedBox(height: Sp.s),
                                     ],
-                                    Row(
-                                      children: [
-                                        Icon(abilityIcon(a),
-                                            color: const Color(0xFF80DEEA), size: 20),
-                                        const SizedBox(width: Sp.xs),
-                                        Flexible(
-                                          child: Text(
-                                              'قدرتك: ${abilityName(a)} ×${story.usesPerGame} بكل دق',
-                                              style: MenuText.item(18,
-                                                  color: const Color(0xFF80DEEA))),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(abilityDesc(a),
-                                        style: MenuText.small(color: MenuColors.ash, size: 16)
-                                            .copyWith(height: 1.5)),
-                                    if (story.extraUses > 0)
-                                      Text('البيت شفق عليك: مرة زيادة.',
-                                          style: MenuText.small(color: MenuColors.gold, size: 15)),
                                     const SizedBox(height: Sp.s),
                                     Text(length,
                                         style: MenuText.small(color: MenuColors.dim, size: 16)),

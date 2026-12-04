@@ -22,8 +22,8 @@ class SidePanel extends StatelessWidget {
   final List<Mood> moods;
   final VoidCallback onSettings;
 
-  /// زر المساعدة (وقت دورك بالنقل ضد الكمبيوتر)، جنب الإعدادات: برّا الطاولة لحتى ما يغطّي حجر.
-  final Widget? hint;
+  /// أزرار الراس (زر القدرة بالقصة)، جنب الإعدادات: برّا الطاولة لحتى ما تغطّي حجر.
+  final Widget? headerAction;
 
   /// 0..1 أثناء الكف، 0 باقي الوقت.
   final double slapT;
@@ -36,7 +36,7 @@ class SidePanel extends StatelessWidget {
     required this.players,
     required this.moods,
     required this.onSettings,
-    this.hint,
+    this.headerAction,
     this.slapT = 0,
     this.slapWinner,
   });
@@ -64,7 +64,7 @@ class SidePanel extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: GameColors.muted, fontSize: 13)),
             ),
-            if (hint != null) hint!,
+            if (headerAction != null) headerAction!,
             IconButton(
               onPressed: onSettings,
               icon: const Icon(Icons.settings),

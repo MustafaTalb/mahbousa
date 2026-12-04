@@ -15,7 +15,6 @@ import 'package:mahbousa/ui/features/story/views/story_screen.dart';
 StoryContext storyContextFor(StoryRepository repo, Chapter c) => StoryContext(
       chapter: c,
       hero: characterById(repo.heroId ?? characters.first.id),
-      extraUses: repo.extraUses(c.id),
     );
 
 /// الشاشة الجاية بالقصة حسب التقدّم المحفوظ.

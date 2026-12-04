@@ -39,7 +39,7 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
 - **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with its own curse (hunger, darkness,
-  cursed dice, clock, bet, web; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, luck). Curses and
+  cursed dice, clock, bet, web; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, luck) that works as a **charge meter**: empty at the start of each game, +1 per pip the hero moves, +20 per pin, full at 100 (use it, back to 0, repeat); no hints and no use counts. Curses and
   abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
 
 ## Run and build
@@ -103,11 +103,11 @@ lib/
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
                                       GameEvent for the view; no save: leaving mid-match warns that the match is lost;
-                                      hints per game (vs computer always hard: 3), auto-play of a forced turn and
+                                      ability charge (abilityCharge 0..100), auto-play of a forced turn and
                                       resign offers (vs computer only), short notices instead of status text
     views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          story_hud (ability button, cube, clock ring, pickers), side_panel (portrait cards + slap; hint bulb in its header, off the board),
-                                      game_hud (roll dice in the tray, hint bulb widget, notice, resign offer), result_overlay, slap_hand,
+    widgets/                          story_hud (ability button, cube, clock ring, pickers), side_panel (portrait cards + slap; ability button in its header, off the board),
+                                      game_hud (roll dice in the tray, notice, resign offer), result_overlay, slap_hand,
                                       candle_flicker, speech_bubble, action_button, game_colors
     widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
                                       precacheBoardImages from the home screen),

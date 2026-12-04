@@ -44,9 +44,8 @@ class StoryViewModel extends ChangeNotifier {
           RoomInfo(chapters[i], unlocked: _repo.unlocked(i), stars: _repo.stars(chapters[i].id)),
       ];
 
-  /// كل شي لازم لدق هالفصل (مع القدرة الزيادة بعد 3 خسارات).
-  StoryContext contextFor(Chapter c) =>
-      StoryContext(chapter: c, hero: hero ?? characters.first, extraUses: _repo.extraUses(c.id));
+  /// كل شي لازم لدق هالفصل.
+  StoryContext contextFor(Chapter c) => StoryContext(chapter: c, hero: hero ?? characters.first);
 
   @override
   void dispose() {

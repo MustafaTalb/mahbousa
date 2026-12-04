@@ -31,7 +31,6 @@ class BoardPainter extends CustomPainter {
   final int? selected;
   final Set<int> selectable;
   final Set<int> destinations;
-  final List<Move> hint;
   final List<Move> trail;
   final int trailPlayer;
   final FlightInfo? flight;
@@ -59,7 +58,6 @@ class BoardPainter extends CustomPainter {
     required this.selected,
     required this.selectable,
     required this.destinations,
-    required this.hint,
     required this.trail,
     required this.trailPlayer,
     this.flight,
@@ -77,7 +75,6 @@ class BoardPainter extends CustomPainter {
   /// لون دليل النقلات: ضو شمعة دهبي دافي (بدل الأخضر).
   static const _guide = Color(0xFFFFC46B);
   static const _gold = Color(0xFFFFCA28);
-  static const _orange = Color(0xFFFF7043);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -290,16 +287,6 @@ class BoardPainter extends CustomPainter {
     for (final m in trail) {
       _trailPath(
           canvas, g, g.anchor(m.from, trailPlayer), g.anchor(m.to, trailPlayer), trailColor, r);
-    }
-
-    // الاقتراح: نفس الدرب بالبرتقالي، مع رقم الترتيب
-    for (var i = 0; i < hint.length; i++) {
-      final m = hint[i];
-      final a = g.anchor(m.from, current);
-      final b = g.anchor(m.to, current);
-      _trailPath(canvas, g, a, b, _orange, r, ghost: false);
-      canvas.drawCircle(b, r * 0.5, Paint()..color = _orange);
-      _label(canvas, b, '${i + 1}', r * 0.75, Colors.white);
     }
 
     // الحجر الطاير فوق كل شي

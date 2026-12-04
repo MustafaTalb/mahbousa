@@ -109,69 +109,6 @@ class _DicePairPainter extends CustomPainter {
   bool shouldRepaint(covariant _DicePairPainter oldDelegate) => false;
 }
 
-/// لمبة صغيرة بالزاوية، وعليها كم مساعدة باقية.
-class HintButton extends StatelessWidget {
-  const HintButton({super.key, required this.left, required this.onTap});
-
-  final int left;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final on = left > 0;
-    return Semantics(
-      button: true,
-      enabled: on,
-      label: 'مساعدة، باقي $left',
-      child: GestureDetector(
-        onTap: on
-            ? () {
-                context.read<AudioRepository>().play(Sound.click);
-                onTap();
-              }
-            : null,
-        child: SizedBox(
-          width: Sp.touch,
-          height: Sp.touch,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xCC0E0506),
-                  border: Border.all(color: on ? const Color(0xFFFFB74D) : const Color(0xFF4A3A30)),
-                  boxShadow:
-                      on ? const [BoxShadow(color: Color(0x55FFB74D), blurRadius: 10)] : null,
-                ),
-                child: Icon(Icons.lightbulb_outline,
-                    size: 22, color: on ? const Color(0xFFFFCC80) : const Color(0xFF6E6055)),
-              ),
-              Positioned(
-                right: 2,
-                bottom: 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: on ? const Color(0xFFFF7043) : const Color(0xFF4A3A30),
-                    borderRadius: BorderRadius.circular(Sp.s),
-                  ),
-                  child: Text('$left',
-                      style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// رسالة قصيرة بتطلع وبتختفي لحالها (كل ما يتغيّر [seq]).
 class NoticeLabel extends StatefulWidget {
   const NoticeLabel({super.key, required this.text, required this.seq});

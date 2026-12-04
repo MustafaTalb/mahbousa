@@ -116,11 +116,15 @@ class _StoryScreenState extends State<StoryScreen> {
                 children: [
                   Icon(abilityIcon(a), size: 18, color: const Color(0xFF80DEEA)),
                   const SizedBox(width: Sp.xs),
-                  Text('${abilityName(a)} ×${baseUses(a)}',
+                  Text(abilityName(a),
                       style: MenuText.small(color: const Color(0xFF80DEEA), size: 16)),
                 ],
               ),
               Text(abilityDesc(a), textAlign: TextAlign.center, style: MenuText.small(size: 14)),
+              const SizedBox(height: Sp.xs),
+              Text('بتنشحن وانت عم تتقدّم، وأسرع لما تحبس حجر',
+                  textAlign: TextAlign.center,
+                  style: MenuText.small(color: MenuColors.dim, size: 13)),
             ],
           ),
         );

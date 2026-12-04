@@ -39,30 +39,6 @@ BoardState _crushed() {
 Future<void> _settle([int ms = 1500]) => Future<void>.delayed(Duration(milliseconds: ms));
 
 void main() {
-  group('hints', () {
-    test('limit per game depends on the level; none between two players', () {
-      expect(_vm(level: AiLevel.hard).hintsLeft, 3);
-      expect(_vm(level: AiLevel.medium).hintsLeft, 6);
-      expect(_vm(mode: GameMode.twoPlayers).hintsLeft, 0);
-    });
-
-    test('each hint uses one', () async {
-      final vm = _vm(dice: <int>[6, 5]);
-      await vm.requestHint();
-      expect(vm.hint, isNotEmpty);
-      expect(vm.hintsLeft, 2);
-      vm.dispose();
-    });
-
-    test('no hint when none are left', () async {
-      final vm = _vm(dice: <int>[6, 5]);
-      vm.hintsLeft = 0;
-      await vm.requestHint();
-      expect(vm.hint, isEmpty);
-      vm.dispose();
-    });
-  });
-
   group('auto-play', () {
     test('a single legal turn is played for the human against the computer', () async {
       final b = BoardState.empty();
