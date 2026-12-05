@@ -64,11 +64,11 @@ void main() {
 
   group('resign offer', () {
     test('no offer in an even position', () {
-      expect(adviseResign(BoardState.initial(), white, Random(1)), isNull);
+      expect(adviseResign(BoardState.initial(), white), isNull);
     });
 
     test('offer with 2 points when the game is lost and mars is close', () {
-      final a = adviseResign(_crushed(), white, Random(1));
+      final a = adviseResign(_crushed(), white);
       expect(a, isNotNull);
       expect(a!.points, 2);
       expect(a.winChance, greaterThanOrEqualTo(0.92));

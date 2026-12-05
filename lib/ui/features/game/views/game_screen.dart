@@ -296,12 +296,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           if (mounted) _land(e, before);
         });
         break;
+      case GameEventType.turnEnd:
+        // بعد ما تخلص آخر طيرة (الحبسة بتنسجّل بس الحجر ينزل).
+        Future<void>.delayed(const Duration(milliseconds: _flightMs + 60), () {
+          if (mounted) _talkPins();
+        });
+        break;
       case GameEventType.abilityReady:
         _audio.play(Sound.ready);
         HapticFeedback.lightImpact();
         break;
       case GameEventType.eaten:
-        // الجوع: الحجر المحبوس انأكل ورجع لأول الطريق.
+        // الجوع: الحجر المحبوس انأكل ورجع لورا.
         if (e.moves.isEmpty) break;
         _audio.play(Sound.pin);
         HapticFeedback.heavyImpact();
@@ -375,33 +381,52 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _react(e.player, 'khashab_win', Mood.laugh, speak: true, speakDelayMs: 900);
         _reply(opp, 'khashab_lose', Mood.shocked, firstSpeakMs: 900, firstPlayer: e.player);
       } else {
-        // الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي). كل ما كان الحبس أقرب
-        // لخانة بداية المحبوس (جنب اليك، قريب من الخشب) الجملة أقوى.
-        final rel = relOf(opp, to);
-        final tier = rel >= 18 ? '_deep' : (rel <= 11 ? '_light' : '');
-        final deep = tier == '_deep';
-        final victimMood = deep ? Mood.shocked : (_rng.nextBool() ? Mood.angry : Mood.shocked);
-        final gloatMood = deep ? Mood.laugh : (_rng.nextBool() ? Mood.laugh : Mood.happy);
-        void victim({bool first = true}) => first
-            ? _react(opp, 'pinned$tier', victimMood, speak: true, fallback: 'pinned')
-            : _reply(opp, 'pinned$tier', victimMood,
-                firstSpeakMs: 500, firstPlayer: e.player, fallback: 'pinned');
-        void pinner({bool first = true}) => first
-            ? _react(e.player, 'gloat$tier', gloatMood, speak: true, fallback: 'gloat')
-            : _reply(e.player, 'gloat$tier', gloatMood,
-                firstSpeakMs: 500, firstPlayer: opp, fallback: 'gloat');
-        if (_rng.nextBool()) {
-          victim();
-          pinner(first: false);
-        } else {
-          pinner();
-          victim(first: false);
-        }
+        // الحكي بآخر الدور، وبس إذا الحبسة لسا موجودة (إذا فكّها بنفس الدور، كأنه ما صار شي).
+        _pendingPins.add((to, e.player));
       }
     } else if (to == bearOff) {
       _audio.play(Sound.bearoff);
     } else {
       _audio.play(Sound.move);
+    }
+  }
+
+  /// حبسات هالدور (خانة، مين حبس): الحكي عنها بآخر الدور.
+  final List<(int, int)> _pendingPins = <(int, int)>[];
+
+  /// آخر الدور: الحبسات اللي لسا موجودة بتنحكى (الأقوى منها، يعني الأقرب لبداية المحبوس).
+  void _talkPins() {
+    final b = viewModel.board;
+    final held = _pendingPins.where((x) => b.tc[x.$1] == x.$2 && b.pin[x.$1] == 1 - x.$2).toList();
+    _pendingPins.clear();
+    if (held.isEmpty) return;
+    held.sort((x, y) => relOf(1 - y.$2, y.$1).compareTo(relOf(1 - x.$2, x.$1)));
+    _pinTalk(held.first.$1, held.first.$2);
+  }
+
+  /// الاتنين بيحكوا، واحد ورا التاني (مين بيبلّش عشوائي). كل ما كان الحبس أقرب
+  /// لخانة بداية المحبوس (جنب اليك، قريب من الخشب) الجملة أقوى.
+  void _pinTalk(int to, int pinner) {
+    final opp = 1 - pinner;
+    final rel = relOf(opp, to);
+    final tier = rel >= 18 ? '_deep' : (rel <= 11 ? '_light' : '');
+    final deep = tier == '_deep';
+    final victimMood = deep ? Mood.shocked : (_rng.nextBool() ? Mood.angry : Mood.shocked);
+    final gloatMood = deep ? Mood.laugh : (_rng.nextBool() ? Mood.laugh : Mood.happy);
+    void victim({bool first = true}) => first
+        ? _react(opp, 'pinned$tier', victimMood, speak: true, fallback: 'pinned')
+        : _reply(opp, 'pinned$tier', victimMood,
+            firstSpeakMs: 500, firstPlayer: pinner, fallback: 'pinned');
+    void gloat({bool first = true}) => first
+        ? _react(pinner, 'gloat$tier', gloatMood, speak: true, fallback: 'gloat')
+        : _reply(pinner, 'gloat$tier', gloatMood,
+            firstSpeakMs: 500, firstPlayer: opp, fallback: 'gloat');
+    if (_rng.nextBool()) {
+      victim();
+      gloat(first: false);
+    } else {
+      gloat();
+      victim(first: false);
     }
   }
 

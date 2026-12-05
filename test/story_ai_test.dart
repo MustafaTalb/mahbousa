@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart';
@@ -47,7 +45,7 @@ void main() {
     s.off[black] = 14;
     s.tc[10] = white;
     s.cnt[10] = 15;
-    expect(estimateWinChance(s, black, black, Random(1), rollouts: 20), 1.0);
-    expect(estimateWinChance(s, black, white, Random(1), rollouts: 20), 0.0);
+    expect(estimateWinChance(s, black, black), greaterThan(0.97));
+    expect(estimateWinChance(s, black, white), lessThan(0.03));
   });
 }

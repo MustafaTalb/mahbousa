@@ -86,7 +86,7 @@ lib/
   domain/game/net_weights.dart   generated weights (base64) from tool/nn/net.bin: `dart run tool/nn_export.dart`
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
                                  wantsReroll + winChance (story curses)
-  domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
+  domain/game/resign.dart        resign advice from the net's outcome probabilities: offer at P(win) >= 0.92 (not if P(khashab) > 0.1), 2 pts if P(mars) >= 0.6
   domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, possession, scenes,
                                  cursed_dice (shouldReroll), cube, stars, story_context
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart

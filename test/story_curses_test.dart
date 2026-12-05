@@ -20,24 +20,41 @@ BoardState _pinnedAt10() {
 
 void main() {
   group('hunger', () {
-    test('eaten on the fifth villain turn, back to the start point', () {
+    test('eaten on the fifth villain turn, back onto the hero\'s farthest checker', () {
       final h = HungerTracker();
       var s = _pinnedAt10();
       expect(HungerTracker.turns, 5);
       for (var i = 0; i < HungerTracker.turns - 1; i++) {
         final r = h.afterVillainTurn(s);
-        expect(r.eatenAt, isEmpty);
+        expect(r.eaten, isEmpty);
         s = r.board;
       }
-      expect(h.turnsLeft(), <int, int>{10: 1});
+      expect(h.turnsLeft(s), <int, int>{10: 1});
       final r = h.afterVillainTurn(s);
-      expect(r.eatenAt, <int>[10]);
+      expect(r.eaten.map((m) => (m.from, m.to)), [(10, 23)]);
       expect(r.board.pin[10], none);
       expect(r.board.tc[10], black);
       expect(r.board.cnt[23], 15);
       expect(r.board.total(white), 15);
       expect(r.board.total(black), 15);
-      expect(h.turnsLeft(), isEmpty);
+      expect(h.turnsLeft(r.board), isEmpty);
+    });
+
+    test('goes back to the farthest checker even when the start point is empty', () {
+      final h = HungerTracker();
+      var s = _pinnedAt10();
+      s.cnt[23] = 0;
+      s.tc[23] = none;
+      s.tc[20] = white;
+      s.cnt[20] = 14;
+      List<Move> eaten = const <Move>[];
+      for (var i = 0; i < HungerTracker.turns; i++) {
+        final r = h.afterVillainTurn(s);
+        s = r.board;
+        eaten = r.eaten;
+      }
+      expect(eaten.map((m) => m.to), [20]);
+      expect(s.cnt[20], 15);
     });
 
     test('counter dropped when the pin is released', () {
@@ -48,27 +65,27 @@ void main() {
       final freed = s.applyMove(black, const Move(10, 13, 3)).state;
       h.afterVillainTurn(freed);
       expect(h.counts, isEmpty);
-      expect(h.afterVillainTurn(s).eatenAt, isEmpty);
+      expect(h.afterVillainTurn(s).eaten, isEmpty);
     });
 
-    test('waits while the start point is blocked, at most two per game', () {
+    test('never eaten (and no countdown) when it would set the checker back less than 6', () {
       final h = HungerTracker();
       final s = _pinnedAt10();
-      // الأسود على خانة بداية الأبيض: ما في مكان يرجع عليه.
-      s.cnt[23] = 13;
-      s.tc[22] = white;
-      s.cnt[22] = 1;
-      s.cnt[0] = 13;
-      s.tc[23] = black;
-      s.cnt[23] = 1;
-      s.pin[23] = white;
-      // هلق الأسود حابس حجرين؛ خانة 23 مش فاضية.
-      for (var i = 0; i < HungerTracker.turns + 1; i++) {
-        expect(h.afterVillainTurn(s).eatenAt, isEmpty);
+      // كل حجار الأبيض قريبة: أبعدها على 14 (4 خطوات بس لورا).
+      s.cnt[23] = 0;
+      s.tc[23] = none;
+      s.tc[14] = white;
+      s.cnt[14] = 14;
+      for (var i = 0; i < HungerTracker.turns + 3; i++) {
+        expect(h.afterVillainTurn(s).eaten, isEmpty);
+        expect(h.turnsLeft(s), isEmpty);
       }
-      expect(h.eaten, 0);
+      // الحبسة بتضل، والعدّاد ما بينزل تحت الصفر.
+      expect(h.counts[10], HungerTracker.turns);
+    });
 
-      final h2 = HungerTracker();
+    test('at most two per game', () {
+      final h = HungerTracker();
       var b = BoardState.empty();
       b.tc[23] = white;
       b.cnt[23] = 12;
@@ -79,61 +96,35 @@ void main() {
         b.cnt[a] = 1;
         b.pin[a] = white;
       }
-      for (var i = 0; i < HungerTracker.turns; i++) {
-        b = h2.afterVillainTurn(b).board;
+      for (var i = 0; i < HungerTracker.turns + 2; i++) {
+        b = h.afterVillainTurn(b).board;
       }
-      expect(h2.eaten, HungerTracker.maxEaten);
+      expect(h.eaten, HungerTracker.maxEaten);
       expect(b.total(white), 15);
       expect(b.cnt[23], 14);
-    });
-  });
-
-  group('hunger only when it helps her', () {
-    test('a checker pinned in the top half of the board is never counted nor eaten', () {
-      final h = HungerTracker();
-      final s = _pinnedAt10();
-      // نقل الحبسة لخانة 15 (النص الفوقاني).
-      s.tc[10] = none;
-      s.cnt[10] = 0;
-      s.pin[10] = none;
-      s.tc[15] = black;
-      s.cnt[15] = 1;
-      s.pin[15] = white;
-      for (var i = 0; i < HungerTracker.turns + 2; i++) {
-        expect(h.afterVillainTurn(s).eatenAt, isEmpty);
-      }
-      expect(h.turnsLeft(), isEmpty);
-    });
-
-    test('not eaten while the start point is empty (it would be an easy khashab)', () {
-      final h = HungerTracker();
-      final s = _pinnedAt10();
-      s.cnt[23] = 0;
-      s.tc[23] = none;
-      s.tc[20] = white;
-      s.cnt[20] = 14;
-      for (var i = 0; i < HungerTracker.turns + 2; i++) {
-        expect(h.afterVillainTurn(s).eatenAt, isEmpty);
-      }
+      expect(h.turnsLeft(b), isEmpty);
     });
   });
 
   group('darkness', () {
-    test('the whole bottom half is dark at the start', () {
-      expect(darkPoints(BoardState.initial()), <int>{for (var a = 0; a <= 11; a++) a});
+    test('only the villain\'s checkers are in the dark', () {
+      expect(darkPoints(BoardState.initial()), <int>{0});
     });
 
     test('a hero checker lights its point and the ones before and after', () {
       final s = BoardState.initial();
-      s.cnt[23] = 14;
-      s.tc[5] = white;
-      s.cnt[5] = 1;
-      final dark = darkPoints(s);
-      expect(dark.containsAll(<int>[4, 5, 6]), isFalse);
-      expect(dark.contains(3), isTrue);
-      expect(dark.contains(7), isTrue);
-      // النص الفوقاني ما بيعتم أبدًا.
-      expect(dark.any((a) => a >= 12), isFalse);
+      s.cnt[0] = 11;
+      for (final a in <int>[3, 7, 15]) {
+        s.tc[a] = black;
+        s.cnt[a] = 1;
+      }
+      s.cnt[23] = 13;
+      s.tc[6] = white;
+      s.cnt[6] = 1;
+      s.tc[16] = white;
+      s.cnt[16] = 1;
+      // 7 و15 جنب حجار البطل: مضويين. 0 و3 بالعتمة.
+      expect(darkPoints(s), <int>{0, 3});
     });
   });
 

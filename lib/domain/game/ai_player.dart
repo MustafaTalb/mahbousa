@@ -34,7 +34,7 @@ class IsolateAiPlayer implements AiPlayer {
 
   @override
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) =>
-      Isolate.run(() => resign.adviseResign(board, human, Random(seed)));
+      Isolate.run(() => resign.adviseResign(board, human));
 
   @override
   Future<bool> wantsReroll(BoardState board, int player, int d1, int d2) =>
@@ -42,7 +42,7 @@ class IsolateAiPlayer implements AiPlayer {
 
   @override
   Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) =>
-      Isolate.run(() => resign.estimateWinChance(board, toMove, forPlayer, Random(seed)));
+      Isolate.run(() => resign.estimateWinChance(board, toMove, forPlayer));
 }
 
 /// نفس الحساب بدون isolate (للاختبارات).
@@ -56,7 +56,7 @@ class InlineAiPlayer implements AiPlayer {
 
   @override
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async =>
-      resign.adviseResign(board, human, Random(seed));
+      resign.adviseResign(board, human);
 
   @override
   Future<bool> wantsReroll(BoardState board, int player, int d1, int d2) async =>
@@ -64,5 +64,5 @@ class InlineAiPlayer implements AiPlayer {
 
   @override
   Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) async =>
-      resign.estimateWinChance(board, toMove, forPlayer, Random(seed), rollouts: 20);
+      resign.estimateWinChance(board, toMove, forPlayer);
 }

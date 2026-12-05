@@ -37,7 +37,8 @@ enum Phase {
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
 /// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا reroll).
-enum GameEventType { dice, move, result, eaten, say, abilityReady }
+/// turnEnd: خلص دور [GameEvent.player] (الحكي عن الحبسات اللي لسا موجودة).
+enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -214,7 +215,8 @@ class GameViewModel extends ChangeNotifier {
   Set<int> get hiddenPoints => _has(Curse.darkness) ? darkPoints(board) : const <int>{};
 
   /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
-  Map<int, int> get hungerMarks => _has(Curse.hunger) ? _hunger.turnsLeft() : const <int, int>{};
+  Map<int, int> get hungerMarks =>
+      _has(Curse.hunger) ? _hunger.turnsLeft(board) : const <int, int>{};
 
   bool get abilityReady => abilityCharge >= abilityChargeMax;
 
@@ -757,6 +759,7 @@ class GameViewModel extends ChangeNotifier {
       _showNotice('$_opp حاكت شباك جديدة');
       _emit(GameEvent(GameEventType.say, player: black, tag: 'web'));
     }
+    _emit(GameEvent(GameEventType.turnEnd, player: current));
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];
     current = 1 - current;
@@ -867,15 +870,12 @@ class GameViewModel extends ChangeNotifier {
 
   void _feedHunger() {
     final r = _hunger.afterVillainTurn(board);
-    if (r.eatenAt.isEmpty) return;
+    if (r.eaten.isEmpty) return;
     final before = board;
     board = r.board;
     final ate = story?.chapter.villain.id == 'ghoula' ? 'أكلت' : 'أكل';
-    _showNotice('$_opp $ate حجرك! رجع لأول الطريق');
-    _emit(GameEvent(GameEventType.eaten,
-        player: black,
-        moves: <Move>[for (final a in r.eatenAt) Move(a, motherPoint(white), 0)],
-        before: before));
+    _showNotice('$_opp $ate حجرك! رجع لورا');
+    _emit(GameEvent(GameEventType.eaten, player: black, moves: r.eaten, before: before));
   }
 
   void _stopClock() {
