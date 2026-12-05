@@ -8,7 +8,11 @@ import 'dart:typed_data';
 
 import 'package:mahbousa/domain/game/engine.dart';
 
-const int netInputs = 2 * (24 * 5 + 4);
+const int _baseInputs = 2 * (24 * 5 + 4);
+
+/// خبرة جاهزة لكل لاعب: حبس آمن / حبس بحجر وحيد لكل خانة، وقديش حجاره الوحيدة مكشوفة.
+const int _expertPerSide = 24 * 2 + 3;
+const int netInputs = _baseInputs + 2 * _expertPerSide;
 const int netOutputs = 6;
 const List<double> outcomePoints = <double>[1, 2, 5, -1, -2, -5];
 
@@ -48,6 +52,63 @@ void encode(BoardState s, int me, NetInput out) {
     if (s.allHome(p)) out._add(e + 2, 1);
     out._add(e + 3, s.pips(p) / 167);
   }
+  for (var side = 0; side < 2; side++) {
+    final p = side == 0 ? me : 1 - me;
+    final base = _baseInputs + side * _expertPerSide;
+    for (var a = 0; a < 24; a++) {
+      if (s.tc[a] == p && s.pin[a] == 1 - p) {
+        out._add(base + relOf(p, a) * 2 + (s.cnt[a] >= 2 ? 0 : 1), 1);
+      }
+    }
+    final ex = _exposure(s, p);
+    final e = base + 48;
+    if (ex[0] > 0) out._add(e, ex[0] / 36);
+    if (ex[1] > 0) out._add(e + 1, ex[1] / 36);
+    if (ex[2] > 0) out._add(e + 2, ex[2] / 36);
+  }
+}
+
+/// المسافات اللي بتوصلها كل رمية من الـ36 (بت لكل مسافة 1..24)، بدون حساب السد بالنص.
+final List<int> _rollReach = <int>[
+  for (var d1 = 1; d1 <= 6; d1++)
+    for (var d2 = 1; d2 <= 6; d2++)
+      d1 == d2
+          ? (1 << d1) | (1 << 2 * d1) | (1 << 3 * d1) | (1 << 4 * d1)
+          : (1 << d1) | (1 << d2) | (1 << d1 + d2),
+];
+
+/// كم رمية من 36 للخصم بتحبس: [أي حجر وحيد لـ p، حجر وحيد بنص الخصم (خانة نسبية 12+)، حجر الأم الوحيد (خشب)].
+List<int> _exposure(BoardState s, int p) {
+  final q = 1 - p;
+  final masks = <int>[], kinds = <int>[];
+  for (var a = 0; a < 24; a++) {
+    if (s.tc[a] != p || s.cnt[a] != 1 || s.pin[a] != none) continue;
+    final ra = relOf(q, a);
+    var m = 0;
+    for (var b = 0; b < 24; b++) {
+      if (s.tc[b] != q) continue;
+      final d = relOf(q, b) - ra;
+      if (d >= 1 && d <= 24) m |= 1 << d;
+    }
+    if (m == 0) continue;
+    masks.add(m);
+    kinds.add(a == motherPoint(p) ? 2 : (relOf(p, a) >= 12 ? 1 : 0));
+  }
+  final res = <int>[0, 0, 0];
+  if (masks.isEmpty) return res;
+  for (final r in _rollReach) {
+    var any = false, deep = false, mother = false;
+    for (var i = 0; i < masks.length; i++) {
+      if (masks[i] & r == 0) continue;
+      any = true;
+      if (kinds[i] >= 1) deep = true;
+      if (kinds[i] == 2) mother = true;
+    }
+    if (any) res[0]++;
+    if (deep) res[1]++;
+    if (mother) res[2]++;
+  }
+  return res;
 }
 
 /// أوزان الشبكة: دخل -> [hidden] (tanh) -> 6 (softmax).
@@ -72,9 +133,11 @@ class Net {
     return n;
   }
 
-  /// من float32 مرصوصة: hidden ثم w1, b1, w2, b2.
+  /// من float32 مرصوصة: hidden ثم w1, b1, w2, b2. شبكة أقدم بدخل أقل: الدخل الجديد بيبلش بأوزان صفر.
   factory Net.fromBytes(ByteData d) {
     final hidden = d.getInt32(0, Endian.little);
+    final floats = (d.lengthInBytes - 4) ~/ 4;
+    final inputs = (floats - hidden - hidden * netOutputs - netOutputs) ~/ hidden;
     var o = 4;
     Float64List read(int len) {
       final l = Float64List(len);
@@ -84,8 +147,8 @@ class Net {
       return l;
     }
 
-    return Net._(hidden, read(netInputs * hidden), read(hidden), read(hidden * netOutputs),
-        read(netOutputs));
+    final w1 = Float64List(netInputs * hidden)..setAll(0, read(inputs * hidden));
+    return Net._(hidden, w1, read(hidden), read(hidden * netOutputs), read(netOutputs));
   }
 
   Uint8List toBytes() {
