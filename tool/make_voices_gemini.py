@@ -58,7 +58,7 @@ EVENT_MOOD = {
     "eat": "greedy and pleased: he just ate the opponent's pinned checker",
     "jar": "triumphant genie: he traps the opponent's checkers inside his magic lamp",
     "timeout": "impatient and mocking: the player ran out of time",
-    "seven": "gleeful gambler: his bet on seven just won, he sends a checker back",
+    "steal": "sly and gleeful: he takes one move of the opponent's double for himself",
     "pinned_deep": "alarmed and dramatic: his checker was pinned right next to his start point, he is close to losing by khashab",
     "pinned_light": "shrugging it off: a minor pin far from danger",
     "gloat_deep": "menacing and thrilled: he pinned a checker right next to the opponent's start point, khashab is close",

@@ -139,6 +139,30 @@ void main() {
     await _done(t, vm);
   });
 
+  testWidgets('steal: a hero double plays 3 moves, the villain plays the 4th before rolling',
+      (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.steal}), hero: 'nimer');
+    var said = 0;
+    var stolenMoves = 0;
+    var heroDoubleMoves = -1;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'steal') said++;
+      // نقلة للساكن وهو لسا ما رمى (حالة انتظار الرمية) = نقلة الحصّة.
+      if (e.type == GameEventType.move && e.player == black && vm.phase == Phase.waitingRoll) {
+        stolenMoves++;
+      }
+    };
+    await _drive(t, vm, () {
+      if (vm.isHumanTurn && vm.phase == Phase.moving && vm.d1 == vm.d2 && vm.d1 > 0) {
+        heroDoubleMoves = vm.used + vm.remaining.length;
+      }
+      return stolenMoves > 0;
+    }, steps: 3000);
+    expect(said, greaterThanOrEqualTo(1));
+    expect(heroDoubleMoves, 3);
+    await _done(t, vm);
+  });
+
   testWidgets('jar: every 3 villain turns a hero stack is locked for 2 hero turns', (t) async {
     final ai = FakeAi();
     final vm = _vm(ai, _chapter(curses: <Curse>{Curse.jar}), hero: 'nimer');

@@ -4,9 +4,9 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
-/// jar: المارد بيسجن كومة من حجارك. seven: المقامر عالسبعة بيرجّع حجرك لورا.
+/// jar: المارد بيسجن كومة من حجارك. steal: بياخد نقلة من كل جوز إلك وبيلعبها هو.
 /// web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
-enum Curse { hunger, darkness, jar, clock, seven, web, possession }
+enum Curse { hunger, darkness, jar, clock, steal, web, possession }
 
 class Chapter {
   const Chapter({
@@ -48,7 +48,7 @@ String curseName(Curse c) => switch (c) {
       Curse.darkness => 'العتمة',
       Curse.jar => 'القمقم',
       Curse.clock => 'الساعة',
-      Curse.seven => 'السبعة',
+      Curse.steal => 'الحصّة',
       Curse.web => 'الشبكة',
       Curse.possession => 'الاستحواذ',
     };
@@ -62,8 +62,8 @@ String curseDesc(Curse c) => switch (c) {
         'كل 3 أدوار إله بيسجن كومة من حجارك بقمقمه دورين إلك: ما بتتحرك منها ولا بتنزل عليها.',
       Curse.clock =>
         '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
-      Curse.seven =>
-        'رهانه عالسبعة: كل ما يطلعله مجموع 7، بيرجّع حجر من حجارك 3 خطوات لورا (4 إذا الـ 3 مسكّرة)، لحتى تبلّش تشيل.',
+      Curse.steal =>
+        'كل ما ترمي جوز، بتلعب 3 نقلات بس، والرابعة بياخدها هو وبيلعبها بحجاره قبل ما يرمي.',
       Curse.web =>
         'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
       Curse.possession =>
@@ -100,7 +100,7 @@ final List<Chapter> chapters = <Chapter>[
     room: 'المجلس',
     level: AiLevel.medium,
     target: 2,
-    curses: const <Curse>{Curse.seven},
+    curses: const <Curse>{Curse.steal},
     themeName: 'مجلس المقامر',
     intro: 'المقامر حاطط رهانه عالسبعة. وكل ما يطلعله سبعة... بياخد منك شي.',
   ),

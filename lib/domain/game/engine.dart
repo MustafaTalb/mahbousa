@@ -333,8 +333,10 @@ class TurnRules {
   late final int maxLen;
   int? forceBig;
 
-  TurnRules(BoardState s, this.player, int d1, int d2) : dice = diceList(d1, d2) {
-    maxLen = bestLen(s, player, dice);
+  /// [dice] بدل الرمية العادية (مثلًا جوز بـ 3 نقلات بس بلعنة الحصة).
+  TurnRules(BoardState s, this.player, int d1, int d2, {List<int>? dice})
+      : dice = dice ?? diceList(d1, d2) {
+    maxLen = bestLen(s, player, this.dice);
     if (maxLen == 1 && d1 != d2) {
       final big = max(d1, d2);
       if (s.movesForDie(player, big).isNotEmpty) forceBig = big;

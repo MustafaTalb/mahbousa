@@ -307,18 +307,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           if (mounted) _land(e, before);
         });
         break;
-      case GameEventType.pushed:
-        // لعنة رجّعت حجر لورا (السبعة): بيطير لخانته الجديدة.
-        final pb = e.before;
-        if (pb == null || e.moves.isEmpty) break;
-        _flightInfo = FlightInfo(e.player, e.moves.first.from, e.moves.first.to, pb);
-        _flight.forward(from: 0);
-        Future<void>.delayed(const Duration(milliseconds: _flightMs), () {
-          if (!mounted) return;
-          _audio.play(Sound.slap);
-          HapticFeedback.mediumImpact();
-        });
-        break;
       case GameEventType.turnEnd:
         // بعد ما تخلص آخر طيرة (الحبسة بتنسجّل بس الحجر ينزل).
         Future<void>.delayed(const Duration(milliseconds: _flightMs + 60), () {
@@ -353,7 +341,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             e.player,
             tag,
             switch (tag) {
-              'timeout' || 'jar' || 'seven' => Mood.laugh,
+              'timeout' || 'jar' || 'steal' => Mood.laugh,
               _ => Mood.happy,
             },
             speak: true,
@@ -478,9 +466,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     if (c.d1 == 0) return const <DieSpec>[];
     final p = c.current;
     if (c.d1 == c.d2) {
-      final usedCount = 4 - c.remaining.length;
+      // الحصّة: الزهرة الرابعة راحت للساكن، فبيبينوا 3 بس.
+      final count = c.stolenDie != null && p == white ? 3 : 4;
+      final usedCount = count - c.remaining.length;
       return <DieSpec>[
-        for (var i = 0; i < 4; i++) _spec(c.d1, p, used: i < usedCount),
+        for (var i = 0; i < count; i++) _spec(c.d1, p, used: i < usedCount),
       ];
     }
     return <DieSpec>[

@@ -18,7 +18,6 @@ import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/jar.dart';
 import 'package:mahbousa/domain/story/possession.dart';
-import 'package:mahbousa/domain/story/seven.dart';
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/domain/story/web.dart';
@@ -37,10 +36,9 @@ enum Phase {
 }
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
-/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا seven).
-/// pushed: لعنة رجّعت حجر لورا ([GameEvent.moves] = من وين لوين، [GameEvent.before] = اللوح قبل).
+/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا steal).
 /// turnEnd: خلص دور [GameEvent.player] (الحكي عن الحبسات اللي لسا موجودة).
-enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd, pushed }
+enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -147,6 +145,9 @@ class GameViewModel extends ChangeNotifier {
   /// الاستحواذ: كم مرة باقي الشيطان يلعب دورك عنك بهالدق، وكم دور لعبت.
   int possessionLeft = 0;
   int _heroTurns = 0;
+
+  /// الحصّة: زهرة الجوز اللي أخدها الساكن من دورك، بيلعبها قبل ما يرمي (أو null).
+  int? stolenDie;
 
   /// القمقم: الكومة المسجونة من حجارك (أو null) وكم دور إلك باقي.
   int? jarPoint;
@@ -425,6 +426,7 @@ class GameViewModel extends ChangeNotifier {
     _webTurns = 0;
     possessionLeft = _has(Curse.possession) ? 1 : 0;
     _heroTurns = 0;
+    stolenDie = null;
     jarPoint = null;
     jarLeft = 0;
     _jarCount = 0;
@@ -460,8 +462,13 @@ class GameViewModel extends ChangeNotifier {
     }
   }
 
-  /// رمية الساكن.
+  /// رمية الساكن (وقبلها نقلة الحصّة إذا أخد وحدة من جوزك).
   Future<void> _aiRoll(int id) async {
+    final stolen = stolenDie;
+    if (stolen != null) {
+      stolenDie = null;
+      if (!await _playStolen(id, stolen)) return;
+    }
     final a = _die();
     final b = _die();
     rollSeq++;
@@ -510,13 +517,20 @@ class GameViewModel extends ChangeNotifier {
     _token++;
     d1 = a;
     d2 = b;
-    remaining = diceList(a, b);
+    // الحصّة: جوزك بـ 3 نقلات، والرابعة للساكن.
+    final steal = isStory && isHumanTurn && _has(Curse.steal) && a == b;
+    remaining = steal ? <int>[a, a, a] : diceList(a, b);
+    if (steal) {
+      stolenDie = a;
+      _showNotice('$_opp أخد حصّته: نقلة من جوزك إله');
+      _emit(GameEvent(GameEventType.say, player: black, tag: 'steal'));
+    }
     used = 0;
     movesThisTurn = <Move>[];
     _select(null);
     openingDice = null;
     _turnStart = board;
-    final rules = TurnRules(_rulesBoard, current, a, b);
+    final rules = TurnRules(_rulesBoard, current, a, b, dice: List<int>.of(remaining));
     _rules = rules;
 
     if (rules.maxLen == 0) {
@@ -549,7 +563,7 @@ class GameViewModel extends ChangeNotifier {
       // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو. إذا معك قدرة عالزهر
       // (صبر/حساب) منستنى لتقرر، إلا إذا الرمية جوز وكل نقلاتها شيل (ما في داعي للقدرة).
       if (mode == GameMode.vsComputer) {
-        final turns = allTurns(_rulesBoard, current, a, b);
+        final turns = allTurnsFromDice(_rulesBoard, current, remaining);
         if (turns.length == 1 && turns.first.moves.isNotEmpty) {
           final moves = turns.first.moves;
           final goodRoll = a == b && moves.every((m) => m.to == bearOff);
@@ -720,7 +734,6 @@ class GameViewModel extends ChangeNotifier {
     _stopClock();
     _checkForcedRelease();
     if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
-    if (isStory && current == black && _has(Curse.seven)) _betSeven();
     if (current == white && jarPoint != null && --jarLeft <= 0) {
       jarPoint = null;
       _showNotice('انفتح القمقم');
@@ -839,17 +852,40 @@ class GameViewModel extends ChangeNotifier {
 
   // ---------- وضع القصة: الجوع والساعة ----------
 
-  /// السبعة: إذا مجموع زهر المقامر 7، بيرجّع حجر للبطل 3 خطوات لورا (أو 4 إذا الـ 3 مسكّرة).
-  void _betSeven() {
-    if (d1 + d2 != 7) return;
-    final m = sevenPush(board, white);
-    if (m == null) return;
+  /// الساكن بيلعب الزهرة اللي أخدها من جوزك (أحسن نقلة إله بالشبكة). false إذا خلص الدق أو انقطع.
+  Future<bool> _playStolen(int id, int die) async {
+    TurnOption? best;
+    var bv = double.negativeInfinity;
+    for (final t in allTurnsFromDice(board, current, <int>[die])) {
+      if (t.moves.isEmpty) continue;
+      final v = turnValue(t, current);
+      if (v > bv) {
+        bv = v;
+        best = t;
+      }
+    }
+    if (best == null) return true;
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (_disposed || id != _token || phase != Phase.waitingRoll) return false;
+    final m = best.moves.first;
     final before = board;
-    board = pushBack(board, m, white);
-    final back = relOf(white, m.to) - relOf(white, m.from);
-    _showNotice('سبعة! $_opp رجّع حجرك $back خطوات لورا');
-    _emit(GameEvent(GameEventType.say, player: black, tag: 'seven'));
-    _emit(GameEvent(GameEventType.pushed, player: white, moves: <Move>[m], before: before));
+    final ap = board.applyMove(current, m);
+    board = ap.state;
+    _showNotice('$_opp لعب نقلة الحصّة');
+    _emit(GameEvent(GameEventType.move,
+        player: current,
+        moves: <Move>[m],
+        before: before,
+        pinned: _isPin(before, m, current),
+        result: ap.result));
+    final res = ap.result;
+    if (res != null) {
+      _finishGame(res);
+      return false;
+    }
+    _notify();
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    return !_disposed && id == _token && phase == Phase.waitingRoll;
   }
 
   void _feedHunger() {

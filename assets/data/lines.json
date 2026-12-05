@@ -1122,13 +1122,6 @@
    "say": "أهلين... عالرهان ولا خايف؟"
   },
   {
-   "id": "muqamir_seven_1",
-   "character": "muqamir",
-   "event": "seven",
-   "text": "سبعة! ربحت الرهان... رجاع لورا",
-   "say": "سبعة! ربحت الرهان... رْجاع لَوَرا"
-  },
-  {
    "id": "shaitan_intro_1",
    "character": "shaitan",
    "event": "intro",
