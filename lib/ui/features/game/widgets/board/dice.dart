@@ -119,6 +119,9 @@ class BoardDicePainter extends CustomPainter {
   final double dieSize;
   final int seed;
 
+  /// سرقة النقلة الرابعة (النبّاش): تقدّم الأنميشن 0..1 على آخر زهرة، أو null.
+  final double? steal;
+
   BoardDicePainter({
     required this.dice,
     required this.t,
@@ -126,6 +129,7 @@ class BoardDicePainter extends CustomPainter {
     required this.start,
     required this.dieSize,
     required this.seed,
+    this.steal,
   });
 
   @override
@@ -155,8 +159,124 @@ class BoardDicePainter extends CustomPainter {
       final dir = i.isEven ? 1.0 : -1.0;
       final angle = restAngle + dir * 10 * pow(1 - k, 2).toDouble();
       final value = k < 0.85 ? ((seed + i * 7 + (k * 14).floor() * 5) % 6) + 1 : d.value;
+      final st = steal;
+      if (st != null && i == n - 1) {
+        _stealDie(canvas, pos, value, d, angle, st);
+        continue;
+      }
       drawDie(canvas, pos, dieSize, value, d.face, d.pip,
           angle: angle, height: height, opacity: d.used && k >= 1 ? 0.35 : 1);
+    }
+  }
+
+  static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
+
+  /// بقعة تراب بتنفتح تحت الزهرة، إيد طويلة بتطلع منها، ظل أسود بيلف الزهرة،
+  /// والإيد بتسحبها لتحت التراب وبتختفي.
+  void _stealDie(Canvas canvas, Offset pos, int value, DieSpec d, double angle, double t) {
+    final s = dieSize;
+    final open = Curves.easeOut.transform(_seg(t, 0.0, 0.2)) * (1 - _seg(t, 0.85, 1.0));
+    final reach = Curves.easeOutBack.transform(_seg(t, 0.15, 0.42)); // الإيد طالعة
+    final wrap = _seg(t, 0.4, 0.58); // الظل لافف الزهرة
+    final pull = Curves.easeIn.transform(_seg(t, 0.58, 0.85)); // نازلة لتحت
+    final patchC = pos + Offset(0, s * 0.55);
+
+    // 1) بقعة التراب: سواد ممسوح وحواليه حبات تراب
+    if (open > 0) {
+      final w = s * 2.3 * open, h = s * 0.9 * open;
+      final r = Rect.fromCenter(center: patchC, width: w, height: h);
+      canvas.drawOval(
+          r.inflate(s * 0.15),
+          Paint()
+            ..color = const Color(0xFF1A120A).withValues(alpha: 0.8)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.2));
+      canvas.drawOval(r.deflate(s * 0.08), Paint()..color = const Color(0xFF050302));
+      final rnd = Random(91);
+      for (var i = 0; i < 14; i++) {
+        final a = rnd.nextDouble() * 2 * pi;
+        final rr = 0.5 + rnd.nextDouble() * 0.35;
+        final c = patchC + Offset(cos(a) * w * rr * 0.55, sin(a) * h * rr * 0.55);
+        canvas.drawCircle(c, s * (0.03 + rnd.nextDouble() * 0.04),
+            Paint()..color = const Color(0xFF3A2A1A).withValues(alpha: open));
+      }
+    }
+
+    // الزهرة: بتختفي بالظل وبتنزل مع الإيد، مقصوصة بحفة البقعة
+    final diePos = pos + Offset(0, s * 1.1 * pull);
+    final dieOpacity = (1 - wrap * 0.55) * (1 - pull);
+    if (dieOpacity > 0.01) {
+      canvas.save();
+      if (pull > 0) {
+        canvas.clipRect(Rect.fromLTRB(-1e4, -1e4, 1e4, patchC.dy + s * 0.1));
+      }
+      drawDie(canvas, diePos, s, value, d.face, d.pip, angle: angle, opacity: dieOpacity);
+      canvas.restore();
+    }
+    // 2) ظل أسود بنفسجي لافف الزهرة
+    if (wrap > 0 && pull < 1) {
+      canvas.drawCircle(
+          diePos,
+          s * (0.4 + 0.45 * wrap),
+          Paint()
+            ..color = const Color(0xFF1A0B24).withValues(alpha: 0.75 * wrap * (1 - pull))
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.3));
+    }
+
+    // 3) الإيد: كم غامق طالع من التراب، كف باهت وأصابع طويلة معوجة (بحفّة غامقة لتبين فوق الزهرة)
+    final up = reach * (1 - pull);
+    if (up > 0.01) {
+      final base = patchC + Offset(s * 0.55, s * 0.3);
+      final wrist = Offset.lerp(base, diePos + Offset(s * 0.3, s * 0.2), up)!;
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(-1e4, -1e4, 1e4, patchC.dy + s * 0.2));
+      canvas.drawLine(
+          base,
+          wrist,
+          Paint()
+            ..color = const Color(0xFF221810)
+            ..strokeWidth = s * 0.5
+            ..strokeCap = StrokeCap.round);
+      const skin = Color(0xFFB5AA96);
+      const edge = Color(0xFF1A120C);
+      final grip = 0.3 + 0.7 * wrap; // الأصابع بتسكّر عالزهرة
+      final fingers = <Path>[];
+      final tips = <Offset>[];
+      for (var f = 0; f < 4; f++) {
+        final spread = (f - 1.5) * 0.38 * (1.2 - grip * 0.6);
+        final dir = (diePos - wrist).direction + spread;
+        final len = s * (0.95 - (f - 1.5).abs() * 0.12);
+        final mid = wrist + Offset.fromDirection(dir, len * 0.55);
+        final tip = mid + Offset.fromDirection(dir - 1.0 * grip, len * 0.5);
+        fingers.add(Path()
+          ..moveTo(wrist.dx, wrist.dy)
+          ..quadraticBezierTo(mid.dx, mid.dy, tip.dx, tip.dy));
+        tips.add(tip);
+      }
+      final palm = Rect.fromCenter(center: wrist, width: s * 0.52, height: s * 0.42);
+      for (final f in fingers) {
+        canvas.drawPath(
+            f,
+            Paint()
+              ..color = edge
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s * 0.16
+              ..strokeCap = StrokeCap.round);
+      }
+      canvas.drawOval(palm.inflate(s * 0.04), Paint()..color = edge);
+      for (final f in fingers) {
+        canvas.drawPath(
+            f,
+            Paint()
+              ..color = skin
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = s * 0.1
+              ..strokeCap = StrokeCap.round);
+      }
+      canvas.drawOval(palm, Paint()..color = skin);
+      for (final t in tips) {
+        canvas.drawCircle(t, s * 0.045, Paint()..color = const Color(0xFF2A1E14));
+      }
+      canvas.restore();
     }
   }
 

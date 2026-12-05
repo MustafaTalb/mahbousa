@@ -85,6 +85,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final AnimationController _overlay;
   late final AnimationController _diceThrow;
 
+  /// سرقة النقلة الرابعة (النبّاش): الإيد بتطلع من التراب وبتسحب الزهرة الرابعة.
+  late final AnimationController _steal;
+
   /// الرابح بيضرب الخسران كف قبل كرت النتيجة.
   late final AnimationController _slap;
   int? _slapWinner;
@@ -132,6 +135,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _diceThrow =
         AnimationController(vsync: this, duration: const Duration(milliseconds: 950), value: 1);
     _slap = AnimationController(vsync: this, duration: const Duration(milliseconds: _slapMs));
+    _steal = AnimationController(vsync: this, duration: const Duration(milliseconds: 2000));
     _pop = <AnimationController>[
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
       AnimationController(vsync: this, duration: const Duration(milliseconds: 600)),
@@ -153,6 +157,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _impact.dispose();
     _overlay.dispose();
     _diceThrow.dispose();
+    _steal.dispose();
     _slap.dispose();
     for (final p in _pop) {
       p.dispose();
@@ -332,6 +337,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case GameEventType.say:
         final tag = e.tag;
         if (tag == null) break;
+        if (tag == 'steal') {
+          // بعد ما يوقف الزهر: الإيد بتسرق الزهرة الرابعة، وهو بيضحك وبيحكي.
+          _steal.value = 0;
+          Future<void>.delayed(const Duration(milliseconds: 950), () {
+            if (!mounted) return;
+            _steal.forward(from: 0);
+            _audio.play(Sound.pin);
+          });
+          _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 1500);
+          break;
+        }
         if (tag == 'forced_release') {
           _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 300);
           _reply(1 - e.player, 'freed', Mood.happy, firstSpeakMs: 300, firstPlayer: e.player);
@@ -457,6 +473,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
+  /// الزهرة الرابعة لسا عم تنسرق (قبل ما يخلص الأنميشن، والزهر لساته زهر السرقة).
+  bool get _stealing => viewModel.stolenDie != null && viewModel.isHumanTurn && _steal.value < 1;
+
   List<DieSpec> _diceSpecs() {
     final c = viewModel;
     final od = c.openingDice;
@@ -466,11 +485,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     if (c.d1 == 0) return const <DieSpec>[];
     final p = c.current;
     if (c.d1 == c.d2) {
-      // الحصّة: الزهرة الرابعة راحت للساكن، فبيبينوا 3 بس.
-      final count = c.stolenDie != null && p == white ? 3 : 4;
+      // سرقة النقلة الرابعة: بيبينوا 3 بس، والرابعة بتنرسم وهي عم تنسرق (لحد ما يخلص الأنميشن).
+      final stolen = c.stolenDie != null && p == white;
+      final count = stolen ? 3 : 4;
       final usedCount = count - c.remaining.length;
       return <DieSpec>[
         for (var i = 0; i < count; i++) _spec(c.d1, p, used: i < usedCount),
+        if (stolen && _stealing) _spec(c.d1, p),
       ];
     }
     return <DieSpec>[
@@ -504,6 +525,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               _impact,
               _overlay,
               _diceThrow,
+              _steal,
               _slap,
               _pop[0],
               _pop[1],
@@ -628,6 +650,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         painter: BoardDicePainter(
                           dice: _diceSpecs(),
                           t: _diceThrow.value,
+                          steal: _stealing ? _steal.value : null,
                           rest: rest,
                           start: start,
                           dieSize: dieSize,
