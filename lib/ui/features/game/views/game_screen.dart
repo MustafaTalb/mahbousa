@@ -76,6 +76,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final GameViewModel viewModel;
   late final AudioRepository _audio;
   late final LinesRepository _lines;
+
+  /// العتمة: الخانات اللي الدخان فيها كثيف (حجارها ما بتنرسم). DarknessOverlay بيحدّثها مع الأنميشن.
+  final ValueNotifier<Set<int>> _covered = ValueNotifier<Set<int>>(<int>{});
+
   late final AnimationController _flight;
   late final AnimationController _impact;
   late final AnimationController _overlay;
@@ -102,6 +106,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     super.initState();
     _audio = context.read<AudioRepository>();
     _lines = context.read<LinesRepository>();
+    _covered.addListener(_coveredChanged);
     viewModel = GameViewModel(
       mode: widget.mode,
       level: widget.level,
@@ -133,8 +138,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
+  void _coveredChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _covered.removeListener(_coveredChanged);
+    _covered.dispose();
     _audio.setInGame(false);
     viewModel.onEvent = null;
     viewModel.dispose();
@@ -603,7 +614,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           impactT: k,
                           impactBig: _impactBig,
                           impactSeed: _impactSeed,
-                          hidden: viewModel.hiddenPoints,
+                          hidden: _covered.value,
                           hungerMarks: viewModel.hungerMarks,
                           webs: viewModel.webs,
                           jar: viewModel.jarPoint == null
@@ -618,6 +629,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         key: const Key('darkness'),
                         hidden: viewModel.hiddenPoints,
                         destinations: viewModel.destinations,
+                        covered: _covered,
                       ),
                     ),
                     IgnorePointer(

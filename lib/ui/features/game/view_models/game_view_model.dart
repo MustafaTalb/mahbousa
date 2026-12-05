@@ -153,9 +153,6 @@ class GameViewModel extends ChangeNotifier {
   int jarLeft = 0;
   int _jarCount = 0;
 
-  /// السبعة: كم مرة باقي المقامر يرجّع حجرك بهالدق.
-  int sevensLeft = 0;
-
   /// الساعة: [clockMs] مدة العد الحالي (0 = ما في)، و[clockSeq] بيزيد مع كل عدّ جديد.
   int clockMs = 0;
   int clockSeq = 0;
@@ -431,7 +428,6 @@ class GameViewModel extends ChangeNotifier {
     jarPoint = null;
     jarLeft = 0;
     _jarCount = 0;
-    sevensLeft = _has(Curse.seven) ? sevenMax : 0;
     _stopClock();
     if (opening) {
       phase = Phase.opening;
@@ -843,15 +839,15 @@ class GameViewModel extends ChangeNotifier {
 
   // ---------- وضع القصة: الجوع والساعة ----------
 
-  /// السبعة: إذا مجموع زهر المقامر 7، بيرجّع حجر للبطل 3 خطوات لورا.
+  /// السبعة: إذا مجموع زهر المقامر 7، بيرجّع حجر للبطل 3 خطوات لورا (أو 4 إذا الـ 3 مسكّرة).
   void _betSeven() {
-    if (sevensLeft <= 0 || d1 + d2 != 7) return;
+    if (d1 + d2 != 7) return;
     final m = sevenPush(board, white);
     if (m == null) return;
     final before = board;
     board = pushBack(board, m, white);
-    sevensLeft--;
-    _showNotice('سبعة! $_opp رجّع حجرك $sevenBack خطوات لورا');
+    final back = relOf(white, m.to) - relOf(white, m.from);
+    _showNotice('سبعة! $_opp رجّع حجرك $back خطوات لورا');
     _emit(GameEvent(GameEventType.say, player: black, tag: 'seven'));
     _emit(GameEvent(GameEventType.pushed, player: white, moves: <Move>[m], before: before));
   }
