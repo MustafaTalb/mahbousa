@@ -33,7 +33,7 @@ const int _breadth = int.fromEnvironment('BREADTH', defaultValue: hardBreadth);
 const double _win = int.fromEnvironment('WIN', defaultValue: 400) * 1.0;
 
 TurnOption newAi(BoardState s, int p, List<int> d) =>
-    chooseTurn(s, p, d, AiLevel.hard, Random(1), breadth: _breadth, win: _win);
+    chooseTurnHeuristic(s, p, d, AiLevel.hard, Random(1), breadth: _breadth, win: _win);
 TurnOption oldAi(BoardState s, int p, List<int> d) => chooseTurnGreedy(s, p, d, EvalWeights.legacy);
 
 Future<void> main(List<String> args) async {

@@ -2,9 +2,24 @@
 
 import 'dart:math';
 
-import 'package:mahbousa/domain/game/engine.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/game/net.dart';
+import 'package:mahbousa/domain/game/net_weights.dart';
+
+/// متوسط: الشبكة بنظرة وحدة. صعب: الشبكة + كل ردود الخصم على أحسن [netBreadth] أدوار.
 enum AiLevel { medium, hard }
+
+const int netBreadth = 5;
+
+/// الشبكة المدرّبة (tool/td_train.dart)، بتنفك مرة وحدة بكل isolate.
+final NetEval _net = NetEval(Net.fromBytes(ByteData.sublistView(base64Decode(netWeightsB64))));
+
+/// بيختار دور الكمبيوتر بالشبكة العصبية.
+TurnOption chooseTurn(BoardState s, int p, List<int> dice, AiLevel level, Random rng) =>
+    netChoose(s, p, dice, _net, plies: level == AiLevel.hard ? 2 : 1, breadth: netBreadth);
 
 class _Reach {
   final int weight;
@@ -304,9 +319,9 @@ double replyValue(BoardState s, int p, {double win = winUnit, EvalWeights w = Ev
   return -total / 36.0;
 }
 
-/// بيختار أحسن دور. المتوسط: نظرة وحدة لقدام مع عشوائية.
+/// الذكاء القديم بالتقييم اليدوي (للمقارنة بالأدوات). المتوسط: نظرة وحدة لقدام مع عشوائية.
 /// المحترف: بيفحص أحسن [hardBreadth] أدوار مقابل كل رميات الخصم الممكنة.
-TurnOption chooseTurn(BoardState s, int p, List<int> dice, AiLevel level, Random rng,
+TurnOption chooseTurnHeuristic(BoardState s, int p, List<int> dice, AiLevel level, Random rng,
     {int breadth = hardBreadth, double win = winUnit, EvalWeights w = EvalWeights.base}) {
   final turns = allTurnsFromDice(s, p, dice);
   if (turns.length == 1) return turns.first;

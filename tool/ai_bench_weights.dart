@@ -28,9 +28,9 @@ Future<void> main(List<String> a) async {
     for (var c = 0; c < 4; c++)
       Isolate.run(() {
         TurnOption nw(BoardState s, int p, List<int> d) =>
-            chooseTurn(s, p, d, AiLevel.hard, Random(1), breadth: breadth, w: wNew);
+            chooseTurnHeuristic(s, p, d, AiLevel.hard, Random(1), breadth: breadth, w: wNew);
         TurnOption od(BoardState s, int p, List<int> d) =>
-            chooseTurn(s, p, d, AiLevel.hard, Random(1));
+            chooseTurnHeuristic(s, p, d, AiLevel.hard, Random(1));
         var wins = 0, np = 0, op = 0, g = 0;
         for (var i = c; i < n; i += 4) {
           for (final x in [pts(nw, od, 5000 + i), -pts(od, nw, 5000 + i)]) {

@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
-// Net (1-ply) vs the heuristic AI, mirrored dice: dart run tool/nn_bench.dart <net.bin> <pairs> [greedy|hard]
+// Net vs the heuristic AI or another net (1-ply), mirrored dice:
+// dart run tool/nn_bench.dart <net.bin> <pairs> [greedy|hard|other.bin] [plies=1] [breadth=5]
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -28,26 +29,23 @@ Future<void> main(List<String> a) async {
   final bytes = File(a[0]).readAsBytesSync();
   final n = int.parse(a[1]);
   final opp = a.length > 2 ? a[2] : 'hard';
+  final plies = a.length > 3 ? int.parse(a[3]) : 1;
+  final breadth = a.length > 4 ? int.parse(a[4]) : 5;
+  final oppBytes = opp.endsWith('.bin') ? File(opp).readAsBytesSync() : null;
   final res = await Future.wait([
     for (var c = 0; c < 4; c++)
       Isolate.run(() {
         final ev = NetEval(Net.fromBytes(ByteData.sublistView(bytes)));
-        TurnOption nw(BoardState s, int p, List<int> d) {
-          final turns = allTurnsFromDice(s, p, d);
-          var best = turns.first, bv = double.negativeInfinity;
-          for (final t in turns) {
-            final v = ev.turnValue(t, p);
-            if (v > bv) {
-              bv = v;
-              best = t;
-            }
-          }
-          return best;
-        }
+        TurnOption nw(BoardState s, int p, List<int> d) =>
+            netChoose(s, p, d, ev, plies: plies, breadth: breadth);
 
-        TurnOption od(BoardState s, int p, List<int> d) => opp == 'greedy'
-            ? chooseTurnGreedy(s, p, d)
-            : chooseTurn(s, p, d, AiLevel.hard, Random(1));
+        final oev =
+            oppBytes == null ? null : NetEval(Net.fromBytes(ByteData.sublistView(oppBytes)));
+        TurnOption od(BoardState s, int p, List<int> d) => oev != null
+            ? netChoose(s, p, d, oev)
+            : opp == 'greedy'
+                ? chooseTurnGreedy(s, p, d)
+                : chooseTurnHeuristic(s, p, d, AiLevel.hard, Random(1));
         var wins = 0, np = 0, op = 0, g = 0;
         for (var i = c; i < n; i += 4) {
           for (final x in [pts(nw, od, 9000 + i), -pts(od, nw, 9000 + i)]) {

@@ -246,3 +246,53 @@ class NetEval {
     return equity(t.state, me);
   }
 }
+
+/// كل رميات الخصم الممكنة (21) مع وزنها من 36.
+final List<(int, int, int)> _rolls21 = <(int, int, int)>[
+  for (var a = 1; a <= 6; a++)
+    for (var b = a; b <= 6; b++) (a, b, a == b ? 1 : 2),
+];
+
+/// قيمة الوضع لـ [me] بعد ما لعب، بحساب كل رميات الخصم وأحسن رد إلو (بالشبكة).
+double replyEquity(NetEval ev, BoardState s, int me) {
+  final q = 1 - me;
+  var total = 0.0;
+  for (final (a, b, w) in _rolls21) {
+    var best = double.negativeInfinity;
+    for (final o in allTurns(s, q, a, b)) {
+      final v = ev.turnValue(o, q);
+      if (v > best) best = v;
+      if (best >= 5) break;
+    }
+    total -= w * best;
+  }
+  return total / 36;
+}
+
+/// بيختار دور بالشبكة: نظرة وحدة، أو ([plies] = 2) أحسن [breadth] أدوار مقابل كل ردود الخصم.
+/// [noise] (بالنقاط) بيخلي الأدوار المتقاربة تتبدّل أحيانًا (للمستويات الأسهل).
+TurnOption netChoose(BoardState s, int p, List<int> dice, NetEval ev,
+    {int plies = 1, int breadth = 5, double noise = 0, Random? rng}) {
+  final turns = allTurnsFromDice(s, p, dice);
+  if (turns.length == 1) return turns.first;
+  final scored = <(TurnOption, double)>[
+    for (final t in turns)
+      (
+        t,
+        ev.turnValue(t, p) +
+            (noise > 0 && t.result == null ? (rng!.nextDouble() * 2 - 1) * noise : 0.0)
+      ),
+  ]..sort((a, b) => b.$2.compareTo(a.$2));
+  final top = scored.first;
+  if (plies < 2 || top.$1.result != null) return top.$1;
+  var best = top.$1;
+  var bv = double.negativeInfinity;
+  for (final (t, _) in scored.take(breadth)) {
+    final v = replyEquity(ev, t.state, p);
+    if (v > bv) {
+      bv = v;
+      best = t;
+    }
+  }
+  return best;
+}

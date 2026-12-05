@@ -81,7 +81,10 @@ Add `[skip ci]` to commit messages for docs-only changes.
 lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
-  domain/game/ai.dart            evaluate() + EvalWeights; two levels (no easy): medium 1-ply + noise, hard 2-ply (replyValue)
+  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);
+                                 the old hand-tuned evaluate() + EvalWeights stay for curses/resign and as chooseTurnHeuristic
+  domain/game/net.dart           the net: encoding (board + pin safety + blot/khashab exposure), forward pass, netChoose, replyEquity
+  domain/game/net_weights.dart   generated weights (base64) from tool/nn/net.bin: `dart run tool/nn_export.dart`
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
                                  wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice: cheap gate, then ~80 quick rollouts; offer at P(win) >= 0.92, 2 pts if P(mars) >= 0.6
@@ -115,7 +118,8 @@ lib/
                                       flight, sparks, chains), dice
 test/                            engine, repositories, view models, ai player, widget flows (via harness)
 android_overlay/                 copied over generated android/ in CI (launcher icons)
-tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin)
+tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin),
+                                 td_train.dart (TD(lambda) self-play trainer, resumes), nn_bench.dart (net vs heuristic or net), nn/ (weights + logs)
 ```
 
 Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves to 23 (home 18..23). `relOf/absOf` convert to player-relative.
