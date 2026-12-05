@@ -9,7 +9,7 @@ TurnOption worstTurn(BoardState s, int p, int d1, int d2) {
   TurnOption? worst;
   var worstScore = double.infinity;
   for (final t in turns) {
-    final sc = t.result != null && t.result!.winner == p ? double.maxFinite : evaluate(t.state, p);
+    final sc = t.result != null && t.result!.winner == p ? double.maxFinite : turnValue(t, p);
     if (sc < worstScore) {
       worst = t;
       worstScore = sc;

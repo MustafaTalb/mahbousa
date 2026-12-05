@@ -6,15 +6,14 @@ import 'package:mahbousa/domain/game/engine.dart';
 double _bestScore(BoardState s, int p, int d1, int d2) {
   var best = double.negativeInfinity;
   for (final t in allTurns(s, p, d1, d2)) {
-    final res = t.result;
-    final v = res != null ? winUnit * res.points : evaluate(t.state, p);
+    final v = turnValue(t, p);
     if (v > best) best = v;
   }
   return best;
 }
 
-/// بيعيد الرمية إذا أحسن نتيجة بـ [d1],[d2] أقل من معدّل الـ 21 رمية بـ [margin].
-bool shouldReroll(BoardState s, int p, int d1, int d2, {double margin = 25}) {
+/// بيعيد الرمية إذا أحسن نتيجة بـ [d1],[d2] أقل من معدّل الـ 21 رمية بـ [margin] (نقاط).
+bool shouldReroll(BoardState s, int p, int d1, int d2, {double margin = 0.06}) {
   final mine = _bestScore(s, p, d1, d2);
   var total = 0.0;
   for (var a = 1; a <= 6; a++) {

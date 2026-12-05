@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
+import 'package:mahbousa/domain/game/net.dart';
 
 void main() {
   test('opening 6-5 has 2 distinct turns', () {
@@ -121,14 +122,14 @@ void main() {
     }
 
     // Black (to roll) pins the lone white checker on 23 with any 4, 3-1, 2-2: khashab.
-    final exposed = replyValue(pos(1), white);
-    final safe = replyValue(pos(2), white);
-    expect(exposed, lessThan(-winUnit * 5 * 0.3));
-    expect(safe - exposed, greaterThan(winUnit));
+    final exposed = replyEquity(aiNet, pos(1), white);
+    final safe = replyEquity(aiNet, pos(2), white);
+    expect(exposed, lessThan(-5 * 0.3));
+    expect(safe - exposed, greaterThan(1));
   });
 
   test('hard AI always picks a legal turn', () {
-    // Smoke test only (the real comparison is tool/ai_bench.dart).
+    // Smoke test only (strength: tool/nn_bench.dart).
     final rng = Random(11);
     var s = BoardState.initial();
     var p = white;

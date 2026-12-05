@@ -81,8 +81,7 @@ Add `[skip ci]` to commit messages for docs-only changes.
 lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
-  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);
-                                 the old hand-tuned evaluate() + EvalWeights stay for curses/resign and as chooseTurnHeuristic
+  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);; turnValue (cursed dice, possession)
   domain/game/net.dart           the net: encoding (board + pin safety + blot/khashab exposure), forward pass, netChoose, replyEquity
   domain/game/net_weights.dart   generated weights (base64) from tool/nn/net.bin: `dart run tool/nn_export.dart`
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
@@ -118,8 +117,8 @@ lib/
                                       flight, sparks, chains), dice
 test/                            engine, repositories, view models, ai player, widget flows (via harness)
 android_overlay/                 copied over generated android/ in CI (launcher icons)
-tool/                            asset generators, ai_bench.dart, ai_tune.dart, reference/ (Python engine twin),
-                                 td_train.dart (TD(lambda) self-play trainer, resumes), nn_bench.dart (net vs heuristic or net), nn/ (weights + logs)
+tool/                            asset generators,
+                                 td_train.dart (TD(lambda) self-play trainer, resumes), nn_bench.dart (net vs net), nn_export.dart, nn/ (weights + logs)
 ```
 
 Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves to 23 (home 18..23). `relOf/absOf` convert to player-relative.
@@ -154,5 +153,5 @@ Voice note: the committed voices are Gemini TTS output. `edge-tts` (CI fallback 
 - Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark, text menus, no cartoon look; spacing only from `Sp`.
 - UI strings are Levantine Arabic. App is wrapped in `Directionality(rtl)`; custom painters use physical coordinates.
 - Keep `lib/domain` pure Dart (no Flutter imports).
-- Every rules change: update `test/engine_test.dart` (and `tool/reference/engine.py` if tuning the AI).
+- Every rules change: update `test/engine_test.dart` and retrain the net from the current weights (`tool/td_train.dart`, then `tool/nn_export.dart`).
 - Avoid real people's voices/likeness and copyrighted characters; use original art and CC0/MIT assets, and note the license here.
