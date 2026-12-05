@@ -48,7 +48,7 @@ String curseName(Curse c) => switch (c) {
       Curse.darkness => 'العتمة',
       Curse.jar => 'القمقم',
       Curse.clock => 'الساعة',
-      Curse.steal => 'الحصّة',
+      Curse.steal => 'سرقة النقلة الرابعة',
       Curse.web => 'الشبكة',
       Curse.possession => 'الاستحواذ',
     };
@@ -70,7 +70,7 @@ String curseDesc(Curse c) => switch (c) {
         'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
     };
 
-/// ترتيب البيت: الطابق الأرضي (الديوان، المطبخ، المجلس)، لفوق (غرفة الساعة، العلّية، السطح)،
+/// ترتيب البيت: الطابق الأرضي (الديوان، المطبخ، الحديقة)، لفوق (غرفة الساعة، العلّية، السطح)،
 /// وبعدين نزول لتحت (القبو، وتحت البيت).
 final List<Chapter> chapters = <Chapter>[
   Chapter(
@@ -95,14 +95,15 @@ final List<Chapter> chapters = <Chapter>[
     intro: 'ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
   ),
   Chapter(
-    id: 'majlis',
-    villain: _v('muqamir'),
-    room: 'المجلس',
+    id: 'garden',
+    villain: _v('nabbash'),
+    room: 'الحديقة',
     level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.steal},
-    themeName: 'مجلس المقامر',
-    intro: 'المقامر حاطط رهانه عالسبعة. وكل ما يطلعله سبعة... بياخد منك شي.',
+    themeName: 'حديقة النبّاش',
+    intro: 'بالحديقة الأرض محفورة، وفي حدا عم ينبش بالعتمة. النبّاش بياخد اللي مش إله... '
+        'وأول شي بياخده: حظّك.',
   ),
   Chapter(
     id: 'clockroom',

@@ -115,11 +115,11 @@ const List<Character> villains = <Character>[
       bg: 0xFF14100A,
       demon: 1),
   Character(
-      id: 'muqamir',
-      name: 'المقامر',
-      desc: 'كل دق رهان',
-      skin: 0xFFA0603A,
-      bg: 0xFF1A0A06,
+      id: 'nabbash',
+      name: 'النبّاش',
+      desc: 'بياخد اللي مش إله',
+      skin: 0xFFA89A88,
+      bg: 0xFF12100A,
       demon: 1),
   Character(
       id: 'ankabut',

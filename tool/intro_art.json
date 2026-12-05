@@ -41,10 +41,10 @@
         "tool/boss_art/abulwaqt_base.jpg"
       ]
     },
-    "intro_muqamir": {
-      "text": "Show the same character from the chest up, centred, larger and in more detail, the background extended to a square frame. Expression: laughing cruelly and mockingly, a menacing villain.",
+    "intro_nabbash": {
+      "text": "Show the same character from the chest up, centred, larger and in more detail, the same night garden of the old Damascene house behind him (dry fountain, lantern, dug earth) extended to a square frame, the big rusty shovel handle still resting on his shoulder. The face stays completely hidden in the black shadow of the hood, only the two small eye glints. Pose: menacing, the hood leaning toward the viewer, the long pale hand reaching forward.",
       "refs": [
-        "tool/boss_art/muqamir_base.jpg"
+        "tool/boss_art/nabbash_base.jpg"
       ]
     },
     "intro_ankabut": {

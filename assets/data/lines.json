@@ -135,7 +135,7 @@
     "style": "Voice actor: an impatient old clockmaker obsessed with time. Quick, sharp, tense, ticking rhythm in his speech, always hurrying the player. Levantine pronunciation."
    }
   },
-  "muqamir": {
+  "nabbash": {
    "edge": {
     "voice": "ar-KW-FahedNeural",
     "fallback": "ar-SA-HamedNeural",
@@ -146,8 +146,8 @@
    "pitch": -3.0,
    "tempo": 1.0,
    "gemini": {
-    "voice": "Orus",
-    "style": "Voice actor: a smooth, sly gambler in an old majlis. Charming, confident, teasing, always raising the stakes, a smile in every word. Levantine pronunciation."
+    "voice": "Algieba",
+    "style": "Voice actor: a quiet, raspy, sinister gravedigger who came back from beneath the earth. Speaks low and slow, almost a whisper, patient and cruelly amused, with a soft unsettling chuckle. Never shouts. Levantine pronunciation."
    }
   },
   "ankabut": {
@@ -877,67 +877,158 @@
    "say": "سبقت الساعة... روح"
   },
   {
-   "id": "muqamir_pinned_1",
-   "character": "muqamir",
+   "id": "nabbash_pinned_1",
+   "character": "nabbash",
    "event": "pinned",
-   "text": "حلوة، بس الرهان لسا عالطاولة",
-   "say": "حلوة، بس الرهان لسا عالطاولة"
+   "text": "حبستني؟ التراب بيصبر",
+   "say": "حبستني؟ التراب بيصبر"
   },
   {
-   "id": "muqamir_pinned_2",
-   "character": "muqamir",
+   "id": "nabbash_pinned_2",
+   "character": "nabbash",
    "event": "pinned",
-   "text": "حبستني؟ منضاعف",
-   "say": "حبستني؟ منضاعف"
+   "text": "مش مشكلة... بحفرلك من تحت",
+   "say": "مش مشكلة... بحفرلك من تحت"
   },
   {
-   "id": "muqamir_gloat_1",
-   "character": "muqamir",
+   "id": "nabbash_gloat_1",
+   "character": "nabbash",
    "event": "gloat",
-   "text": "الحظ بيحب الشاطر",
-   "say": "الحظ بيحب الشاطر"
+   "text": "شي جديد للتراب",
+   "say": "شي جديد للتراب"
   },
   {
-   "id": "muqamir_gloat_2",
-   "character": "muqamir",
+   "id": "nabbash_gloat_2",
+   "character": "nabbash",
    "event": "gloat",
-   "text": "هالحجر صار إلي",
-   "say": "هالحجر صار إلي"
+   "text": "هالحجر صار تحت الأرض",
+   "say": "هالحجر صار تحت الأرض"
   },
   {
-   "id": "muqamir_khashab_win_1",
-   "character": "muqamir",
+   "id": "nabbash_khashab_win_1",
+   "character": "nabbash",
    "event": "khashab_win",
-   "text": "خشب! والرهان كله إلي",
-   "say": "خشب! والرهان كله إلي"
+   "text": "خشب... ادفنوه",
+   "say": "خشب... ادفنوه"
   },
   {
-   "id": "muqamir_khashab_lose_1",
-   "character": "muqamir",
+   "id": "nabbash_khashab_lose_1",
+   "character": "nabbash",
    "event": "khashab_lose",
-   "text": "خشب؟! خسرت الصندوق",
-   "say": "خشب؟! خسرت الصندوق"
+   "text": "خشب؟! الأرض انشقّت تحتي",
+   "say": "خشب؟! الأرض انشقّت تحتي"
   },
   {
-   "id": "muqamir_double_1",
-   "character": "muqamir",
+   "id": "nabbash_double_1",
+   "character": "nabbash",
    "event": "double_2",
-   "text": "دوبارة! منضاعف؟",
-   "say": "دوبارة! منضاعف؟"
+   "text": "دوبارة... وكلها إلي",
+   "say": "دوبارة... وكلها إلي"
   },
   {
-   "id": "muqamir_win_1",
-   "character": "muqamir",
+   "id": "nabbash_win_1",
+   "character": "nabbash",
    "event": "win",
-   "text": "الطاولة ما بترحم",
-   "say": "الطاولة ما بترحم"
+   "text": "رجعت للتراب يا حلو",
+   "say": "رجعت للتراب يا حلو"
   },
   {
-   "id": "muqamir_lose_1",
-   "character": "muqamir",
+   "id": "nabbash_lose_1",
+   "character": "nabbash",
    "event": "lose",
-   "text": "أخدت الرهان... بس مش كل مرة",
-   "say": "أخدت الرهان... بس مش كل مرة"
+   "text": "هالمرة إلك... بس الأرض ما بتنسى",
+   "say": "هالمرة إلك... بس الأرض ما بتنسى"
+  },
+  {
+   "id": "nabbash_intro_1",
+   "character": "nabbash",
+   "event": "intro",
+   "text": "أهلا بحديقتي... انتبه وين بتدعس",
+   "say": "أهلا بحديقتي... انتبه وين بتدعس"
+  },
+  {
+   "id": "nabbash_pinned_deep_1",
+   "character": "nabbash",
+   "event": "pinned_deep",
+   "text": "جنب بيتي؟ رح تندم",
+   "say": "جنب بيتي؟ رح تندم"
+  },
+  {
+   "id": "nabbash_pinned_light_1",
+   "character": "nabbash",
+   "event": "pinned_light",
+   "text": "خدش صغير",
+   "say": "خدش صغير"
+  },
+  {
+   "id": "nabbash_gloat_deep_1",
+   "character": "nabbash",
+   "event": "gloat_deep",
+   "text": "جنب أول طريقك... قرّبت تنطمر",
+   "say": "جنب أول طريقك... قرّبت تنطمر"
+  },
+  {
+   "id": "nabbash_gloat_light_1",
+   "character": "nabbash",
+   "event": "gloat_light",
+   "text": "شوية تراب عليك",
+   "say": "شوية تراب عليك"
+  },
+  {
+   "id": "nabbash_forced_release_1",
+   "character": "nabbash",
+   "event": "forced_release",
+   "text": "الزهر جبرني... بس راجع",
+   "say": "الزهر جبرني... بس راجع"
+  },
+  {
+   "id": "nabbash_freed_1",
+   "character": "nabbash",
+   "event": "freed",
+   "text": "طلعت من تحت التراب",
+   "say": "طلعت من تحت التراب"
+  },
+  {
+   "id": "nabbash_double_11",
+   "character": "nabbash",
+   "event": "double",
+   "text": "جوز... وكله إلي",
+   "say": "جوز... وكله إلي"
+  },
+  {
+   "id": "nabbash_double_6_1",
+   "character": "nabbash",
+   "event": "double_6",
+   "text": "دوشيش... حفرة عميقة",
+   "say": "دوشيش... حفرة عميقة"
+  },
+  {
+   "id": "nabbash_sheshbesh_1",
+   "character": "nabbash",
+   "event": "sheshbesh",
+   "text": "شيش بيش... كنز صغير",
+   "say": "شيش بيش... كنز صغير"
+  },
+  {
+   "id": "nabbash_steal_1",
+   "character": "nabbash",
+   "event": "steal",
+   "text": "ثلاث نقلات إلك... والرابعة صارت إلي!",
+   "say": "ثلاث نقلات إلك... والرابعة صارت إلي!"
+  },
+  {
+   "id": "nabbash_steal_2",
+   "character": "nabbash",
+   "event": "steal",
+   "text": "فكّرت حالك محظوظ؟",
+   "say": "فكّرت حالك محظوظ؟"
+  },
+  {
+   "id": "nabbash_steal_3",
+   "character": "nabbash",
+   "event": "steal",
+   "text": "هاي النقلة صارت تحت التراب!",
+   "say": "هاي النقلة صارت تحت التراب!"
   },
   {
    "id": "robot_pinned_1",
@@ -1113,13 +1204,6 @@
    "event": "timeout",
    "text": "تك تك... راحت عليك",
    "say": "تك تك... راحت عليك"
-  },
-  {
-   "id": "muqamir_intro_1",
-   "character": "muqamir",
-   "event": "intro",
-   "text": "أهلين... عالرهان ولا خايف؟",
-   "say": "أهلين... عالرهان ولا خايف؟"
   },
   {
    "id": "shaitan_intro_1",
@@ -1757,69 +1841,6 @@
    "event": "sheshbesh",
    "text": "شيش بيش، عالوقت",
    "say": "شيش بيش، عالوقت"
-  },
-  {
-   "id": "muqamir_pinned_deep_1",
-   "character": "muqamir",
-   "event": "pinned_deep",
-   "text": "جنب اليك؟ الرهان صار تقيل",
-   "say": "جنب اليك؟ الرهان صار تقيل"
-  },
-  {
-   "id": "muqamir_pinned_light_1",
-   "character": "muqamir",
-   "event": "pinned_light",
-   "text": "خسارة صغيرة، منعوّضها",
-   "say": "خسارة صغيرة، منعوّضها"
-  },
-  {
-   "id": "muqamir_gloat_deep_1",
-   "character": "muqamir",
-   "event": "gloat_deep",
-   "text": "جنب اليك... منضاعف؟",
-   "say": "جنب اليك... منضاعف؟"
-  },
-  {
-   "id": "muqamir_gloat_light_1",
-   "character": "muqamir",
-   "event": "gloat_light",
-   "text": "ربحة صغيرة",
-   "say": "ربحة صغيرة"
-  },
-  {
-   "id": "muqamir_forced_release_1",
-   "character": "muqamir",
-   "event": "forced_release",
-   "text": "الزهر خانني، بس الرهان مكمّل",
-   "say": "الزهر خانني، بس الرهان مكمّل"
-  },
-  {
-   "id": "muqamir_freed_1",
-   "character": "muqamir",
-   "event": "freed",
-   "text": "رجعلي رأس مالي",
-   "say": "رجعلي رأس مالي"
-  },
-  {
-   "id": "muqamir_double_11",
-   "character": "muqamir",
-   "event": "double",
-   "text": "جوز! منضاعف؟",
-   "say": "جوز! منضاعف؟"
-  },
-  {
-   "id": "muqamir_double_6_1",
-   "character": "muqamir",
-   "event": "double_6",
-   "text": "دوشيش! الصندوق إلي",
-   "say": "دوشيش! الصندوق إلي"
-  },
-  {
-   "id": "muqamir_sheshbesh_1",
-   "character": "muqamir",
-   "event": "sheshbesh",
-   "text": "شيش بيش، ورقة رابحة",
-   "say": "شيش بيش، ورقة رابحة"
   },
   {
    "id": "robot_pinned_deep_1",

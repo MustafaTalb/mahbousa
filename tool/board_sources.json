@@ -44,13 +44,13 @@
       "checker_light": "made of polished brass engraved like a clock face",
       "checker_dark": "made of dark mahogany wood with a thin brass rim"
     },
-    "muqamir": {
-      "frame": "polished dark wood border with a gold rope inlay and small ivory diamonds, like a luxury gambling table rail",
-      "field": "deep green casino felt cloth, fine fabric texture",
-      "light": "aged ivory with a faint warm sheen",
-      "dark": "dark burgundy red lacquered wood",
-      "checker_light": "made of aged ivory with a thin gold rim",
-      "checker_dark": "made of dark burgundy lacquer with a thin gold rim"
+    "nabbash": {
+      "frame": "old dark weathered wooden border bound with rusty iron straps and big old nails, dark soil in the cracks",
+      "field": "dark damp garden soil, packed earth with tiny pebbles and thin roots, muted olive tint",
+      "light": "pale dusty worn sandstone",
+      "dark": "dark charcoal-brown weathered wood with faint scratches",
+      "checker_light": "made of pale weathered bone-coloured stone with a thin rusty iron rim",
+      "checker_dark": "made of dark soil-stained old wood with a thin rusty iron rim"
     },
     "ankabut": {
       "frame": "black lacquered wood border with fine silver spider-web inlay and tiny silver spiders, gothic, dark patina",

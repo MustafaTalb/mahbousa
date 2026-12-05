@@ -141,8 +141,6 @@ SCENES = {  # key: (source, colour grade multiplier r,g,b, brightness)
     'clockroom_1': ('tool/boss_art/mared_base.jpg', (0.8, 0.85, 1.1), 0.65),
     'clockroom_2': ('tool/boss_art/abulwaqt_base.jpg', (0.9, 0.9, 1.0), 0.55),
     'majlis_1': ('tool/boss_art/abulwaqt_base.jpg', (1.0, 0.85, 0.7), 0.6),
-    'majlis_2': ('tool/boss_art/muqamir_base.jpg', (1.1, 0.9, 0.65), 0.6),
-    'locked_1': ('tool/boss_art/muqamir_base.jpg', (0.8, 1.0, 0.75), 0.6),
     'locked_2': ('assets/menu/room_scene.webp', (0.9, 0.55, 0.5), 0.4),
     'abyss_1': ('assets/menu/room_scene.webp', (1.2, 0.45, 0.4), 0.45),
     'abyss_2': ('assets/menu/room_scene.webp', (0.7, 0.5, 0.5), 0.25),

@@ -522,7 +522,7 @@ class GameViewModel extends ChangeNotifier {
     remaining = steal ? <int>[a, a, a] : diceList(a, b);
     if (steal) {
       stolenDie = a;
-      _showNotice('$_opp أخد حصّته: نقلة من جوزك إله');
+      _showNotice('$_opp سرق النقلة الرابعة!');
       _emit(GameEvent(GameEventType.say, player: black, tag: 'steal'));
     }
     used = 0;
@@ -871,7 +871,7 @@ class GameViewModel extends ChangeNotifier {
     final before = board;
     final ap = board.applyMove(current, m);
     board = ap.state;
-    _showNotice('$_opp لعب نقلة الحصّة');
+    _showNotice('$_opp لعب النقلة المسروقة');
     _emit(GameEvent(GameEventType.move,
         player: current,
         moves: <Move>[m],

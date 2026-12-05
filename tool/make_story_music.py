@@ -275,26 +275,33 @@ def clockroom():
     return finish(mix, cutoff=4500, room=0.9)
 
 
-def majlis():
-    """المقامر: a sly slow groove, maqsum on the frame drum, walking oud bass. Bayati on D, 90 bpm."""
-    D = 146.83
-    beat = 60 / 90
-    drums = np.zeros(N)
-    for bar in range(int(LOOP / (beat * 4))):
-        b0 = bar * beat * 4
-        for off, k, g in ((0, "doum", 1.0), (0.5, "tek", 0.5), (1.5, "tek", 0.6), (2, "doum", 0.8),
-                          (3, "tek", 0.6), (3.5, "tek", 0.3)):
-            add(drums, g * drum(k), b0 + off * beat)
+def garden():
+    """النبّاش: the night garden, someone digging. Slow shovel strikes (low thud + soil scrape)
+    every two beats, dry wind, a low Kurd drone and a sparse, crooked oud line. Kurd on C#, 66 bpm."""
+    R = 138.59
+    beat = 60 / 66
+    rng = np.random.default_rng(11)
+    digs = np.zeros(N)
+    n = int(LOOP / (beat * 2))
+    for k in range(n):
+        t0 = k * beat * 2
+        add(digs, 0.9 * drum("doum", 0.7), t0)
+        # الرفش بيحك بالتراب: نويز ممسوح قصير بعد الضربة
+        m = int(0.35 * SR)
+        scrape = bandpass(rng.standard_normal(m), 900, 3200) * np.exp(-np.linspace(0, 6, m))
+        add(digs, 0.25 * scrape, t0 + 0.12)
     bass = np.zeros(N)
-    melody(bass, D / 2, BAYATI, [0, 2, 1, 0, 3, 2, 1, 0] * 6,
-           [i * beat * 2 for i in range(48)], lambda f: pluck(f, 1.2, 0.8), 0.6)
+    melody(bass, R / 2, KURD, [0, None, 1, 0, None, 3, 1, None] * 4,
+           [i * beat * 2 for i in range(32)], lambda f: pluck(f, 1.8, 0.6), 0.5)
     lead = np.zeros(N)
-    melody(lead, D, BAYATI, [4, None, 3, 1, 2, None, 1, 0], [i * 4.0 for i in range(8)],
-           lambda f: pluck(f, 2.4, 1.6), 0.4, octave=1)
-    p = pad([(note(D, 0), note(D, 3), note(D, 7)), (note(D, 1.5), note(D, 5), note(D, 8)),
-             (note(D, 0), note(D, 3), note(D, 10)), (note(D, -2), note(D, 1.5), note(D, 7))])
-    mix = drone([(D / 2, 0.7)]) * 0.14 + p * 0.10 + drums * 0.30 + bass * 0.30 + lead * 0.20
-    return finish(mix, cutoff=4500, room=0.8, wet=0.3)
+    melody(lead, R, KURD, [4, None, 3, None, 1, 2, None, 0], [i * 4.0 for i in range(8)],
+           lambda f: pluck(f, 2.8, 1.2), 0.35, octave=1)
+    wind = noise_bed(200, 1400, gust=9.0, seed=5)
+    p = pad([(note(R, 0), note(R, 3), note(R, 7)), (note(R, 1), note(R, 5), note(R, 8)),
+             (note(R, 0), note(R, 3), note(R, 10)), (note(R, -2), note(R, 1), note(R, 7))])
+    mix = (drone([(R / 2, 0.8), (R / 4, 0.5)]) * 0.16 + p * 0.08 + digs * 0.32 + bass * 0.26
+           + lead * 0.18 + wind * 0.10)
+    return finish(mix, cutoff=3800, room=0.85, wet=0.35)
 
 
 def locked():
@@ -344,7 +351,7 @@ def abyss():
 
 
 ROOMS = {"diwan": diwan, "kitchen": kitchen, "cellar": cellar, "roof": roof, "clockroom": clockroom,
-         "majlis": majlis, "locked": locked, "abyss": abyss}
+         "garden": garden, "locked": locked, "abyss": abyss}
 
 
 def main():

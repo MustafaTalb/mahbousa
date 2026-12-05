@@ -45,7 +45,7 @@ if __name__ == "__main__":
     import sys
     args = [a for a in sys.argv[1:] if not a.startswith("--thresh=")]
     thresh = next((int(a.split("=")[1]) for a in sys.argv[1:] if a.startswith("--thresh=")), 30)
-    names = args or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "muqamir", "ankabut"]
+    names = args or ["shami", "shaitan", "khayal", "ghoula", "shumu", "mared", "abulwaqt", "nabbash", "ankabut"]
     for name in names:
         for c in ("light", "dark"):
             src = ROOT / "tool" / "boards" / f"{name}_checker_{c}_src.jpg"
