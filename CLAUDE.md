@@ -1,158 +1,348 @@
-# المحبوسة (Mahbousa) — Claude Code guide
+# المحبوسة (Mahbousa): Claude Code guide
 
-Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto), Android-first, landscape, Arabic RTL UI.
+**Start every session by reading this file, then `docs/handoff.md`** (current state, open feedback, first steps).
 
-> **Read** `docs/superpowers/handoff/2026-12-03-handoff.md` (current state, AI notes, tooling). Work on a branch; merge to `main` only when the owner says "مرج".
+## 1. The game
 
-## Talking to the owner (Mustafa)
+A Flutter game of **Tawla Mahbousa** (طاولة المحبوسة), the Levantine backgammon variant also called Plakoto.
+It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect and a dark horror mood.
 
-- Reply in **Arabic, Levantine dialect**, short and phone-friendly. Never write progress notes or summaries in other languages (he can only read Arabic or English).
-- He is a Flutter developer (back after a break), so technical terms are fine, but keep explanations short.
-- He cares a lot about feel: visuals, animations, sounds, and characters. When he sends a screenshot, treat it as the spec.
+- **Modes:**
+  - **Story "البيت":** 8 duels against the residents of a haunted Damascene house. Each resident has a curse; each
+    hero has an ability.
+  - **Quick match:** against روبو, or against any villain you have beaten.
+  - **Two players:** on the same phone.
+- **Feel:** original AI art for characters, boards and cutscenes; voiced lines (Gemini TTS); per-room music;
+  sounds and animations (pins, khashab, slaps, darkness smoke, the gravedigger's stealing hand).
+- **The computer:** a neural net trained by self-play on these exact rules. It beats the old hand-tuned AI
+  71% of games, 420:122 in points.
 
-## Saving tokens (owner's standing request)
+## 2. The owner (Mustafa)
 
-- Hand mechanical work with one clear right answer to a cheaper model: the Agent tool with `model: haiku`
-  (searches, finding unused files, running analyze/test/format and reporting, checking CI and releases, simple doc edits);
-  `sonnet` for routine code edits with an exact spec that tests cover. Free Gemini (injected key) only where it has
-  proved good: TTS and transcription in `tool/make_voices_gemini.py`.
-- Keep on the main model: anything the owner sees or hears (feel, animations, art and voice review), rules and AI,
-  architecture, story and character writing.
-- Never ship lower quality to save tokens: review the cheap model's result (diff + analyze + tests, or a look at the
-  pictures) before committing, and redo it yourself if it is not good enough.
+- **Language:** reply in **Arabic, Levantine dialect**, short and phone-friendly. He reads only Arabic or English;
+  never write progress notes in other languages.
+- **Time zone:** Saudi time (UTC+3).
+- **Background:** a Flutter developer back after a break, so technical terms are fine; keep explanations short.
+- **What he cares about:** feel (visuals, animations, sounds, characters). A screenshot from him is the spec.
+  He tests on a Samsung phone.
+- **How he works:** wants action, few questions. Offer a recommendation, not a survey. If his request contradicts
+  an earlier choice, say so in one line and follow his latest explicit word.
 
-## House rules (do not change without asking)
+## 3. Rules you must not break
 
-- No hitting: landing on a lone opponent checker **pins** it until the pinner leaves.
-- A point with 2+ checkers, **or a lone checker that is pinning**, cannot be landed on.
-- **Khashab (خشب)**: pinning the opponent's last checker on its start point = instant win, **5 points**.
-- **Mars (مارس)**: bear off all 15 before the opponent bears off any = **2 points**. Normal win = 1.
-- Menus: home = [كمّل القصة if the story is started and not finished] + العب + settings + rules; the title stays fixed (only the items scroll).
-  العب -> mode screen: the story card is the biggest (door creak; if started: continue or new story, new asks to confirm), then smaller
-  "ضد لاعب تاني" (same phone; online locked "قريبًا") and "مباراة سريعة".
-- Quick match (مباراة سريعة) vs computer: classic rules, no story extras: **روبو** (id `robot`, a cheeky robot) at the hardest level on the classic shami board,
-  or any story villain the player has beaten (his chapter's AI level, on his board, **with his curse** and the hero's ability; not recorded as story progress);
-  unbeaten ones are locked and hidden (no name, no face: '؟؟؟') so the story is not spoiled.
-- No match is saved: leaving mid-match asks first and the match is lost.
-- شيطان العتمة is **secret**: only the final story boss (chapter 8). Never show or mention him outside that chapter (no home laugh, no quick-match card).
-- Match to 3 / 5 / 7 (default 5). First game starts with an opening roll; afterwards the **winner starts**.
-- Must use as many dice as possible; if only one die can be used, it must be the larger.
-- **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
-- **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with its own curse (hunger, darkness,
-  jar (the genie locks one hero stack for 2 turns, every 3 of his turns), clock, steal (on every hero double the hero plays 3 moves and the villain plays the 4th with his own checkers before he rolls), web; the final boss: darkness + possession); every curse hinders the hero, none copies a hero ability and a hero ability per character (patience, calculation, daring, luck) that works as a **charge meter**: empty at the start of each game, +1 per pip the hero moves, +20 per pin, full at 100 (use it, back to 0, repeat); no hints and no use counts. Curses and
-  abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
-  House order (geography): ground floor (diwan, kitchen, garden: النبّاش `nabbash`, a cursed gravedigger in a deep hood, his face never shown (only two eye glints), prompt in `tool/boss_art.json`), up (clockroom, attic `locked`, roof), then down (cellar, under the house `abyss`). Hunger: a pin held 5 ghoula turns sends the checker back onto the hero's farthest checker (only if 6+ pips back). Darkness covers every point from the villain's rearmost to his frontmost checker, only after his first move (lit within 1 point of the hero's).
+**Git and builds**
+- Work on a session branch. **Merge to `main` only when he says "مرج"** (or asks for a build): every push to
+  `main` builds and publishes an APK.
+- Docs-only commits to `main` must carry `[skip ci]`.
+- Never commit `pubspec.lock` (put it in `.git/info/exclude`).
 
-## Run and build
+**Signing and APK**
+- Never change the signing key: `tool/signing/mahbousa.keystore`, cert SHA-256 starts `64:1F:21:BC`.
+- Never build a fat or non-split APK. It stays `--split-per-abi --target-platform android-arm64`, so that
+  versionCode = 2000 + run number keeps updating installed apps.
 
-```bash
-flutter create . --project-name mahbousa --platforms android   # android/ is generated, not committed
-flutter pub get
-flutter test            # engine tests (rules, khashab, mars, bear-off, AI beats random)
-flutter run             # on a USB-connected phone
-flutter build apk --release
-```
+**Fairness and content**
+- Never bias the dice. The computer and the curses never touch dice randomness.
+- Original art and voices only: no real people's likeness or voices, no copyrighted characters.
+  Third-party assets must be CC0 or MIT, with the licence noted in the assets table below.
+- شيطان العتمة is **secret**: he appears only in story chapter 8 (no home laugh, no quick-match card, no
+  cutscene before abyss_3's red eyes).
 
-CI (`.github/workflows/build-apk.yml`) runs on every push to `main`: runs `flutter analyze` and `flutter test` first (a failure stops the build, no release), generates audio, copies `android_overlay/` (launcher icon) over the generated `android/`, builds the APK, and publishes a GitHub release. Then it deletes every older release and its tag (the owner wants only the latest build listed; this agent session cannot delete releases itself).
+**Story design**
+- Every villain curse **hinders the hero** and must **never copy a hero ability**:
+  - patience = reroll
+  - calculation = ±1 on a die
+  - daring = pick a die
+  - luck = a double
 
-Signing: the release APK is signed with the "debug" keystore `flutter create` wires up. CI copies a fixed one into `~/.android/debug.keystore` (PKCS12, alias `androiddebugkey`, password `android`), so every build updates the installed app. It is committed at `tool/signing/mahbousa.keystore`: the owner chose this because the agent cannot set Actions secrets, knowing the repo is public. The secret `MAHBOUSA_KEYSTORE` (base64), if ever set, takes priority. Never change the key, or installed apps stop updating. Cert SHA-256 starts `64:1F:21:BC`; CI prints it after the build. For the Play Store, use Play App Signing (Google holds the app key).
-The APK is arm64 only (`--split-per-abi --target-platform android-arm64`, ~21 MB; the owner dropped 32-bit phones). Keep `--split-per-abi` even with one CPU type: it makes versionCode 2000+N (N = `--build-number=${{ github.run_number }}`, so every build is higher than the last; a fixed N=1 made every build 2001 and a phone refused to install over it), above the old fat APK's N, so it updates installed apps; **never build a fat or non-split APK again** (its lower versionCode could not update them).
-Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
-Add `[skip ci]` to commit messages for docs-only changes.
+**Architecture**
+- The architecture rules in §8 hold: pure-Dart domain, MVVM, DI at the root.
+- Keep `flutter analyze` at 0 issues and all tests green (CI refuses to build otherwise).
 
-## Architecture (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture)
+**Rules changes**
+- Any change to the game rules: update `test/engine_test.dart` **and** retrain the net from the current weights
+  (§6), or the AI plays the old game.
 
-- **domain/**: pure Dart game (rules, AI) + data-only models. No Flutter imports.
-- **data/services/**: wrap plugins behind interfaces (`KeyValueStore`, `AudioEngine`).
-- **data/repositories/**: single source of truth (`SettingsRepository`,
-  `LinesRepository`, `AudioRepository`).
-- **ui/features/<feature>/**: `views/` (widgets), `view_models/` (`ChangeNotifier`, no widget imports),
-  `widgets/`. **ui/core/**: shared theme + widgets.
-- DI: `provider` at the root (`AppDependencies` in app.dart). Screens get repositories via
-  `context.read` and pass them to their view model. No static mutable state anywhere.
-- New persistent data = repository over `KeyValueStore`; new plugin = service behind an interface.
-- Tests use `test/helpers/harness.dart` (in-memory store, silent audio, inline AI).
-- Lints: `analysis_options.yaml` (flutter_lints + strict casts, package imports, etc.); keep `flutter analyze` at 0 issues
-  (CI fails otherwise). Format with `dart format lib test tool` (page width 100, set in `analysis_options.yaml`).
-- Material widgets come from `package:material_ui/material_ui.dart` (Flutter deprecated `package:flutter/material.dart`).
+## 4. Saving tokens: use light agents when it fits
 
-## Code map
+The owner asked for this; it is standing.
+
+**Give to a cheaper model (Agent tool) when there is one clear right answer:**
+- `model: haiku`: searches, finding unused files or code, running analyze/test/format and reporting,
+  checking CI runs and releases, simple doc edits.
+- `model: sonnet`: routine code edits with an exact spec that tests cover.
+
+**Keep on the main model:** anything the owner sees or hears (feel, animation, art and voice review), game rules,
+the AI, architecture, and story or character writing.
+
+**Gemini (free, key injected by the proxy):** only where it has proved good: TTS and transcription in
+`tool/make_voices_gemini.py`.
+
+**Never ship lower quality to save tokens:**
+- Review cheap work before committing: the diff, analyze, tests, or a look at the pictures.
+- Redo it yourself if it is not good enough.
+
+**Other savings:**
+- Run long jobs (training, benches, art and voice generation, CI waits) in the background.
+- Report briefly. Don't poll.
+
+## 5. Game rules (house rules: do not change without asking)
+
+**Board play**
+- **No hitting.** Landing on a lone opponent checker **pins** it until the pinner leaves.
+- A point with 2 or more checkers, **or a lone checker that is pinning**, cannot be landed on.
+- You must use as many dice as possible. If only one die can be used, it must be the larger.
+- **No undo and no confirm** in any mode. Moves are final and the turn passes automatically.
+  A forced turn auto-plays (except when a dice ability is ready).
+
+**Scoring and matches**
+- **Khashab (خشب):** pinning the opponent's last checker on its start point is an instant win worth **5 points**.
+- **Mars (مارس):** bearing off all 15 before the opponent bears off any is worth **2 points**. A normal win is 1.
+- Matches go to 3, 5 or 7 points (default 5).
+- The first game starts with an opening roll; after that the **winner starts**.
+
+**Menus**
+- Home: [كمّل القصة if the story is started and not finished] + العب + settings + rules. The title stays fixed;
+  only the items scroll.
+- العب opens the mode screen:
+  - the story card is the biggest (door creak; if started: continue or new story, new asks to confirm);
+  - then the smaller cards "ضد لاعب تاني" (same phone; online locked as "قريبًا") and "مباراة سريعة".
+
+**Quick match**
+- Classic rules, no story extras.
+- **روبو** (`robot`, a cheeky robot) plays at the hardest level on the shami board.
+- Any story villain the player has beaten plays at his chapter's level, on his board, **with his curse** and the
+  hero's ability. These games are not recorded as story progress.
+- Unbeaten villains are locked and hidden ('؟؟؟', no face, no name) so the story is not spoiled.
+
+**Saving and resign**
+- No match is saved. Leaving mid-match asks first, and the match is lost.
+- Resign offer (against the computer only): from the net's probabilities. It is offered at P(win) >= 0.92, but
+  not if P(khashab) > 0.1, and asks for 2 points if P(mars) >= 0.6.
+
+## 6. Story mode "البيت"
+
+Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md` (its villain table is current).
+
+**Chapters** (the order follows the house's geography):
+
+| # | Chapter id | Room | Villain (id) | Curse | AI level | Match to |
+|---|---|---|---|---|---|---|
+| 1 | diwan | الديوان | الخيال (khayal) | none; tutorial notices | medium | 1 |
+| 2 | kitchen | المطبخ | الغولة (ghoula) | **hunger** | medium | 2 |
+| 3 | garden | الحديقة | النبّاش (nabbash) | **steal** | medium | 2 |
+| 4 | clockroom | غرفة الساعة | أبو الوقت (abulwaqt) | **clock** | medium | 2 |
+| 5 | locked | العلّية | ساحرة العناكب (ankabut) | **web** | hard | 3 |
+| 6 | roof | السطح | المارد (mared) | **jar** | hard | 3 |
+| 7 | cellar | القبو | شيخ الشموع (shumu) | **darkness** | hard | 3 |
+| 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | darkness + **possession** | hard | 3 |
+
+The house goes ground floor → up to the roof → down to the cellar and under the house.
+
+**Curses** (code in `lib/domain/story/`, wired in `game_view_model.dart`):
+- **hunger:** a hero checker pinned for 5 of her turns is eaten and goes back onto the hero's farthest checker,
+  only if that sets it back 6 or more pips. At most 2 a game. The countdown shows only when eating would hurt.
+- **steal:** on every hero double the hero plays 3 moves. A hand from the soil steals the 4th die
+  (`BoardDicePainter.steal`), and the villain plays that move with his own checkers (best by the net) before he
+  rolls.
+- **clock:** 10 s per move (15 s for the first move of a turn); a random move is played when time runs out.
+- **web:** 2 webs on empty points of the hero's middle path; the hero cannot land there. They are re-spun every
+  3 villain turns (`webView` gives the hero a board with the webs closed).
+- **jar:** every 3 of his turns the genie locks the hero stack that hurts most (by the net) for 2 hero turns.
+  It cannot move and nothing lands on it (`jarView`, works like the web).
+- **darkness:** covers every point from the villain's rearmost checker to his frontmost, only after his first move.
+  It creeps in light and darkens, and checkers vanish only under thick smoke. Each hero checker lights its point
+  and the points on either side.
+- **possession:** once a game the boss plays one hero turn with the worst move.
+
+**Heroes:** each hero's ability is a **charge meter**: empty at the start of each game, +1 per pip moved, +20 per
+pin, full at 100; use it and it refills. There are no hints and no use counts.
+
+| Hero (id) | Ability | Effect |
+|---|---|---|
+| الحجّي (hajji) | patience | reroll the dice |
+| أبو فهد (fahad) | calculation | ±1 on one die |
+| نمر (nimer) | daring | pick one die's number |
+| ياسمين (yasmin) | luck | the roll is a double |
+
+**Flow:** hero picker → cutscene (`scenes.dart`; old pictures reused in the new order via `_mixed`) → chapter intro
+(big portrait) → duel → stars (3 = a mars or khashab game, 2 = margin of 2 or more, 1 = a win) → next chapter.
+Story duels are not saved.
+
+## 7. The AI (neural net)
+
+**Model**
+- File: `lib/domain/game/net.dart`.
+- Input: 348 features. The board from the mover's side (per point: own and opponent counts, pins), off and home
+  flags, pips, plus expert inputs: pin safety (safe or lone pinner) per point, and how exposed lone checkers are to
+  the next roll (any, deep, the mother point = khashab risk).
+- Network: 128 tanh units, then a 6-way softmax over win 1/2/5 and lose 1/2/5. Moves are chosen by **equity in
+  points**, so it goes for khashab and mars.
+
+**Levels**
+- `chooseTurn` in `ai.dart`: **medium** = net 1-ply; **hard** = net plus every opponent reply (21 rolls) on the
+  top 5 moves.
+- Curses use `turnValue` (possession) and `jarTarget`.
+
+**Weights**
+- `tool/nn/net.bin`, exported to `lib/domain/game/net_weights.dart` (base64, decoded once per isolate) by
+  `dart run tool/nn_export.dart`.
+- `tool/nn/v2_latest.bin` is the last training state (804k games, not exported).
+
+**Training and benchmarking**
+- Compile for speed with `dart compile exe tool/td_train.dart -o <scratch>/td_train`, then run
+  `td_train <folder>/net.bin <games> --lr=0.005` from an ignored folder (`tool/nn/live*/`). It resumes from the
+  file and saves every 5 minutes.
+- Speed: about 50 games/s on 4 cores. Background jobs here die after 2 hours, so just restart (it resumes).
+- Learning rates: lr 0.05 plateaued; 0.01 and then 0.005 worked.
+- Weights from fewer inputs carry over (new inputs start at 0).
+- Bench: `tool/nn_bench.dart <net.bin> <pairs> <other.bin> [plies] [breadth]`. It uses mirrored dice and reports
+  wins and points.
+
+## 8. Technology
+
+**App:**
+- Flutter (Dart 3, stable).
+- Packages: `provider` (DI), `audioplayers`, `shared_preferences`, `material_ui` (Material widgets: Flutter
+  deprecated `package:flutter/material.dart`), `flutter_lints`.
+- Fonts: Aref Ruqaa and Amiri (SIL OFL).
+
+**Architecture** (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture):
+- **domain/**: pure Dart game (rules, AI, story curses) plus data-only models. **No Flutter imports.**
+- **data/services/**: plugins behind interfaces (`KeyValueStore`, `AudioEngine`).
+- **data/repositories/**: the single source of truth (Settings, Lines, Audio, Story).
+- **ui/features/<feature>/**: `views/`, `view_models/` (`ChangeNotifier`, no widget imports), `widgets/`.
+  **ui/core/**: shared theme and widgets.
+- DI: `provider` at the root (`AppDependencies` in app.dart). Screens get repositories with `context.read`.
+  **No static mutable state.**
+- New persistent data = a repository over `KeyValueStore`. A new plugin = a service behind an interface.
+- Lints in `analysis_options.yaml` (strict casts, package imports...). Format with `dart format lib test tool`
+  (page width 100).
+
+**Asset tools** (Python 3 in `tool/`):
+- Pillow, numpy, scipy, ffmpeg.
+- Node `sharp` for the launcher icon.
+
+**AI services** (keys are injected by the proxy; never handle real keys):
+- Cloudflare Workers AI, `@cf/black-forest-labs/flux-2-klein-4b` (FLUX.2 [klein], **Apache 2.0**), for all art.
+  Account `582e57612fc463fc42193ffb080d00a3` (not a secret), header `Authorization: Bearer proxy-injected`.
+  Free tier: 10k neurons in a rolling 24-hour window. Code 3030 = safety filter; the scripts retry with new seeds.
+- Gemini: TTS (voices) plus a flash model for transcription. There is no free image quota.
+
+**Sounds:** Kenney Casino and RPG Audio, OpenGameArt CC0 (laughs, "Teleport Spell"); synthesized fallbacks.
+
+**CI:** GitHub Actions (`.github/workflows/build-apk.yml`) runs on every push to `main`:
+1. `flutter analyze` and `flutter test` (a failure stops the build);
+2. fetches the CC0 sounds and fills any missing voices (edge-tts / Piper);
+3. `flutter create` + `android_overlay/` (icon);
+4. builds a signed arm64 split APK;
+5. publishes a release and deletes the older ones.
+
+If Maven Central answers 429, rerun the failed jobs.
+
+**Signing:**
+- CI copies `tool/signing/mahbousa.keystore` into `~/.android/debug.keystore` (PKCS12, alias `androiddebugkey`,
+  password `android`). The repo is public; the owner chose this knowingly.
+- The secret `MAHBOUSA_KEYSTORE` (base64), if ever set, takes priority.
+- For the Play Store, use Play App Signing.
+
+## 9. Code map
 
 ```
 lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
-  domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
-  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);; turnValue (possession)
-  domain/game/net.dart           the net: encoding (board + pin safety + blot/khashab exposure), forward pass, netChoose, replyEquity
-  domain/game/net_weights.dart   generated weights (base64) from tool/nn/net.bin: `dart run tool/nn_export.dart`
-  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
-                                 jarTarget (story curse)
-  domain/game/resign.dart        resign advice from the net's outcome probabilities: offer at P(win) >= 0.92 (not if P(khashab) > 0.1), 2 pts if P(mars) >= 0.6
-  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, possession, scenes,
-                                 jar (jarView, jarTarget), stars, story_context
-  domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
-  data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
-                                 audioplayers' ReleaseMode.loop clicked on Android at every restart)
-  data/repositories/             settings (audio + last board/picks), lines, audio (Sound enum, menu music),
-                                 story (hero, stars and losses per chapter)
-  ui/core/theme/                 board_theme.dart, menu_theme.dart, spacing.dart (Sp tokens: use them)
+  domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules (optional dice list)
+  domain/game/net.dart           the net: encoding, forward pass, netChoose, replyEquity
+  domain/game/net_weights.dart   generated weights (do not edit)
+  domain/game/ai.dart            AiLevel, chooseTurn (net), turnValue, aiNet
+  domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests): choose, adviseResign, jarTarget
+  domain/game/resign.dart        resign advice from the net's outcome probabilities
+  domain/game/dice_names.dart    roll names (شيش بيش...)
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, jar, possession,
+                                 scenes, stars, story_context
+  domain/models/                 character.dart (roster; old save ids mapped), voice_line.dart
+  data/services/                 key_value_store.dart, audio_engine.dart (two players crossfading music loops)
+  data/repositories/             settings, lines, audio (Sound enum, music), story (hero, stars, losses)
+  ui/core/theme/                 board_theme.dart (themes incl. each villain's board), menu_theme.dart, spacing.dart (Sp tokens)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
-  ui/features/home/              title screen (HomeViewModel: continue-story line), widgets/menu_scene.dart
-  ui/features/play/              PlayScreen (mode select: story / two players / quick match), TwoPlayerScreen, QuickMatchScreen
-                                 (robot + beaten villains), widgets/mode_card.dart (ModeCard, LengthChips, showMenuDialog); PlayViewModel
-  ui/features/setup/             theme + character pickers (remember last choice via SettingsRepository)
-  ui/features/settings/          audio settings (SettingsViewModel)
-  ui/features/story/             StoryScreen (hero picker, house rooms), ChapterIntroScreen (StoryViewModel)
+  ui/features/home/              title screen, widgets/menu_scene.dart (room picture, candles, dust)
+  ui/features/play/              PlayScreen (modes), TwoPlayerScreen, QuickMatchScreen; PlayViewModel
+  ui/features/setup/             theme and character pickers
+  ui/features/settings/          audio settings
+  ui/features/story/             story_flow.dart, StoryScreen, CutsceneScreen, ChapterIntroScreen; StoryViewModel
   ui/features/game/
-    view_models/game_view_model.dart  match flow, dice, taps (incl. 5+2=7 paths), AI turns, scoring,
-                                      GameEvent for the view; no save: leaving mid-match warns that the match is lost;
-                                      ability charge (abilityCharge 0..100), auto-play of a forced turn and
-                                      resign offers (vs computer only), short notices instead of status text
-    views/game_screen.dart            board area, events -> sounds/haptics/animations, bubbles
-    widgets/                          story_hud (ability button, clock ring, pickers), side_panel (portrait cards + slap; ability button in its header, off the board),
-                                      game_hud (roll dice in the tray, notice, resign offer), result_overlay, slap_hand,
-                                      candle_flicker, speech_bubble, action_button, game_colors
-    widgets/board/                    board_geometry, board_background (theme image, else board_background_painter;
-                                      precacheBoardImages from the home screen),
-                                      checker_sprites (loads theme checker images), board_painter (checkers, trails,
-                                      flight, sparks, chains), dice
-test/                            engine, repositories, view models, ai player, widget flows (via harness)
-android_overlay/                 copied over generated android/ in CI (launcher icons)
-tool/                            asset generators,
-                                 td_train.dart (TD(lambda) self-play trainer, resumes), nn_bench.dart (net vs net), nn_export.dart, nn/ (weights + logs)
+    view_models/game_view_model.dart  match flow, dice, taps, AI turns, scoring, curses, ability charge, resign,
+                                      GameEvent stream (dice, move, eaten, say, abilityReady, turnEnd, result)
+    views/game_screen.dart            board area; events -> sounds, haptics, animations, speech bubbles
+                                      (pin lines are said at turnEnd, only if the pin still holds)
+    widgets/                          story_hud, side_panel, game_hud, result_overlay, slap_hand, candle_flicker,
+                                      speech_bubble, action_button, game_colors
+    widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
+                                      trails, flight, sparks, chains, webs, jar, hunger marks), darkness_overlay
+                                      (creeping smoke), dice (incl. the steal animation)
+test/                            engine, AI, story curses/flow/progress/VM, repositories, widget flows (test/helpers/harness.dart)
+tool/                            asset generators (below), td_train.dart, nn_bench.dart, nn_export.dart, nn/ (weights + logs)
+docs/                            handoff.md (state), superpowers/specs/ (architecture, menu, story), character-concepts/
 ```
 
-Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves to 23 (home 18..23). `relOf/absOf` convert to player-relative.
+Board indexing: absolute points 0..23. White starts on 23 and moves to 0 (home 0..5); black starts on 0 and moves
+to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 
-## Assets pipeline
+## 10. Assets pipeline
 
 | Asset | Source | How |
 |---|---|---|
-| `assets/avatars/{hajji,fahad,nimer,yasmin}_*.webp` | AI art (same pipeline as the villains, `human` style group: warmer light) | `python3 tool/make_boss_art.py hajji fahad nimer yasmin`. 4 humans x 6 moods. Committed. |
-| `assets/avatars/shaitan_*.webp` | AI art (`demon` style group): hooded skull demon with horns and dice, lit from below (after the owner's Gemini concept `docs/character-concepts/gemini/shaitan_gemini.jpg`) | `python3 tool/make_boss_art.py shaitan`. 1 demon x 6 moods. Committed. |
-| `assets/avatars/{khayal,ghoula,shumu,mared,abulwaqt,nabbash,ankabut,robot}_*.webp` | AI art: Cloudflare Workers AI `@cf/black-forest-labs/flux-2-klein-4b` (FLUX.2 [klein] 4B, **Apache 2.0** weights: outputs free to use and publish); original characters, no real people | `python3 tool/make_boss_art.py [id ...] [--moods ...] [--force]`: prompts in `tool/boss_art.json`; one base per villain (`tool/boss_art/<id>_base.jpg`, committed: the edits need it), then 5 expression edits of that base (`input_image_0`, same character). 640x480 (4:3, the in-game cards are wide). Owner's token injected by the proxy; free tier 10k neurons/day (~105 per image, ~125 per edit); exit 3 = quota used up, rerun after 00:00 UTC (existing files are skipped). Story villains, 7 x 6 moods. Per character in the JSON: `group` (style), `keep` (added to every edit, e.g. keep the sunglasses / the bare skull), `moods` (own wording for one mood). Committed. |
-| `assets/boards/{shami,shaitan}_{wide,tall}.webp` | the owner's Gemini pictures: Damascene mosaic board, demon board (`tool/boards/*_src.jpg`) | `python3 tool/make_board.py`: per board, cuts the picture into pieces (crop boxes in `shami()` / `shaitan()`), evens out the lighting, builds the frame from straight band pieces with 45-degree mitres, and lays everything out on the exact `BoardGeometry`; wide for phones (~1.62), tall for tablets (~1.33). Shami: one clean light and dark triangle re-alternated (the source does not alternate). Shaitan: fields used as they are; frame from the centre rune strip. Used by `BoardTheme.image` (first board theme, demon theme); other themes are painted. Committed. |
-| `assets/boards/{shami,shaitan}_checker_{light,dark}.webp` | the owner's Gemini checker pictures (`tool/boards/*_checker_*_src.jpg`) | `python3 tool/make_checkers.py`: round 256 px sprites with alpha; `BoardTheme.checkers` + `CheckerSpritesBuilder`, drawn by `BoardPainter` in place of the painted face. Committed. |
-| `assets/boards/{khayal,ghoula,shumu,mared,abulwaqt,nabbash,ankabut}_{wide,tall}.webp`, `..._checker_{light,dark}.webp` | AI material pictures (FLUX.2 [klein] 4B, Apache 2.0): frame band, field, light and dark point material, two checkers per villain (`tool/boards/<id>_*_src.jpg`) | `python3 tool/make_board_sources.py [id ...] [--parts ...] [--force]` (prompts in `tool/board_sources.json`; the model cannot draw clean triangles), then `python3 tool/make_board.py <ids>` (`villain()`: textures laid out on the exact `BoardGeometry`, outlined triangles, mitred frame) and `python3 tool/make_checkers.py <ids> [--thresh=N]` (raise N when a drop shadow is caught). Committed. |
-| `assets/story/<key>.webp` (22 cutscenes) | AI art (FLUX.2 [klein] 4B, Apache 2.0) | `python3 tool/make_story_scenes.py [key ...] [--force]`, prompts in `tool/story_scenes.json`; 1600x900. The final boss stays secret (only abyss_3: two red eyes). Committed. |
-| `assets/story/intro_<id>.webp` (8 villains incl. shaitan) | AI art (FLUX.2 [klein] 4B, Apache 2.0): each villain's base picture edited to a laughing square close-up | `python3 tool/make_story_scenes.py --data tool/intro_art.json` (1536 generated, saved 1200x1200). Chapter intro screen; falls back to the card avatar. Committed. |
-| `assets/menu/card_{two_player,quick_match}.webp` | AI art (FLUX.2 [klein] 4B, Apache 2.0); two_player uses hajji's and nimer's base pictures as references | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. Mode-screen cards (`play_screen.dart`, fallback art if missing). Committed. |
-| `assets/menu/room_scene.webp` | the owner's picture (ChatGPT): an abandoned room, a table with a Damascene board, two chairs, 7 white candles (one per resident) and one red candle (hint of the secret final boss), no characters (`tool/menu/room_src.png`, 1672x941) | converted to WebP (quality 88). The home screen background (`menuRoomAsset`); `menu_scene.dart` holds its size, the white flame positions and the red candle for the flicker (red glow), plus slow moonlight dust. Committed. |
-| `assets/fonts/` | Aref Ruqaa (title), Amiri (menu), SIL OFL 1.1 (license texts next to them) | from Google Fonts; menu screens only |
-| `assets/data/lines.json` | single source of truth for character lines + voice settings | edit by hand; Dart shows `text`, CI speaks it |
-| `assets/voices/*.ogg` | Gemini TTS (generated with the owner's free Gemini API key, which the agent sandbox injects; committed) | `python3 tool/make_voices_gemini.py [character ...]`: one TTS request per character reads all its lines (voice + acting direction in `lines.json` under `gemini`), the audio is cut at pauses, a Gemini flash model transcribes the pieces and they are matched to the lines by text; nothing is written unless every line is recognised. Free tier quotas are small (a few TTS requests a day per model): the script falls back across TTS models. After editing or adding lines, regenerate that character. CI keeps committed clips and only fills missing lines with `tool/make_voices.py` (edge-tts, Piper fallback), and makes `laugh_shaitan.ogg` from a CC0 laugh (OpenGameArt) with ffmpeg fx. |
-| `assets/sounds/dice.wav, move.wav, bearoff.wav, door.wav` | replaced in CI by Kenney Casino Audio and Kenney RPG Audio (`RPGsounds_Kenney.zip`, creak + door open, slowed, room echo) (CC0) | `tool/use_real_sounds.py`; synthesized fallbacks from `tool/make_sounds.py` are committed |
-| `assets/sounds/{click,pin,khashab,win,lose,slap,door,ready}.wav` | synthesized, original (ready: fallback chime; CI replaces it with "Teleport Spell" by Ogrebane, OpenGameArt, CC0, first 1.6 s, when the hero's ability is charged; door: stick-slip creak through wooden plate modes + big room reverb, for the story card) | `python3 tool/make_sounds.py assets/sounds [names...]` (only the named ones are written; the rest stay identical) |
-| `android_overlay/.../mipmap-*` | original SVG art: the hooded demon from the menu, grinning, with a die (shared `tool/demon_art.py`) | `python3 tool/make_icon.py` (needs node `sharp`). Legacy + adaptive + monochrome. Committed. |
-| `assets/music/story_<chapter id>.ogg` | original synthesized horror loops, one per story room (8; maqam colours, soft, low-passed, ~-24 LUFS; the final boss is a driving 120 bpm drum ostinato) | `python3 tool/make_story_music.py [chapter ...]` (numpy, scipy, ffmpeg). Played during story duels at 0.7 x music volume (`AudioRepository.setInGame(music:)`). Committed. |
-| `assets/music/bg.ogg` | original synthesized dark loop (drone, Hijaz pad, soft bells, faint heartbeat, wind; 32 s, peak -6 dBFS, low-passed) | `python3 tool/make_music.py assets/music/bg.ogg` (numpy, scipy, ffmpeg) |
+| `assets/avatars/<id>_<mood>.webp` (13 characters x 6 moods: neutral, happy, laugh, shocked, angry, sad) | FLUX.2 [klein] 4B (Apache 2.0); original characters | `python3 tool/make_boss_art.py <id> [--moods ...] [--force]`. Prompts in `tool/boss_art.json`: `group` (style: villain default, `human`, `demon`), `text`, `keep` (added to every edit, e.g. nabbash's hidden face, shaitan's bare skull), and per-character `moods`. One base per character (`tool/boss_art/<id>_base.jpg`, committed), then 5 expression edits of it. 640x480. Exit 3 = quota used up. |
+| `assets/boards/{shami,shaitan}_*` | the owner's Gemini pictures (`tool/boards/*_src.jpg`) | `python3 tool/make_board.py` (cut into pieces and laid on the exact `BoardGeometry`; wide ~1.62 and tall ~1.33) and `python3 tool/make_checkers.py` (256 px sprites with alpha). |
+| `assets/boards/<villain>_{wide,tall}.webp`, `..._checker_{light,dark}.webp` | FLUX.2 material pictures | `python3 tool/make_board_sources.py <id>` (prompts in `tool/board_sources.json`; the model cannot draw clean triangles), then `make_board.py <id>` and `make_checkers.py <id> [--thresh=N]` (raise N if a drop shadow is caught). |
+| `assets/story/<key>.webp` (cutscenes, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py [key ...] [--force]`, prompts in `tool/story_scenes.json`. The final boss stays secret (only abyss_3: two red eyes). |
+| `assets/story/intro_<id>.webp` (1200x1200) | FLUX.2 edits of each base picture | `python3 tool/make_story_scenes.py --data tool/intro_art.json [key]`. |
+| `assets/menu/card_*.webp` | FLUX.2 (two_player uses hajji's and nimer's bases as references) | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. |
+| `assets/menu/room_scene.webp` | the owner's picture (7 white candles + 1 red for the secret boss) | WebP q88; flames and dust in `menu_scene.dart`. |
+| `assets/fonts/` | Aref Ruqaa, Amiri (SIL OFL 1.1, licences next to them) | Google Fonts. |
+| `assets/data/lines.json` | all character lines + voice settings (`characters.<id>.gemini`: voice + acting style) | edit by hand; Dart shows `text`. |
+| `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |
+| `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
+| `assets/music/story_<chapter id>.ogg`, `bg.ogg` | original synthesized loops (maqam colours; the garden has shovel strikes) | `python3 tool/make_story_music.py [chapter ...]`, `python3 tool/make_music.py assets/music/bg.ogg`. |
+| `android_overlay/.../mipmap-*` | original SVG demon icon | `python3 tool/make_icon.py` (node `sharp`). |
 
-Voice note: the committed voices are Gemini TTS output. `edge-tts` (CI fallback for missing lines only) uses Microsoft's online read-aloud service unofficially: fine for personal use, avoid relying on it for a Play Store release.
+## 11. Run, check, build
 
-## Conventions
+```bash
+flutter create . --project-name mahbousa --platforms android   # android/ is generated, not committed
+flutter pub get
+flutter analyze && flutter test
+flutter build apk --release --split-per-abi --target-platform android-arm64
+```
 
-- Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark, text menus, no cartoon look; spacing only from `Sp`.
-- UI strings are Levantine Arabic. App is wrapped in `Directionality(rtl)`; custom painters use physical coordinates.
-- Keep `lib/domain` pure Dart (no Flutter imports).
-- Every rules change: update `test/engine_test.dart` and retrain the net from the current weights (`tool/td_train.dart`, then `tool/nn_export.dart`).
-- Avoid real people's voices/likeness and copyrighted characters; use original art and CC0/MIT assets, and note the license here.
+- Latest APK: https://github.com/MustafaTalb/mahbousa/releases/latest/download/mahbousa.apk
+- Look at what you draw: a throwaway widget test that paints into a `RepaintBoundary` or `PictureRecorder` and
+  writes a PNG. For animations, pump many 16 ms frames (one long pump is a single frame). Delete the test after.
+- Look at generated art before committing (contact sheets). Check voice clip lengths and silences with ffprobe and
+  ffmpeg `silencedetect`.
+
+## 12. Conventions
+
+- Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark text menus,
+  no cartoon look, spacing only from `Sp`.
+- UI strings are Levantine Arabic. The app is wrapped in `Directionality(rtl)`; custom painters use physical
+  coordinates.
+- Comments in Dart may be Arabic (as in the code base). Commit messages are in English.
+
+## 13. What we built (short history)
+
+- **Base game:** rules engine, khashab and mars, menus in horror style, Damascene and demon boards, characters,
+  voices, sounds, CI with a stable signing key.
+- **Story mode:** 8 chapters with curses, hero abilities as charge meters (hints removed), cutscenes, intro
+  portraits, per-room music, stars, quick match against beaten villains (hidden until beaten).
+- **2026-12-04/05 AI:** the hand-tuned AI could not be improved. A TD(lambda) neural net replaced it
+  (71% / 3.4x points against it); the old AI code was deleted, and the easy level was removed earlier.
+- **2026-12-05 owner review:**
+  - house reordered by geography;
+  - curses reworked so none copies a hero ability (mared: jar; the gambler replaced by النبّاش with steal);
+  - darkness follows the villain and creeps in;
+  - hunger fixed;
+  - pin lines only for pins that hold;
+  - resign judged by the net;
+  - steal animation;
+  - code cleanup.
