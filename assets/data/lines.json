@@ -1087,11 +1087,11 @@
    "say": "مين تجرّأ يطلع عسطحي؟"
   },
   {
-   "id": "mared_reroll_1",
+   "id": "mared_wish_1",
    "character": "mared",
-   "event": "reroll",
-   "text": "الزهر بيطيعني... عيدها!",
-   "say": "الزهر بيطيعني... عيدها!"
+   "event": "wish",
+   "text": "شبّيك لبّيك... هالزهرة بأمري!",
+   "say": "شبّيك لبّيك... هالزهرة بأمري!"
   },
   {
    "id": "abulwaqt_intro_1",
@@ -1148,13 +1148,6 @@
    "event": "intro",
    "text": "أخيرًا وصلت... هنا تنتهي حكايتك",
    "say": "أخيرًا وصلت... هنا تنتهي حكايتك"
-  },
-  {
-   "id": "shaitan_reroll_1",
-   "character": "shaitan",
-   "event": "reroll",
-   "text": "النرد عبدٌ لي",
-   "say": "النرد عبدٌ لي"
   },
   {
    "id": "robot_intro_1",

@@ -43,13 +43,13 @@ def main():
             try:
                 panel = cfg['panels'][key]
                 text, refs = (panel, []) if isinstance(panel, str) else (panel['text'], panel.get('refs', []))
-                w, h = cfg.get('size', [1536, 864])
+                w, h = cfg['size'] if isinstance(cfg.get('size'), list) else (1536, 864)
                 jpg = run(f"{cfg['style']} {text}", w, h, refs=[(ROOT / r).read_bytes() for r in refs])
             except RuntimeError as e:
                 failed.append(key)
                 print(f'  skipped {key}: {e}', file=sys.stderr)
                 continue
-            ow, oh = cfg.get('out_size', [1600, 900])
+            ow, oh = cfg['out_size'] if isinstance(cfg.get('out_size'), list) else (1600, 900)
             Image.open(io.BytesIO(jpg)).convert('RGB').resize((ow, oh), Image.LANCZOS).save(
                 out, 'WEBP', quality=85, method=6)
             mark_real(out)

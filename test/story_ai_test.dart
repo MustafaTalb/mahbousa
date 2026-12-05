@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/domain/story/cube.dart';
-import 'package:mahbousa/domain/story/cursed_dice.dart';
+import 'package:mahbousa/domain/story/wish.dart';
 
 void main() {
-  test('cursed dice: rerolls a hopeless roll, keeps a winning one', () {
+  test('wish: picks the die that wins, nothing when the roll already wins', () {
     // الأسود بيقدر يعمل خشب بـ 3: حجر الأبيض الأخير وحيد على 23 والأسود على 20.
     final s = BoardState.empty();
     s.tc[23] = white;
@@ -16,9 +16,11 @@ void main() {
     s.cnt[20] = 2;
     s.tc[0] = black;
     s.cnt[0] = 13;
-    expect(shouldReroll(s, black, 3, 1), isFalse);
-    // 6-6: من 0 بيوصل 6، 12، 18 (فاضيين)، من 20 ما بيقدر. ما في خشب: أسوأ بكتير من المعدل.
-    expect(shouldReroll(s, black, 6, 6), isTrue);
+    expect(bestWish(s, black, 3, 1), isNull);
+    // 6-6: ما في خشب. بيطلب 3 لوحدة من الزهرتين (من 20 لـ 23 = خشب).
+    final w = bestWish(s, black, 6, 6);
+    expect(w, isNotNull);
+    expect(<int>[w!.$1, w.$2], contains(3));
   });
 
   test('cube: owner, max 4', () {

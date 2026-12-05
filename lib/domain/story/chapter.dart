@@ -4,8 +4,8 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
-/// web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
-enum Curse { hunger, darkness, cursedDice, clock, bet, web, possession }
+/// wish: المارد بيختار رقم زهرة. web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
+enum Curse { hunger, darkness, wish, clock, bet, web, possession }
 
 class Chapter {
   const Chapter({
@@ -17,7 +17,7 @@ class Chapter {
     required this.intro,
     required this.themeName,
     this.curses = const <Curse>{},
-    this.rerolls = 0,
+    this.wishes = 0,
     this.tutorial = false,
   });
 
@@ -30,8 +30,8 @@ class Chapter {
   /// الشوط لكم نقطة.
   final int target;
 
-  /// كم مرة الساكن بيعيد رمية الزهر بالدق (اللعنة: الزهر الملعون).
-  final int rerolls;
+  /// كم مرة الساكن بيختار رقم زهرة بالدق (اللعنة: الأمنية).
+  final int wishes;
 
   /// أول فصل: نصايح قصيرة وقت اللعب.
   final bool tutorial;
@@ -49,7 +49,7 @@ Character _v(String id) => villains.firstWhere((c) => c.id == id);
 String curseName(Curse c) => switch (c) {
       Curse.hunger => 'الجوع',
       Curse.darkness => 'العتمة',
-      Curse.cursedDice => 'الزهر الملعون',
+      Curse.wish => 'الأمنية',
       Curse.clock => 'الساعة',
       Curse.bet => 'الرهان',
       Curse.web => 'الشبكة',
@@ -61,7 +61,7 @@ String curseDesc(Curse c) => switch (c) {
         'إذا حبست حجرك 5 أدوار إلها بتاكله، وبيرجع لورا فوق أبعد حجر إلك عن البيت (إذا هيك بيتأخر 6 خطوات أو أكتر). مرتين بالدق بالكتير.',
       Curse.darkness =>
         'حجاره مخبّاية بالعتمة وين ما راحوا: ما بتعرف كم حجر إله بكل خانة، إلا جنب حجارك (كل حجر إلك بيضوّي خانته واللي قبلها واللي بعدها).',
-      Curse.cursedDice => 'إذا ما عجبته الرمية، بيعيدها.',
+      Curse.wish => 'مرتين بالدق، بعد ما يرمي، بيختار رقم وحدة من زهراته متل ما بدّه.',
       Curse.clock =>
         '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
       Curse.bet => 'كل دق رهان: فيك تضاعف (لحد 4)، وهو كمان. اللي بيرفض المضاعفة بيخسر الدق.',
@@ -71,6 +71,8 @@ String curseDesc(Curse c) => switch (c) {
         'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
     };
 
+/// ترتيب البيت: الطابق الأرضي (الديوان، المطبخ، المجلس)، لفوق (غرفة الساعة، العلّية، السطح)،
+/// وبعدين نزول لتحت (القبو، وتحت البيت).
 final List<Chapter> chapters = <Chapter>[
   Chapter(
     id: 'diwan',
@@ -94,25 +96,14 @@ final List<Chapter> chapters = <Chapter>[
     intro: 'ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
   ),
   Chapter(
-    id: 'cellar',
-    villain: _v('shumu'),
-    room: 'القبو',
+    id: 'majlis',
+    villain: _v('muqamir'),
+    room: 'المجلس',
     level: AiLevel.medium,
     target: 2,
-    curses: const <Curse>{Curse.darkness},
-    themeName: 'قبو الشموع',
-    intro: 'نزلت عالقبو. شيخ الشموع بيطفي كل ضو إلا اللي حوالين حجارك.',
-  ),
-  Chapter(
-    id: 'roof',
-    villain: _v('mared'),
-    room: 'السطح',
-    level: AiLevel.medium,
-    target: 2,
-    rerolls: 2,
-    curses: const <Curse>{Curse.cursedDice},
-    themeName: 'سطح المارد',
-    intro: 'عالسطح الريح قوية، والمارد قاعد بين النجوم. الزهر بيطيعه... مرتين بالدق.',
+    curses: const <Curse>{Curse.bet},
+    themeName: 'مجلس المقامر',
+    intro: 'المقامر بيحط الرهان عالطاولة. كل دق ممكن يصير بنقطتين أو أربعة... إذا قبلت.',
   ),
   Chapter(
     id: 'clockroom',
@@ -125,16 +116,6 @@ final List<Chapter> chapters = <Chapter>[
     intro: 'تكتكة بكل الحيطان. أبو الوقت ما بيستنى حدا: إذا فكّرت كتير، بيلعب عنك.',
   ),
   Chapter(
-    id: 'majlis',
-    villain: _v('muqamir'),
-    room: 'المجلس',
-    level: AiLevel.hard,
-    target: 3,
-    curses: const <Curse>{Curse.bet},
-    themeName: 'مجلس المقامر',
-    intro: 'المقامر بيحط الرهان عالطاولة. كل دق ممكن يصير بنقطتين أو أربعة... إذا قبلت.',
-  ),
-  Chapter(
     id: 'locked',
     villain: _v('ankabut'),
     room: 'العلّية',
@@ -144,6 +125,28 @@ final List<Chapter> chapters = <Chapter>[
     themeName: 'عرش العناكب',
     intro: 'العلّية مليانة خيوط من سقفها لأرضها. ساحرة العناكب قاعدة بنص شبكتها، '
         'وكل ما تمشي بتحيكلك خيط جديد عطريقك.',
+  ),
+  Chapter(
+    id: 'roof',
+    villain: _v('mared'),
+    room: 'السطح',
+    level: AiLevel.hard,
+    target: 3,
+    wishes: 2,
+    curses: const <Curse>{Curse.wish},
+    themeName: 'سطح المارد',
+    intro:
+        'عالسطح الريح قوية، والمارد قاعد بين النجوم. الزهر بيطيعه: مرتين بالدق بيطلب الرقم اللي بدّه.',
+  ),
+  Chapter(
+    id: 'cellar',
+    villain: _v('shumu'),
+    room: 'القبو',
+    level: AiLevel.hard,
+    target: 3,
+    curses: const <Curse>{Curse.darkness},
+    themeName: 'قبو الشموع',
+    intro: 'رجعت نزلت لتحت، للقبو. شيخ الشموع بيخبّي حجاره بالعتمة، وما بيضوي إلا حوالين حجارك.',
   ),
   Chapter(
     id: 'abyss',

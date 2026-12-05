@@ -56,7 +56,7 @@ EVENT_MOOD = {
     "intro": "greeting the player at the start of the duel, in character, a little menacing or teasing",
     "ability": "confident: the character is using their special ability",
     "eat": "greedy and pleased: he just ate the opponent's pinned checker",
-    "reroll": "arrogant: he did not like his dice and throws them again",
+    "wish": "arrogant and playful genie: he commands one of his dice to show the number he wants",
     "timeout": "impatient and mocking: the player ran out of time",
     "cube_offer": "sly and challenging: he offers to double the stake",
     "cube_take": "amused and confident: he accepts the doubled stake",

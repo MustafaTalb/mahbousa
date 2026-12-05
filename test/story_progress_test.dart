@@ -24,7 +24,7 @@ void main() {
     }
     expect(chapters.first.target, 1);
     expect(chapters.first.tutorial, isTrue);
-    final ankabut = chapters[6];
+    final ankabut = chapters[4];
     expect(ankabut.villain.id, 'ankabut');
     expect(ankabut.curses, <Curse>{Curse.web});
     // كل لعنة لساكن واحد بس (العتمة بتنعاد مع الشيطان، بطلب الأونر).

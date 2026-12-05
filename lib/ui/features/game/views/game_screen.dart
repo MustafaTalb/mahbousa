@@ -331,7 +331,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             tag,
             switch (tag) {
               'cube_drop' => Mood.sad,
-              'cube_take' || 'timeout' || 'reroll' => Mood.laugh,
+              'cube_take' || 'timeout' || 'wish' => Mood.laugh,
               _ => Mood.happy,
             },
             speak: true,

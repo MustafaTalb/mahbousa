@@ -16,15 +16,17 @@ import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
 /// كمبيوتر وهمي: بيسجّل اللوح اللي انعطاه، وقراراته بالقصة محددة سلفًا.
 class FakeAi implements AiPlayer {
-  FakeAi({this.win = 0.5, this.reroll = false, this.avoidFrom});
+  FakeAi({this.win = 0.5, this.wishFor, this.avoidFrom});
 
   double win;
-  bool reroll;
+
+  /// الأمنية: الرقم اللي بيطلبه للزهرة الأولى (null = ما بيطلب).
 
   /// إذا محدد: الساكن ما بيحرّك من هالخانة إذا بيقدر.
   int? avoidFrom;
   final List<BoardState> seen = <BoardState>[];
-  int rerollAsks = 0;
+  int? wishFor;
+  int wishAsks = 0;
 
   @override
   Future<TurnOption> choose(
@@ -43,16 +45,17 @@ class FakeAi implements AiPlayer {
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async => null;
 
   @override
-  Future<bool> wantsReroll(BoardState board, int player, int d1, int d2) async {
-    rerollAsks++;
-    return reroll;
+  Future<(int, int)?> wish(BoardState board, int player, int d1, int d2) async {
+    wishAsks++;
+    final v = wishFor;
+    return v == null ? null : (v, d2);
   }
 
   @override
   Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) async => win;
 }
 
-Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int rerolls = 0}) => Chapter(
+Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int wishes = 0}) => Chapter(
       id: 'test',
       villain: villains[1],
       room: 'غرفة',
@@ -61,7 +64,7 @@ Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int rerol
       intro: '',
       themeName: 'شامي صدف',
       curses: curses,
-      rerolls: rerolls,
+      wishes: wishes,
     );
 
 GameViewModel _vm(FakeAi ai, Chapter ch,
@@ -158,14 +161,16 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('cursed dice: rerolls twice per game at most', (t) async {
-    final ai = FakeAi(reroll: true);
-    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.cursedDice}, rerolls: 2));
+  testWidgets('wish: picks a die twice per game at most', (t) async {
+    final ai = FakeAi(wishFor: 6);
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.wish}, wishes: 2));
+    var sixes = 0;
     var blackRolls = 0;
     var blackOpened = false;
     var said = 0;
     vm.onEvent = (e) {
-      if (e.type == GameEventType.say && e.tag == 'reroll') said++;
+      if (e.type == GameEventType.say && e.tag == 'wish') said++;
+      if (e.type == GameEventType.dice && e.player == black && e.dice.first == 6) sixes++;
       if (e.type != GameEventType.dice) return;
       if (vm.phase == Phase.opening) {
         blackOpened = e.player == black; // الدور الأول بزهر البداية، بدون رمية
@@ -181,10 +186,12 @@ void main() {
       wasAi = ai;
       return aiTurns >= 4 && vm.isHumanTurn;
     });
-    expect(vm.rerollsLeft, 0);
-    expect(ai.rerollAsks, 2);
+    expect(vm.wishesLeft, 0);
+    expect(ai.wishAsks, 2);
+    // كل أمنية بتعيد عرض الزهر (بالرقم الجديد).
     expect(blackRolls, aiTurns - (blackOpened ? 1 : 0) + 2);
     expect(said, 2);
+    expect(sixes, greaterThanOrEqualTo(2));
     await _done(t, vm);
   });
 

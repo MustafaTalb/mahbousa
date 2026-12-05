@@ -36,7 +36,7 @@ enum Phase {
 }
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
-/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا reroll).
+/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا wish).
 /// turnEnd: خلص دور [GameEvent.player] (الحكي عن الحبسات اللي لسا موجودة).
 enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd }
 
@@ -137,7 +137,7 @@ class GameViewModel extends ChangeNotifier {
   static const int pinCharge = 20;
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
-  int rerollsLeft = 0;
+  int wishesLeft = 0;
 
   /// الشبكة: خانات مسكّرة عالبطل، وكم دور للساحرة لحد ما تحيكهن من جديد.
   Set<int> webs = const <int>{};
@@ -432,7 +432,7 @@ class GameViewModel extends ChangeNotifier {
     _autoPlaying = false;
     _hunger.reset();
     abilityCharge = 0;
-    rerollsLeft = story?.chapter.rerolls ?? 0;
+    wishesLeft = story?.chapter.wishes ?? 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
     possessionLeft = _has(Curse.possession) ? 1 : 0;
@@ -487,30 +487,29 @@ class GameViewModel extends ChangeNotifier {
     await _aiRoll(id);
   }
 
-  /// رمية الساكن، ومعها الزهر الملعون.
+  /// رمية الساكن، ومعها الأمنية (بيختار رقم زهرة).
   Future<void> _aiRoll(int id) async {
     var a = _die();
     var b = _die();
     rollSeq++;
     _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
-    if (_has(Curse.cursedDice) && rerollsLeft > 0) {
+    if (_has(Curse.wish) && wishesLeft > 0) {
       d1 = a;
       d2 = b;
       remaining = diceList(a, b);
       _notify();
-      final again = await _ai.wantsReroll(board, current, a, b);
+      final w = await _ai.wish(board, current, a, b);
       if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-      if (again) {
+      if (w != null) {
         await Future<void>.delayed(const Duration(milliseconds: 900));
         if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-        rerollsLeft--;
-        _showNotice('$_opp لعن الزهر!');
-        _emit(GameEvent(GameEventType.say, player: current, tag: 'reroll'));
-        a = _die();
-        b = _die();
+        wishesLeft--;
+        final changed = w.$1 != a ? w.$1 : w.$2;
+        _emit(GameEvent(GameEventType.say, player: current, tag: 'wish'));
+        (a, b) = w;
         rollSeq++;
-        _showNotice('$_opp لعن الزهر! ${rollName(a, b)}');
+        _showNotice('$_opp طلب $changed... ${rollName(a, b)}');
         _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
       }
     }

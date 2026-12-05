@@ -39,8 +39,9 @@ Flutter game of **Tawla Mahbousa** (Levantine backgammon variant, a.k.a. Plakoto
 - Must use as many dice as possible; if only one die can be used, it must be the larger.
 - **No undo and no confirm** in any mode: moves are final, the turn passes automatically.
 - **Story mode "البيت"** (القصة): 8 short duels against the house's residents (the last one: شيطان العتمة, the hardest), each with its own curse (hunger, darkness,
-  cursed dice, clock, bet, web; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, luck) that works as a **charge meter**: empty at the start of each game, +1 per pip the hero moves, +20 per pin, full at 100 (use it, back to 0, repeat); no hints and no use counts. Curses and
+  wish (the genie picks one die's number), clock, bet, web; the final boss: darkness + possession) and a hero ability per character (patience, calculation, daring, luck) that works as a **charge meter**: empty at the start of each game, +1 per pip the hero moves, +20 per pin, full at 100 (use it, back to 0, repeat); no hints and no use counts. Curses and
   abilities exist **only** in story mode; story duels are not saved. Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md`.
+  House order (geography): ground floor (diwan, kitchen, majlis), up (clockroom, attic `locked`, roof), then down (cellar, under the house `abyss`). Hunger: a pin held 5 ghoula turns sends the checker back onto the hero's farthest checker (only if 6+ pips back). Darkness hides the villain's checkers wherever they are (lit within 1 point of the hero's).
 
 ## Run and build
 
@@ -81,14 +82,14 @@ Add `[skip ci]` to commit messages for docs-only changes.
 lib/
   main.dart / app.dart           bootstrap (services, repositories) / MaterialApp, providers, lifecycle
   domain/game/engine.dart        rules: BoardState, moves, pins, bear-off, results, allTurns, TurnRules
-  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);; turnValue (cursed dice, possession)
+  domain/game/ai.dart            chooseTurn = neural net (medium: net 1-ply; hard: net + every opponent reply on the top 5);; turnValue (wish, possession)
   domain/game/net.dart           the net: encoding (board + pin safety + blot/khashab exposure), forward pass, netChoose, replyEquity
   domain/game/net_weights.dart   generated weights (base64) from tool/nn/net.bin: `dart run tool/nn_export.dart`
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests); choose, adviseResign,
                                  wantsReroll + winChance (story curses)
   domain/game/resign.dart        resign advice from the net's outcome probabilities: offer at P(win) >= 0.92 (not if P(khashab) > 0.1), 2 pts if P(mars) >= 0.6
   domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, possession, scenes,
-                                 cursed_dice (shouldReroll), cube, stars, story_context
+                                 wish (bestWish), cube, stars, story_context
   domain/models/                 character.dart (roster, shaitan, characterById maps old imp/marid saves to shaitan, Mood, colours as ARGB ints), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart (music loops with two players crossfading 1.2 s;
                                  audioplayers' ReleaseMode.loop clicked on Android at every restart)
