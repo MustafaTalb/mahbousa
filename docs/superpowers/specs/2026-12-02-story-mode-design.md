@@ -21,21 +21,25 @@ set, the door locks, and to leave you must beat the house's residents one by one
 - Stars (best kept): won with a mars or khashab game in the duel = 3; else final margin >= 2 = 2; else 1.
 - Chapter `i` is unlocked when chapter `i-1` has at least one star. Replay any chapter any time.
 - Anti-frustration: after **3 lost duels** against a chapter, the hero gets **+1 ability use per game** there.
-- Hints as vs computer (by the chapter's AI level: easy 10, medium 6, hard 3).
-- Resign offers stay, except in bet chapters (the cube replaces them).
+- No hints (removed); abilities are charge meters (see CLAUDE.md).
+- Resign offers stay (judged by the net's outcome probabilities).
 
 ## Villains
 
 | # | id | Name | Room | Curse | AI | Target |
 |---|---|---|---|---|---|---|
-| 1 | khayal | الخيال | الديوان | none, tutorial notices | easy | 1 |
-| 2 | ghoula | الغولة | المطبخ | hunger | easy | 2 |
-| 3 | shumu | شيخ الشموع | القبو | darkness | medium | 2 |
-| 4 | mared | المارد | السطح | cursed dice (2 rerolls) | medium | 2 |
-| 5 | abulwaqt | أبو الوقت | غرفة الساعة | clock | medium | 2 |
-| 6 | muqamir | المقامر | المجلس | bet (cube) | hard | 3 |
-| 7 | ankabut | ساحرة العناكب (Spider Witch) | العلّية | web: 2 webs on empty points of the hero's middle path (rel 6..17); the hero cannot land there; re-spun every 3 villain turns | hard | 3 |
+| 1 | khayal | الخيال | الديوان | none, tutorial notices | medium | 1 |
+| 2 | ghoula | الغولة | المطبخ | hunger: a pin held 5 of her turns sends the checker back onto the hero's farthest checker (only if 6+ pips back), max 2 | medium | 2 |
+| 3 | nabbash | النبّاش (hooded gravedigger, face never shown) | الحديقة | steal: on a hero double the hero plays 3 moves; the 4th is stolen (hand-from-the-soil animation) and he plays it with his own checkers before rolling | medium | 2 |
+| 4 | abulwaqt | أبو الوقت | غرفة الساعة | clock | medium | 2 |
+| 5 | ankabut | ساحرة العناكب (Spider Witch) | العلّية | web: 2 webs on empty points of the hero's middle path (rel 6..17); the hero cannot land there; re-spun every 3 villain turns | hard | 3 |
+| 6 | mared | المارد | السطح | jar: every 3 of his turns he locks the hero stack that hurts most for 2 hero turns (cannot move, nothing lands) | hard | 3 |
+| 7 | shumu | شيخ الشموع | القبو | darkness: from his rearmost to his frontmost checker, after his first move; creeps in, lit within 1 point of the hero's checkers | hard | 3 |
 | 8 | shaitan | شيطان العتمة | تحت البيت | darkness + possession: once per game (after the hero's 3rd turn, 40% per turn, only with 3+ choices) he plays the hero's turn with the worst move | hard | 3 |
+
+House order follows the geography: ground floor (diwan, kitchen, garden), up (clockroom, attic, roof), then down
+(cellar, under the house). Owner rule: every curse hinders the hero and never copies a hero ability.
+The AI is the trained neural net (medium = 1-ply, hard = + every opponent reply on the top 5).
 
 Villains are `Character`s (`demon: 1`: red styling, no laugh clip; only shaitan has `laugh_shaitan`).
 Old saves store `marid` for the removed demon and `characterById('marid')` maps it to shaitan, so the story
