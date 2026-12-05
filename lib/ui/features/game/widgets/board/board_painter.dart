@@ -51,6 +51,9 @@ class BoardPainter extends CustomPainter {
   /// الشبكة: خانات مسكّرة عالبطل بخيوط عنكبوت.
   final Set<int> webs;
 
+  /// القمقم: الكومة المسجونة (خانة) وكم دور باقي، أو null.
+  final (int, int)? jar;
+
   BoardPainter({
     required this.board,
     required this.theme,
@@ -70,6 +73,7 @@ class BoardPainter extends CustomPainter {
     this.hidden = const <int>{},
     this.hungerMarks = const <int, int>{},
     this.webs = const <int>{},
+    this.jar,
   });
 
   /// لون دليل النقلات: ضو شمعة دهبي دافي (بدل الأخضر).
@@ -167,6 +171,39 @@ class BoardPainter extends CustomPainter {
       final pos = g.stackPositions(p, 3, false);
       final c = pos[1];
       _web(canvas, c, r * 2.1);
+    }
+
+    // القمقم: دخان أزرق ساحر لافف الكومة المسجونة، وبالزاوية كم دور باقي.
+    final jr = jar;
+    if (jr != null && board.cnt[jr.$1] > 0) {
+      final (p, left) = jr;
+      final pos = g.stackPositions(p, board.cnt[p], board.pin[p] != none);
+      final bounds = pos.fold<Rect>(Rect.fromCircle(center: pos.first, radius: r),
+          (b, c) => b.expandToInclude(Rect.fromCircle(center: c, radius: r)));
+      final glow = RRect.fromRectAndRadius(bounds.inflate(r * 0.25), Radius.circular(r));
+      canvas.drawRRect(
+          glow,
+          Paint()
+            ..color = const Color(0xFF3FA9FF).withValues(alpha: 0.35)
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.6));
+      canvas.drawRRect(
+          glow,
+          Paint()
+            ..color = const Color(0xFF9AD8FF).withValues(alpha: 0.9)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.1);
+      final top = g.isTop(p);
+      final c =
+          (top ? bounds.bottomCenter : bounds.topCenter) + Offset(0, top ? r * 0.8 : -r * 0.8);
+      canvas.drawCircle(c, r * 0.5, Paint()..color = const Color(0xFF0D47A1));
+      canvas.drawCircle(
+          c,
+          r * 0.5,
+          Paint()
+            ..color = const Color(0xFF9AD8FF)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.08);
+      _label(canvas, c, '$left', r * 0.8, Colors.white);
     }
 
     // الجوع: كم دور باقي قبل ما ينأكل الحجر المحبوس

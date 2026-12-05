@@ -296,6 +296,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           if (mounted) _land(e, before);
         });
         break;
+      case GameEventType.pushed:
+        // لعنة رجّعت حجر لورا (السبعة): بيطير لخانته الجديدة.
+        final pb = e.before;
+        if (pb == null || e.moves.isEmpty) break;
+        _flightInfo = FlightInfo(e.player, e.moves.first.from, e.moves.first.to, pb);
+        _flight.forward(from: 0);
+        Future<void>.delayed(const Duration(milliseconds: _flightMs), () {
+          if (!mounted) return;
+          _audio.play(Sound.slap);
+          HapticFeedback.mediumImpact();
+        });
+        break;
       case GameEventType.turnEnd:
         // بعد ما تخلص آخر طيرة (الحبسة بتنسجّل بس الحجر ينزل).
         Future<void>.delayed(const Duration(milliseconds: _flightMs + 60), () {
@@ -330,8 +342,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             e.player,
             tag,
             switch (tag) {
-              'cube_drop' => Mood.sad,
-              'cube_take' || 'timeout' || 'wish' => Mood.laugh,
+              'timeout' || 'jar' || 'seven' => Mood.laugh,
               _ => Mood.happy,
             },
             speak: true,
@@ -595,6 +606,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           hidden: viewModel.hiddenPoints,
                           hungerMarks: viewModel.hungerMarks,
                           webs: viewModel.webs,
+                          jar: viewModel.jarPoint == null
+                              ? null
+                              : (viewModel.jarPoint!, viewModel.jarLeft),
                         ),
                       ),
                     ),
@@ -651,7 +665,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final rollSize = rollButtonSize(g.trayRect.width);
     final offer = vm.resignOffer;
     return <Widget>[
-      if (canRoll && offer == null && !vm.cubeThinking)
+      if (canRoll && offer == null)
         Positioned(
           left: g.trayRect.center.dx - rollSize / 2,
           top: g.trayRect.center.dy - rollSize / 2,
@@ -670,30 +684,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               seq: vm.clockSeq,
               ms: vm.clockMs,
               graceMs: GameViewModel.clockGraceMs),
-        ),
-      if (vm.hasCube)
-        Positioned(
-          left: g.barRect.center.dx - 50,
-          width: 100,
-          top: g.barRect.center.dy - 20,
-          child: CubeBadge(
-            key: const Key('cube_badge'),
-            value: vm.cube.value,
-            canDouble: vm.canDouble,
-            onDouble: vm.offerDouble,
-          ),
-        ),
-      if (vm.cubeOffer != null)
-        Positioned.fill(
-          child: Center(
-            child: CubeOfferCard(
-              key: const Key('cube_offer'),
-              value: vm.cubeOffer!,
-              villain: widget.players[black],
-              onAccept: vm.acceptDouble,
-              onDrop: vm.dropDouble,
-            ),
-          ),
         ),
       // مفتاح ثابت: زر الرمي والمساعدة بيطلعوا وبيختفوا قبلها، وبدونه كانت تنبنى من جديد.
       Positioned.fill(

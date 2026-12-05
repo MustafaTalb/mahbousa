@@ -107,24 +107,28 @@ void main() {
   });
 
   group('darkness', () {
-    test('only the villain\'s checkers are in the dark', () {
+    test('from the villain\'s rearmost checker to his frontmost', () {
       expect(darkPoints(BoardState.initial()), <int>{0});
+      final s = BoardState.initial();
+      s.cnt[0] = 13;
+      s.tc[4] = black;
+      s.cnt[4] = 1;
+      s.tc[9] = black;
+      s.cnt[9] = 1;
+      expect(darkPoints(s), <int>{for (var a = 0; a <= 9; a++) a});
     });
 
     test('a hero checker lights its point and the ones before and after', () {
       final s = BoardState.initial();
-      s.cnt[0] = 11;
-      for (final a in <int>[3, 7, 15]) {
-        s.tc[a] = black;
-        s.cnt[a] = 1;
-      }
-      s.cnt[23] = 13;
+      s.cnt[0] = 13;
+      s.tc[4] = black;
+      s.cnt[4] = 1;
+      s.tc[9] = black;
+      s.cnt[9] = 1;
+      s.cnt[23] = 14;
       s.tc[6] = white;
       s.cnt[6] = 1;
-      s.tc[16] = white;
-      s.cnt[16] = 1;
-      // 7 و15 جنب حجار البطل: مضويين. 0 و3 بالعتمة.
-      expect(darkPoints(s), <int>{0, 3});
+      expect(darkPoints(s), <int>{0, 1, 2, 3, 4, 8, 9});
     });
   });
 

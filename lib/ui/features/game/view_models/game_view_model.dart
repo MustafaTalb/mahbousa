@@ -14,10 +14,11 @@ import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
-import 'package:mahbousa/domain/story/cube.dart';
 import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
+import 'package:mahbousa/domain/story/jar.dart';
 import 'package:mahbousa/domain/story/possession.dart';
+import 'package:mahbousa/domain/story/seven.dart';
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/domain/story/web.dart';
@@ -36,9 +37,10 @@ enum Phase {
 }
 
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
-/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا wish).
+/// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا seven).
+/// pushed: لعنة رجّعت حجر لورا ([GameEvent.moves] = من وين لوين، [GameEvent.before] = اللوح قبل).
 /// turnEnd: خلص دور [GameEvent.player] (الحكي عن الحبسات اللي لسا موجودة).
-enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd }
+enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd, pushed }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -137,7 +139,6 @@ class GameViewModel extends ChangeNotifier {
   static const int pinCharge = 20;
 
   /// كم مرة باقي الساكن يعيد الزهر بهالدق.
-  int wishesLeft = 0;
 
   /// الشبكة: خانات مسكّرة عالبطل، وكم دور للساحرة لحد ما تحيكهن من جديد.
   Set<int> webs = const <int>{};
@@ -147,14 +148,13 @@ class GameViewModel extends ChangeNotifier {
   int possessionLeft = 0;
   int _heroTurns = 0;
 
-  /// مكعب الرهان (بالرهان بس بيتغيّر عن 1).
-  final Cube cube = Cube();
+  /// القمقم: الكومة المسجونة من حجارك (أو null) وكم دور إلك باقي.
+  int? jarPoint;
+  int jarLeft = 0;
+  int _jarCount = 0;
 
-  /// الساكن عم يعرض مضاعفة لهالقيمة (ناطر جوابك)، أو null.
-  int? cubeOffer;
-
-  /// عم نستنى قرار الساكن بالرهان.
-  bool cubeThinking = false;
+  /// السبعة: كم مرة باقي المقامر يرجّع حجرك بهالدق.
+  int sevensLeft = 0;
 
   /// الساعة: [clockMs] مدة العد الحالي (0 = ما في)، و[clockSeq] بيزيد مع كل عدّ جديد.
   int clockMs = 0;
@@ -206,13 +206,17 @@ class GameViewModel extends ChangeNotifier {
 
   /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
   BoardState get _rulesBoard =>
-      isHumanTurn && webs.isNotEmpty ? webView(board, webs, white) : board;
+      isHumanTurn ? jarView(webView(board, webs, white), jarPoint, white) : board;
   bool _has(Curse c) => story?.chapter.has(c) ?? false;
-  bool get hasCube => _has(Curse.bet);
   Ability? get ability => story?.ability;
 
   /// العتمة: خانات حجار الساكن اللي ما بتنشاف.
-  Set<int> get hiddenPoints => _has(Curse.darkness) ? darkPoints(board) : const <int>{};
+  /// (قبل أول نقلة للساكن بالدق ما في عتمة.)
+  Set<int> get hiddenPoints =>
+      _has(Curse.darkness) && _villainMoved ? darkPoints(board) : const <int>{};
+
+  /// الساكن لعب أول دور إله بهالدق (العتمة بتبلّش بعده).
+  bool _villainMoved = false;
 
   /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
   Map<int, int> get hungerMarks =>
@@ -228,7 +232,7 @@ class GameViewModel extends ChangeNotifier {
   /// القدرة متاحة هلق؟
   bool get canUseAbility {
     final a = ability;
-    if (a == null || !abilityReady || !isHumanTurn || cubeOffer != null || cubeThinking) {
+    if (a == null || !abilityReady || !isHumanTurn) {
       return false;
     }
     return switch (a) {
@@ -241,15 +245,6 @@ class GameViewModel extends ChangeNotifier {
 
   /// خيارات الحساب للزهر الحالي.
   List<(int, int)> get calculationChoices => calculationOptions(d1, d2);
-
-  /// فيك تضاعف الرهان هلق (قبل ما ترمي).
-  bool get canDouble =>
-      hasCube &&
-      isHumanTurn &&
-      phase == Phase.waitingRoll &&
-      cubeOffer == null &&
-      !cubeThinking &&
-      cube.canDouble(white);
 
   String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
 
@@ -343,16 +338,12 @@ class GameViewModel extends ChangeNotifier {
     return '$w ربح الدق، نقطة';
   }
 
-  /// "نقطة" / "نقطتين" / "5 نقاط"، مضروبة بالرهان.
-  String _pts(int base) {
-    final n = base * cube.value;
-    final word = switch (n) {
-      1 => 'نقطة',
-      2 => 'نقطتين',
-      _ => '$n نقاط',
-    };
-    return cube.value > 1 ? '$word (الرهان ×${cube.value})' : word;
-  }
+  /// "نقطة" / "نقطتين" / "5 نقاط".
+  String _pts(int n) => switch (n) {
+        1 => 'نقطة',
+        2 => 'نقطتين',
+        _ => '$n نقاط',
+      };
 
   String matchWinnerText() {
     final r = lastResult;
@@ -431,15 +422,16 @@ class GameViewModel extends ChangeNotifier {
     notice = null;
     _autoPlaying = false;
     _hunger.reset();
+    _villainMoved = false;
     abilityCharge = 0;
-    wishesLeft = story?.chapter.wishes ?? 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
     possessionLeft = _has(Curse.possession) ? 1 : 0;
     _heroTurns = 0;
-    cube.reset();
-    cubeOffer = null;
-    cubeThinking = false;
+    jarPoint = null;
+    jarLeft = 0;
+    _jarCount = 0;
+    sevensLeft = _has(Curse.seven) ? sevenMax : 0;
     _stopClock();
     if (opening) {
       phase = Phase.opening;
@@ -454,7 +446,9 @@ class GameViewModel extends ChangeNotifier {
     d1 = 0;
     d2 = 0;
     remaining = <int>[];
-    if (isHumanTurn && mode == GameMode.vsComputer && !hasCube) unawaited(_maybeOfferResign());
+    final jp = jarPoint;
+    if (jp != null && board.tc[jp] != white) jarPoint = null; // انحبس تحت حجر إله: خلص السجن
+    if (isHumanTurn && mode == GameMode.vsComputer) unawaited(_maybeOfferResign());
     if (isHumanTurn) {
       message = mode == GameMode.vsComputer
           ? 'دورك، ارمِ الزهر'
@@ -464,55 +458,19 @@ class GameViewModel extends ChangeNotifier {
       final id = _token;
       _later(700, () {
         if (id == _token && phase == Phase.waitingRoll && !isHumanTurn) {
-          unawaited(_aiPreRoll(id));
+          unawaited(_aiRoll(id));
         }
       });
     }
   }
 
-  /// قبل رمية الساكن: بالرهان ممكن يضاعف.
-  Future<void> _aiPreRoll(int id) async {
-    if (hasCube && cube.canDouble(current)) {
-      final chance = await _ai.winChance(board, current, current, _rng.nextInt(1 << 30));
-      if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-      if (chance >= cubeDoubleAt) {
-        cubeOffer = cube.value * 2;
-        _emit(GameEvent(GameEventType.say, player: current, tag: 'cube_offer'));
-        message = '$_opp بدّه يضاعف الرهان لـ ×$cubeOffer';
-        _showNotice('$_opp بيضاعف الرهان!');
-        _notify();
-        return; // ناطر جوابك
-      }
-    }
-    await _aiRoll(id);
-  }
-
-  /// رمية الساكن، ومعها الأمنية (بيختار رقم زهرة).
+  /// رمية الساكن.
   Future<void> _aiRoll(int id) async {
-    var a = _die();
-    var b = _die();
+    final a = _die();
+    final b = _die();
     rollSeq++;
     _showNotice(rollName(a, b));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
-    if (_has(Curse.wish) && wishesLeft > 0) {
-      d1 = a;
-      d2 = b;
-      remaining = diceList(a, b);
-      _notify();
-      final w = await _ai.wish(board, current, a, b);
-      if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-      if (w != null) {
-        await Future<void>.delayed(const Duration(milliseconds: 900));
-        if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-        wishesLeft--;
-        final changed = w.$1 != a ? w.$1 : w.$2;
-        _emit(GameEvent(GameEventType.say, player: current, tag: 'wish'));
-        (a, b) = w;
-        rollSeq++;
-        _showNotice('$_opp طلب $changed... ${rollName(a, b)}');
-        _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
-      }
-    }
     _beginTurn(a, b);
   }
 
@@ -543,7 +501,7 @@ class GameViewModel extends ChangeNotifier {
   }
 
   void rollDice() {
-    if (phase != Phase.waitingRoll || !isHumanTurn || cubeThinking || cubeOffer != null) return;
+    if (phase != Phase.waitingRoll || !isHumanTurn) return;
     final a = _die();
     final b = _die();
     rollSeq++;
@@ -650,6 +608,20 @@ class GameViewModel extends ChangeNotifier {
     }
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (_disposed || id != _token) return;
+    if (isStory && _has(Curse.jar) && jarPoint == null && ++_jarCount >= jarEvery) {
+      final p = await _ai.jarTarget(board, white);
+      if (_disposed || id != _token) return;
+      if (p != null) {
+        _jarCount = 0;
+        jarPoint = p;
+        jarLeft = jarTurns;
+        _showNotice('$_opp سجن حجارك بالقمقم!');
+        _emit(GameEvent(GameEventType.say, player: black, tag: 'jar'));
+        _notify();
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+        if (_disposed || id != _token) return;
+      }
+    }
     _endTurn();
   }
 
@@ -752,12 +724,18 @@ class GameViewModel extends ChangeNotifier {
     _stopClock();
     _checkForcedRelease();
     if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
+    if (isStory && current == black && _has(Curse.seven)) _betSeven();
+    if (current == white && jarPoint != null && --jarLeft <= 0) {
+      jarPoint = null;
+      _showNotice('انفتح القمقم');
+    }
     if (isStory && current == black && _has(Curse.web) && ++_webTurns >= webRespinTurns) {
       _webTurns = 0;
       webs = spinWebs(board, white, _rng);
       _showNotice('$_opp حاكت شباك جديدة');
       _emit(GameEvent(GameEventType.say, player: black, tag: 'web'));
     }
+    if (current == black && movesThisTurn.isNotEmpty) _villainMoved = true;
     _emit(GameEvent(GameEventType.turnEnd, player: current));
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];
@@ -774,9 +752,7 @@ class GameViewModel extends ChangeNotifier {
     resignOffer = null;
     lastResult = r;
     _stopClock();
-    cubeOffer = null;
-    cubeThinking = false;
-    score[r.winner] += r.points * cube.value;
+    score[r.winner] += r.points;
     if (r.winner == white && r.kind != WinKind.normal) _heroBigWin = true;
     final st = story;
     if (st != null && score[r.winner] >= target) {
@@ -867,6 +843,19 @@ class GameViewModel extends ChangeNotifier {
 
   // ---------- وضع القصة: الجوع والساعة ----------
 
+  /// السبعة: إذا مجموع زهر المقامر 7، بيرجّع حجر للبطل 3 خطوات لورا.
+  void _betSeven() {
+    if (sevensLeft <= 0 || d1 + d2 != 7) return;
+    final m = sevenPush(board, white);
+    if (m == null) return;
+    final before = board;
+    board = pushBack(board, m, white);
+    sevensLeft--;
+    _showNotice('سبعة! $_opp رجّع حجرك $sevenBack خطوات لورا');
+    _emit(GameEvent(GameEventType.say, player: black, tag: 'seven'));
+    _emit(GameEvent(GameEventType.pushed, player: white, moves: <Move>[m], before: before));
+  }
+
   void _feedHunger() {
     final r = _hunger.afterVillainTurn(board);
     if (r.eaten.isEmpty) return;
@@ -947,49 +936,6 @@ class GameViewModel extends ChangeNotifier {
     _showNotice('الحظ معك: ${rollName(a, b)}!');
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _beginTurn(a, b);
-  }
-
-  // ---------- وضع القصة: الرهان ----------
-
-  /// بتضاعف الرهان قبل ما ترمي: الساكن بيقبل أو بيخسر الدق.
-  Future<void> offerDouble() async {
-    if (!canDouble) return;
-    final id = _token;
-    cubeThinking = true;
-    message = '$_opp عم يفكّر بالرهان...';
-    _notify();
-    final chance = await _ai.winChance(board, current, 1 - current, _rng.nextInt(1 << 30));
-    if (_disposed || id != _token || phase != Phase.waitingRoll) return;
-    cubeThinking = false;
-    if (chance >= cubeTakeAt) {
-      cube.take(1 - current);
-      _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'cube_take'));
-      _showNotice('$_opp قبل: الرهان صار ×${cube.value}');
-      message = 'دورك، ارمِ الزهر';
-      _notify();
-    } else {
-      _showNotice('$_opp رفض الرهان');
-      _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'cube_drop'));
-      _finishGame(GameResult(current, WinKind.normal));
-    }
-  }
-
-  /// بتقبل مضاعفة الساكن: المكعب بيصير معك، وهو بيرمي.
-  void acceptDouble() {
-    if (cubeOffer == null || phase != Phase.waitingRoll || isHumanTurn) return;
-    cubeOffer = null;
-    cube.take(white);
-    _showNotice('قبلت: الرهان صار ×${cube.value}');
-    message = '$_opp عم يرمي...';
-    _notify();
-    unawaited(_aiRoll(_token));
-  }
-
-  /// بترفض: الساكن بياخد الدق بقيمة الرهان الحالية.
-  void dropDouble() {
-    if (cubeOffer == null || phase != Phase.waitingRoll || isHumanTurn) return;
-    cubeOffer = null;
-    _finishGame(GameResult(current, WinKind.normal));
   }
 
   /// للاختبارات: بيحط وضع معيّن عاللوح (قبل الرمية).

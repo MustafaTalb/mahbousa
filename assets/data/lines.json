@@ -1087,11 +1087,11 @@
    "say": "مين تجرّأ يطلع عسطحي؟"
   },
   {
-   "id": "mared_wish_1",
+   "id": "mared_jar_1",
    "character": "mared",
-   "event": "wish",
-   "text": "شبّيك لبّيك... هالزهرة بأمري!",
-   "say": "شبّيك لبّيك... هالزهرة بأمري!"
+   "event": "jar",
+   "text": "بأمري... حجارك صاروا سجنا القمقم!",
+   "say": "بأمري... حجارك صاروا سُجَنا القُمقُم!"
   },
   {
    "id": "abulwaqt_intro_1",
@@ -1122,25 +1122,11 @@
    "say": "أهلين... عالرهان ولا خايف؟"
   },
   {
-   "id": "muqamir_cube_offer_1",
+   "id": "muqamir_seven_1",
    "character": "muqamir",
-   "event": "cube_offer",
-   "text": "منضاعف؟ ولا قلبك ضعيف؟",
-   "say": "منضاعف؟ ولا قلبك ضعيف؟"
-  },
-  {
-   "id": "muqamir_cube_take_1",
-   "character": "muqamir",
-   "event": "cube_take",
-   "text": "قبلت. الرهان صار أحلى",
-   "say": "قبلت. الرهان صار أحلى"
-  },
-  {
-   "id": "muqamir_cube_drop_1",
-   "character": "muqamir",
-   "event": "cube_drop",
-   "text": "لا، هالمرة بتركلك ياها",
-   "say": "لا، هالمرة بتركلك ياها"
+   "event": "seven",
+   "text": "سبعة! ربحت الرهان... رجاع لورا",
+   "say": "سبعة! ربحت الرهان... رْجاع لَوَرا"
   },
   {
    "id": "shaitan_intro_1",

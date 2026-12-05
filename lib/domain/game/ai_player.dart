@@ -7,7 +7,7 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/resign.dart' as resign;
 import 'package:mahbousa/domain/game/resign.dart' show ResignAdvice;
-import 'package:mahbousa/domain/story/wish.dart';
+import 'package:mahbousa/domain/story/jar.dart' as jar;
 
 /// بيختار دور كامل للاعب [player] بالزهر [dice].
 abstract interface class AiPlayer {
@@ -16,11 +16,8 @@ abstract interface class AiPlayer {
   /// نصيحة تسليم لـ [human] (دوره يرمي)، أو null.
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed);
 
-  /// الأمنية (وضع القصة): الزهرين اللي بدّه يبدّل لإلهم، أو null.
-  Future<(int, int)?> wish(BoardState board, int player, int d1, int d2);
-
-  /// فرصة ربح [forPlayer] ودور [toMove] يرمي (الرهان بوضع القصة).
-  Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed);
+  /// القمقم (وضع القصة): الكومة اللي بيسجنها الساكن من حجار [hero]، أو null.
+  Future<int?> jarTarget(BoardState board, int hero);
 }
 
 /// التفكير بـ isolate منفصل، لحتى ما يعلّق الأنميشن (المحترف بيحسب ردود الخصم).
@@ -37,12 +34,8 @@ class IsolateAiPlayer implements AiPlayer {
       Isolate.run(() => resign.adviseResign(board, human));
 
   @override
-  Future<(int, int)?> wish(BoardState board, int player, int d1, int d2) =>
-      Isolate.run(() => bestWish(board, player, d1, d2));
-
-  @override
-  Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) =>
-      Isolate.run(() => resign.estimateWinChance(board, toMove, forPlayer));
+  Future<int?> jarTarget(BoardState board, int hero) =>
+      Isolate.run(() => jar.jarTarget(board, hero));
 }
 
 /// نفس الحساب بدون isolate (للاختبارات).
@@ -59,10 +52,5 @@ class InlineAiPlayer implements AiPlayer {
       resign.adviseResign(board, human);
 
   @override
-  Future<(int, int)?> wish(BoardState board, int player, int d1, int d2) async =>
-      bestWish(board, player, d1, d2);
-
-  @override
-  Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) async =>
-      resign.estimateWinChance(board, toMove, forPlayer);
+  Future<int?> jarTarget(BoardState board, int hero) async => jar.jarTarget(board, hero);
 }

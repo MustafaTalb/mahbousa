@@ -35,10 +35,3 @@ ResignAdvice? adviseResign(BoardState board, int human) {
   return ResignAdvice(
       points: mars >= resignMarsThreshold ? 2 : 1, winChance: win, marsChance: mars);
 }
-
-/// فرصة ربح [forPlayer] من هالوضع ودور [toMove] يرمي.
-double estimateWinChance(BoardState board, int toMove, int forPlayer) {
-  final o = _outcomes(board, 1 - toMove);
-  final w = o[0] + o[1] + o[2];
-  return forPlayer == toMove ? 1 - w : w;
-}

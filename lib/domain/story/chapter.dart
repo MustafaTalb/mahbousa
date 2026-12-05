@@ -4,8 +4,9 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
-/// wish: المارد بيختار رقم زهرة. web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
-enum Curse { hunger, darkness, wish, clock, bet, web, possession }
+/// jar: المارد بيسجن كومة من حجارك. seven: المقامر عالسبعة بيرجّع حجرك لورا.
+/// web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
+enum Curse { hunger, darkness, jar, clock, seven, web, possession }
 
 class Chapter {
   const Chapter({
@@ -17,7 +18,6 @@ class Chapter {
     required this.intro,
     required this.themeName,
     this.curses = const <Curse>{},
-    this.wishes = 0,
     this.tutorial = false,
   });
 
@@ -29,9 +29,6 @@ class Chapter {
 
   /// الشوط لكم نقطة.
   final int target;
-
-  /// كم مرة الساكن بيختار رقم زهرة بالدق (اللعنة: الأمنية).
-  final int wishes;
 
   /// أول فصل: نصايح قصيرة وقت اللعب.
   final bool tutorial;
@@ -49,9 +46,9 @@ Character _v(String id) => villains.firstWhere((c) => c.id == id);
 String curseName(Curse c) => switch (c) {
       Curse.hunger => 'الجوع',
       Curse.darkness => 'العتمة',
-      Curse.wish => 'الأمنية',
+      Curse.jar => 'القمقم',
       Curse.clock => 'الساعة',
-      Curse.bet => 'الرهان',
+      Curse.seven => 'السبعة',
       Curse.web => 'الشبكة',
       Curse.possession => 'الاستحواذ',
     };
@@ -60,11 +57,13 @@ String curseDesc(Curse c) => switch (c) {
       Curse.hunger =>
         'إذا حبست حجرك 5 أدوار إلها بتاكله، وبيرجع لورا فوق أبعد حجر إلك عن البيت (إذا هيك بيتأخر 6 خطوات أو أكتر). مرتين بالدق بالكتير.',
       Curse.darkness =>
-        'حجاره مخبّاية بالعتمة وين ما راحوا: ما بتعرف كم حجر إله بكل خانة، إلا جنب حجارك (كل حجر إلك بيضوّي خانته واللي قبلها واللي بعدها).',
-      Curse.wish => 'مرتين بالدق، بعد ما يرمي، بيختار رقم وحدة من زهراته متل ما بدّه.',
+        'بعد أول نقلة إله، العتمة بتغطي كل شي بين أبعد حجر إله وأقربه، وبتلحق حجاره. كل حجر إلك بيضوّي خانته واللي قبلها واللي بعدها.',
+      Curse.jar =>
+        'كل 3 أدوار إله بيسجن كومة من حجارك بقمقمه دورين إلك: ما بتتحرك منها ولا بتنزل عليها.',
       Curse.clock =>
         '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
-      Curse.bet => 'كل دق رهان: فيك تضاعف (لحد 4)، وهو كمان. اللي بيرفض المضاعفة بيخسر الدق.',
+      Curse.seven =>
+        'رهانه عالسبعة: كل ما يطلعله مجموع 7، بيرجّع حجر من حجارك 3 خطوات لورا (3 مرات بالدق بالكتير).',
       Curse.web =>
         'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
       Curse.possession =>
@@ -101,9 +100,9 @@ final List<Chapter> chapters = <Chapter>[
     room: 'المجلس',
     level: AiLevel.medium,
     target: 2,
-    curses: const <Curse>{Curse.bet},
+    curses: const <Curse>{Curse.seven},
     themeName: 'مجلس المقامر',
-    intro: 'المقامر بيحط الرهان عالطاولة. كل دق ممكن يصير بنقطتين أو أربعة... إذا قبلت.',
+    intro: 'المقامر حاطط رهانه عالسبعة. وكل ما يطلعله سبعة... بياخد منك شي.',
   ),
   Chapter(
     id: 'clockroom',
@@ -132,11 +131,9 @@ final List<Chapter> chapters = <Chapter>[
     room: 'السطح',
     level: AiLevel.hard,
     target: 3,
-    wishes: 2,
-    curses: const <Curse>{Curse.wish},
+    curses: const <Curse>{Curse.jar},
     themeName: 'سطح المارد',
-    intro:
-        'عالسطح الريح قوية، والمارد قاعد بين النجوم. الزهر بيطيعه: مرتين بالدق بيطلب الرقم اللي بدّه.',
+    intro: 'عالسطح الريح قوية، والمارد قاعد بين النجوم، وقمقمه جنبه... ناطر يسجن فيه حجارك.',
   ),
   Chapter(
     id: 'cellar',

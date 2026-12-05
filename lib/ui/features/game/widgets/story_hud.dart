@@ -1,4 +1,4 @@
-// عناصر وضع القصة فوق الطاولة: زر القدرة، الرهان، وساعة أبو الوقت.
+// عناصر وضع القصة فوق الطاولة: زر القدرة وساعة أبو الوقت.
 
 import 'dart:math';
 
@@ -6,10 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
-import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
-import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 
 IconData abilityIcon(Ability a) => switch (a) {
@@ -137,123 +135,6 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
             },
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// مكعب الرهان: قيمته، ومين معه.
-class CubeBadge extends StatelessWidget {
-  const CubeBadge(
-      {super.key, required this.value, required this.canDouble, required this.onDouble});
-
-  final int value;
-  final bool canDouble;
-  final VoidCallback onDouble;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF1E6CF),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF8E1010), width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 6)],
-          ),
-          child: Text('×$value',
-              style: const TextStyle(
-                  color: Color(0xFF8E1010), fontWeight: FontWeight.bold, fontSize: 16)),
-        ),
-        if (canDouble) ...[
-          const SizedBox(height: Sp.xs),
-          SizedBox(
-            height: Sp.touch,
-            child: ElevatedButton(
-              key: const Key('double_button'),
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF8E1010), foregroundColor: Colors.white),
-              onPressed: () {
-                context.read<AudioRepository>().play(Sound.click);
-                onDouble();
-              },
-              child: const Text('ضاعف', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// الساكن بيعرض مضاعفة الرهان.
-class CubeOfferCard extends StatelessWidget {
-  const CubeOfferCard(
-      {super.key,
-      required this.value,
-      required this.villain,
-      required this.onAccept,
-      required this.onDrop});
-
-  final int value;
-  final Character villain;
-  final VoidCallback onAccept;
-  final VoidCallback onDrop;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget choice(String label, Color color, VoidCallback onTap) => Expanded(
-          child: SizedBox(
-            height: Sp.touch,
-            child: ElevatedButton(
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
-              onPressed: () {
-                context.read<AudioRepository>().play(Sound.click);
-                onTap();
-              },
-              child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ),
-        );
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 380),
-      padding: const EdgeInsets.all(Sp.m),
-      decoration: BoxDecoration(
-        color: const Color(0xF20E0506),
-        borderRadius: BorderRadius.circular(Sp.m),
-        border: Border.all(color: const Color(0xFFD50000), width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x66FF1744), blurRadius: 24)],
-      ),
-      child: Row(
-        children: [
-          Avatar(character: villain, mood: Mood.laugh, size: 64, circle: false),
-          const SizedBox(width: Sp.m),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${villain.name} بدّه يضاعف الرهان لـ ×$value. إذا رفضت بتخسر الدق.',
-                    style: const TextStyle(
-                        color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
-                const SizedBox(height: Sp.s),
-                Row(
-                  children: [
-                    choice('قبلت', const Color(0xFFD50000), onAccept),
-                    const SizedBox(width: Sp.s),
-                    choice('رفضت', const Color(0xFF3A2A22), onDrop),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

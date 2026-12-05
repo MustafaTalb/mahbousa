@@ -16,17 +16,15 @@ import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
 /// كمبيوتر وهمي: بيسجّل اللوح اللي انعطاه، وقراراته بالقصة محددة سلفًا.
 class FakeAi implements AiPlayer {
-  FakeAi({this.win = 0.5, this.wishFor, this.avoidFrom});
+  FakeAi({this.jarAt, this.avoidFrom});
 
-  double win;
-
-  /// الأمنية: الرقم اللي بيطلبه للزهرة الأولى (null = ما بيطلب).
+  /// القمقم: الخانة اللي بيسجنها (null = أول كومة للبطل).
+  int? jarAt;
+  int jarAsks = 0;
 
   /// إذا محدد: الساكن ما بيحرّك من هالخانة إذا بيقدر.
   int? avoidFrom;
   final List<BoardState> seen = <BoardState>[];
-  int? wishFor;
-  int wishAsks = 0;
 
   @override
   Future<TurnOption> choose(
@@ -45,17 +43,18 @@ class FakeAi implements AiPlayer {
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async => null;
 
   @override
-  Future<(int, int)?> wish(BoardState board, int player, int d1, int d2) async {
-    wishAsks++;
-    final v = wishFor;
-    return v == null ? null : (v, d2);
+  Future<int?> jarTarget(BoardState board, int hero) async {
+    jarAsks++;
+    final at = jarAt;
+    if (at != null) return at;
+    for (var a = 0; a < 24; a++) {
+      if (board.tc[a] == hero) return a;
+    }
+    return null;
   }
-
-  @override
-  Future<double> winChance(BoardState board, int toMove, int forPlayer, int seed) async => win;
 }
 
-Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int wishes = 0}) => Chapter(
+Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2}) => Chapter(
       id: 'test',
       villain: villains[1],
       room: 'غرفة',
@@ -64,7 +63,6 @@ Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2, int wishe
       intro: '',
       themeName: 'شامي صدف',
       curses: curses,
-      wishes: wishes,
     );
 
 GameViewModel _vm(FakeAi ai, Chapter ch,
@@ -85,10 +83,7 @@ Future<void> _drive(WidgetTester t, GameViewModel vm, bool Function() until,
   for (var i = 0; i < steps && !until(); i++) {
     if (vm.phase == Phase.opening && vm.openingDice == null) {
       vm.rollOpening();
-    } else if (vm.phase == Phase.waitingRoll &&
-        vm.isHumanTurn &&
-        vm.cubeOffer == null &&
-        !vm.cubeThinking) {
+    } else if (vm.phase == Phase.waitingRoll && vm.isHumanTurn) {
       vm.rollDice();
     } else if (vm.phase == Phase.moving && vm.isHumanTurn && vm.allowed.isNotEmpty) {
       final m = vm.allowed.first;
@@ -125,73 +120,48 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('bet: villain drops the hero double, duel recorded with stars', (t) async {
+  testWidgets('a won duel is recorded with stars', (t) async {
     final repo = StoryRepository(InMemoryKeyValueStore());
-    final ai = FakeAi(win: 0.0);
-    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.bet}, target: 1), repo: repo);
+    final vm = _vm(FakeAi(), _chapter(target: 1), repo: repo);
     await _drive(t, vm, _heroRoll(vm));
-    expect(vm.canDouble, isTrue);
-    await vm.offerDouble();
-    expect(vm.score, <int>[1, 0]);
-    await t.pump(const Duration(seconds: 2));
-    expect(vm.phase, Phase.matchOver);
-    expect(vm.starsEarned, 1);
-    expect(repo.stars('test'), 1);
+    // آخر حجر للبطل ببيته، والباقي مشال: أي رمية بتربّح.
+    final b = BoardState.empty();
+    b.off[white] = 14;
+    b.tc[0] = white;
+    b.cnt[0] = 1;
+    b.tc[12] = black;
+    b.cnt[12] = 15;
+    vm.debugSetBoard(b);
+    await _drive(t, vm, () => vm.phase == Phase.matchOver);
+    expect(vm.score[white], greaterThanOrEqualTo(1)); // مارس: الأسود ما شال شي
+    expect(vm.starsEarned, greaterThanOrEqualTo(1));
+    expect(repo.stars('test'), vm.starsEarned);
     await _done(t, vm);
   });
 
-  testWidgets('bet: villain takes, cube 2 owned by the villain', (t) async {
-    final vm = _vm(FakeAi(win: 0.5), _chapter(curses: <Curse>{Curse.bet}));
-    await _drive(t, vm, _heroRoll(vm));
-    await vm.offerDouble();
-    expect(vm.cube.value, 2);
-    expect(vm.cube.owner, black);
-    expect(vm.canDouble, isFalse);
-    expect(vm.phase, Phase.waitingRoll);
-    await _done(t, vm);
-  });
-
-  testWidgets('bet: villain doubles, hero drops, villain scores the cube value', (t) async {
-    final ai = FakeAi(win: 0.8);
-    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.bet}));
-    await _drive(t, vm, () => vm.cubeOffer != null);
-    expect(vm.cubeOffer, 2);
-    vm.dropDouble();
-    expect(vm.score, <int>[0, 1]);
-    await _done(t, vm);
-  });
-
-  testWidgets('wish: picks a die twice per game at most', (t) async {
-    final ai = FakeAi(wishFor: 6);
-    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.wish}, wishes: 2));
-    var sixes = 0;
-    var blackRolls = 0;
-    var blackOpened = false;
+  testWidgets('jar: every 3 villain turns a hero stack is locked for 2 hero turns', (t) async {
+    final ai = FakeAi();
+    final vm = _vm(ai, _chapter(curses: <Curse>{Curse.jar}), hero: 'nimer');
     var said = 0;
     vm.onEvent = (e) {
-      if (e.type == GameEventType.say && e.tag == 'wish') said++;
-      if (e.type == GameEventType.dice && e.player == black && e.dice.first == 6) sixes++;
-      if (e.type != GameEventType.dice) return;
-      if (vm.phase == Phase.opening) {
-        blackOpened = e.player == black; // الدور الأول بزهر البداية، بدون رمية
-      } else if (e.player == black) {
-        blackRolls++;
-      }
+      if (e.type == GameEventType.say && e.tag == 'jar') said++;
     };
-    var aiTurns = 0;
-    var wasAi = false;
+    var bad = 0;
+    var lockedTurns = 0;
+    var wasHuman = false;
     await _drive(t, vm, () {
-      final ai = vm.phase == Phase.aiThinking;
-      if (ai && !wasAi) aiTurns++;
-      wasAi = ai;
-      return aiTurns >= 4 && vm.isHumanTurn;
+      final jp = vm.jarPoint;
+      final human = vm.isHumanTurn && vm.phase == Phase.moving;
+      if (jp != null && human) {
+        if (vm.allowed.any((m) => m.from == jp || m.to == jp)) bad++;
+        if (!wasHuman) lockedTurns++;
+      }
+      wasHuman = human;
+      return said >= 1 && vm.jarPoint == null && lockedTurns > 0;
     });
-    expect(vm.wishesLeft, 0);
-    expect(ai.wishAsks, 2);
-    // كل أمنية بتعيد عرض الزهر (بالرقم الجديد).
-    expect(blackRolls, aiTurns - (blackOpened ? 1 : 0) + 2);
-    expect(said, 2);
-    expect(sixes, greaterThanOrEqualTo(2));
+    expect(ai.jarAsks, greaterThanOrEqualTo(1));
+    expect(bad, 0);
+    expect(lockedTurns, lessThanOrEqualTo(2));
     await _done(t, vm);
   });
 
