@@ -27,6 +27,11 @@ current state and how to start.
 2. Art and voices: the proxy injects the Cloudflare and Gemini keys; nothing to set up.
 3. Before any long job (training, generation, CI wait), run it in the background, and keep reports short.
 
+## Temporary (undo later)
+
+- **Quick match: every villain unlocked** for the owner's testing (`PlayViewModel.unlockAllForTesting` returns
+  true; `test/menu_flow_test.dart` follows it). Set it back to false when he says so. شيطان العتمة stays out.
+
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
 - **Difficulty of chapters 1-4:** medium (net 1-ply) is already stronger than the old hard AI. If too hard, make

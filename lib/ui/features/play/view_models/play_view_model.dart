@@ -52,12 +52,16 @@ class PlayViewModel extends ChangeNotifier {
     return storyStarted && ch != null ? '${ch.villain.name} • ${ch.room}' : null;
   }
 
+  /// مؤقت للتجربة (طلب صاحب اللعبة): كل السكان مفتوحين بالمباراة السريعة. رجّعها false بعدين.
+  static bool get unlockAllForTesting => true;
+
   /// روبو أول شي (عالأصعب)، وبعدين سكان البيت بالترتيب. شيطان العتمة سري: ما بيطلع هون أبدًا.
   List<QuickOpponent> get quickOpponents => <QuickOpponent>[
         const QuickOpponent(robot, AiLevel.hard),
         for (final ch in chapters)
           if (ch.villain.id != shaitan.id)
-            QuickOpponent(ch.villain, ch.level, chapter: ch, unlocked: _story.stars(ch.id) > 0),
+            QuickOpponent(ch.villain, ch.level,
+                chapter: ch, unlocked: unlockAllForTesting || _story.stars(ch.id) > 0),
       ];
 
   void resetStory() => _story.reset();
