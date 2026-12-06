@@ -304,13 +304,16 @@ def villain(bid, W, H):
 # land exactly on BoardGeometry. Anchors are source pixels: x = outer edge, left field start,
 # bar start, bar end, right field end, tray start, tray end, outer edge; y = outer edge, field
 # top, field bottom, outer edge. Patches: (box, mirror source x) = the box is replaced by the
-# mirrored strip just beside it (to continue a frame ornament over a mistake).
+# mirrored strip just beside it (to continue a frame ornament over a mistake). bar_tile:
+# (x0, x1, y0, y1) = a clean piece of the hinge bar repeated (mirrored) over its whole height,
+# so it runs straight over the frame instead of the drawn broken joints.
 PICTURES = {
     "khayal": dict(
         x=(0, 31, 552, 612, 1128, 1160, 1278, 1312),
         y=(0, 32, 770, 810),
         # brown inserts in the bottom frame beside the hinge (the top frame has the mosaic there)
         patches=[((500, 781, 553, 802), 447), ((610, 781, 683, 802), 683)],
+        bar_tile=(552, 612, 360, 470),
     ),
 }
 
@@ -322,6 +325,16 @@ def patched(src, patches):
         part = src.crop((sx, y0, sx + w, y1)).transpose(Image.FLIP_LEFT_RIGHT)
         im.paste(part, (x0, y0))
     return im
+
+
+def tile_bar(im, box):
+    x0, x1, y0, y1 = box
+    piece = im.crop((x0, y0, x1, y1))
+    flip = piece.transpose(Image.FLIP_TOP_BOTTOM)
+    out = im.copy()
+    for k, y in enumerate(range(0, im.height, piece.height)):
+        out.paste(piece if k % 2 == 0 else flip, (x0, y))
+    return out
 
 
 def stretch(im, src_edges, dst_edges, axis):
@@ -341,6 +354,8 @@ def stretch(im, src_edges, dst_edges, axis):
 def picture(name, W, H):
     cfg = PICTURES[name]
     src = patched(Image.open(ROOT / "tool" / "boards" / f"{name}_src.jpg").convert("RGB"), cfg["patches"])
+    if "bar_tile" in cfg:
+        src = tile_bar(src, cfg["bar_tile"])
     margin, tray_w, bar_w, col_w = geometry(W, H)
     xs = (0, margin, margin + 6 * col_w, margin + 6 * col_w + bar_w, margin + 12 * col_w + bar_w,
           W - margin - tray_w, W - margin, W)
