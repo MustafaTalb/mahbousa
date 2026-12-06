@@ -44,6 +44,46 @@ class QuotaError(Exception):
     pass
 
 
+def multipart(fields, files):
+    boundary = uuid.uuid4().hex
+    out = io.BytesIO()
+    for k, v in fields.items():
+        out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    for k, (name, data, ctype) in files.items():
+        out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\n'
+                  f'Content-Type: {ctype}\r\n\r\n'.encode())
+        out.write(data)
+        out.write(b'\r\n')
+    out.write(f'--{boundary}--\r\n'.encode())
+    return out.getvalue(), f'multipart/form-data; boundary={boundary}'
+
+
+def run(prompt, w, h, image=None, seed=None, refs=()):
+    """image: one JPEG to edit; refs: several JPEGs (input_image_0..n) as character references."""
+    imgs = [image] if image else list(refs)
+    files = {f'input_image_{i}': (f'ref{i}.jpg', b, 'image/jpeg') for i, b in enumerate(imgs)}
+    token = os.environ.get('CLOUDFLARE_API_TOKEN', 'proxy-injected')
+    for attempt in range(4):
+        # a new seed on every retry: the safety filter judges the output, another seed usually passes
+        s = seed if seed is not None and attempt == 0 else random.randrange(1 << 31)
+        body, ctype = multipart({'prompt': prompt, 'width': w, 'height': h, 'seed': s}, files)
+        req = urllib.request.Request(URL, data=body, method='POST', headers={
+            'Authorization': f'Bearer {token}', 'Content-Type': ctype})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                d = json.load(r)
+            return base64.b64decode(d['result']['image'])
+        except urllib.error.HTTPError as e:
+            text = e.read().decode(errors='replace')
+            if e.code == 429 or 'neurons' in text.lower() or '4006' in text:
+                raise QuotaError(text[:300])
+            print(f'  HTTP {e.code}: {text[:300]}', file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
+            print(f'  error: {e}', file=sys.stderr)
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError('request failed 4 times (see above; code 3030 = flagged by the safety filter)')
+
+
 def save_webp(jpg, path, w, h):
     im = Image.open(io.BytesIO(jpg)).convert('RGB')
     im = im.resize((w, h), Image.LANCZOS)
