@@ -304,7 +304,8 @@ lib/
     widgets/                          story_hud, side_panel, game_hud, result_overlay, slap_hand, candle_flicker,
                                       speech_bubble, action_button, game_colors, pause_menu
     widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
-                                      trails, flight, sparks, chains, webs, jar, hunger marks), darkness_overlay
+                                      trails, flight, sparks, chains, jar, hunger marks), web_overlay (webs
+                                      spun by a spider), darkness_overlay
                                       (creeping smoke), dice (incl. the steal animation)
 test/                            engine, AI, story curses/flow/progress/VM, repositories, widget flows (test/helpers/harness.dart)
 tool/                            asset generators (below), td_train.dart, nn_bench.dart, nn_export.dart, nn/ (weights + logs)
