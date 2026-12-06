@@ -31,7 +31,18 @@
         "sad": "the hood lowered and the shoulders sagging, the two eye glints dim and drooping, the shovel leaning loosely"
       }
     },
-    "ankabut": "The Spider Witch, an original regal dark witch who rules an old Damascene attic, aloof and imperious like a cold queen: a very pale woman with porcelain-white skin and long straight black hair framing her face, her head tilted slightly, heavy-lidded but clearly open eyes, cold dark eyes staring straight at the viewer with calm cruel disdain, eyes open, dark lips slightly parted. She holds a large open black folding hand fan with long black ribs just below her chin and chest, covering her chest up to her chin, her long pale fingers with long dark nails on the fan's handle. A long modest black high-collared gown of heavy plain black silk with long sleeves, fully covered neck and shoulders, plain fabric with no patterns, a small silver spider brooch at her collar. Behind her, in the dark, a large thin silver spider web stretched across old wooden attic beams, cold dim moonlight, deep shadows. Elegant, menacing, imposing, gothic horror, tasteful and not revealing, an original character, not a copy of any existing character, not a real person.",
+    "ankabut": {
+      "group": "villain",
+      "text": "The Spider Witch, an original regal dark witch who rules an old Damascene attic, aloof and imperious like a cold queen: a very pale woman with porcelain-white skin and long straight black hair framing her face, her head tilted slightly, heavy-lidded but clearly open eyes, cold dark eyes staring straight at the viewer with calm cruel disdain, eyes open, dark lips slightly parted. She holds a large open black folding hand fan with long black ribs just below her chin and chest, covering her chest up to her chin, her long pale fingers with long dark nails on the fan's handle. A long modest black high-collared gown of heavy plain black silk with long sleeves, fully covered neck and shoulders, plain fabric with no patterns, a small silver spider brooch at her collar. Behind her, in the dark, a large thin silver spider web stretched across old wooden attic beams, cold dim moonlight, deep shadows. Elegant, menacing, imposing, gothic horror, tasteful and not revealing, an original character, not a copy of any existing character, not a real person.",
+      "keep": "She is cold, proud and composed: every expression stays subtle and restrained, never exaggerated, no wrinkled face, no wide open mouth.",
+      "moods": {
+        "happy": "a faint cold smirk, one corner of the lips raised slightly, eyelids heavy, looking down at the viewer with quiet contempt",
+        "laugh": "a quiet disdainful laugh with lips barely parted, chin raised, eyes slightly narrowed, mocking but elegant and controlled",
+        "shocked": "only slightly surprised: eyebrows raised a little, eyes a little wider, lips parted slightly, still composed and proud",
+        "angry": "an icy cold glare, eyes narrowed, lips pressed into a thin line, no teeth showing, controlled fury",
+        "sad": "cold disappointment: eyes lowered slightly, lips pressed together, a faint frown, still proud and aloof"
+      }
+    },
     "hajji": {
       "group": "human",
       "text": "Al-Hajji Abu Saleh, a wise Levantine grandfather in his late sixties with warm tan skin, a full neat grey beard and grey moustache, kind but sharp knowing eyes with smile lines, a red-and-white checkered shmagh headscarf held by a black agal, a dark brown cloak over a white thobe, amber prayer beads in one hand. Behind him an old Damascene diwan in warm lamp light with carved wood and cushions.",
