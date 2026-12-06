@@ -14,6 +14,7 @@ import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 const _bg = Color(0xFF1B1210);
@@ -55,6 +56,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
       CharacterPickerViewModel(context.read<SettingsRepository>());
   late final AudioRepository _audio = context.read<AudioRepository>();
   late final LinesRepository _lines = context.read<LinesRepository>();
+
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached) {
+      _precached = true;
+      precacheTheme(context, widget.theme);
+    }
+  }
 
   @override
   void dispose() {

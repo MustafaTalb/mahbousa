@@ -15,6 +15,7 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/story/story_flow.dart';
 
 class ChapterIntroScreen extends StatelessWidget {
@@ -57,6 +58,7 @@ class ChapterIntroScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ch = story.chapter;
+    precacheTheme(context, _theme); // الطاولة جاهزة قبل ما يبلش الشوط (من الكاش إذا انحمّلت)
     final length = ch.target == 1 ? 'دق واحد' : 'الشوط لـ ${ch.target}';
     return Scaffold(
       backgroundColor: MenuColors.bg,

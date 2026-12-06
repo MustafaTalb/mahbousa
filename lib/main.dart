@@ -16,6 +16,9 @@ import 'package:mahbousa/domain/game/ai_player.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // صور الشخصيات لحالها (13 × 6 مزاجات) بتعبّي الـ 100 MB الافتراضية وبتطحش صور الطاولات،
+  // فكانت الطاولة تتأخر أول الشوط. 300 MB بتساع الكل.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 300 << 20;
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,

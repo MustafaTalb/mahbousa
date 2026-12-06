@@ -71,3 +71,15 @@ Future<void> precacheBoardImages(BuildContext context, Size screen) async {
     }
   }
 }
+
+/// صورة طاولة الشوط وحجارها: بتنحمّل من الشاشة اللي قبل الشوط، فبتطلع دغري لما يبلش.
+void precacheTheme(BuildContext context, BoardTheme theme) {
+  final board = estimatedBoardSize(MediaQuery.sizeOf(context));
+  for (final asset in <String?>[
+    theme.imageFor(board),
+    theme.checkerAsset(light: true),
+    theme.checkerAsset(light: false),
+  ]) {
+    if (asset != null) precacheImage(AssetImage(asset), context, onError: (e, s) {});
+  }
+}

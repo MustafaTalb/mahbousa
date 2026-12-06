@@ -83,15 +83,28 @@ def field_image(src):
     return field, fields
 
 
+def tile_v(piece, height):
+    """piece repeated downwards, every other copy mirrored (no seams), cut to height."""
+    out = Image.new("RGB", (piece.width, height))
+    flip = piece.transpose(Image.FLIP_TOP_BOTTOM)
+    for k, y in enumerate(range(0, height, piece.height)):
+        out.paste(piece if k % 2 == 0 else flip, (0, y))
+    return out
+
+
 def shami(src):
     """Damascene board: pieces of tool/boards/shami_src.jpg (1376 x 768)."""
     side = level(src.crop((138, 130, 190, 630)))  # left band, no corners
     # the right box's bands are the cleanest (the left top band is washed out by the candle);
     # mirrored for the left half, which also makes the frame symmetric; stop before the tray wall
-    top_r, bot_r = level(src.crop((752, 12, 1160, 59))), level(src.crop((752, 705, 1160, 752)))
+    # the bottom band is the top one flipped: the drawn bottom band has plain brown inserts by the bar
+    top_r = level(src.crop((752, 12, 1160, 59)))
+    bot_r = top_r.transpose(Image.FLIP_TOP_BOTTOM)
     field, fields = field_image(src)  # one clean, correctly alternating field for both halves
     return dict(
         side=side, top_r=top_r, bot_r=bot_r, field_l=field, field_r=field,
+        # the hinge bar: a clean piece of its mosaic repeated over the whole height, so it runs
+        # straight over the frame (the drawn ends and joints were broken)
         bar=src.crop((636, 12, 738, 752)), wall=src.crop((1144, 80, 1178, 690)),
         strip=fields.crop((10, 272, 400, 340)), divider=flat(src.crop((1178, 364, 1288, 404)), 20, 0.8),
         # one soft candle light over the whole board (top left), like the source
@@ -160,7 +173,21 @@ def build(W, H, out, p):
         canvas.paste(piece, (cx, cy), Image.fromarray(((a >= b) * 255).astype(np.uint8)))
     put(p["field_l"], (lx0, margin, lx1, H - margin))
     put(p["field_r"], (rx0, margin, rx1, H - margin))
-    put(p["bar"], (bx0, 0, bx1, H))                      # centre divider
+    if p.get("bar_frames"):
+        # each half gets its own frame side along the bar, joined to the top and bottom bands with
+        # 45-degree mitres like the outer corners (instead of a bar laid over the frame)
+        keep = [(x0, x1, y0, canvas.crop((R(x0), y0, R(x1), y0 + m)))
+                for x0, x1 in ((bx0, mid), (mid, bx1)) for y0 in (0, H - m)]
+        put(side.transpose(Image.FLIP_LEFT_RIGHT), (bx0, 0, mid, H))
+        put(side, (mid, 0, bx1, H))
+        for x0, x1, y0, band in keep:
+            w = band.width
+            gy2, gx2 = np.mgrid[0:m, 0:w].astype(np.float32)
+            a = (gx2 / max(1, w - 1)) if x0 == mid else (1 - gx2 / max(1, w - 1))  # 0 at the vertical band
+            b = (gy2 / (m - 1)) if y0 == 0 else (1 - gy2 / (m - 1))  # 0 at the outer edge
+            canvas.paste(band, (R(x0), y0), Image.fromarray(((a >= b) * 255).astype(np.uint8)))
+    else:
+        put(p["bar"], (bx0, 0, bx1, H))                  # centre divider
     put(p["wall"], (rx1, margin, tx0, H - margin))       # wall between field and tray
     # tray: recessed wood (the middle strip's grain turned upright) with the source's tray divider
     th, tw = R(H - margin) - R(margin), R(tx1) - R(tx0)
