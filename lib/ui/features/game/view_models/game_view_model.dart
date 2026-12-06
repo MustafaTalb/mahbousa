@@ -110,6 +110,18 @@ class GameViewModel extends ChangeNotifier {
   List<Move> movesThisTurn = <Move>[];
   List<Move> lastMoves = <Move>[];
 
+  /// اللعب واقف (قائمة الإيقاف مفتوحة): الكمبيوتر والساعة بيستنّوا.
+  bool paused = false;
+  Completer<void>? _resume;
+
+  /// الساعة وقت الإيقاف: قديش باقي منها.
+  int? _clockLeft;
+  DateTime _clockStart = DateTime.now();
+  int _clockTotal = 0;
+
+  /// مين سلّم آخر دق (null = الدق خلص لعب).
+  int? _resignedBy;
+
   /// عرض تسليم من الكمبيوتر (null = ما في عرض).
   ResignAdvice? resignOffer;
   ResignAdvice? _declined;
@@ -310,17 +322,25 @@ class GameViewModel extends ChangeNotifier {
     return p == white ? 'الأبيض' : 'الأسود';
   }
 
-  String resultTitle(GameResult r) => switch (r.kind) {
-        WinKind.khashab => 'خشب!',
-        WinKind.mars => 'مارس!',
-        WinKind.normal => 'ربح الدق',
-      };
+  bool _isResign(GameResult r) => _resignedBy != null && identical(r, lastResult);
+
+  String resultTitle(GameResult r) => _isResign(r)
+      ? 'تسليم'
+      : switch (r.kind) {
+          WinKind.khashab => 'خشب!',
+          WinKind.mars => 'مارس!',
+          WinKind.normal => 'ربح الدق',
+        };
 
   String resultSubtitle(GameResult r) {
     final youWon = mode == GameMode.vsComputer && r.winner == white;
     final aiWon = mode == GameMode.vsComputer && r.winner == black;
     final w = playerName(r.winner);
     final l = playerName(1 - r.winner);
+    if (_isResign(r)) {
+      if (aiWon) return 'سلّمت الدق، ${_pts(r.points)} لـ $_opp';
+      return '$l سلّم الدق، ${_pts(r.points)} لـ $w';
+    }
     if (r.kind == WinKind.khashab) {
       if (youWon) return 'حبست أم $_opp وأخدت ${_pts(5)}';
       if (aiWon) return '$_opp حبس أمك وأخد ${_pts(5)}';
@@ -373,14 +393,24 @@ class GameViewModel extends ChangeNotifier {
   }
 
   void _later(int ms, void Function() fn) {
-    Future<void>.delayed(Duration(milliseconds: ms), () {
+    unawaited(_wait(ms).then((_) {
       if (!_disposed) fn();
-    });
+    }));
+  }
+
+  /// مهلة بتوقف مع الإيقاف المؤقت: بعد [ms] بتستنى لحتى يكمّل اللعب.
+  Future<void> _wait(int ms) async {
+    await Future<void>.delayed(Duration(milliseconds: ms));
+    while (paused && !_disposed) {
+      await (_resume ??= Completer<void>()).future;
+    }
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _resume?.complete();
+    _resume = null;
     super.dispose();
   }
 
@@ -417,6 +447,8 @@ class GameViewModel extends ChangeNotifier {
     lastResult = null;
     resignOffer = null;
     _declined = null;
+    _resignedBy = null;
+    _clockLeft = null;
     notice = null;
     _autoPlaying = false;
     _hunger.reset();
@@ -590,11 +622,11 @@ class GameViewModel extends ChangeNotifier {
   Future<void> _runAi() async {
     final id = _token;
     final thinking = _think(board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    await _wait(850);
     final choice = await thinking;
     if (_disposed || id != _token) return;
     for (final m in choice.moves) {
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      await _wait(600);
       if (_disposed || id != _token) return;
       final before = board;
       final ap = board.applyMove(current, m);
@@ -616,7 +648,7 @@ class GameViewModel extends ChangeNotifier {
       }
       _notify();
     }
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await _wait(500);
     if (_disposed || id != _token) return;
     if (isStory && _has(Curse.jar) && jarPoint == null && ++_jarCount >= jarEvery) {
       final p = await _ai.jarTarget(board, white);
@@ -628,7 +660,7 @@ class GameViewModel extends ChangeNotifier {
         _showNotice('$_opp سجن حجارك بالقمقم!');
         _emit(GameEvent(GameEventType.say, player: black, tag: 'jar'));
         _notify();
-        await Future<void>.delayed(const Duration(milliseconds: 700));
+        await _wait(700);
         if (_disposed || id != _token) return;
       }
     }
@@ -789,7 +821,7 @@ class GameViewModel extends ChangeNotifier {
     final id = _token;
     _autoPlaying = true;
     for (final m in moves) {
-      await Future<void>.delayed(const Duration(milliseconds: 550));
+      await _wait(550);
       if (_disposed || id != _token || phase != Phase.moving) break;
       _humanMoves(<Move>[m]);
     }
@@ -816,6 +848,7 @@ class GameViewModel extends ChangeNotifier {
   void acceptResign() {
     final o = resignOffer;
     if (o == null || !isHumanTurn) return;
+    _resignedBy = current;
     _finishGame(GameResult(1 - current, o.points >= 2 ? WinKind.mars : WinKind.normal));
   }
 
@@ -865,7 +898,7 @@ class GameViewModel extends ChangeNotifier {
       }
     }
     if (best == null) return true;
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await _wait(600);
     if (_disposed || id != _token || phase != Phase.waitingRoll) return false;
     final m = best.moves.first;
     final before = board;
@@ -884,7 +917,7 @@ class GameViewModel extends ChangeNotifier {
       return false;
     }
     _notify();
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await _wait(700);
     return !_disposed && id == _token && phase == Phase.waitingRoll;
   }
 
@@ -914,6 +947,8 @@ class GameViewModel extends ChangeNotifier {
       return;
     }
     clockMs = ms;
+    _clockStart = DateTime.now();
+    _clockTotal = ms + clockGraceMs;
     final seq = ++clockSeq;
     final id = _token;
     _later(ms + clockGraceMs, () {
@@ -971,6 +1006,66 @@ class GameViewModel extends ChangeNotifier {
   }
 
   /// للاختبارات: بيحط وضع معيّن عاللوح (قبل الرمية).
+  // ---------- الإيقاف المؤقت والتسليم من القائمة ----------
+
+  /// بيوقّف اللعب (الكمبيوتر بيستنى، والساعة بتحفظ الوقت الباقي).
+  void pause() {
+    if (paused) return;
+    paused = true;
+    if (clockMs > 0) {
+      final spent = DateTime.now().difference(_clockStart).inMilliseconds;
+      _clockLeft = max(2000, _clockTotal - spent - clockGraceMs);
+      _stopClock();
+    }
+    _notify();
+  }
+
+  /// بيكمّل اللعب من وين وقف.
+  void resume() {
+    if (!paused) return;
+    paused = false;
+    _resume?.complete();
+    _resume = null;
+    final left = _clockLeft;
+    _clockLeft = null;
+    if (left != null) _startClock(left);
+    _notify();
+  }
+
+  /// مين بيسلّم من القائمة: انت ضد الكمبيوتر، واللي دوره باللعب على نفس الجوال.
+  int get resigner => mode == GameMode.vsComputer ? white : current;
+
+  /// في دق عم ينلعب هلق؟
+  bool get canResign => const <Phase>{
+        Phase.waitingRoll,
+        Phase.moving,
+        Phase.confirm,
+        Phase.aiThinking,
+      }.contains(phase);
+
+  /// قديش بياخد الخصم إذا سلّمت هلق (1، أو 2 إذا المارس قريب).
+  Future<int> resignCost() => _ai.resignPoints(board, resigner);
+
+  /// [resigner] بيسلّم الدق بـ [points] نقطة.
+  void resign(int points) {
+    if (!canResign) return;
+    final r = resigner;
+    paused = false;
+    _resume?.complete();
+    _resume = null;
+    _clockLeft = null;
+    _resignedBy = r;
+    _finishGame(GameResult(1 - r, points >= 2 ? WinKind.mars : WinKind.normal));
+  }
+
+  /// بيصفّر النتيجة وبيبلّش الشوط من أوله.
+  void restartMatch() {
+    paused = false;
+    _resume?.complete();
+    _resume = null;
+    newMatch();
+  }
+
   @visibleForTesting
   void debugSetBoard(BoardState b) {
     board = b;

@@ -17,7 +17,8 @@ IconData abilityIcon(Ability a) => switch (a) {
       Ability.luck => Icons.auto_awesome,
     };
 
-/// زر قدرة البطل: حلقة شحن حواليه (0..1)، ولما بتجهز بينبض ويتوهّج لحتى تستعملها.
+/// زر قدرة البطل: شريط شحن (0..1) فيه اسم القدرة. بينبض ويتوهّج بس لما تقدر تستعملها هلق
+/// (متلًا الحظ قبل الرمي بس): إذا مليانة وما بتنفع هلق بيضل ذهبي هادي.
 class AbilityButton extends StatefulWidget {
   const AbilityButton(
       {super.key,
@@ -42,6 +43,7 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
       AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   bool get _full => widget.charge >= 1;
+  bool get _live => _full && widget.enabled;
 
   @override
   void initState() {
@@ -56,7 +58,7 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
   }
 
   void _sync() {
-    if (_full) {
+    if (_live) {
       if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
     } else if (_pulse.isAnimating || _pulse.value != 0) {
       _pulse.stop();
@@ -76,60 +78,88 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
     const ring = Color(0xFF80DEEA);
     const off = Color(0xFF4A3A30);
     final full = _full;
-    final pct = (widget.charge.clamp(0.0, 1.0) * 100).round();
+    final live = _live;
+    final charge = widget.charge.clamp(0.0, 1.0);
+    final pct = (charge * 100).round();
+    final name = abilityName(widget.ability);
     return Semantics(
       button: true,
       enabled: widget.enabled,
-      label:
-          full ? '${abilityName(widget.ability)}، جاهزة' : '${abilityName(widget.ability)}، $pct%',
+      label: full ? '$name، جاهزة' : '$name، $pct%',
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: widget.enabled
             ? () {
                 context.read<AudioRepository>().play(Sound.click);
                 widget.onTap();
               }
             : null,
-        child: SizedBox(
-          width: Sp.touch,
-          height: Sp.touch,
+        child: Center(
           child: AnimatedBuilder(
             animation: _pulse,
             builder: (context, _) {
               final t = Curves.easeInOut.transform(_pulse.value);
-              return Transform.scale(
-                scale: full ? 1.0 + 0.12 * t : 1.0,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: full ? const Color(0xFF3A2A06) : const Color(0xCC0E0506),
-                        boxShadow: full
-                            ? [
-                                BoxShadow(
-                                    color: ready.withValues(alpha: 0.35 + 0.35 * t),
-                                    blurRadius: 8 + 10 * t,
-                                    spreadRadius: 1 + 2 * t)
-                              ]
-                            : null,
+              final edge = live
+                  ? ready.withValues(alpha: 0.7 + 0.3 * t)
+                  : full
+                      ? ready.withValues(alpha: 0.45)
+                      : off;
+              final fg = live
+                  ? ready
+                  : full
+                      ? ready.withValues(alpha: 0.6)
+                      : const Color(0xFFB8A898);
+              final radius = BorderRadius.circular(20);
+              return Container(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xE6120707),
+                  borderRadius: radius,
+                  border: Border.all(color: edge, width: live ? 2 : 1.5),
+                  boxShadow: live
+                      ? [
+                          BoxShadow(
+                              color: ready.withValues(alpha: 0.2 + 0.3 * t), blurRadius: 6 + 6 * t)
+                        ]
+                      : null,
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: Stack(
+                    children: [
+                      // الشحنة: تعبئة من البداية
+                      Positioned.fill(
+                        child: FractionallySizedBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: charge,
+                          child: ColoredBox(
+                              color: (full ? ready : ring).withValues(alpha: full ? 0.16 : 0.22)),
+                        ),
                       ),
-                      child: Icon(abilityIcon(widget.ability),
-                          size: 20, color: full ? ready : const Color(0xFF6E6055)),
-                    ),
-                    SizedBox(
-                      width: 42,
-                      height: 42,
-                      child: CircularProgressIndicator(
-                        value: widget.charge.clamp(0.0, 1.0),
-                        strokeWidth: 3,
-                        backgroundColor: off,
-                        valueColor: AlwaysStoppedAnimation<Color>(full ? ready : ring),
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: Sp.s),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(abilityIcon(widget.ability), size: 20, color: fg),
+                              const SizedBox(width: Sp.s),
+                              Flexible(
+                                child: Text(
+                                  full ? name : '$name $pct%',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.fade,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                      color: fg, fontSize: 15, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },

@@ -27,6 +27,7 @@ import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
 import 'package:mahbousa/ui/features/game/widgets/candle_flicker.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_hud.dart';
+import 'package:mahbousa/ui/features/game/widgets/pause_menu.dart';
 import 'package:mahbousa/ui/features/game/widgets/result_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/side_panel.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
@@ -456,9 +457,40 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     }
   }
 
-  void _openSettings() {
+  /// زر الإيقاف: اللعب بيوقف وبتطلع القائمة (كمّل، سلّم، عيد الشوط، الإعدادات، اطلع).
+  Future<void> _openPause() async {
+    final vm = viewModel;
     _audio.play(Sound.click);
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    vm.pause();
+    final canResign = vm.canResign;
+    final label = !canResign
+        ? null
+        : vm.mode == GameMode.vsComputer
+            ? 'سلّم الدق'
+            : '${vm.playerName(vm.resigner)} بيسلّم الدق';
+    final res = await showDialog<PauseResult>(
+      context: context,
+      builder: (_) => PauseMenu(resignLabel: label, resignCost: canResign ? vm.resignCost() : null),
+    );
+    if (!mounted) return;
+    switch (res?.choice ?? PauseChoice.resume) {
+      case PauseChoice.resume:
+        vm.resume();
+      case PauseChoice.resign:
+        vm.resign(res!.points);
+      case PauseChoice.restart:
+        vm.restartMatch();
+      case PauseChoice.settings:
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+        if (!mounted) return;
+        vm.resume();
+        await _openPause();
+      case PauseChoice.exit:
+        vm.resume();
+        setState(() => _leaving = true);
+        Navigator.of(context).pop();
+    }
   }
 
   // ---------- الزهر ----------
@@ -547,7 +579,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             moods: <Mood>[_moodOf(0), _moodOf(1)],
                             slapT: _slap.isAnimating ? _slap.value : 0,
                             slapWinner: _slapWinner,
-                            onSettings: _openSettings,
+                            onPause: _openPause,
                             headerAction: _headerButtons(),
                           ),
                         ),

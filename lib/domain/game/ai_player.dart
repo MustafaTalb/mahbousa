@@ -16,6 +16,9 @@ abstract interface class AiPlayer {
   /// نصيحة تسليم لـ [human] (دوره يرمي)، أو null.
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed);
 
+  /// [resigner] بيسلّم الدق بنفسه: قديش نقطة بياخد الخصم (1 أو 2).
+  Future<int> resignPoints(BoardState board, int resigner);
+
   /// القمقم (وضع القصة): الكومة اللي بيسجنها الساكن من حجار [hero]، أو null.
   Future<int?> jarTarget(BoardState board, int hero);
 }
@@ -34,6 +37,10 @@ class IsolateAiPlayer implements AiPlayer {
       Isolate.run(() => resign.adviseResign(board, human));
 
   @override
+  Future<int> resignPoints(BoardState board, int resigner) =>
+      Isolate.run(() => resign.resignPoints(board, resigner));
+
+  @override
   Future<int?> jarTarget(BoardState board, int hero) =>
       Isolate.run(() => jar.jarTarget(board, hero));
 }
@@ -50,6 +57,10 @@ class InlineAiPlayer implements AiPlayer {
   @override
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async =>
       resign.adviseResign(board, human);
+
+  @override
+  Future<int> resignPoints(BoardState board, int resigner) async =>
+      resign.resignPoints(board, resigner);
 
   @override
   Future<int?> jarTarget(BoardState board, int hero) async => jar.jarTarget(board, hero);

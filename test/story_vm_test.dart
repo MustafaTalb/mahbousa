@@ -43,6 +43,9 @@ class FakeAi implements AiPlayer {
   Future<ResignAdvice?> adviseResign(BoardState board, int human, int seed) async => null;
 
   @override
+  Future<int> resignPoints(BoardState board, int resigner) async => 1;
+
+  @override
   Future<int?> jarTarget(BoardState board, int hero) async {
     jarAsks++;
     final at = jarAt;

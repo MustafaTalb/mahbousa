@@ -35,3 +35,12 @@ ResignAdvice? adviseResign(BoardState board, int human) {
   return ResignAdvice(
       points: mars >= resignMarsThreshold ? 2 : 1, winChance: win, marsChance: mars);
 }
+
+/// فرصة المارس (أو الخشب) اللي فوقها التسليم من اللاعب بيكلّف نقطتين.
+const double playerResignMarsThreshold = 0.5;
+
+/// اللاعب [resigner] بيسلّم الدق: قديش بياخد خصمه (1 أو 2) حسب فرصة المارس عند الشبكة.
+int resignPoints(BoardState board, int resigner) {
+  final o = _outcomes(board, 1 - resigner);
+  return o[1] + o[2] >= playerResignMarsThreshold ? 2 : 1;
+}

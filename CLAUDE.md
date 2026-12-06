@@ -120,6 +120,9 @@ the AI, architecture, and story or character writing.
 
 **Saving and resign**
 - No match is saved. Leaving mid-match asks first, and the match is lost.
+- In-game header: one pause button (it stops the computer and the clock) plus the ability bar. The pause menu has:
+  continue, resign the game, restart the match (scores reset), settings and exit. A resign costs 1 point, or 2 if the
+  net gives the opponent P(mars or khashab) >= 0.5 (`resignPoints`). In two-player mode the side to play resigns.
 - Resign offer (against the computer only): from the net's probabilities. It is offered at P(win) >= 0.92, but
   not if P(khashab) > 0.1, and asks for 2 points if P(mars) >= 0.6.
 
@@ -278,7 +281,7 @@ lib/
     views/game_screen.dart            board area; events -> sounds, haptics, animations, speech bubbles
                                       (pin lines are said at turnEnd, only if the pin still holds)
     widgets/                          story_hud, side_panel, game_hud, result_overlay, slap_hand, candle_flicker,
-                                      speech_bubble, action_button, game_colors
+                                      speech_bubble, action_button, game_colors, pause_menu
     widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
                                       trails, flight, sparks, chains, webs, jar, hunger marks), darkness_overlay
                                       (creeping smoke), dice (incl. the steal animation)

@@ -1,11 +1,9 @@
-// اللوحة الجانبية: الشخصيتين (مع الكف بآخر الدق)، الرسالة، والأزرار.
+// اللوحة الجانبية: زر الإيقاف وزر القدرة، والشخصيتين (مع الكف بآخر الدق).
 
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -20,9 +18,9 @@ class SidePanel extends StatelessWidget {
   final BoardTheme theme;
   final List<Character> players;
   final List<Mood> moods;
-  final VoidCallback onSettings;
+  final VoidCallback onPause;
 
-  /// أزرار الراس (زر القدرة بالقصة)، جنب الإعدادات: برّا الطاولة لحتى ما تغطّي حجر.
+  /// زر القدرة بالقصة، جنب زر الإيقاف: برّا الطاولة لحتى ما يغطّي حجر.
   final Widget? headerAction;
 
   /// 0..1 أثناء الكف، 0 باقي الوقت.
@@ -35,7 +33,7 @@ class SidePanel extends StatelessWidget {
     required this.theme,
     required this.players,
     required this.moods,
-    required this.onSettings,
+    required this.onPause,
     this.headerAction,
     this.slapT = 0,
     this.slapWinner,
@@ -47,32 +45,24 @@ class SidePanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                context.read<AudioRepository>().play(Sound.click);
-                Navigator.of(context).maybePop();
-              },
-              icon: const Icon(Icons.arrow_back),
-              color: GameColors.cream,
-              visualDensity: VisualDensity.compact,
-            ),
-            Expanded(
-              child: Text('الشوط لـ ${c.target}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: GameColors.muted, fontSize: 13)),
-            ),
-            if (headerAction != null) headerAction!,
-            IconButton(
-              onPressed: onSettings,
-              icon: const Icon(Icons.settings),
-              color: GameColors.cream,
-              visualDensity: VisualDensity.compact,
-            ),
-          ],
+        // الراس: زر الإيقاف، وزر القدرة بمساحته (بعيد عن صورة الشخصية لحتى ما يلزق فيها توهّجه).
+        SizedBox(
+          height: Sp.touch,
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('pause_button'),
+                tooltip: 'إيقاف',
+                onPressed: onPause,
+                icon: const Icon(Icons.pause_rounded),
+                color: GameColors.cream,
+              ),
+              const SizedBox(width: Sp.s),
+              if (headerAction != null) Expanded(child: headerAction!),
+            ],
+          ),
         ),
+        const SizedBox(height: Sp.s),
         Expanded(child: _playerCard(c, white)),
         const SizedBox(height: Sp.s),
         Expanded(child: _playerCard(c, black)),

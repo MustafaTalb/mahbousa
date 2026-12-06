@@ -59,11 +59,11 @@ void main() {
     expect(game.onStoryContinue, isNotNull);
     expect(find.byKey(const Key('ability_button')), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tester.tap(find.byKey(const Key('pause_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('بدك تطلع؟'), findsOneWidget);
-    await tester.tap(find.text('اطلع'));
+    expect(find.text('اللعب واقف'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pause_exit')));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     // رجع على شاشة اختيار المود اللي دخل منها.

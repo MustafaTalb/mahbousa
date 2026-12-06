@@ -107,4 +107,56 @@ void main() {
       expect(GameViewModel.shouldOfferResign(sure, sure), isFalse);
     });
   });
+
+  group('pause menu', () {
+    test('resign costs 1 in an even game and 2 when mars is close', () {
+      expect(resignPoints(BoardState.initial(), white), 1);
+      expect(resignPoints(_crushed(), white), 2);
+    });
+
+    test('resigning gives the opponent the points and says so', () async {
+      final vm = _vm(board: _crushed());
+      final pts = await vm.resignCost();
+      vm.resign(pts);
+      expect(vm.score[black], 2);
+      expect(vm.phase, Phase.ending);
+      expect(vm.resultTitle(vm.lastResult!), 'تسليم');
+      expect(vm.resultSubtitle(vm.lastResult!), contains('سلّمت الدق'));
+      vm.dispose();
+    });
+
+    test('two players: the side to play resigns', () {
+      final vm = _vm(mode: GameMode.twoPlayers, dice: <int>[6, 5]);
+      expect(vm.resigner, white);
+      vm.resign(1);
+      expect(vm.score[black], 1);
+      vm.dispose();
+    });
+
+    test('paused: the computer waits until resume', () async {
+      final b = BoardState.initial();
+      final vm = _vm(board: b, dice: <int>[6, 5]);
+      vm.onPointTap(23);
+      vm.onPointTap(17);
+      vm.onPointTap(23);
+      vm.onPointTap(18);
+      expect(vm.phase, Phase.confirm);
+      vm.pause();
+      await _settle(4000);
+      expect(vm.current, white, reason: 'the turn did not pass while paused');
+      vm.resume();
+      await _settle(1200);
+      expect(vm.current, black);
+      vm.dispose();
+    });
+
+    test('restart clears the score and starts with the opening roll', () async {
+      final vm = _vm(board: _crushed());
+      vm.resign(2);
+      vm.restartMatch();
+      expect(vm.score, <int>[0, 0]);
+      expect(vm.phase, Phase.opening);
+      vm.dispose();
+    });
+  });
 }
