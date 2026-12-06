@@ -28,6 +28,8 @@ It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect 
 - **Background:** a Flutter developer back after a break, so technical terms are fine; keep explanations short.
 - **What he cares about:** feel (visuals, animations, sounds, characters). A screenshot from him is the spec.
   He tests on a Samsung phone.
+- **A flaw you see is a stop:** if you notice something wrong in art or a result (broken shapes, wrong layout,
+  weak quality), do not ship it with a warning. Fix it or redo it; if you can't, show it as rejected and say why.
 - **How he works:** wants action, few questions. Offer a recommendation, not a survey. If his request contradicts
   an earlier choice, say so in one line and follow his latest explicit word.
 
