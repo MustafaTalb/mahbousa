@@ -117,7 +117,7 @@
    "tempo": 0.9,
    "gemini": {
     "voice": "Algenib",
-    "style": "Voice actor: a huge, proud genie on a rooftop under the stars. Booming, arrogant, laughs at mortals, commands the dice. Levantine pronunciation."
+    "style": "Voice actor: a huge, proud genie on a rooftop under the stars. Booming, arrogant, laughs at mortals, traps mortals in his brass lamp. Levantine pronunciation."
    }
   },
   "abulwaqt": {
@@ -761,15 +761,15 @@
    "id": "mared_pinned_2",
    "character": "mared",
    "event": "pinned",
-   "text": "حجري؟! الزهر رح ينتقملي",
-   "say": "حجري؟! الزهر رح ينتقملي"
+   "text": "حجري؟! رح حطّك بالقمقم",
+   "say": "حجري؟! رح حُطَّك بالقُمقُم"
   },
   {
    "id": "mared_gloat_1",
    "character": "mared",
    "event": "gloat",
-   "text": "الزهر بيطيعني",
-   "say": "الزهر بيطيعني"
+   "text": "محبوس... متل ما كنت أنا ألف سنة",
+   "say": "محبوس... مِتِل ما كِنت أنا ألف سنة"
   },
   {
    "id": "mared_gloat_2",
@@ -796,8 +796,8 @@
    "id": "mared_double_1",
    "character": "mared",
    "event": "double_2",
-   "text": "دوبارة! قلتلك الزهر خدامي",
-   "say": "دوبارة! قلتلك الزهر خدامي"
+   "text": "دوبارة! والريح معي",
+   "say": "دوبارة! والريح مَعي"
   },
   {
    "id": "mared_win_1",
@@ -1181,8 +1181,8 @@
    "id": "mared_jar_1",
    "character": "mared",
    "event": "jar",
-   "text": "بأمري... حجارك صاروا سجنا القمقم!",
-   "say": "بأمري... حجارك صاروا سُجَنا القُمقُم!"
+   "text": "بأمري... كومتك صارت بالقمقم!",
+   "say": "بأمري... كومتك صارت بالقُمقُم!"
   },
   {
    "id": "abulwaqt_intro_1",
@@ -1762,22 +1762,22 @@
    "id": "mared_double_11",
    "character": "mared",
    "event": "double",
-   "text": "جوز! قلتلك الزهر خدامي",
-   "say": "جوز! قلتلك الزهر خدامي"
+   "text": "جوز! شبّيك لبّيك",
+   "say": "جوز! شُبّيك لُبّيك"
   },
   {
    "id": "mared_double_6_1",
    "character": "mared",
    "event": "double_6",
-   "text": "دوشيش! متل ما أمرت",
-   "say": "دوشيش! متل ما أمرت"
+   "text": "دوشيش! عاصفة عالسطح",
+   "say": "دوشيش! عاصفة عالسَّطِح"
   },
   {
    "id": "mared_sheshbesh_1",
    "character": "mared",
    "event": "sheshbesh",
-   "text": "شيش بيش، الزهر بيعرف سيده",
-   "say": "شيش بيش، الزهر بيعرف سيده"
+   "text": "شيش بيش... ريح طيبة",
+   "say": "شيش بيش... ريح طَيّبة"
   },
   {
    "id": "abulwaqt_pinned_deep_1",
