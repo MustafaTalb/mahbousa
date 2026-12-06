@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
@@ -18,6 +19,7 @@ class AppDependencies {
     required this.audio,
     required this.ai,
     required this.story,
+    required this.achievements,
   });
 
   final SettingsRepository settings;
@@ -25,6 +27,7 @@ class AppDependencies {
   final AudioRepository audio;
   final AiPlayer ai;
   final StoryRepository story;
+  final AchievementsRepository achievements;
 
   /// بيلف [child] بالـ providers.
   Widget provide({required Widget child}) => MultiProvider(
@@ -34,6 +37,7 @@ class AppDependencies {
           Provider<AudioRepository>.value(value: audio),
           Provider<AiPlayer>.value(value: ai),
           ChangeNotifierProvider<StoryRepository>.value(value: story),
+          ChangeNotifierProvider<AchievementsRepository>.value(value: achievements),
         ],
         child: child,
       );

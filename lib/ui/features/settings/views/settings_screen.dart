@@ -5,6 +5,13 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/models/character.dart';
+import 'package:mahbousa/domain/story/difficulty.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
+import 'package:mahbousa/ui/core/widgets/rules_dialog.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
 
@@ -15,14 +22,18 @@ const _muted = Color(0xFFBCAAA4);
 const _gold = Color(0xFFFFCA28);
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.taunter});
+
+  /// الساكن اللي بيحكي جملة تغيير المستوى (خصمك بالدق، أو ساكن القصة الحالي).
+  final Character? taunter;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late final SettingsViewModel _viewModel = SettingsViewModel(context.read<SettingsRepository>());
+  late final SettingsViewModel _viewModel =
+      SettingsViewModel(context.read<SettingsRepository>(), context.read<StoryRepository>());
   late final AudioRepository _audio = context.read<AudioRepository>();
 
   @override
@@ -63,6 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Sp.m, 0, Sp.m, Sp.m),
                 children: [
+                  _levels(),
                   _section(
                     icon: Icons.music_note,
                     title: 'الموسيقى',
@@ -101,11 +113,122 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'أصوات الشخصيات: أصوات عربية عصبية (أردني، لبناني، سعودي، سوري). الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
                     style: TextStyle(color: _muted, fontSize: 12),
                   ),
+                  const SizedBox(height: Sp.s),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('settings_rules'),
+                      onPressed: () {
+                        _audio.play(Sound.click);
+                        showRules(context);
+                      },
+                      icon: const Icon(Icons.menu_book_rounded, color: _gold),
+                      label: const Text('القوانين',
+                          style:
+                              TextStyle(color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// مستوى سكان البيت: 3 أزرار، والتغيير بيصير فورًا (حتى بنص الدق).
+  Widget _levels() {
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF4E342E)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.local_fire_department, color: _gold),
+              SizedBox(width: 10),
+              Text('مستوى سكان البيت',
+                  style: TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+              SizedBox(width: Sp.s),
+              Flexible(
+                child: Text('بيتغيّر فورًا، حتى بنص الدق',
+                    overflow: TextOverflow.ellipsis, style: TextStyle(color: _muted, fontSize: 12)),
+              ),
+            ],
+          ),
+          const SizedBox(height: Sp.s),
+          Row(
+            children: [
+              for (final l in AiLevel.values) ...[
+                if (l != AiLevel.values.first) const SizedBox(width: Sp.s),
+                Expanded(child: _levelButton(l)),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _levelButton(AiLevel l) {
+    final on = _viewModel.level == l;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: GestureDetector(
+        key: Key('settings_level_${l.name}'),
+        onTap: () => _chooseLevel(l),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? const Color(0xFF3A1410) : const Color(0xFF1E1412),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: on ? MenuColors.ember : const Color(0xFF4E342E), width: on ? 1.5 : 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i <= l.index; i++)
+                Icon(Icons.local_fire_department,
+                    size: 16, color: on ? MenuColors.ember : _muted.withValues(alpha: 0.6)),
+              const SizedBox(width: Sp.xs),
+              Flexible(
+                child: Text(levelName(l),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: on ? _cream : _muted, fontSize: 15, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _chooseLevel(AiLevel l) async {
+    final from = _viewModel.level;
+    final line = _viewModel.setLevel(l);
+    if (line == null) return;
+    final easier = l.index < from.index;
+    _audio.play(easier ? Sound.lose : Sound.ready);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _TauntDialog(
+        title: levelName(l),
+        line: line,
+        easier: easier,
+        taunter: widget.taunter,
       ),
     );
   }
@@ -154,6 +277,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text('${(volume * 100).round()}%', style: const TextStyle(color: _muted)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// جملة الساكن لما يتغيّر المستوى: وجهه (بيضحك عليك أو معصّب) والحكي.
+class _TauntDialog extends StatelessWidget {
+  const _TauntDialog({required this.title, required this.line, required this.easier, this.taunter});
+
+  final String title;
+  final String line;
+  final bool easier;
+  final Character? taunter;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = taunter;
+    return Dialog(
+      key: const Key('level_taunt'),
+      insetPadding: const EdgeInsets.symmetric(horizontal: Sp.xl, vertical: Sp.m),
+      backgroundColor: const Color(0xF20E0506),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Sp.m),
+        side: BorderSide(color: easier ? MenuColors.cardEdge : const Color(0xFF7A1A14)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: const EdgeInsets.all(Sp.m),
+          child: Row(
+            children: [
+              if (t != null) ...[
+                Avatar(
+                  character: t,
+                  mood: easier ? Mood.laugh : Mood.angry,
+                  size: 96,
+                  circle: false,
+                  borderColor: easier ? MenuColors.cardEdge : MenuColors.blood,
+                ),
+                const SizedBox(width: Sp.m),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: MenuText.titleStyle(26)),
+                    const SizedBox(height: Sp.xs),
+                    Text(line, style: MenuText.item(19)),
+                    const SizedBox(height: Sp.s),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: const Key('level_taunt_ok'),
+                        onPressed: () {
+                          context.read<AudioRepository>().play(Sound.click);
+                          Navigator.of(context).pop();
+                        },
+                        child: Text(easier ? 'ماشي...' : 'يلّا!',
+                            style: MenuText.item(18, color: MenuColors.ember)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/app.dart';
+import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
@@ -13,13 +14,14 @@ import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 
 class TestApp {
-  TestApp._(this.store, this.settings, this.lines, this.audio, this.story);
+  TestApp._(this.store, this.settings, this.lines, this.audio, this.story, this.achievements);
 
   final InMemoryKeyValueStore store;
   final SettingsRepository settings;
   final LinesRepository lines;
   final AudioRepository audio;
   final StoryRepository story;
+  final AchievementsRepository achievements;
 
   static Future<TestApp> create() async {
     final store = InMemoryKeyValueStore();
@@ -30,7 +32,9 @@ class TestApp {
     final audio = AudioRepository(engine: const SilentAudioEngine(), settings: settings);
     await audio.init();
     // بدون جمل محمّلة: الشخصيات بتتفاعل بالوجه بس (الاختبارات ما بتحتاج النصوص).
-    return TestApp._(store, settings, LinesRepository(_EmptyBundle()), audio, story);
+    final achievements = AchievementsRepository(store);
+    await achievements.load();
+    return TestApp._(store, settings, LinesRepository(_EmptyBundle()), audio, story, achievements);
   }
 
   AppDependencies get dependencies => AppDependencies(
@@ -39,6 +43,7 @@ class TestApp {
         audio: audio,
         ai: const InlineAiPlayer(),
         story: story,
+        achievements: achievements,
       );
 
   /// بيفتح [screen] كأول شاشة بالتطبيق، بحجم شاشة جوال بالعرض.

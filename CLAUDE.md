@@ -107,7 +107,8 @@ the AI, architecture, and story or character writing.
 - The first game starts with an opening roll; after that the **winner starts**.
 
 **Menus**
-- Home: [كمّل القصة if the story is started and not finished] + العب + settings + rules. The title stays fixed;
+- Home: [كمّل القصة if the story is started and not finished] + العب + settings + achievements (the rules live in
+  settings). The title stays fixed;
   only the items scroll.
 - العب opens the mode screen:
   - the story card is the biggest (door creak; if started: continue or new story, new asks to confirm);
@@ -146,7 +147,15 @@ Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md` (its villain tabl
 | 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | darkness + **possession** | 3 |
 
 **Level:** the player picks it before the story (`difficulty.dart`, saved in StoryRepository, cleared by a new
-story): ابن حارة (easy), لعّيب قهوة (medium), شيخ الطاولة (hard). Every villain plays at that level.
+story): ابن حارة (easy), لعّيب قهوة (medium), شيخ الطاولة (hard). Every villain plays at that level. Settings can
+change it any time, even mid-match (`GameViewModel.level` reads the story level live); going easier shows a mocking
+line, going harder a challenge (`levelTaunt`, feminine for yasmin), with the villain's face.
+
+**Achievements** (15, `lib/domain/achievements/`, `AchievementsRepository`; they survive a new story): story progress
+(first chapter, four chapters, the end, all on hard, all 3 stars), khashab, mars, 5 khashab wins, 3 pinned at once,
+a game never pinned, a comeback from 2 behind, beat روبو, beat الغولة with nothing eaten, beat أبو الوقت with no timeout,
+a two-player match. Villain ones hide their text until that villain is beaten. `AchievementTracker` watches the
+match; a gold toast shows in game.
 
 The house goes ground floor → up to the roof → down to the cellar and under the house.
 
@@ -271,15 +280,18 @@ lib/
   domain/game/dice_names.dart    roll names (شيش بيش...)
   domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, jar, possession,
                                  scenes, stars, story_context
+  domain/achievements/           Achievement enum, storyAchievements, AchievementTracker
   domain/models/                 character.dart (roster; old save ids mapped), voice_line.dart
   data/services/                 key_value_store.dart, audio_engine.dart (two players crossfading music loops)
-  data/repositories/             settings, lines, audio (Sound enum, music), story (hero, stars, losses)
+  data/repositories/             settings, lines, audio (Sound enum, music), story (hero, level, stars, losses, hard wins),
+                                 achievements
   ui/core/theme/                 board_theme.dart (themes incl. each villain's board), menu_theme.dart, spacing.dart (Sp tokens)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen, widgets/menu_scene.dart (room picture, candles, dust)
   ui/features/play/              PlayScreen (modes), TwoPlayerScreen, QuickMatchScreen; PlayViewModel
   ui/features/setup/             theme and character pickers
-  ui/features/settings/          audio settings
+  ui/features/settings/          audio, story level (with taunts), rules button
+  ui/features/achievements/      achievements grid
   ui/features/story/             story_flow.dart, StoryScreen, CutsceneScreen, ChapterIntroScreen; StoryViewModel
   ui/features/game/
     view_models/game_view_model.dart  match flow, dice, taps, AI turns, scoring, curses, ability charge, resign,

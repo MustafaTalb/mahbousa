@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/achievements/achievement.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
@@ -15,6 +17,7 @@ import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/core/widgets/achievement_toast.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
@@ -118,6 +121,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ai: context.read<AiPlayer>(),
       story: widget.story,
       storyRepo: widget.story == null ? null : context.read<StoryRepository>(),
+      achievements: context.read<AchievementsRepository>(),
     );
     viewModel.onEvent = _onEvent;
     // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
@@ -279,8 +283,34 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   // ---------- أصوات وأنميشن ----------
 
+  /// الإنجازات اللي لسا بدها تطلع (وحدة ورا التانية).
+  final List<Achievement> _toasts = <Achievement>[];
+
+  void _showAchievement(Achievement a) {
+    final idle = _toasts.isEmpty;
+    setState(() => _toasts.add(a));
+    if (idle) _nextToast();
+  }
+
+  void _nextToast() {
+    _audio.play(Sound.ready);
+    Future<void>.delayed(const Duration(milliseconds: 3200), () {
+      if (!mounted || _toasts.isEmpty) return;
+      setState(() => _toasts.removeAt(0));
+      if (_toasts.isNotEmpty) {
+        Future<void>.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) _nextToast();
+        });
+      }
+    });
+  }
+
   void _onEvent(GameEvent e) {
     switch (e.type) {
+      case GameEventType.achievement:
+        final a = Achievement.values.where((x) => x.name == e.tag).firstOrNull;
+        if (a != null) _showAchievement(a);
+        break;
       case GameEventType.dice:
         HapticFeedback.mediumImpact();
         _audio.play(Sound.dice);
@@ -481,8 +511,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case PauseChoice.restart:
         vm.restartMatch();
       case PauseChoice.settings:
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) =>
+                SettingsScreen(taunter: widget.story == null ? null : widget.players[black])));
         if (!mounted) return;
         vm.resume();
         await _openPause();
@@ -707,6 +738,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               players: widget.players,
               progress: _overlay.value,
               onContinue: widget.onStoryContinue == null ? null : _continueStory,
+            ),
+            Positioned(
+              top: Sp.s,
+              left: 0,
+              right: 0,
+              child: Center(child: AchievementToast(achievement: _toasts.firstOrNull)),
             ),
           ],
         );

@@ -5,6 +5,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:mahbousa/data/repositories/achievements_repository.dart';
+import 'package:mahbousa/domain/achievements/achievement.dart';
+import 'package:mahbousa/domain/achievements/tracker.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/dice_names.dart';
@@ -38,7 +41,8 @@ enum Phase {
 /// eaten: الجوع أكل حجر للبطل ([GameEvent.moves] = الخانة لـ خانة البداية).
 /// say: الساكن بيحكي جملة ([GameEvent.tag] = الحدث بـ lines.json، مثلًا steal).
 /// turnEnd: خلص دور [GameEvent.player] (الحكي عن الحبسات اللي لسا موجودة).
-enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd }
+/// achievement: انفتح إنجاز جديد ([GameEvent.tag] = اسمه بـ [Achievement]).
+enum GameEventType { dice, move, result, eaten, say, abilityReady, turnEnd, achievement }
 
 /// أحداث للواجهة (أصوات وأنميشن).
 class GameEvent {
@@ -74,20 +78,37 @@ class GameEvent {
 class GameViewModel extends ChangeNotifier {
   GameViewModel({
     required this.mode,
-    required this.level,
+    required AiLevel level,
     required this.target,
     required AiPlayer ai,
     Random? random,
     this.story,
     StoryRepository? storyRepo,
-  })  : _ai = ai,
+    AchievementsRepository? achievements,
+  })  : _level = level,
+        _ai = ai,
         _storyRepo = storyRepo,
+        _achievements = achievements,
+        _tracker = AchievementTracker(
+          villainId: story?.chapter.villain.id,
+          vsRobot: story == null && mode == GameMode.vsComputer,
+          twoPlayers: mode == GameMode.twoPlayers,
+        ),
         _rng = random ?? Random() {
     _startGame(opening: true, starter: white);
   }
 
   final GameMode mode;
-  final AiLevel level;
+  final AiLevel _level;
+
+  /// مستوى الكمبيوتر. ضد سكان البيت بيتبع مستوى القصة، ولو تغيّر من الإعدادات بنص الدق.
+  AiLevel get level => story != null ? (_storyRepo?.playLevel ?? _level) : _level;
+
+  /// أسهل مستوى لعب فيه الكمبيوتر بهالشوط ("شيخ الطاولة" بس إذا الشوط كله صعب).
+  AiLevel _lowest = AiLevel.hard;
+
+  final AchievementsRepository? _achievements;
+  final AchievementTracker _tracker;
   final int target;
   final AiPlayer _ai;
 
@@ -198,7 +219,26 @@ class GameViewModel extends ChangeNotifier {
   void Function(GameEvent event)? onEvent;
 
   void _emit(GameEvent e) {
+    switch (e.type) {
+      case GameEventType.move:
+        _award(_tracker.onBoard(board));
+      case GameEventType.eaten:
+        _tracker.onEaten();
+      case GameEventType.say when e.tag == 'timeout':
+        _tracker.onTimeout();
+      default:
+        break;
+    }
     if (!_disposed) onEvent?.call(e);
+  }
+
+  /// بيفتح الإنجازات الجديدة وبيخبّر الواجهة فيهن.
+  void _award(Iterable<Achievement> earned) {
+    final repo = _achievements;
+    if (repo == null || earned.isEmpty) return;
+    for (final a in repo.unlock(earned)) {
+      _emit(GameEvent(GameEventType.achievement, tag: a.name));
+    }
   }
 
   bool _isPin(BoardState before, Move m, int player) =>
@@ -432,6 +472,12 @@ class GameViewModel extends ChangeNotifier {
 
   void _startGame({required bool opening, required int starter}) {
     _token++;
+    if (opening) {
+      _tracker.newMatch();
+      _lowest = level;
+    } else {
+      _tracker.newGame();
+    }
     board = BoardState.initial();
     current = starter;
     d1 = 0;
@@ -621,6 +667,7 @@ class GameViewModel extends ChangeNotifier {
 
   Future<void> _runAi() async {
     final id = _token;
+    if (level.index < _lowest.index) _lowest = level;
     final thinking = _think(board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
     await _wait(850);
     final choice = await thinking;
@@ -799,8 +846,12 @@ class GameViewModel extends ChangeNotifier {
     if (st != null && score[r.winner] >= target) {
       final won = r.winner == white;
       starsEarned = won ? starsFor(score: score, hadBigWin: _heroBigWin) : 0;
-      if (!st.quick) _storyRepo?.record(st.chapter.id, won: won, stars: starsEarned!);
+      if (!st.quick) {
+        _storyRepo?.record(st.chapter.id,
+            won: won, stars: starsEarned!, hard: _lowest == AiLevel.hard && level == AiLevel.hard);
+      }
     }
+    _awardGame(r);
     allowed = <Move>[];
     _select(null);
     phase = Phase.ending;
@@ -813,6 +864,21 @@ class GameViewModel extends ChangeNotifier {
       _emit(GameEvent(GameEventType.result, player: r.winner, result: r));
       _notify();
     });
+  }
+
+  /// إنجازات آخر الدق (والشوط، والقصة).
+  void _awardGame(GameResult r) {
+    final earned = _tracker.onGameEnd(r, score, target);
+    final repo = _achievements;
+    if (repo != null && mode == GameMode.vsComputer && r.winner == white) {
+      if (r.kind == WinKind.khashab) earned.addAll(repo.addKhashabWin());
+    }
+    final sr = _storyRepo;
+    if (sr != null && isStoryRun) {
+      earned.addAll(
+          storyAchievements(<int>[for (final c in chapters) sr.stars(c.id)], allHard: sr.allHard));
+    }
+    _award(earned);
   }
 
   // ---------- حركة إجبارية وتسليم ----------

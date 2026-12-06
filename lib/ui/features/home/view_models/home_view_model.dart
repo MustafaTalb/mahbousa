@@ -2,14 +2,22 @@
 
 import 'package:flutter/foundation.dart';
 
+import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/achievements/achievement.dart';
+import 'package:mahbousa/domain/models/character.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel(this._story) {
+  HomeViewModel(this._story, this._achievements) {
     _story.addListener(notifyListeners);
+    _achievements.addListener(notifyListeners);
   }
 
   final StoryRepository _story;
+  final AchievementsRepository _achievements;
+
+  /// مثلًا: "3 من 15".
+  String get achievementsLine => '${_achievements.count} من ${Achievement.values.length}';
 
   /// مثلًا: "الغولة • المطبخ"، أو null إذا القصة ما بلّشت أو خلصت.
   String? get continueStoryLine {
@@ -17,9 +25,17 @@ class HomeViewModel extends ChangeNotifier {
     return _story.started && ch != null ? '${ch.villain.name} • ${ch.room}' : null;
   }
 
+  /// ساكن القصة الحالي (بيحكي لما يتغيّر المستوى)، إلا شيطان العتمة: سر.
+  Character? get taunter {
+    final ch = _story.currentChapter;
+    if (!_story.started || ch == null || ch.villain.id == 'shaitan') return null;
+    return ch.villain;
+  }
+
   @override
   void dispose() {
     _story.removeListener(notifyListeners);
+    _achievements.removeListener(notifyListeners);
     super.dispose();
   }
 }

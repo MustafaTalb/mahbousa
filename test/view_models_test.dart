@@ -86,7 +86,7 @@ void main() {
   group('SettingsViewModel', () {
     test('changes go to the repository', () async {
       final settings = await _settings();
-      final vm = SettingsViewModel(settings);
+      final vm = SettingsViewModel(settings, StoryRepository(InMemoryKeyValueStore()));
       vm.setMusicOn(false);
       vm.setSfxVolume(0.3);
       vm.setVoiceOn(false);

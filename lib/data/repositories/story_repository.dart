@@ -20,6 +20,9 @@ class StoryRepository extends ChangeNotifier {
   final Map<String, int> _losses = <String, int>{};
   final Set<String> _seen = <String>{};
 
+  /// الفصول اللي انربحت على مستوى شيخ الطاولة (لإنجاز "شيخ الطاولة").
+  final Set<String> _hard = <String>{};
+
   Future<void> load() async {
     try {
       final raw = _store.getString(_key);
@@ -33,12 +36,14 @@ class StoryRepository extends ChangeNotifier {
       (j['losses'] as Map<String, dynamic>? ?? const <String, dynamic>{})
           .forEach((k, v) => _losses[k] = v as int);
       _seen.addAll((j['seen'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
+      _hard.addAll((j['hard'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
     } catch (_) {
       _heroId = null;
       _level = null;
       _stars.clear();
       _losses.clear();
       _seen.clear();
+      _hard.clear();
     }
   }
 
@@ -52,6 +57,7 @@ class StoryRepository extends ChangeNotifier {
           'stars': _stars,
           'losses': _losses,
           'seen': _seen.toList(),
+          'hard': _hard.toList(),
         }));
   }
 
@@ -109,6 +115,9 @@ class StoryRepository extends ChangeNotifier {
   bool unlocked(int index) =>
       index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
 
+  /// كل الفصول انربحت على الصعب بهالقصة.
+  bool get allHard => chapters.every((c) => _hard.contains(c.id));
+
   /// قصة جديدة: بيمسح المستوى والبطل والنجوم والخسارات والمشاهد اللي انشافت.
   void reset() {
     _heroId = null;
@@ -116,11 +125,14 @@ class StoryRepository extends ChangeNotifier {
     _stars.clear();
     _losses.clear();
     _seen.clear();
+    _hard.clear();
     _save();
   }
 
-  void record(String chapterId, {required bool won, required int stars}) {
+  /// [hard]: الشوط كله انلعب على شيخ الطاولة.
+  void record(String chapterId, {required bool won, required int stars, bool hard = false}) {
     if (won) {
+      if (hard) _hard.add(chapterId);
       if (stars > this.stars(chapterId)) _stars[chapterId] = stars;
       if (this.stars(chapterId) == 0) _stars[chapterId] = 1;
     } else {
