@@ -103,6 +103,7 @@ def shami(src):
     field, fields = field_image(src)  # one clean, correctly alternating field for both halves
     return dict(
         side=side, top_r=top_r, bot_r=bot_r, field_l=field, field_r=field,
+        bar_frames=True,  # each half framed with mitred corners at the hinge (owner's choice)
         # the hinge bar: a clean piece of its mosaic repeated over the whole height, so it runs
         # straight over the frame (the drawn ends and joints were broken)
         bar=src.crop((636, 12, 738, 752)), wall=src.crop((1144, 80, 1178, 690)),
