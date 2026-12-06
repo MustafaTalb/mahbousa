@@ -87,8 +87,8 @@ void main() {
       final repo = LinesRepository(rootBundle, random: Random(1));
       await repo.load();
       for (var i = 0; i < 30; i++) {
-        expect(repo.pick('mared', 'win', toFemale: true)!.id, 'mared_win_1_f');
-        expect(repo.pick('mared', 'win')!.id, 'mared_win_1');
+        expect(repo.pick('shumu', 'win', toFemale: true)!.id, 'shumu_win_1_f');
+        expect(repo.pick('shumu', 'win')!.id, 'shumu_win_1');
         final g = repo.pick('fahad', 'gloat', toFemale: true)!;
         expect(g.to, isNot('m'));
         expect(repo.pick('fahad', 'gloat')!.to, isNot('f'));

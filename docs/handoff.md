@@ -3,12 +3,23 @@
 Read `CLAUDE.md` first (the game, the rules you must not break, tech, architecture, pipelines). This file is the
 current state and how to start.
 
-## State (2026-12-05 evening)
+## State (2026-12-06 evening)
 
-- `main` = everything, and the latest APK is built from it: the neural net AI, the house order by geography, the
-  curses (hunger, steal, clock, web, jar, darkness, possession), النبّاش with the steal animation, and the cleanup.
-- The working branch was `claude/art-batches` (merged). Start a new branch for new work.
-- Tests: 95 passing; `flutter analyze` 0 issues.
+- `main` = everything (merged from `ccr-683a761b-2r7582`): pause menu, story levels (picked before the story,
+  changeable in settings with taunts), achievements on the home screen (rules moved to settings), quick match locked
+  until a villain is beaten (stays open across stories), hidden test mode (7 taps on the home title), feminine lines
+  for talking to a girl, new boards (nabbash, abulwaqt), re-recorded genie lines.
+- Tests: 118 passing; `flutter analyze` 0 issues.
+
+## Next
+
+- **Voices left:** `tool/pending_female_lines.json` (10 feminine lines whose take was bad or failed: hajji 1, fahad 2,
+  nimer 1, ghoula 1, mared 5) and `mared_jar_1` (new text "بأمري... حجارك صاروا بالقمقم!", its take was misread).
+  Gemini TTS free quota is a few requests a day.
+- **Ankabut board:** the owner will bring a new Gemini picture (not purple, real attic webs). The FLUX try was rejected.
+- **Shaitan board:** not redone yet.
+- **Online (idea, not built):** Cloudflare Workers + Durable Objects free plan, dart2js engine, server dice. A test
+  worker `mahbousa-online` exists on the owner's account.
 
 ## First steps in a fresh container
 
