@@ -19,11 +19,11 @@ It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect 
 
 ## 2. The owner (Mustafa)
 
-- **Language:** reply in **Arabic, Levantine dialect**, short and phone-friendly.
+- **Language:** reply in **Arabic, Levantine dialect**, short and phone-friendly. He reads only Arabic or English;
+  never write progress notes in other languages.
 - **Replies: short, only what matters** (standing request, to save tokens). Talk normally, but give the
   summary and the important points only: no long explanations, no lists of options he didn't ask for, no
-  repeating what he already knows. He reads only Arabic or English;
-  never write progress notes in other languages.
+  repeating what he already knows.
 - **Time zone:** Saudi time (UTC+3).
 - **Background:** a Flutter developer back after a break, so technical terms are fine; keep explanations short.
 - **What he cares about:** feel (visuals, animations, sounds, characters). A screenshot from him is the spec.
