@@ -21,6 +21,8 @@ SIZE = 256
 DISCS = {
     "shumu_light": (511, 510, 374),
     "shumu_dark": (511, 511, 374),
+    "ankabut_light": (513, 484, 303),
+    "ankabut_dark": (516, 488, 299),
 }
 
 # Tone lifts (brightness, saturation) where a checker hides on its board's field.
