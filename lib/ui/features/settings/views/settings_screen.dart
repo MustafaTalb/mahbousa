@@ -305,7 +305,7 @@ class _TauntDialog extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
-          padding: const EdgeInsets.all(Sp.m),
+          padding: const EdgeInsets.fromLTRB(Sp.l, Sp.m, Sp.l, Sp.s),
           child: Row(
             children: [
               if (t != null) ...[
@@ -316,17 +316,17 @@ class _TauntDialog extends StatelessWidget {
                   circle: false,
                   borderColor: easier ? MenuColors.cardEdge : MenuColors.blood,
                 ),
-                const SizedBox(width: Sp.m),
+                const SizedBox(width: Sp.l),
               ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: MenuText.titleStyle(26)),
-                    const SizedBox(height: Sp.xs),
-                    Text(line, style: MenuText.item(19)),
+                    Text(title, style: MenuText.titleStyle(24).copyWith(height: 1.6)),
                     const SizedBox(height: Sp.s),
+                    Text(line, style: MenuText.item(18).copyWith(height: 1.7)),
+                    const SizedBox(height: Sp.m),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
