@@ -7,9 +7,9 @@ import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
-import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/difficulty.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -40,10 +40,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
   static String _levelName(QuickOpponent o) {
     final ch = o.chapter;
     if (ch == null) return 'الأصعب';
-    final level = switch (o.level) {
-      AiLevel.medium => 'متوسط',
-      AiLevel.hard => 'صعب',
-    };
+    final level = levelName(o.level);
     final curses = ch.curses.map(curseName).join(' + ');
     return curses.isEmpty ? level : '$level • $curses';
   }

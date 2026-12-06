@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'package:mahbousa/data/services/key_value_store.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 
 class StoryRepository extends ChangeNotifier {
@@ -14,6 +15,7 @@ class StoryRepository extends ChangeNotifier {
   static const String _key = 'story';
 
   String? _heroId;
+  AiLevel? _level;
   final Map<String, int> _stars = <String, int>{};
   final Map<String, int> _losses = <String, int>{};
   final Set<String> _seen = <String>{};
@@ -24,6 +26,8 @@ class StoryRepository extends ChangeNotifier {
       if (raw == null) return;
       final j = jsonDecode(raw) as Map<String, dynamic>;
       _heroId = j['hero'] as String?;
+      final lv = j['level'] as String?;
+      _level = AiLevel.values.where((l) => l.name == lv).firstOrNull;
       (j['stars'] as Map<String, dynamic>? ?? const <String, dynamic>{})
           .forEach((k, v) => _stars[k] = v as int);
       (j['losses'] as Map<String, dynamic>? ?? const <String, dynamic>{})
@@ -31,6 +35,7 @@ class StoryRepository extends ChangeNotifier {
       _seen.addAll((j['seen'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
     } catch (_) {
       _heroId = null;
+      _level = null;
       _stars.clear();
       _losses.clear();
       _seen.clear();
@@ -43,6 +48,7 @@ class StoryRepository extends ChangeNotifier {
         _key,
         jsonEncode(<String, dynamic>{
           'hero': _heroId,
+          'level': _level?.name,
           'stars': _stars,
           'losses': _losses,
           'seen': _seen.toList(),
@@ -56,6 +62,17 @@ class StoryRepository extends ChangeNotifier {
     _heroId = id;
     _save();
   }
+
+  /// مستوى السكان اللي اختاره قبل ما يبلّش القصة (null = لسا ما اختار).
+  AiLevel? get level => _level;
+
+  set level(AiLevel? l) {
+    _level = l;
+    _save();
+  }
+
+  /// المستوى للعب (القصص القديمة قبل المستويات: متوسط).
+  AiLevel get playLevel => _level ?? AiLevel.medium;
 
   int stars(String chapterId) => _stars[chapterId] ?? 0;
   int losses(String chapterId) => _losses[chapterId] ?? 0;
@@ -92,9 +109,10 @@ class StoryRepository extends ChangeNotifier {
   bool unlocked(int index) =>
       index <= 0 || (index < chapters.length && stars(chapters[index - 1].id) > 0);
 
-  /// قصة جديدة: بيمسح البطل والنجوم والخسارات والمشاهد اللي انشافت.
+  /// قصة جديدة: بيمسح المستوى والبطل والنجوم والخسارات والمشاهد اللي انشافت.
   void reset() {
     _heroId = null;
+    _level = null;
     _stars.clear();
     _losses.clear();
     _seen.clear();

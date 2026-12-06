@@ -116,7 +116,7 @@ the AI, architecture, and story or character writing.
 **Quick match**
 - Classic rules, no story extras.
 - **روبو** (`robot`, a cheeky robot) plays at the hardest level on the shami board.
-- Any story villain the player has beaten plays at his chapter's level, on his board, **with his curse** and the
+- Any story villain the player has beaten plays at the story level, on his board, **with his curse** and the
   hero's ability. These games are not recorded as story progress.
 - Unbeaten villains are locked and hidden ('؟؟؟', no face, no name) so the story is not spoiled.
 
@@ -134,16 +134,19 @@ Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md` (its villain tabl
 
 **Chapters** (the order follows the house's geography):
 
-| # | Chapter id | Room | Villain (id) | Curse | AI level | Match to |
-|---|---|---|---|---|---|---|
-| 1 | diwan | الديوان | الخيال (khayal) | none; tutorial notices | medium | 1 |
-| 2 | kitchen | المطبخ | الغولة (ghoula) | **hunger** | medium | 2 |
-| 3 | garden | الحديقة | النبّاش (nabbash) | **steal** | medium | 2 |
-| 4 | clockroom | غرفة الساعة | أبو الوقت (abulwaqt) | **clock** | medium | 2 |
-| 5 | locked | العلّية | ساحرة العناكب (ankabut) | **web** | hard | 3 |
-| 6 | roof | السطح | المارد (mared) | **jar** | hard | 3 |
-| 7 | cellar | القبو | شيخ الشموع (shumu) | **darkness** | hard | 3 |
-| 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | darkness + **possession** | hard | 3 |
+| # | Chapter id | Room | Villain (id) | Curse | Match to |
+|---|---|---|---|---|---|
+| 1 | diwan | الديوان | الخيال (khayal) | none; tutorial notices | 1 |
+| 2 | kitchen | المطبخ | الغولة (ghoula) | **hunger** | 2 |
+| 3 | garden | الحديقة | النبّاش (nabbash) | **steal** | 2 |
+| 4 | clockroom | غرفة الساعة | أبو الوقت (abulwaqt) | **clock** | 2 |
+| 5 | locked | العلّية | ساحرة العناكب (ankabut) | **web** | 3 |
+| 6 | roof | السطح | المارد (mared) | **jar** | 3 |
+| 7 | cellar | القبو | شيخ الشموع (shumu) | **darkness** | 3 |
+| 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | darkness + **possession** | 3 |
+
+**Level:** the player picks it before the story (`difficulty.dart`, saved in StoryRepository, cleared by a new
+story): ابن حارة (easy), لعّيب قهوة (medium), شيخ الطاولة (hard). Every villain plays at that level.
 
 The house goes ground floor → up to the roof → down to the cellar and under the house.
 
@@ -188,7 +191,8 @@ Story duels are not saved.
   points**, so it goes for khashab and mars.
 
 **Levels**
-- `chooseTurn` in `ai.dart`: **medium** = net 1-ply; **hard** = net plus every opponent reply (21 rolls) on the
+- `chooseTurn` in `ai.dart`: **easy** = net 1-ply with noise 0.3 (`easyNoise`; medium wins ~75%);
+  **medium** = net 1-ply; **hard** = net plus every opponent reply (21 rolls) on the
   top 5 moves.
 - Curses use `turnValue` (possession) and `jarTarget`.
 

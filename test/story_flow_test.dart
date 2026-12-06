@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
@@ -36,11 +37,16 @@ void main() {
     app = await TestApp.create();
   });
 
-  testWidgets('home -> story -> hero -> prologue -> chapter 1 -> duel, nothing saved',
+  testWidgets('home -> story -> level -> hero -> prologue -> chapter 1 -> duel, nothing saved',
       (tester) async {
     await app.pump(tester, const HomeScreen());
     await _go(tester, 'menu_play');
     await _go(tester, 'play_story');
+    // أول شي المستوى، وبعدين الأبطال
+    expect(find.byKey(const Key('hero_hajji')), findsNothing);
+    expect(find.text('شيخ الطاولة'), findsOneWidget);
+    await _go(tester, 'level_easy');
+    expect(app.story.level, AiLevel.easy);
     expect(find.byKey(const Key('hero_hajji')), findsOneWidget);
 
     await _go(tester, 'hero_nimer');
@@ -56,6 +62,7 @@ void main() {
     await _go(tester, 'chapter_start');
     final game = tester.widget<GameScreen>(find.byType(GameScreen));
     expect(game.story?.chapter.id, 'diwan');
+    expect(game.level, AiLevel.easy, reason: 'every villain plays at the chosen level');
     expect(game.onStoryContinue, isNotNull);
     expect(find.byKey(const Key('ability_button')), findsOneWidget);
 

@@ -127,7 +127,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
             players: players,
             story: widget.chapter == null
                 ? null
-                : StoryContext(chapter: widget.chapter!, hero: players[0], quick: true),
+                : StoryContext(
+                    chapter: widget.chapter!, hero: players[0], level: widget.level, quick: true),
           ),
         ),
         (route) => route.isFirst);

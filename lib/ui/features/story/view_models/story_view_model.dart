@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
@@ -45,7 +46,16 @@ class StoryViewModel extends ChangeNotifier {
       ];
 
   /// كل شي لازم لدق هالفصل.
-  StoryContext contextFor(Chapter c) => StoryContext(chapter: c, hero: hero ?? characters.first);
+  StoryContext contextFor(Chapter c) =>
+      StoryContext(chapter: c, hero: hero ?? characters.first, level: _repo.playLevel);
+
+  /// المستوى المختار (null = لسا ما اختار، بتطلع شاشة المستويات قبل الأبطال).
+  AiLevel? get level => _repo.level;
+
+  /// المستوى بالقصة الحالية (القديمة بدون مستوى: متوسط).
+  AiLevel get playLevel => _repo.playLevel;
+
+  void chooseLevel(AiLevel? l) => _repo.level = l;
 
   @override
   void dispose() {

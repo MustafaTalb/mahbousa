@@ -61,7 +61,6 @@ Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2}) => Chapt
       id: 'test',
       villain: villains[1],
       room: 'غرفة',
-      level: AiLevel.medium,
       target: target,
       intro: '',
       themeName: 'شامي صدف',
@@ -72,7 +71,7 @@ GameViewModel _vm(FakeAi ai, Chapter ch,
         {String hero = 'hajji', StoryRepository? repo, int seed = 1}) =>
     GameViewModel(
       mode: GameMode.vsComputer,
-      level: ch.level,
+      level: AiLevel.medium,
       target: ch.target,
       ai: ai,
       random: Random(seed),

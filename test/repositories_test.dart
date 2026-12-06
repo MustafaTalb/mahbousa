@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 
@@ -153,5 +155,19 @@ void main() {
       expect(engine.musicPlaying, isTrue);
       expect(engine.musicVolume, 0.5);
     });
+  });
+
+  test('StoryRepository keeps the story level; a new story asks again', () async {
+    final store = InMemoryKeyValueStore();
+    final repo = StoryRepository(store);
+    expect(repo.level, isNull);
+    expect(repo.playLevel, AiLevel.medium);
+    repo.level = AiLevel.hard;
+    repo.heroId = 'hajji';
+    final again = StoryRepository(store);
+    await again.load();
+    expect(again.level, AiLevel.hard);
+    again.reset();
+    expect(again.level, isNull);
   });
 }

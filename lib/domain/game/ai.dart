@@ -8,8 +8,12 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/net.dart';
 import 'package:mahbousa/domain/game/net_weights.dart';
 
-/// متوسط: الشبكة بنظرة وحدة. صعب: الشبكة + كل ردود الخصم على أحسن [netBreadth] أدوار.
-enum AiLevel { medium, hard }
+/// سهل: الشبكة بنظرة وحدة مع غلطات ([easyNoise]). متوسط: الشبكة بنظرة وحدة.
+/// صعب: الشبكة + كل ردود الخصم على أحسن [netBreadth] أدوار.
+enum AiLevel { easy, medium, hard }
+
+/// قوة الغلطات بالسهل (نقاط عشوائية على تقييم كل دور): المتوسط بيغلبه تقريبًا 75-80%.
+const double easyNoise = 0.3;
 
 const int netBreadth = 5;
 
@@ -18,7 +22,11 @@ final NetEval aiNet = NetEval(Net.fromBytes(ByteData.sublistView(base64Decode(ne
 
 /// بيختار دور الكمبيوتر.
 TurnOption chooseTurn(BoardState s, int p, List<int> dice, AiLevel level, Random rng) =>
-    netChoose(s, p, dice, aiNet, plies: level == AiLevel.hard ? 2 : 1, breadth: netBreadth);
+    switch (level) {
+      AiLevel.easy => netChoose(s, p, dice, aiNet, noise: easyNoise, rng: rng),
+      AiLevel.medium => netChoose(s, p, dice, aiNet),
+      AiLevel.hard => netChoose(s, p, dice, aiNet, plies: 2, breadth: netBreadth),
+    };
 
 /// قيمة دور لـ [p] بالنقاط (نظرة وحدة): ربح فعلي = نقاطه، غير هيك تقدير الشبكة.
 double turnValue(TurnOption t, int p) => aiNet.turnValue(t, p);

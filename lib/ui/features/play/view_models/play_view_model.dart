@@ -60,7 +60,7 @@ class PlayViewModel extends ChangeNotifier {
         const QuickOpponent(robot, AiLevel.hard),
         for (final ch in chapters)
           if (ch.villain.id != shaitan.id)
-            QuickOpponent(ch.villain, ch.level,
+            QuickOpponent(ch.villain, _story.playLevel,
                 chapter: ch, unlocked: unlockAllForTesting || _story.stars(ch.id) > 0),
       ];
 

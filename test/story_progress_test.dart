@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
-import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -37,7 +36,6 @@ void main() {
     // المرحلة الأخيرة: شيطان العتمة، الأصعب.
     final last = chapters.last;
     expect(last.villain, same(shaitan));
-    expect(last.level, AiLevel.hard);
     expect(last.target, 3);
     expect(last.curses, <Curse>{Curse.darkness, Curse.possession});
     // الحفظ القديم: المارد القديم صار شيطان العتمة.

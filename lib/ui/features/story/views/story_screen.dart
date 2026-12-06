@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/difficulty.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
@@ -48,12 +50,23 @@ class _StoryScreenState extends State<StoryScreen> {
               listenable: _vm,
               builder: (context, _) {
                 final hero = _vm.hero;
+                final pickLevel = hero == null && _vm.level == null;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    MenuHeader(title: hero == null ? 'مين بدك تكون؟' : 'البيت'),
+                    MenuHeader(
+                        title: pickLevel
+                            ? 'شو مستواك؟'
+                            : hero == null
+                                ? 'مين بدك تكون؟'
+                                : 'البيت'),
                     const SizedBox(height: Sp.s),
-                    Expanded(child: hero == null ? _heroPicker() : _house(hero)),
+                    Expanded(
+                        child: pickLevel
+                            ? _levelPicker()
+                            : hero == null
+                                ? _heroPicker()
+                                : _house(hero)),
                   ],
                 );
               },
@@ -64,7 +77,8 @@ class _StoryScreenState extends State<StoryScreen> {
     );
   }
 
-  Widget _heroPicker() {
+  /// قبل الأبطال: مستوى السكان كلهم بهالقصة.
+  Widget _levelPicker() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -72,6 +86,78 @@ class _StoryScreenState extends State<StoryScreen> {
             'ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
             'لتطلع لازم تغلب سكان البيت واحد واحد.',
             style: MenuText.small(color: MenuColors.ash, size: 16)),
+        const SizedBox(height: Sp.m),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final l in AiLevel.values) ...[
+                Expanded(child: _levelCard(l)),
+                if (l != AiLevel.values.last) const SizedBox(width: Sp.m),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _levelCard(AiLevel l) {
+    final flames = l.index + 1;
+    return _Tile(
+      key: Key('level_${l.name}'),
+      onTap: () {
+        _click();
+        _vm.chooseLevel(l);
+      },
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Icon(Icons.local_fire_department,
+                        size: 28, color: i < flames ? MenuColors.ember : MenuColors.cardEdge),
+                ],
+              ),
+              const SizedBox(height: Sp.s),
+              Text(levelName(l), textAlign: TextAlign.center, style: MenuText.item(24)),
+              const SizedBox(height: Sp.s),
+              Text(levelDesc(l),
+                  textAlign: TextAlign.center,
+                  style: MenuText.small(color: MenuColors.ash, size: 15)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _heroPicker() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                  'المستوى: ${levelName(_vm.playLevel)}. ورثت بيت جدك، ولتطلع منو لازم تغلب سكانو.',
+                  style: MenuText.small(color: MenuColors.ash, size: 16)),
+            ),
+            if (_vm.level != null)
+              TextButton(
+                key: const Key('change_level'),
+                onPressed: () {
+                  _click();
+                  _vm.chooseLevel(null);
+                },
+                child: Text('غيّر المستوى', style: MenuText.small(color: MenuColors.dim, size: 15)),
+              ),
+          ],
+        ),
         const SizedBox(height: Sp.m),
         Expanded(
           child: Row(
@@ -138,7 +224,8 @@ class _StoryScreenState extends State<StoryScreen> {
             Avatar(character: hero, size: 36),
             const SizedBox(width: Sp.s),
             Expanded(
-              child: Text('${hero.name} • ${abilityName(abilityOf(hero.id))}',
+              child: Text(
+                  '${hero.name} • ${abilityName(abilityOf(hero.id))} • ${levelName(_vm.playLevel)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MenuText.small(color: MenuColors.ash, size: 16)),

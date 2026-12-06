@@ -1,6 +1,5 @@
 // فصول وضع القصة "البيت": كل غرفة فيها ساكن، ولكل ساكن لعنة.
 
-import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
@@ -13,7 +12,6 @@ class Chapter {
     required this.id,
     required this.villain,
     required this.room,
-    required this.level,
     required this.target,
     required this.intro,
     required this.themeName,
@@ -25,7 +23,6 @@ class Chapter {
   final Character villain;
   final String room;
   final Set<Curse> curses;
-  final AiLevel level;
 
   /// الشوط لكم نقطة.
   final int target;
@@ -77,7 +74,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'diwan',
     villain: _v('khayal'),
     room: 'الديوان',
-    level: AiLevel.medium,
     target: 1,
     tutorial: true,
     themeName: 'ديوان الخيال',
@@ -88,7 +84,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'kitchen',
     villain: _v('ghoula'),
     room: 'المطبخ',
-    level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.hunger},
     themeName: 'مطبخ الغولة',
@@ -98,7 +93,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'garden',
     villain: _v('nabbash'),
     room: 'الحديقة',
-    level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.steal},
     themeName: 'حديقة النبّاش',
@@ -109,7 +103,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'clockroom',
     villain: _v('abulwaqt'),
     room: 'غرفة الساعة',
-    level: AiLevel.medium,
     target: 2,
     curses: const <Curse>{Curse.clock},
     themeName: 'غرفة الساعة',
@@ -119,7 +112,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'locked',
     villain: _v('ankabut'),
     room: 'العلّية',
-    level: AiLevel.hard,
     target: 3,
     curses: const <Curse>{Curse.web},
     themeName: 'عرش العناكب',
@@ -130,7 +122,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'roof',
     villain: _v('mared'),
     room: 'السطح',
-    level: AiLevel.hard,
     target: 3,
     curses: const <Curse>{Curse.jar},
     themeName: 'سطح المارد',
@@ -140,7 +131,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'cellar',
     villain: _v('shumu'),
     room: 'القبو',
-    level: AiLevel.hard,
     target: 3,
     curses: const <Curse>{Curse.darkness},
     themeName: 'قبو الشموع',
@@ -150,7 +140,6 @@ final List<Chapter> chapters = <Chapter>[
     id: 'abyss',
     villain: shaitan,
     room: 'تحت البيت',
-    level: AiLevel.hard,
     target: 3,
     curses: const <Curse>{Curse.darkness, Curse.possession},
     themeName: 'عرش العتمة',

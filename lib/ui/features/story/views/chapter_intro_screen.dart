@@ -34,7 +34,7 @@ class ChapterIntroScreen extends StatelessWidget {
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
       builder: (_) => GameScreen(
         mode: GameMode.vsComputer,
-        level: ch.level,
+        level: story.level,
         target: ch.target,
         theme: _theme,
         players: <Character>[story.hero, ch.villain],
