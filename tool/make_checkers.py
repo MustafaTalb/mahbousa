@@ -17,10 +17,18 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 256
+# Manual discs (centre x, centre y, radius in source pixels) where a drop shadow fools the finder.
+DISCS = {
+    "shumu_light": (511, 510, 374),
+    "shumu_dark": (511, 511, 374),
+}
 
 
-def cut(src, dst, thresh=30):
+def cut(src, dst, thresh=30, disc=None):
     im = Image.open(src).convert("RGB")
+    if disc:
+        cx, cy, r = disc
+        return save_disc(im, cx, cy, r, dst)
     a = np.asarray(im).astype(np.float32)
     h, w = a.shape[:2]
     k = max(8, w // 40)
@@ -30,6 +38,10 @@ def cut(src, dst, thresh=30):
     rows, cols = np.flatnonzero(diff.mean(1) > 0.2), np.flatnonzero(diff.mean(0) > 0.2)
     cy, cx = (rows[0] + rows[-1]) / 2, (cols[0] + cols[-1]) / 2
     r = ((rows[-1] - rows[0]) + (cols[-1] - cols[0])) / 4
+    save_disc(im, cx, cy, r, dst)
+
+
+def save_disc(im, cx, cy, r, dst):
     box = (int(cx - r), int(cy - r), int(cx + r), int(cy + r))
     disc = im.crop(box).resize((SIZE, SIZE), Image.LANCZOS)
     yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
@@ -52,4 +64,4 @@ if __name__ == "__main__":
             if not src.exists():
                 print("skip", src.relative_to(ROOT), "(not generated yet: tool/make_board_sources.py)")
                 continue
-            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp", thresh)
+            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp", thresh, DISCS.get(f"{name}_{c}"))

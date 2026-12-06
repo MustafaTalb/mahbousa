@@ -30,7 +30,19 @@ class BoardBackground extends StatelessWidget {
           fit: BoxFit.fill,
           filterQuality: FilterQuality.medium,
           gaplessPlayback: true,
-          errorBuilder: (context, error, stack) => painted,
+          // إذا صورة الساكن ما تحمّلت: الطاولة الشامية، مش الرسم القديم.
+          errorBuilder: (context, error, stack) {
+            final fallback = boardThemes.first.imageFor(size);
+            if (fallback == null || fallback == asset) return painted;
+            return Image.asset(
+              fallback,
+              width: size.width,
+              height: size.height,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (context, error, stack) => painted,
+            );
+          },
         ),
       ),
     );
