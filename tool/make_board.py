@@ -299,6 +299,55 @@ def villain(bid, W, H):
         light=lambda xx, yy, W, H: 1.0 - 0.45 * np.clip(np.hypot((xx - W * 0.45) / W, (yy - H * 0.45) / H) - 0.12, 0, 1))
 
 
+# Whole-board pictures (the owner's Gemini boards drawn on the game's layout): no cutting, only
+# patches of drawing errors and a piecewise-linear stretch so the picture's fields, bar and tray
+# land exactly on BoardGeometry. Anchors are source pixels: x = outer edge, left field start,
+# bar start, bar end, right field end, tray start, tray end, outer edge; y = outer edge, field
+# top, field bottom, outer edge. Patches: (box, mirror source x) = the box is replaced by the
+# mirrored strip just beside it (to continue a frame ornament over a mistake).
+PICTURES = {
+    "khayal": dict(
+        x=(0, 31, 552, 612, 1128, 1160, 1278, 1312),
+        y=(0, 32, 770, 810),
+        # brown inserts in the bottom frame beside the hinge (the top frame has the mosaic there)
+        patches=[((500, 781, 553, 802), 447), ((610, 781, 683, 802), 683)],
+    ),
+}
+
+
+def patched(src, patches):
+    im = src.copy()
+    for (x0, y0, x1, y1), sx in patches:
+        w = x1 - x0
+        part = src.crop((sx, y0, sx + w, y1)).transpose(Image.FLIP_LEFT_RIGHT)
+        im.paste(part, (x0, y0))
+    return im
+
+
+def stretch(im, src_edges, dst_edges, axis):
+    """Resize each segment between anchors to its target size (axis 0 = x, 1 = y)."""
+    dst_edges = [R(v) for v in dst_edges]
+    size = (dst_edges[-1], im.height) if axis == 0 else (im.width, dst_edges[-1])
+    out = Image.new("RGB", size)
+    for i in range(len(src_edges) - 1):
+        a, b, c, d = src_edges[i], src_edges[i + 1], dst_edges[i], dst_edges[i + 1]
+        if axis == 0:
+            out.paste(im.crop((a, 0, b, im.height)).resize((d - c, im.height), Image.LANCZOS), (c, 0))
+        else:
+            out.paste(im.crop((0, a, im.width, b)).resize((im.width, d - c), Image.LANCZOS), (0, c))
+    return out
+
+
+def picture(name, W, H):
+    cfg = PICTURES[name]
+    src = patched(Image.open(ROOT / "tool" / "boards" / f"{name}_src.jpg").convert("RGB"), cfg["patches"])
+    margin, tray_w, bar_w, col_w = geometry(W, H)
+    xs = (0, margin, margin + 6 * col_w, margin + 6 * col_w + bar_w, margin + 12 * col_w + bar_w,
+          W - margin - tray_w, W - margin, W)
+    im = stretch(src, cfg["x"], xs, 0)
+    return stretch(im, cfg["y"], (0, margin, H - margin, H), 1)
+
+
 VILLAINS = ("khayal", "ghoula", "shumu", "mared", "abulwaqt", "nabbash", "ankabut")
 
 if __name__ == "__main__":
@@ -308,6 +357,10 @@ if __name__ == "__main__":
     names = sys.argv[1:] or ["shami", "shaitan", *VILLAINS]
     for name in names:
         for W, kind in ((1620, "wide"), (1330, "tall")):
+            if name in PICTURES:
+                picture(name, W, 1000).save(OUT / f"{name}_{kind}.webp", "WEBP", quality=88, method=6)
+                print("wrote", OUT / f"{name}_{kind}.webp")
+                continue
             if name in VILLAINS:
                 if not (boards / f"{name}_field_src.jpg").exists():
                     print("skip", name, "(no source pictures yet: tool/make_board_sources.py)")
