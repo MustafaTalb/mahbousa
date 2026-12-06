@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App launcher icon: the closed tawla in chains with a padlock, lit by a candle.
+"""App launcher icon: a skeletal hand rising from smoke, gripping a tawla checker.
 
 Source: the owner's Gemini picture tool/icon/icon_src.jpg (1024x1024). Writes Android
 launcher icons (legacy + adaptive + Android 13 monochrome) into
@@ -20,13 +20,14 @@ RES = ROOT / "android_overlay" / "app" / "src" / "main" / "res"
 DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 
 # Adaptive canvas = 108 units; launchers show at most the middle 72 (mask), the safe
-# circle is r=33. The board (with chains) spans ~210..815 in the source, centred near
-# (512, 510); scaled by SCALE and centred at (512, BOARD_Y) its corners stay inside the
-# mask and the candle flame below it is still visible.
+# circle is r=33. The hand and checker span ~(320..720, 104..850) in the source; the point
+# SRC_CENTER goes to (512, CENTER_Y) scaled by SCALE, so the checker's top stays inside a
+# circle mask and the smoke covers the bottom.
 W = 1024
-SCALE = 0.70
-BOARD_Y = 476
-SRC_CENTER = (512, 510)
+SCALE = 0.74
+CENTER_Y = 530
+SRC_CENTER = (520, 470)
+CHECKER = ((556, 236), 130)
 
 
 def full_art() -> Image.Image:
@@ -40,61 +41,45 @@ def full_art() -> Image.Image:
     n = src.width
     ramp = lambda d: np.clip(d / 70.0, 0, 1)  # noqa: E731
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    m = ramp(xx) * ramp(n - 1 - xx) * ramp(yy) * np.clip((n - 1 - yy) / 36.0, 0, 1)
+    m = ramp(xx) * ramp(n - 1 - xx) * ramp(yy) * np.clip((n - 1 - yy) / 120.0, 0, 1)
     mask = Image.fromarray((m * 255).astype(np.uint8))
 
     s = round(n * SCALE)
     canvas = Image.new("RGB", (W, W), pad)
     x0 = round(512 - SRC_CENTER[0] * SCALE)
-    y0 = round(BOARD_Y - SRC_CENTER[1] * SCALE)
+    y0 = round(CENTER_Y - SRC_CENTER[1] * SCALE)
     canvas.paste(src.resize((s, s), Image.LANCZOS), (x0, y0), mask.resize((s, s), Image.LANCZOS))
     return canvas
 
 
 def monochrome(px: int) -> Image.Image:
     """Android 13 themed icon: white on transparent (the system tints it).
-    A square frame, chains crossing it, and the padlock."""
-    k = 4  # supersample
-    n = px * k
-    u = n / 108  # one adaptive unit
-    img = Image.new("L", (n, n), 0)
-    d = ImageDraw.Draw(img)
-    c = 54 * u
-    h = 21 * u  # half size of the board: corners stay inside the safe circle
-    lw = round(3.2 * u)
-    d.rounded_rectangle([c - h, c - h, c + h, c + h], radius=2.5 * u, outline=255, width=lw)
-    d.rounded_rectangle([c - h + 5 * u, c - h + 5 * u, c + h - 5 * u, c + h - 5 * u],
-                        radius=1.5 * u, outline=255, width=round(1.4 * u))
-    # chains: links as short rounded bars along the lines
-    for (x1, y1), (x2, y2) in [((c - h - 2 * u, c - h - 2 * u), (c + h + 2 * u, c + h + 2 * u)),
-                               ((c + h + 2 * u, c - h - 2 * u), (c - h - 2 * u, c + h + 2 * u)),
-                               ((c - h - 3 * u, c), (c + h + 3 * u, c)),
-                               ((c, c - h - 3 * u), (c, c + h + 3 * u))]:
-        length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
-        ux, uy = (x2 - x1) / length, (y2 - y1) / length
-        link, gap, r = 4.4 * u, 1.3 * u, 1.25 * u
-        t = 0.0
-        while t + link <= length + 0.1:
-            ax, ay = x1 + ux * t, y1 + uy * t
-            bx, by = ax + ux * link, ay + uy * link
-            d.line([ax, ay, bx, by], fill=255, width=round(2 * r))
-            for x, y in ((ax, ay), (bx, by)):
-                d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-            t += link + gap
-    # padlock over the crossing
-    bw, bh = 15 * u, 12 * u
-    d.ellipse([c - 7 * u - u, c - 9 * u, c + 7 * u + u, c + 5 * u], fill=0)
-    d.rectangle([c - bw / 2 - u, c - 2 * u - u, c + bw / 2 + u, c - 2 * u + bh + u], fill=0)
-    d.arc([c - 5 * u, c - 9 * u, c + 5 * u, c + 3 * u], 180, 360, fill=255, width=round(2.4 * u))
-    d.line([c - 5 * u + 1.2 * u, c - 3 * u, c - 5 * u + 1.2 * u, c - 2 * u], fill=255, width=round(2.4 * u))
-    d.line([c + 5 * u - 1.2 * u, c - 3 * u, c + 5 * u - 1.2 * u, c - 2 * u], fill=255, width=round(2.4 * u))
-    d.rounded_rectangle([c - bw / 2, c - 2 * u, c + bw / 2, c - 2 * u + bh], radius=2 * u, fill=255)
-    d.ellipse([c - 1.6 * u, c + 1.5 * u, c + 1.6 * u, c + 4.7 * u], fill=0)
-    d.polygon([(c - 0.9 * u, c + 4 * u), (c + 0.9 * u, c + 4 * u), (c + 1.3 * u, c + 7.5 * u),
-               (c - 1.3 * u, c + 7.5 * u)], fill=0)
-    alpha = img.resize((px, px), Image.LANCZOS)
+    The silhouette of the hand and checker, cut from the art (everything that is not dark
+    or red), cleaned and laid out like the colour icon."""
+    src = Image.open(SRC).convert("RGB")
+    a = np.asarray(src).astype(np.float32)
+    lum = a.mean(axis=2)
+    m = ((a[..., 1] > 60) & (lum > 65)).astype(np.uint8) * 255
+    sil = Image.fromarray(m).filter(ImageFilter.MedianFilter(9))
+    sil = sil.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(7))  # close gaps
+    sil = sil.filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 120 else 0)
+    # the checker as a clean disc with a carved ring (CHECKER = centre and radius in the source)
+    d = ImageDraw.Draw(sil)
+    (cx, cy), r = CHECKER
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    d.ellipse([cx - r * 0.78, cy - r * 0.78, cx + r * 0.78, cy + r * 0.78], fill=0)
+    d.ellipse([cx - r * 0.66, cy - r * 0.66, cx + r * 0.66, cy + r * 0.66], fill=255)
+    canvas = Image.new("L", (W, W), 0)
+    s = round(src.width * SCALE)
+    canvas.paste(sil.resize((s, s), Image.LANCZOS),
+                 (round(512 - SRC_CENTER[0] * SCALE), round(CENTER_Y - SRC_CENTER[1] * SCALE)))
+    # keep it inside the safe circle (r = 33 of 108)
+    keep = Image.new("L", (W, W), 0)
+    r = W * 33 / 108
+    ImageDraw.Draw(keep).ellipse([512 - r, 512 - r, 512 + r, 512 + r], fill=255)
+    canvas = Image.fromarray(np.minimum(np.asarray(canvas), np.asarray(keep)))
     out = Image.new("RGBA", (px, px), (255, 255, 255, 0))
-    out.putalpha(alpha)
+    out.putalpha(canvas.resize((px, px), Image.LANCZOS))
     return out
 
 
