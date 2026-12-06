@@ -221,7 +221,6 @@ Story duels are not saved.
 
 **Asset tools** (Python 3 in `tool/`):
 - Pillow, numpy, scipy, ffmpeg.
-- Node `sharp` for the launcher icon.
 
 **AI services** (keys are injected by the proxy; never handle real keys):
 - Cloudflare Workers AI, `@cf/black-forest-labs/flux-2-klein-4b` (FLUX.2 [klein], **Apache 2.0**), for all art.
@@ -304,7 +303,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |
 | `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
 | `assets/music/story_<chapter id>.ogg`, `bg.ogg` | original synthesized loops (maqam colours; the garden has shovel strikes) | `python3 tool/make_story_music.py [chapter ...]`, `python3 tool/make_music.py assets/music/bg.ogg`. |
-| `android_overlay/.../mipmap-*` | original SVG demon icon | `python3 tool/make_icon.py` (node `sharp`). |
+| `android_overlay/.../mipmap-*` | the owner's Gemini picture `tool/icon/icon_src.jpg` (closed tawla in chains, padlock, candle) | `python3 tool/make_icon.py [--preview out.png]` (Pillow): adaptive background + Android 13 monochrome (drawn) + legacy. |
 
 ## 11. Run, check, build
 
