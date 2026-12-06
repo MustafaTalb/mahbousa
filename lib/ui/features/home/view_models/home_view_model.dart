@@ -16,6 +16,14 @@ class HomeViewModel extends ChangeNotifier {
   final StoryRepository _story;
   final AchievementsRepository _achievements;
 
+  bool get testUnlock => _story.testUnlock;
+
+  /// الزر المخفي (7 كبسات عالاسم): بيفتح أو بيقفل كلشي للتجربة. بيرجّع الحالة الجديدة.
+  bool toggleTestUnlock() {
+    _story.testUnlock = !_story.testUnlock;
+    return _story.testUnlock;
+  }
+
   /// مثلًا: "3 من 15".
   String get achievementsLine => '${_achievements.count} من ${Achievement.values.length}';
 

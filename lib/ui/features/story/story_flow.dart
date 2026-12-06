@@ -21,6 +21,8 @@ StoryContext storyContextFor(StoryRepository repo, Chapter c) => StoryContext(
 /// الشاشة الجاية بالقصة حسب التقدّم المحفوظ.
 Widget storyFlowScreen(StoryRepository repo) {
   if (repo.heroId == null) return const StoryScreen();
+  // وضع التجربة: شاشة الغرف دغري، وكل غرفة مفتوحة.
+  if (repo.testUnlock) return const StoryScreen();
   final i = repo.currentIndex;
   if (i == null) {
     // خلصت القصة: النهاية مرة وحدة، وبعدها شاشة الغرف.

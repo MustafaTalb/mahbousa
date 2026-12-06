@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
-import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
@@ -70,16 +69,11 @@ void main() {
     await _go(tester, 'menu_play');
     await _go(tester, 'play_quick');
     expect(find.byKey(const Key('quick_shaitan')), findsNothing);
-    if (PlayViewModel.unlockAllForTesting) {
-      // temporary: every villain is open for the owner's testing
-      expect(find.text('الخيال'), findsOneWidget);
-    } else {
-      await _go(tester, 'quick_khayal');
-      expect(find.byType(CharacterPickerScreen), findsNothing);
-      expect(find.text('كمّل القصة لتفتح هالخصم'), findsOneWidget);
-      // locked villains stay hidden: no name on the card
-      expect(find.text('الخيال'), findsNothing);
-    }
+    await _go(tester, 'quick_khayal');
+    expect(find.byType(CharacterPickerScreen), findsNothing);
+    expect(find.text('كمّل القصة لتفتح هالخصم'), findsOneWidget);
+    // locked villains stay hidden: no name on the card
+    expect(find.text('الخيال'), findsNothing);
 
     app.story.record('diwan', won: true, stars: 2);
     await tester.pump();

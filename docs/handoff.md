@@ -29,8 +29,7 @@ current state and how to start.
 
 ## Temporary (undo later)
 
-- **Quick match: every villain unlocked** for the owner's testing (`PlayViewModel.unlockAllForTesting` returns
-  true; `test/menu_flow_test.dart` follows it). Set it back to false when he says so. شيطان العتمة stays out.
+- Nothing temporary: quick match is locked again; the owner uses the hidden test mode (7 taps on the home title).
 
 ## Waiting for the owner's feedback (ask after he plays the new build)
 

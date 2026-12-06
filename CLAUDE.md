@@ -50,8 +50,8 @@ It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect 
 - Never bias the dice. The computer and the curses never touch dice randomness.
 - Original art and voices only: no real people's likeness or voices, no copyrighted characters.
   Third-party assets must be CC0 or MIT, with the licence noted in the assets table below.
-- شيطان العتمة is **secret**: he appears only in story chapter 8 (no home laugh, no quick-match card, no
-  cutscene before abyss_3's red eyes).
+- شيطان العتمة is **secret**: he appears only in story chapter 8 (no home laugh, no quick-match card until beaten
+  or test mode, no cutscene before abyss_3's red eyes).
 
 **Story design**
 - Every villain curse **hinders the hero** and must **never copy a hero ability**:
@@ -119,7 +119,10 @@ the AI, architecture, and story or character writing.
 - **روبو** (`robot`, a cheeky robot) plays at the hardest level on the shami board.
 - Any story villain the player has beaten plays at the story level, on his board, **with his curse** and the
   hero's ability. These games are not recorded as story progress.
-- Unbeaten villains are locked and hidden ('؟؟؟', no face, no name) so the story is not spoiled.
+- Unbeaten villains are locked and hidden ('؟؟؟', no face, no name) so the story is not spoiled. A villain beaten
+  once stays open, even after a new story (`StoryRepository.beaten`). شيطان العتمة has no card until beaten.
+- **Hidden test mode:** 7 quick taps on the home title "المحبوسة" toggle `StoryRepository.testUnlock`: every room in
+  the story (the story opens straight on the rooms screen) and every quick-match villain, شيطان العتمة included.
 
 **Saving and resign**
 - No match is saved. Leaving mid-match asks first, and the match is lost.

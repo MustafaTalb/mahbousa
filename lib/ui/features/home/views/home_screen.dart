@@ -131,7 +131,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
+                        child: GestureDetector(
+                          key: const Key('home_title'),
+                          onTap: _titleTap,
+                          child: Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
+                        ),
                       ),
                       Text('الخشب 5 • المارس 2 • العادي 1',
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small()),
@@ -164,6 +168,26 @@ class _HomeScreenState extends State<HomeScreen> {
     final dark = (edge + 0.2).clamp(mid, 1.0);
     final darker = (edge + 0.3).clamp(dark, 1.0);
     return <double>[0, edge, mid, dark, darker, 1];
+  }
+
+  /// زر مخفي للتجربة: 7 كبسات ورا بعض عالاسم بتفتح (أو بتقفل) كل الغرف والسكان.
+  int _taps = 0;
+  DateTime _lastTap = DateTime(0);
+
+  void _titleTap() {
+    final now = DateTime.now();
+    _taps = now.difference(_lastTap) < const Duration(milliseconds: 600) ? _taps + 1 : 1;
+    _lastTap = now;
+    if (_taps < 7) return;
+    _taps = 0;
+    final on = _viewModel.toggleTestUnlock();
+    _audio.play(Sound.ready);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(on ? 'وضع التجربة: كلشي مفتوح' : 'رجع كلشي متل ما كان',
+          textAlign: TextAlign.center, style: MenuText.item(18)),
+      backgroundColor: const Color(0xFF241A0C),
+      duration: const Duration(seconds: 2),
+    ));
   }
 
   void _openStory() {
