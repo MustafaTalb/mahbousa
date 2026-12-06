@@ -13,7 +13,7 @@ face (BoardPainter), on top of its own shadow and edge.
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 256
@@ -23,9 +23,16 @@ DISCS = {
     "shumu_dark": (511, 511, 374),
 }
 
+# Tone lifts (brightness, saturation) where a checker hides on its board's field.
+TONE = {
+    "nabbash_dark": (1.6, 1.5),
+}
 
-def cut(src, dst, thresh=30, disc=None):
+
+def cut(src, dst, thresh=30, disc=None, tone=None):
     im = Image.open(src).convert("RGB")
+    if tone:
+        im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(tone[0])).enhance(tone[1])
     if disc:
         cx, cy, r = disc
         return save_disc(im, cx, cy, r, dst)
@@ -64,4 +71,5 @@ if __name__ == "__main__":
             if not src.exists():
                 print("skip", src.relative_to(ROOT), "(not generated yet: tool/make_board_sources.py)")
                 continue
-            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp", thresh, DISCS.get(f"{name}_{c}"))
+            cut(src, ROOT / "assets" / "boards" / f"{name}_checker_{c}.webp", thresh, DISCS.get(f"{name}_{c}"),
+                TONE.get(f"{name}_{c}"))
