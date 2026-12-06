@@ -341,7 +341,7 @@ PICTURES = {
         y=(0, 32, 770, 810),
         # brown inserts in the bottom frame beside the hinge (the top frame has the mosaic there)
         patches=[((500, 781, 553, 802), 447), ((610, 781, 683, 802), 683)],
-        bar_tile=(552, 612, 360, 470),
+        bar_frames=True,
     ),
     "shumu": dict(
         x=(0, 35, 553, 612, 1130, 1162, 1280, 1312),
@@ -398,7 +398,36 @@ def picture(name, W, H):
     xs = (0, margin, margin + 6 * col_w, margin + 6 * col_w + bar_w, margin + 12 * col_w + bar_w,
           W - margin - tray_w, W - margin, W)
     im = stretch(src, cfg["x"], xs, 0)
-    return stretch(im, cfg["y"], (0, margin, H - margin, H), 1)
+    im = stretch(im, cfg["y"], (0, margin, H - margin, H), 1)
+    return framed_halves(im, W, H) if cfg.get("bar_frames") else im
+
+
+def framed_halves(im, W, H):
+    """Replace the hinge bar of a whole-board picture with each half's own frame side, joined to
+    the top and bottom bands with 45-degree mitres (the picture's left frame side, mirrored)."""
+    margin, tray_w, bar_w, col_w = geometry(W, H)
+    m = R(margin)
+    bx0, bx1 = R(margin + 6 * col_w), R(margin + 6 * col_w + bar_w)
+    mid = (bx0 + bx1) // 2
+    out = im.copy()
+    side = im.crop((0, m, m, H - m)).resize((m, H), Image.LANCZOS)  # the left frame side, no corners
+    keep = []
+    for x0, x1, src_x in ((bx0, mid, bx0 - (mid - bx0)), (mid, bx1, bx1)):
+        for y0 in (0, H - m):
+            # the band continues from the field side of the bar
+            band = im.crop((src_x, y0, src_x + (x1 - x0), y0 + m))
+            if x0 == mid:
+                band = im.crop((bx1, y0, bx1 + (x1 - x0), y0 + m))
+            keep.append((x0, x1, y0, band))
+    out.paste(side.transpose(Image.FLIP_LEFT_RIGHT).resize((mid - bx0, H), Image.LANCZOS), (bx0, 0))
+    out.paste(side.resize((bx1 - mid, H), Image.LANCZOS), (mid, 0))
+    for x0, x1, y0, band in keep:
+        w = band.width
+        gy, gx = np.mgrid[0:m, 0:w].astype(np.float32)
+        a = (gx / max(1, w - 1)) if x0 == mid else (1 - gx / max(1, w - 1))  # 0 at the vertical band
+        b = (gy / (m - 1)) if y0 == 0 else (1 - gy / (m - 1))  # 0 at the outer edge
+        out.paste(band, (x0, y0), Image.fromarray(((a >= b) * 255).astype(np.uint8)))
+    return out
 
 
 VILLAINS = ("khayal", "ghoula", "shumu", "mared", "abulwaqt", "nabbash", "ankabut")
