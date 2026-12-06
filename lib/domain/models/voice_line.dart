@@ -3,5 +3,8 @@ class VoiceLine {
   final String id;
   final String text;
 
-  const VoiceLine(this.id, this.text);
+  /// لمين الحكي: 'm' لشب، 'f' لبنت (نفس الجملة بصيغتين)، أو null إذا بتصلح للتنين.
+  final String? to;
+
+  const VoiceLine(this.id, this.text, {this.to});
 }

@@ -29,6 +29,9 @@ class Character {
   });
 
   bool get isDemon => demon > 0;
+
+  /// بنت: اللي بيحكوا معها بيحكوا بصيغة المؤنث.
+  bool get female => const <String>{'yasmin', 'ghoula', 'ankabut'}.contains(id);
 }
 
 const List<Character> characters = <Character>[

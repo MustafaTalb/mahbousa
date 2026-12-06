@@ -23,17 +23,21 @@ class LinesRepository {
         _lines
             .putIfAbsent(m['character'] as String, () => <String, List<VoiceLine>>{})
             .putIfAbsent(m['event'] as String, () => <VoiceLine>[])
-            .add(VoiceLine(m['id'] as String, m['text'] as String));
+            .add(VoiceLine(m['id'] as String, m['text'] as String, to: m['to'] as String?));
       }
     } catch (_) {
       // بدون جمل: الشخصيات بتتفاعل بالوجه بس.
     }
   }
 
-  /// جملة عشوائية للشخصية بهالحدث، أو null.
-  VoiceLine? pick(String character, String event) {
-    final list = _lines[character]?[event];
-    if (list == null || list.isEmpty) return null;
+  /// جملة عشوائية للشخصية بهالحدث، أو null. [toFemale]: عم يحكي مع بنت (ياسمين)،
+  /// فالجمل اللي إلها صيغتين بتطلع بصيغة المؤنث.
+  VoiceLine? pick(String character, String event, {bool toFemale = false}) {
+    final all = _lines[character]?[event];
+    if (all == null || all.isEmpty) return null;
+    final want = toFemale ? 'f' : 'm';
+    final list = all.where((l) => l.to == null || l.to == want).toList();
+    if (list.isEmpty) return null;
     return list[_rng.nextInt(list.length)];
   }
 }

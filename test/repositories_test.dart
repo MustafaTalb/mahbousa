@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -79,6 +81,18 @@ void main() {
       expect(line, isNotNull);
       expect(line!.id, startsWith('hajji_pinned'));
       expect(repo.pick('nobody', 'pinned'), isNull);
+    });
+
+    test('lines with two forms: feminine to a girl, masculine otherwise', () async {
+      final repo = LinesRepository(rootBundle, random: Random(1));
+      await repo.load();
+      for (var i = 0; i < 30; i++) {
+        expect(repo.pick('mared', 'win', toFemale: true)!.id, 'mared_win_1_f');
+        expect(repo.pick('mared', 'win')!.id, 'mared_win_1');
+        final g = repo.pick('fahad', 'gloat', toFemale: true)!;
+        expect(g.to, isNot('m'));
+        expect(repo.pick('fahad', 'gloat')!.to, isNot('f'));
+      }
     });
   });
 

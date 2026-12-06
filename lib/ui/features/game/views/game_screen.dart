@@ -234,8 +234,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   void _react(int player, String event, Mood mood,
       {bool speak = false, int speakDelayMs = 500, String? fallback}) {
     final ch = widget.players[player];
-    final line =
-        _lines.pick(ch.id, event) ?? (fallback == null ? null : _lines.pick(ch.id, fallback));
+    final toFemale = widget.players[1 - player].female;
+    final line = _lines.pick(ch.id, event, toFemale: toFemale) ??
+        (fallback == null ? null : _lines.pick(ch.id, fallback, toFemale: toFemale));
     final id = ++_reactSeq;
     final talking = speak && line != null;
     setState(() => _reactions[player] = _Reaction(mood, talking ? null : line?.text, id));

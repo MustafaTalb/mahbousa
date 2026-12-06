@@ -216,7 +216,16 @@
    "character": "hajji",
    "event": "pinned",
    "text": "الأيام دوّارة يا ابني",
-   "say": "الأَيّام دَوّارَة يا ابْني"
+   "say": "الأَيّام دَوّارَة يا ابْني",
+   "to": "m"
+  },
+  {
+   "id": "hajji_pinned_3_f",
+   "character": "hajji",
+   "event": "pinned",
+   "text": "الأيام دوّارة يا بنتي",
+   "say": "الأيام دوّارة يا بنتي",
+   "to": "f"
   },
   {
    "id": "hajji_gloat_1",
@@ -237,7 +246,16 @@
    "character": "hajji",
    "event": "gloat",
    "text": "خليك محبوس شوي",
-   "say": "خَلّيك مَحْبوس شْوَيّ"
+   "say": "خَلّيك مَحْبوس شْوَيّ",
+   "to": "m"
+  },
+  {
+   "id": "hajji_gloat_3_f",
+   "character": "hajji",
+   "event": "gloat",
+   "text": "خليكي محبوسة شوي",
+   "say": "خليكي محبوسة شوي",
+   "to": "f"
   },
   {
    "id": "hajji_khashab_win_1",
@@ -307,14 +325,32 @@
    "character": "fahad",
    "event": "pinned",
    "text": "حبستني؟ هلق بتعرف مين أنا",
-   "say": "حَبَسْتْني؟ هَلَّق بْتِعْرَف مين أَنا"
+   "say": "حَبَسْتْني؟ هَلَّق بْتِعْرَف مين أَنا",
+   "to": "m"
+  },
+  {
+   "id": "fahad_pinned_3_f",
+   "character": "fahad",
+   "event": "pinned",
+   "text": "حبستيني؟ هلق بتعرفي مين أنا",
+   "say": "حبستيني؟ هلق بتعرفي مين أنا",
+   "to": "f"
   },
   {
    "id": "fahad_gloat_1",
    "character": "fahad",
    "event": "gloat",
    "text": "انحبست يا حلو!",
-   "say": "اِنْحَبَسْت يا حِلو!"
+   "say": "اِنْحَبَسْت يا حِلو!",
+   "to": "m"
+  },
+  {
+   "id": "fahad_gloat_1_f",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "انحبستي يا حلوة!",
+   "say": "انحبستي يا حلوة!",
+   "to": "f"
   },
   {
    "id": "fahad_gloat_2",
@@ -328,14 +364,32 @@
    "character": "fahad",
    "event": "gloat",
    "text": "خلص، نام هونيك",
-   "say": "خَلَص، نام هونيك"
+   "say": "خَلَص، نام هونيك",
+   "to": "m"
+  },
+  {
+   "id": "fahad_gloat_3_f",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "خلص، نامي هونيك",
+   "say": "خلص، نامي هونيك",
+   "to": "f"
   },
   {
    "id": "fahad_khashab_win_1",
    "character": "fahad",
    "event": "khashab_win",
    "text": "خشب يا معلم! خلّصت عليك",
-   "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك"
+   "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك",
+   "to": "m"
+  },
+  {
+   "id": "fahad_khashab_win_1_f",
+   "character": "fahad",
+   "event": "khashab_win",
+   "text": "خشب يا معلّمة! خلّصت عليكي",
+   "say": "خشب يا معلّمة! خلّصت عليكي",
+   "to": "f"
   },
   {
    "id": "fahad_khashab_lose_1",
@@ -391,7 +445,16 @@
    "character": "nimer",
    "event": "pinned",
    "text": "يا زلمة ليش هيك؟!",
-   "say": "يا زَلَمِة ليش هيك؟!"
+   "say": "يا زَلَمِة ليش هيك؟!",
+   "to": "m"
+  },
+  {
+   "id": "nimer_pinned_2_f",
+   "character": "nimer",
+   "event": "pinned",
+   "text": "يا بنت الناس ليش هيك؟!",
+   "say": "يا بنت الناس ليش هيك؟!",
+   "to": "f"
   },
   {
    "id": "nimer_pinned_3",
@@ -412,7 +475,16 @@
    "character": "nimer",
    "event": "gloat",
    "text": "خذ هاي!",
-   "say": "خُذ هاي!"
+   "say": "خُذ هاي!",
+   "to": "m"
+  },
+  {
+   "id": "nimer_gloat_2_f",
+   "character": "nimer",
+   "event": "gloat",
+   "text": "خدي هاي!",
+   "say": "خدي هاي!",
+   "to": "f"
   },
   {
    "id": "nimer_gloat_3",
@@ -475,14 +547,32 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "ستندم على هذا!",
-   "say": "ستندم على هذا!"
+   "say": "ستندم على هذا!",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_pinned_1_f",
+   "character": "shaitan",
+   "event": "pinned",
+   "text": "ستندمين على هذا!",
+   "say": "ستندمين على هذا!",
+   "to": "f"
   },
   {
    "id": "shaitan_pinned_2",
    "character": "shaitan",
    "event": "pinned",
    "text": "أنت تلعب بالنار يا مسكين",
-   "say": "أنت تلعب بالنار يا مسكين"
+   "say": "أنت تلعب بالنار يا مسكين",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_pinned_2_f",
+   "character": "shaitan",
+   "event": "pinned",
+   "text": "أنتِ تلعبين بالنار يا مسكينة",
+   "say": "أنتِ تلعبين بالنار يا مسكينة",
+   "to": "f"
   },
   {
    "id": "shaitan_pinned_3",
@@ -517,7 +607,16 @@
    "character": "shaitan",
    "event": "khashab_win",
    "text": "خشب! انتهت اللعبة يا مسكين",
-   "say": "خشب! انتهت اللعبة يا مسكين"
+   "say": "خشب! انتهت اللعبة يا مسكين",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_khashab_win_1_f",
+   "character": "shaitan",
+   "event": "khashab_win",
+   "text": "خشب! انتهت اللعبة يا مسكينة",
+   "say": "خشب! انتهت اللعبة يا مسكينة",
+   "to": "f"
   },
   {
    "id": "shaitan_khashab_lose_1",
@@ -580,7 +679,16 @@
    "character": "khayal",
    "event": "gloat",
    "text": "خليك عندي شوي، ما في حدا يلاعبني",
-   "say": "خليك عندي شوي، ما في حدا يلاعبني"
+   "say": "خليك عندي شوي، ما في حدا يلاعبني",
+   "to": "m"
+  },
+  {
+   "id": "khayal_gloat_1_f",
+   "character": "khayal",
+   "event": "gloat",
+   "text": "خليكي عندي شوي، ما في حدا يلاعبني",
+   "say": "خليكي عندي شوي، ما في حدا يلاعبني",
+   "to": "f"
   },
   {
    "id": "khayal_gloat_2",
@@ -601,7 +709,16 @@
    "character": "khayal",
    "event": "khashab_lose",
    "text": "خشب؟! عملتها فيي",
-   "say": "خشب؟! عملتها فيي"
+   "say": "خشب؟! عملتها فيي",
+   "to": "m"
+  },
+  {
+   "id": "khayal_khashab_lose_1_f",
+   "character": "khayal",
+   "event": "khashab_lose",
+   "text": "خشب؟! عملتيها فيي",
+   "say": "خشب؟! عملتيها فيي",
+   "to": "f"
   },
   {
    "id": "khayal_double_1",
@@ -615,14 +732,32 @@
    "character": "khayal",
    "event": "win",
    "text": "ربحت... بس خليك، العب كمان",
-   "say": "ربحت... بس خليك، العب كمان"
+   "say": "ربحت... بس خليك، العب كمان",
+   "to": "m"
+  },
+  {
+   "id": "khayal_win_1_f",
+   "character": "khayal",
+   "event": "win",
+   "text": "ربحت... بس خليكي، العبي كمان",
+   "say": "ربحت... بس خليكي، العبي كمان",
+   "to": "f"
   },
   {
    "id": "khayal_lose_1",
    "character": "khayal",
    "event": "lose",
    "text": "أخيرًا حدا غلبني... روح، الباب مفتوح",
-   "say": "أخيرًا حدا غلبني... روح، الباب مفتوح"
+   "say": "أخيرًا حدا غلبني... روح، الباب مفتوح",
+   "to": "m"
+  },
+  {
+   "id": "khayal_lose_1_f",
+   "character": "khayal",
+   "event": "lose",
+   "text": "أخيرًا حدا غلبني... روحي، الباب مفتوح",
+   "say": "أخيرًا حدا غلبني... روحي، الباب مفتوح",
+   "to": "f"
   },
   {
    "id": "ghoula_pinned_1",
@@ -636,7 +771,16 @@
    "character": "ghoula",
    "event": "pinned",
    "text": "لا تلعب بأكل الغولة",
-   "say": "لا تلعب بأكل الغولة"
+   "say": "لا تلعب بأكل الغولة",
+   "to": "m"
+  },
+  {
+   "id": "ghoula_pinned_2_f",
+   "character": "ghoula",
+   "event": "pinned",
+   "text": "لا تلعبي بأكل الغولة",
+   "say": "لا تلعبي بأكل الغولة",
+   "to": "f"
   },
   {
    "id": "ghoula_gloat_1",
@@ -706,7 +850,16 @@
    "character": "shumu",
    "event": "gloat",
    "text": "ما شفته جاي، صح؟",
-   "say": "ما شفته جاي، صح؟"
+   "say": "ما شفته جاي، صح؟",
+   "to": "m"
+  },
+  {
+   "id": "shumu_gloat_1_f",
+   "character": "shumu",
+   "event": "gloat",
+   "text": "ما شفتيه جاي، صح؟",
+   "say": "ما شفتيه جاي، صح؟",
+   "to": "f"
   },
   {
    "id": "shumu_gloat_2",
@@ -741,21 +894,48 @@
    "character": "shumu",
    "event": "win",
    "text": "نام بالعتمة",
-   "say": "نام بالعتمة"
+   "say": "نام بالعتمة",
+   "to": "m"
+  },
+  {
+   "id": "shumu_win_1_f",
+   "character": "shumu",
+   "event": "win",
+   "text": "نامي بالعتمة",
+   "say": "نامي بالعتمة",
+   "to": "f"
   },
   {
    "id": "shumu_lose_1",
    "character": "shumu",
    "event": "lose",
    "text": "خود الشمعة... وانزل عالدرج",
-   "say": "خود الشمعة... وانزل عالدرج"
+   "say": "خود الشمعة... وانزل عالدرج",
+   "to": "m"
+  },
+  {
+   "id": "shumu_lose_1_f",
+   "character": "shumu",
+   "event": "lose",
+   "text": "خدي الشمعة... وانزلي عالدرج",
+   "say": "خدي الشمعة... وانزلي عالدرج",
+   "to": "f"
   },
   {
    "id": "mared_pinned_1",
    "character": "mared",
    "event": "pinned",
    "text": "تتجرأ عالمارد؟",
-   "say": "تتجرأ عالمارد؟"
+   "say": "تتجرأ عالمارد؟",
+   "to": "m"
+  },
+  {
+   "id": "mared_pinned_1_f",
+   "character": "mared",
+   "event": "pinned",
+   "text": "تتجرّئي عالمارد؟",
+   "say": "تتجرّئي عالمارد؟",
+   "to": "f"
   },
   {
    "id": "mared_pinned_2",
@@ -776,7 +956,16 @@
    "character": "mared",
    "event": "gloat",
    "text": "انحبس يا ابن آدم",
-   "say": "انحبس يا ابن آدم"
+   "say": "انحبس يا ابن آدم",
+   "to": "m"
+  },
+  {
+   "id": "mared_gloat_2_f",
+   "character": "mared",
+   "event": "gloat",
+   "text": "انحبسي يا بنت حوّا",
+   "say": "انحبسي يا بنت حوّا",
+   "to": "f"
   },
   {
    "id": "mared_khashab_win_1",
@@ -804,14 +993,32 @@
    "character": "mared",
    "event": "win",
    "text": "انزل عن سطحي",
-   "say": "انزل عن سطحي"
+   "say": "انزل عن سطحي",
+   "to": "m"
+  },
+  {
+   "id": "mared_win_1_f",
+   "character": "mared",
+   "event": "win",
+   "text": "انزلي عن سطحي",
+   "say": "انزلي عن سطحي",
+   "to": "f"
   },
   {
    "id": "mared_lose_1",
    "character": "mared",
    "event": "lose",
    "text": "غلبتني... بس الريح ما بتنسى",
-   "say": "غلبتني... بس الريح ما بتنسى"
+   "say": "غلبتني... بس الريح ما بتنسى",
+   "to": "m"
+  },
+  {
+   "id": "mared_lose_1_f",
+   "character": "mared",
+   "event": "lose",
+   "text": "غلبتيني... بس الريح ما بتنسى",
+   "say": "غلبتيني... بس الريح ما بتنسى",
+   "to": "f"
   },
   {
    "id": "abulwaqt_pinned_1",
@@ -825,7 +1032,16 @@
    "character": "abulwaqt",
    "event": "pinned",
    "text": "يلا يلا، فكّه بسرعة",
-   "say": "يلا يلا، فكّه بسرعة"
+   "say": "يلا يلا، فكّه بسرعة",
+   "to": "m"
+  },
+  {
+   "id": "abulwaqt_pinned_2_f",
+   "character": "abulwaqt",
+   "event": "pinned",
+   "text": "يلا يلا، فكّيه بسرعة",
+   "say": "يلا يلا، فكّيه بسرعة",
+   "to": "f"
   },
   {
    "id": "abulwaqt_gloat_1",
@@ -874,7 +1090,16 @@
    "character": "abulwaqt",
    "event": "lose",
    "text": "سبقت الساعة... روح",
-   "say": "سبقت الساعة... روح"
+   "say": "سبقت الساعة... روح",
+   "to": "m"
+  },
+  {
+   "id": "abulwaqt_lose_1_f",
+   "character": "abulwaqt",
+   "event": "lose",
+   "text": "سبقتي الساعة... روحي",
+   "say": "سبقتي الساعة... روحي",
+   "to": "f"
   },
   {
    "id": "nabbash_pinned_1",
@@ -930,7 +1155,16 @@
    "character": "nabbash",
    "event": "win",
    "text": "رجعت للتراب يا حلو",
-   "say": "رجعت للتراب يا حلو"
+   "say": "رجعت للتراب يا حلو",
+   "to": "m"
+  },
+  {
+   "id": "nabbash_win_1_f",
+   "character": "nabbash",
+   "event": "win",
+   "text": "رجعتي للتراب يا حلوة",
+   "say": "رجعتي للتراب يا حلوة",
+   "to": "f"
   },
   {
    "id": "nabbash_lose_1",
@@ -944,14 +1178,32 @@
    "character": "nabbash",
    "event": "intro",
    "text": "أهلا بحديقتي... انتبه وين بتدعس",
-   "say": "أهلا بحديقتي... انتبه وين بتدعس"
+   "say": "أهلا بحديقتي... انتبه وين بتدعس",
+   "to": "m"
+  },
+  {
+   "id": "nabbash_intro_1_f",
+   "character": "nabbash",
+   "event": "intro",
+   "text": "أهلا بحديقتي... انتبهي وين بتدعسي",
+   "say": "أهلا بحديقتي... انتبهي وين بتدعسي",
+   "to": "f"
   },
   {
    "id": "nabbash_pinned_deep_1",
    "character": "nabbash",
    "event": "pinned_deep",
    "text": "جنب بيتي؟ رح تندم",
-   "say": "جنب بيتي؟ رح تندم"
+   "say": "جنب بيتي؟ رح تندم",
+   "to": "m"
+  },
+  {
+   "id": "nabbash_pinned_deep_1_f",
+   "character": "nabbash",
+   "event": "pinned_deep",
+   "text": "جنب بيتي؟ رح تندمي",
+   "say": "جنب بيتي؟ رح تندمي",
+   "to": "f"
   },
   {
    "id": "nabbash_pinned_light_1",
@@ -965,7 +1217,16 @@
    "character": "nabbash",
    "event": "gloat_deep",
    "text": "جنب أول طريقك... قرّبت تنطمر",
-   "say": "جنب أول طريقك... قرّبت تنطمر"
+   "say": "جنب أول طريقك... قرّبت تنطمر",
+   "to": "m"
+  },
+  {
+   "id": "nabbash_gloat_deep_1_f",
+   "character": "nabbash",
+   "event": "gloat_deep",
+   "text": "جنب أول طريقك... قرّبتي تنطمري",
+   "say": "جنب أول طريقك... قرّبتي تنطمري",
+   "to": "f"
   },
   {
    "id": "nabbash_gloat_light_1",
@@ -1021,7 +1282,16 @@
    "character": "nabbash",
    "event": "steal",
    "text": "فكّرت حالك محظوظ؟",
-   "say": "فكّرت حالك محظوظ؟"
+   "say": "فكّرت حالك محظوظ؟",
+   "to": "m"
+  },
+  {
+   "id": "nabbash_steal_2_f",
+   "character": "nabbash",
+   "event": "steal",
+   "text": "فكّرتي حالك محظوظة؟",
+   "say": "فكّرتي حالك محظوظة؟",
+   "to": "f"
   },
   {
    "id": "nabbash_steal_3",
@@ -1056,7 +1326,16 @@
    "character": "robot",
    "event": "gloat",
    "text": "احتمال تفلت: صفر بالمية",
-   "say": "احتمال تفلت: صفر بالمية"
+   "say": "احتمال تفلت: صفر بالمية",
+   "to": "m"
+  },
+  {
+   "id": "robot_gloat_2_f",
+   "character": "robot",
+   "event": "gloat",
+   "text": "احتمال تفلتي: صفر بالمية",
+   "say": "احتمال تفلتي: صفر بالمية",
+   "to": "f"
   },
   {
    "id": "robot_khashab_win_1",
@@ -1168,7 +1447,16 @@
    "character": "shumu",
    "event": "intro",
    "text": "هون العتمة إلي... انتبه لخطواتك",
-   "say": "هون العتمة إلي... انتبه لخطواتك"
+   "say": "هون العتمة إلي... انتبه لخطواتك",
+   "to": "m"
+  },
+  {
+   "id": "shumu_intro_1_f",
+   "character": "shumu",
+   "event": "intro",
+   "text": "هون العتمة إلي... انتبهي لخطواتك",
+   "say": "هون العتمة إلي... انتبهي لخطواتك",
+   "to": "f"
   },
   {
    "id": "mared_intro_1",
@@ -1217,14 +1505,32 @@
    "character": "robot",
    "event": "intro",
    "text": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
-   "say": "مرحبا! جاهز تخسر؟ أنا جاهز اربح"
+   "say": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
+   "to": "m"
+  },
+  {
+   "id": "robot_intro_1_f",
+   "character": "robot",
+   "event": "intro",
+   "text": "مرحبا! جاهزة تخسري؟ أنا جاهز اربح",
+   "say": "مرحبا! جاهزة تخسري؟ أنا جاهز اربح",
+   "to": "f"
   },
   {
    "id": "hajji_pinned_deep_1",
    "character": "hajji",
    "event": "pinned_deep",
    "text": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي",
-   "say": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي"
+   "say": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي",
+   "to": "m"
+  },
+  {
+   "id": "hajji_pinned_deep_1_f",
+   "character": "hajji",
+   "event": "pinned_deep",
+   "text": "لا يا بنتي! جنب اليك؟ هيك بتخربي بيتي",
+   "say": "لا يا بنتي! جنب اليك؟ هيك بتخربي بيتي",
+   "to": "f"
   },
   {
    "id": "hajji_pinned_deep_2",
@@ -1245,7 +1551,16 @@
    "character": "hajji",
    "event": "gloat_deep",
    "text": "هون جنب اليك؟ صلّي على النبي يا ابني",
-   "say": "هون جنب اليك؟ صلّي على النبي يا ابني"
+   "say": "هون جنب اليك؟ صلّي على النبي يا ابني",
+   "to": "m"
+  },
+  {
+   "id": "hajji_gloat_deep_1_f",
+   "character": "hajji",
+   "event": "gloat_deep",
+   "text": "هون جنب اليك؟ صلّي على النبي يا بنتي",
+   "say": "هون جنب اليك؟ صلّي على النبي يا بنتي",
+   "to": "f"
   },
   {
    "id": "hajji_gloat_deep_2",
@@ -1301,7 +1616,16 @@
    "character": "fahad",
    "event": "pinned_deep",
    "text": "ولك جنب اليك؟! شو عم تعمل فيي",
-   "say": "ولك جنب اليك؟! شو عم تعمل فيي"
+   "say": "ولك جنب اليك؟! شو عم تعمل فيي",
+   "to": "m"
+  },
+  {
+   "id": "fahad_pinned_deep_1_f",
+   "character": "fahad",
+   "event": "pinned_deep",
+   "text": "ولِك جنب اليك؟! شو عم تعملي فيي",
+   "say": "ولِك جنب اليك؟! شو عم تعملي فيي",
+   "to": "f"
   },
   {
    "id": "fahad_pinned_deep_2",
@@ -1322,7 +1646,16 @@
    "character": "fahad",
    "event": "gloat_deep",
    "text": "قرّبنا عالخشب يا حلو",
-   "say": "قرّبنا عالخشب يا حلو"
+   "say": "قرّبنا عالخشب يا حلو",
+   "to": "m"
+  },
+  {
+   "id": "fahad_gloat_deep_1_f",
+   "character": "fahad",
+   "event": "gloat_deep",
+   "text": "قرّبنا عالخشب يا حلوة",
+   "say": "قرّبنا عالخشب يا حلوة",
+   "to": "f"
   },
   {
    "id": "fahad_gloat_deep_2",
@@ -1378,7 +1711,16 @@
    "character": "nimer",
    "event": "pinned_deep",
    "text": "يا زلمة جنب اليك؟! رح موت",
-   "say": "يا زلمة جنب اليك؟! رح موت"
+   "say": "يا زلمة جنب اليك؟! رح موت",
+   "to": "m"
+  },
+  {
+   "id": "nimer_pinned_deep_1_f",
+   "character": "nimer",
+   "event": "pinned_deep",
+   "text": "يا بنت الناس جنب اليك؟! رح موت",
+   "say": "يا بنت الناس جنب اليك؟! رح موت",
+   "to": "f"
   },
   {
    "id": "nimer_pinned_deep_2",
@@ -1399,7 +1741,16 @@
    "character": "nimer",
    "event": "gloat_deep",
    "text": "جنب اليك! جهّز حالك للخشب",
-   "say": "جنب اليك! جهّز حالك للخشب"
+   "say": "جنب اليك! جهّز حالك للخشب",
+   "to": "m"
+  },
+  {
+   "id": "nimer_gloat_deep_1_f",
+   "character": "nimer",
+   "event": "gloat_deep",
+   "text": "جنب اليك! جهّزي حالك للخشب",
+   "say": "جنب اليك! جهّزي حالك للخشب",
+   "to": "f"
   },
   {
    "id": "nimer_gloat_deep_2",
@@ -1462,7 +1813,16 @@
    "character": "shaitan",
    "event": "pinned_deep",
    "text": "جرأة... ستدفع ثمنها",
-   "say": "جرأة... ستدفع ثمنها"
+   "say": "جرأة... ستدفع ثمنها",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_pinned_deep_2_f",
+   "character": "shaitan",
+   "event": "pinned_deep",
+   "text": "جرأة... ستدفعين ثمنها",
+   "say": "جرأة... ستدفعين ثمنها",
+   "to": "f"
   },
   {
    "id": "shaitan_pinned_light_1",
@@ -1483,14 +1843,32 @@
    "character": "shaitan",
    "event": "gloat_deep",
    "text": "خطوة واحدة وتصير لي",
-   "say": "خطوة واحدة وتصير لي"
+   "say": "خطوة واحدة وتصير لي",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_gloat_deep_2_f",
+   "character": "shaitan",
+   "event": "gloat_deep",
+   "text": "خطوة واحدة وتصيرين لي",
+   "say": "خطوة واحدة وتصيرين لي",
+   "to": "f"
   },
   {
    "id": "shaitan_gloat_light_1",
    "character": "shaitan",
    "event": "gloat_light",
    "text": "تذوّق القيد",
-   "say": "تذوّق القيد"
+   "say": "تذوّق القيد",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_gloat_light_1_f",
+   "character": "shaitan",
+   "event": "gloat_light",
+   "text": "تذوّقي القيد",
+   "say": "تذوّقي القيد",
+   "to": "f"
   },
   {
    "id": "shaitan_forced_release_1",
@@ -1595,7 +1973,16 @@
    "character": "ghoula",
    "event": "pinned_deep",
    "text": "جنب اليك؟! رح آكلك حيّ",
-   "say": "جنب اليك؟! رح آكلك حيّ"
+   "say": "جنب اليك؟! رح آكلك حيّ",
+   "to": "m"
+  },
+  {
+   "id": "ghoula_pinned_deep_1_f",
+   "character": "ghoula",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! رح آكلك حيّة",
+   "say": "جنب اليك؟! رح آكلك حيّة",
+   "to": "f"
   },
   {
    "id": "ghoula_pinned_light_1",
@@ -1735,7 +2122,16 @@
    "character": "mared",
    "event": "gloat_deep",
    "text": "جنب اليك يا ابن آدم... ركّع",
-   "say": "جنب اليك يا ابن آدم... ركّع"
+   "say": "جنب اليك يا ابن آدم... ركّع",
+   "to": "m"
+  },
+  {
+   "id": "mared_gloat_deep_1_f",
+   "character": "mared",
+   "event": "gloat_deep",
+   "text": "جنب اليك يا بنت حوّا... ركّعي",
+   "say": "جنب اليك يا بنت حوّا... ركّعي",
+   "to": "f"
   },
   {
    "id": "mared_gloat_light_1",
@@ -1917,7 +2313,16 @@
    "character": "shaitan",
    "event": "possess",
    "text": "شوف كيف بيلعبوا بالعتمة",
-   "say": "شوف كيف بيلعبوا بالعتمة"
+   "say": "شوف كيف بيلعبوا بالعتمة",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_possess_2_f",
+   "character": "shaitan",
+   "event": "possess",
+   "text": "شوفي كيف بيلعبوا بالعتمة",
+   "say": "شوفي كيف بيلعبوا بالعتمة",
+   "to": "f"
   },
   {
    "id": "yasmin_pinned_1",
@@ -2092,14 +2497,32 @@
    "character": "ankabut",
    "event": "intro",
    "text": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان",
-   "say": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان"
+   "say": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_intro_1_f",
+   "character": "ankabut",
+   "event": "intro",
+   "text": "أهلا بضيفتي... انتبهي لخطواتك، الخيوط بكل مكان",
+   "say": "أهلا بضيفتي... انتبهي لخطواتك، الخيوط بكل مكان",
+   "to": "f"
   },
   {
    "id": "ankabut_web_1",
    "character": "ankabut",
    "event": "web",
    "text": "حكتلك خيط جديد... انتبه",
-   "say": "حكتلك خيط جديد... انتبه"
+   "say": "حكتلك خيط جديد... انتبه",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_web_1_f",
+   "character": "ankabut",
+   "event": "web",
+   "text": "حكتلك خيط جديد... انتبهي",
+   "say": "حكتلك خيط جديد... انتبهي",
+   "to": "f"
   },
   {
    "id": "ankabut_web_2",
@@ -2113,7 +2536,16 @@
    "character": "ankabut",
    "event": "pinned",
    "text": "قطعتلي خيط؟",
-   "say": "قطعتلي خيط؟"
+   "say": "قطعتلي خيط؟",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_pinned_1_f",
+   "character": "ankabut",
+   "event": "pinned",
+   "text": "قطعتيلي خيط؟",
+   "say": "قطعتيلي خيط؟",
+   "to": "f"
   },
   {
    "id": "ankabut_pinned_2",
@@ -2127,14 +2559,32 @@
    "character": "ankabut",
    "event": "gloat",
    "text": "علقت بالشبكة يا حلو",
-   "say": "علقت بالشبكة يا حلو"
+   "say": "علقت بالشبكة يا حلو",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_gloat_1_f",
+   "character": "ankabut",
+   "event": "gloat",
+   "text": "علقتي بالشبكة يا حلوة",
+   "say": "علقتي بالشبكة يا حلوة",
+   "to": "f"
   },
   {
    "id": "ankabut_gloat_2",
    "character": "ankabut",
    "event": "gloat",
    "text": "هدّي... كل ما تتحرك بتعلق أكتر",
-   "say": "هدّي... كل ما تتحرك بتعلق أكتر"
+   "say": "هدّي... كل ما تتحرك بتعلق أكتر",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_gloat_2_f",
+   "character": "ankabut",
+   "event": "gloat",
+   "text": "هدّي... كل ما تتحركي بتعلقي أكتر",
+   "say": "هدّي... كل ما تتحركي بتعلقي أكتر",
+   "to": "f"
   },
   {
    "id": "ankabut_pinned_deep_1",
@@ -2183,7 +2633,16 @@
    "character": "ankabut",
    "event": "khashab_win",
    "text": "خشب! وصرت فريسة بشبكتي",
-   "say": "خشب! وصرت فريسة بشبكتي"
+   "say": "خشب! وصرت فريسة بشبكتي",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_khashab_win_1_f",
+   "character": "ankabut",
+   "event": "khashab_win",
+   "text": "خشب! وصرتي فريسة بشبكتي",
+   "say": "خشب! وصرتي فريسة بشبكتي",
+   "to": "f"
   },
   {
    "id": "ankabut_khashab_lose_1",
@@ -2225,7 +2684,16 @@
    "character": "ankabut",
    "event": "lose",
    "text": "قطعت خيوطي... بس العناكب ما بتنسى",
-   "say": "قطعت خيوطي... بس العناكب ما بتنسى"
+   "say": "قطعت خيوطي... بس العناكب ما بتنسى",
+   "to": "m"
+  },
+  {
+   "id": "ankabut_lose_1_f",
+   "character": "ankabut",
+   "event": "lose",
+   "text": "قطعتي خيوطي... بس العناكب ما بتنسى",
+   "say": "قطعتي خيوطي... بس العناكب ما بتنسى",
+   "to": "f"
   }
  ]
 }
