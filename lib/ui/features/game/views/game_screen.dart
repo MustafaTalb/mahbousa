@@ -452,6 +452,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// قبضة الشيطان ضربت الطاولة: رجّة قوية.
   void _collapseHit() {
     if (!mounted) return;
+    _audio.play(Sound.smash);
     HapticFeedback.heavyImpact();
     _impactPoint = null;
     _impactBig = true;
