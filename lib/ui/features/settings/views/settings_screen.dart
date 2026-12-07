@@ -78,6 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(Sp.m, 0, Sp.m, Sp.m),
                 children: [
                   _language(),
+                  _voiceLanguage(),
                   _levels(),
                   _section(
                     icon: Icons.music_note,
@@ -146,6 +147,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// لغة الكتابة: إنجليزي أو عربي (الأصوات إلها إعداد لحال).
   Widget _language() {
     final l = context.lang;
+    return _langPanel(
+      icon: Icons.translate,
+      title: l.t('لغة الكتابة', 'Text language'),
+      key: 'settings_lang',
+      value: l,
+      onPick: (v) {
+        if (_viewModel.textLang == v) return;
+        _audio.play(Sound.click);
+        _viewModel.textLang = v;
+      },
+    );
+  }
+
+  /// لغة أصوات الشخصيات: بتسمّعك جملة باللغة الجديدة.
+  Widget _voiceLanguage() {
+    final l = context.lang;
+    return _langPanel(
+      icon: Icons.record_voice_over,
+      title: l.t('لغة الأصوات', 'Voice language'),
+      key: 'settings_voice',
+      value: _viewModel.voiceLang,
+      onPick: (v) {
+        if (_viewModel.voiceLang == v) return;
+        _viewModel.voiceLang = v;
+        final line = context.read<LinesRepository>().pick('hajji', 'gloat');
+        if (line != null) _audio.voice(line.id);
+      },
+    );
+  }
+
+  Widget _langPanel({
+    required IconData icon,
+    required String title,
+    required String key,
+    required Lang value,
+    required void Function(Lang) onPick,
+  }) {
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
@@ -159,9 +197,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.translate, color: _gold),
+              Icon(icon, color: _gold),
               const SizedBox(width: 10),
-              Text(l.t('لغة الكتابة', 'Text language'),
+              Text(title,
                   style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
             ],
           ),
@@ -169,23 +207,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Row(
             children: [
               Expanded(
-                  child: _choice(
-                      'settings_lang_en', 'English', l == Lang.en, () => _setLang(Lang.en))),
+                  child: _choice('${key}_en', 'English', value == Lang.en, () => onPick(Lang.en))),
               const SizedBox(width: Sp.s),
               Expanded(
-                  child: _choice(
-                      'settings_lang_ar', 'العربية', l == Lang.ar, () => _setLang(Lang.ar))),
+                  child: _choice('${key}_ar', 'العربية', value == Lang.ar, () => onPick(Lang.ar))),
             ],
           ),
         ],
       ),
     );
-  }
-
-  void _setLang(Lang l) {
-    if (_viewModel.textLang == l) return;
-    _audio.play(Sound.click);
-    _viewModel.textLang = l;
   }
 
   /// زر اختيار (اللغة).

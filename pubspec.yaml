@@ -25,6 +25,7 @@ flutter:
     - assets/sounds/
     - assets/music/
     - assets/voices/
+    - assets/voices_en/
     - assets/data/
     - assets/avatars/
     - assets/menu/

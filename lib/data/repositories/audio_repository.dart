@@ -5,6 +5,7 @@ import 'dart:collection';
 
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 
 enum Sound { click, dice, move, pin, grab, smash, khashab, bearoff, win, lose, slap, door, ready }
 
@@ -53,6 +54,11 @@ class AudioRepository {
     if (a.sfxOn) _engine.playEffect(_effect(s), a.sfxVolume);
   }
 
+  /// ملف الجملة: بالإنجليزي من assets/voices_en (الضحكات ما إلها لغة، بتضل بـ assets/voices).
+  String _voicePath(String clipId) => _settings.voiceLang == Lang.en && !clipId.startsWith('laugh_')
+      ? 'voices_en/$clipId.ogg'
+      : 'voices/$clipId.ogg';
+
   /// جملة لشخصية (ملف بـ assets/voices)، بالدور بعد اللي قبلها.
   /// [onStart] بينادى لحظة ما تبلّش (لتطلع الفقاعة مع الصوت)، أو فورًا إذا الأصوات مسكّرة.
   /// إذا انلغت (قديمة) ما بينادى.
@@ -78,7 +84,7 @@ class AudioRepository {
         if (v.waited.elapsed > staleVoice) continue;
         v.onStart?.call();
         final a = _settings.audio;
-        if (a.voiceOn) await _engine.playVoice('voices/${v.clipId}.ogg', a.voiceVolume);
+        if (a.voiceOn) await _engine.playVoice(_voicePath(v.clipId), a.voiceVolume);
         await Future<void>.delayed(voiceGap);
       }
     } finally {

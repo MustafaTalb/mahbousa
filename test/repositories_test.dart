@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
@@ -73,6 +74,24 @@ void main() {
     });
   });
 
+  group('voice language', () {
+    test('follows the text language until it is set, then persists', () async {
+      final store = InMemoryKeyValueStore();
+      final repo = SettingsRepository(store);
+      await repo.load();
+      expect(repo.voiceLang, Lang.en);
+      await store.setString('text_lang', 'ar');
+      final ar = SettingsRepository(store);
+      await ar.load();
+      expect(ar.voiceLang, Lang.ar);
+      ar.voiceLang = Lang.en;
+      final again = SettingsRepository(store);
+      await again.load();
+      expect(again.textLang, Lang.ar);
+      expect(again.voiceLang, Lang.en);
+    });
+  });
+
   group('LinesRepository', () {
     test('loads lines.json and picks a line for a character event', () async {
       final repo = LinesRepository(rootBundle);
@@ -107,6 +126,19 @@ void main() {
       engine = RecordingAudioEngine();
       audio = AudioRepository(engine: engine, settings: settings);
       await audio.init();
+      settings.voiceLang = Lang.ar;
+    });
+
+    test('English voices come from voices_en; laughs have no language', () {
+      settings.voiceLang = Lang.en;
+      audio.voice('laugh_shaitan');
+      expect(engine.calls, contains('voice voices/laugh_shaitan.ogg 1.0'));
+    });
+
+    test('English voice path', () async {
+      settings.voiceLang = Lang.en;
+      audio.voice('hajji_win_1');
+      expect(engine.calls, contains('voice voices_en/hajji_win_1.ogg 1.0'));
     });
 
     test('effects and voices follow the settings', () {

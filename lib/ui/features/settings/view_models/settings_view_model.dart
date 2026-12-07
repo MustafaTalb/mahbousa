@@ -26,6 +26,10 @@ class SettingsViewModel extends ChangeNotifier {
   Lang get textLang => _settings.textLang;
   set textLang(Lang l) => _settings.textLang = l;
 
+  /// لغة أصوات الشخصيات.
+  Lang get voiceLang => _settings.voiceLang;
+  set voiceLang(Lang l) => _settings.voiceLang = l;
+
   void setMusicOn(bool v) => _settings.updateAudio(audio.copyWith(musicOn: v));
   void setMusicVolume(double v) => _settings.updateAudio(audio.copyWith(musicVolume: v));
   void setSfxOn(bool v) => _settings.updateAudio(audio.copyWith(sfxOn: v));

@@ -2,6 +2,7 @@
 """Character voice clips with Gemini TTS (expressive, natural Levantine delivery).
 
     python3 tool/make_voices_gemini.py [character ...] [--force]   # default: every character
+    python3 tool/make_voices_gemini.py --lang en [...]               # English clips from "text_en"
 
 Characters whose clips all exist are skipped, so after a quota error just run it again
 (the next day): it continues where it stopped. --force regenerates whole characters;
@@ -36,6 +37,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "voices"
+# English: assets/voices_en/<line id>.ogg from each line's "text_en" (--lang en).
+LANG = "en" if "--lang" in sys.argv and sys.argv[sys.argv.index("--lang") + 1] == "en" else "ar"
+if LANG == "en":
+    OUT = ROOT / "assets" / "voices_en"
 # Gemini audio not yet cut into clips (e.g. transcription failed): kept and committed as
 # FLAC so a later run does not spend TTS quota on it again. Deleted once the clips exist.
 RAW = ROOT / "tool" / "voices_raw"
@@ -107,16 +112,32 @@ def tidy(pcm):
     return y.astype("<i2")
 
 
+def line_text(l):
+    return l["text_en"] if LANG == "en" else l["text"]
+
+
+def style(cid):
+    """The acting direction; for English the Arabic pronunciation notes become an accent note."""
+    st = DATA["characters"][cid]["gemini"]["style"]
+    if LANG != "en":
+        return st
+    st = " ".join(x for x in re.split(r"(?<=\.)\s+", st) if "pronunciation" not in x.lower())
+    accent = ("Speak English in a deep, menacing voice with a faint ancient accent."
+              if DATA["characters"][cid].get("fx") == "shaitan"
+              else "Speak clear, natural English." if cid == "robot"
+              else "Speak natural English with a light Levantine Arabic accent.")
+    return f"{st} {accent}"
+
+
 def prompt(cid, lines):
-    g = DATA["characters"][cid]["gemini"]
     moods, start = [], 0
     for ev in dict.fromkeys(l["event"] for l in lines):
         n = sum(1 for l in lines if l["event"] == ev)
         moods.append(f"- lines {start + 1}-{start + n}: {EVENT_MOOD[ev]}" if n > 1
                      else f"- line {start + 1}: {EVENT_MOOD[ev]}")
         start += n
-    body = "\n\n".join(l.get("say") or l["text"] for l in lines)
-    return (f"{g['style']}\n"
+    body = "\n\n".join(line_text(l) if LANG == "en" else (l.get("say") or l["text"]) for l in lines)
+    return (f"{style(cid)}\n"
             f"Read the {len(lines)} lines below in order, word for word exactly as written: do not change, "
             "reorder, skip or add any word. "
             "After every line stay completely silent for two full seconds before the next one. "
@@ -184,8 +205,9 @@ def wav_b64(pcm):
 
 
 def transcribe(pcm, segs):
-    parts = [{"text": f"You get {len(segs)} short Arabic audio clips, in order. Transcribe each clip exactly, "
-                      "in Arabic script. If a clip has no words (a laugh, breath or noise), use an empty string. "
+    lang, script = ("English", "English") if LANG == "en" else ("Arabic", "Arabic script")
+    parts = [{"text": f"You get {len(segs)} short {lang} audio clips, in order. Transcribe each clip exactly, "
+                      f"in {script}. If a clip has no words (a laugh, breath or noise), use an empty string. "
                       f"Answer with a JSON array of exactly {len(segs)} strings, one per clip, in order."}]
     for k, (a, b) in enumerate(segs, 1):
         parts += [{"text": f"Clip {k}:"}, {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(pcm[a:b])}}]
@@ -212,6 +234,8 @@ def transcribe(pcm, segs):
 
 
 def norm(t):
+    if LANG == "en":
+        return re.sub(r"[^a-z0-9]", "", t.lower())
     t = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
     t = re.sub(r"[أإآ]", "ا", t).replace("ى", "ي").replace("ة", "ه")
     return re.sub(r"[^\u0621-\u064A]", "", t)
@@ -219,6 +243,9 @@ def norm(t):
 
 def norm_words(t):
     """Like norm() but keeps word breaks (laughs such as هاهاها are not counted)."""
+    if LANG == "en":
+        t = re.sub(r"[^a-z0-9\s]", " ", t.lower())
+        return " ".join(w for w in t.split() if not re.fullmatch(r"(ha|he|mu)+h?", w))
     t = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", t)
     t = re.sub(r"[^\u0621-\u064A\s]", " ", t)
     return " ".join(w for w in t.split() if not re.fullmatch(r"(ها|هه|ه)+", w))
@@ -227,7 +254,7 @@ def norm_words(t):
 def align(texts, lines):
     """Give each line a run of 1-3 consecutive pieces; pieces may be left out. Max total similarity."""
     m, n = len(texts), len(lines)
-    want = [norm(l["text"]) for l in lines]
+    want = [norm(line_text(l)) for l in lines]
     neg = float("-inf")
     best = [[neg] * (n + 1) for _ in range(m + 1)]
     back = [[None] * (n + 1) for _ in range(m + 1)]
@@ -290,13 +317,24 @@ def main():
     force = "--force" in args
     jobs = []  # (character, lines, saved-audio file, skip if done)
     if "--redo" in args:
-        ids = [a for a in args if not a.startswith("--")]
+        ids = [a for a in args if not a.startswith("--") and a != LANG]
         by_id = {l["id"]: l for l in DATA["lines"]}
         for cid in dict.fromkeys(by_id[i]["character"] for i in ids):
             jobs.append((cid, [by_id[i] for i in ids if by_id[i]["character"] == cid], RAW / f"{cid}-redo.flac", False))
     else:
-        for cid in [a for a in args if not a.startswith("--")] or list(DATA["characters"]):
+        for cid in [a for a in args if not a.startswith("--") and a != LANG] or list(DATA["characters"]):
             jobs.append((cid, [l for l in DATA["lines"] if l["character"] == cid], RAW / f"{cid}.flac", not force))
+    if LANG == "en":
+        # m/f forms often read the same in English: one clip, copied to the other ids.
+        same = {}
+        for cid, lines, raw, skip in jobs:
+            first = {}
+            for l in lines:
+                first.setdefault(l["text_en"], l["id"])
+                if first[l["text_en"]] != l["id"]:
+                    same[l["id"]] = first[l["text_en"]]
+        jobs = [(cid, [l for l in lines if l["id"] not in same], raw.with_name(raw.stem + "-en.flac"), skip)
+                for cid, lines, raw, skip in jobs]
     failed, listen, redo, asked = [], [], [], False
     for cid, lines, raw, skip in jobs:
         ch = DATA["characters"][cid]
@@ -336,15 +374,22 @@ def main():
         for l, (a, b, sim) in zip(lines, runs):
             dur = encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
             heard = " ".join(texts[a:b])
-            words = len(re.findall(r"\S+", norm_words(heard))), len(re.findall(r"\S+", norm_words(l["text"])))
-            per_char = dur / max(1, len(norm(l["text"])))
-            if words[0] != words[1] or not 0.05 <= per_char <= 0.4:
+            want = line_text(l)
+            words = len(re.findall(r"\S+", norm_words(heard))), len(re.findall(r"\S+", norm_words(want)))
+            per_char = dur / max(1, len(norm(want)))
+            lo, hi = (0.025, 0.3) if LANG == "en" else (0.05, 0.4)
+            if words[0] != words[1] or not lo <= per_char <= hi:
                 # extra/missing words (ad-lib, misread) or a clip far too short/long: redo it
                 redo.append(l["id"])
-                listen.append(f"{l['id']} {dur:.2f}s (heard: {heard} / line: {l['text']})")
+                listen.append(f"{l['id']} {dur:.2f}s (heard: {heard} / line: {want})")
             elif sim < 0.9:
-                listen.append(f"{l['id']} (heard: {heard} / line: {l['text']})")
+                listen.append(f"{l['id']} (heard: {heard} / line: {want})")
         raw.unlink()
+    if LANG == "en":
+        import shutil
+        for dup, src in same.items():
+            if (OUT / f"{src}.ogg").exists() and not (OUT / f"{dup}.ogg").exists():
+                shutil.copyfile(OUT / f"{src}.ogg", OUT / f"{dup}.ogg")
     if listen:
         # Not always a misread (transcripts write dialect words in standard spelling), so listen.
         print("written, but listen to these (transcript differs from the line):", *listen, sep="\n  ")

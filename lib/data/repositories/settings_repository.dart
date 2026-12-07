@@ -62,6 +62,16 @@ class SettingsRepository extends ChangeNotifier {
     _store.setString('text_lang', value.name);
   }
 
+  /// لغة أصوات الشخصيات (assets/voices أو assets/voices_en). بالأول متل لغة الكتابة.
+  Lang _voiceLang = Lang.en;
+  Lang get voiceLang => _voiceLang;
+  set voiceLang(Lang value) {
+    if (value == _voiceLang) return;
+    _voiceLang = value;
+    notifyListeners();
+    _store.setString('voice_lang', value.name);
+  }
+
   /// آخر شكل طاولة (بين لاعبين).
   int get lastTheme => _lastTheme;
 
@@ -79,6 +89,8 @@ class SettingsRepository extends ChangeNotifier {
       voiceVolume: _store.getDouble('voiceVolume') ?? d.voiceVolume,
     );
     _textLang = _store.getString('text_lang') == 'ar' ? Lang.ar : Lang.en;
+    final voice = _store.getString('voice_lang');
+    _voiceLang = voice == null ? _textLang : (voice == 'ar' ? Lang.ar : Lang.en);
     _lastTheme = _store.getInt('lastTheme') ?? 0;
     _lastPicks = <int>[_store.getInt('lastPickWhite') ?? 0, _store.getInt('lastPickBlack') ?? 1];
   }
