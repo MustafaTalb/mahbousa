@@ -368,10 +368,12 @@ def main():
         for l, (a, b, sim) in zip(lines, runs):
             print(f"    {l['id']}: {sim:.2f}  {' | '.join(texts[a:b])}")
         if weak:
-            print("  NOT written, lines not recognised:", weak)
-            failed.append(cid)
-            continue
+            # the rest is written; these few get their own request (--redo)
+            print("  not recognised, redo:", weak)
+            redo.extend(i for i, _ in weak)
         for l, (a, b, sim) in zip(lines, runs):
+            if sim < 0.5:
+                continue
             dur = encode(pcm[segs[a][0]:segs[b - 1][1]], OUT / f"{l['id']}.ogg", ch.get("fx") == "shaitan")
             heard = " ".join(texts[a:b])
             want = line_text(l)
