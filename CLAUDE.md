@@ -248,7 +248,7 @@ Story duels are not saved.
 - DI: `provider` at the root (`AppDependencies` in app.dart). Screens get repositories with `context.read`.
   **No static mutable state.**
 - New persistent data = a repository over `KeyValueStore`. A new plugin = a service behind an interface.
-- **Languages:** English is the default; Arabic from settings. Text language (`SettingsRepository.textLang`, key
+- **Languages:** Arabic is the default; English from settings. Text language (`SettingsRepository.textLang`, key
   `text_lang`) is separate from the voice language (`SettingsRepository.voiceLang`, key `voice_lang`; it follows the
   text language until set). English clips live in `assets/voices_en/`; a line with no English clip plays its Arabic
   clip (`AudioRepository.englishClipsIn` reads the asset manifest). Laughs stay in `assets/voices/`. No ARB: pairs in code. Domain uses `Lang` / `Txt(ar, en)` /

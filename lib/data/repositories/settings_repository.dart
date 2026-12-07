@@ -53,7 +53,7 @@ class SettingsRepository extends ChangeNotifier {
   AudioSettings get audio => _audio;
 
   /// لغة الكتابة (الأساس إنجليزي). الأصوات إلها إعداد لحال.
-  Lang _textLang = Lang.en;
+  Lang _textLang = Lang.ar;
   Lang get textLang => _textLang;
   set textLang(Lang value) {
     if (value == _textLang) return;
@@ -63,7 +63,7 @@ class SettingsRepository extends ChangeNotifier {
   }
 
   /// لغة أصوات الشخصيات (assets/voices أو assets/voices_en). بالأول متل لغة الكتابة.
-  Lang _voiceLang = Lang.en;
+  Lang _voiceLang = Lang.ar;
   Lang get voiceLang => _voiceLang;
   set voiceLang(Lang value) {
     if (value == _voiceLang) return;
@@ -88,7 +88,7 @@ class SettingsRepository extends ChangeNotifier {
       voiceOn: _store.getBool('voiceOn') ?? d.voiceOn,
       voiceVolume: _store.getDouble('voiceVolume') ?? d.voiceVolume,
     );
-    _textLang = _store.getString('text_lang') == 'ar' ? Lang.ar : Lang.en;
+    _textLang = _store.getString('text_lang') == 'en' ? Lang.en : Lang.ar;
     final voice = _store.getString('voice_lang');
     _voiceLang = voice == null ? _textLang : (voice == 'ar' ? Lang.ar : Lang.en);
     _lastTheme = _store.getInt('lastTheme') ?? 0;

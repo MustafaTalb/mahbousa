@@ -79,16 +79,16 @@ void main() {
       final store = InMemoryKeyValueStore();
       final repo = SettingsRepository(store);
       await repo.load();
-      expect(repo.voiceLang, Lang.en);
-      await store.setString('text_lang', 'ar');
-      final ar = SettingsRepository(store);
-      await ar.load();
-      expect(ar.voiceLang, Lang.ar);
-      ar.voiceLang = Lang.en;
+      expect(repo.voiceLang, Lang.ar);
+      await store.setString('text_lang', 'en');
+      final en = SettingsRepository(store);
+      await en.load();
+      expect(en.voiceLang, Lang.en);
+      en.voiceLang = Lang.ar;
       final again = SettingsRepository(store);
       await again.load();
-      expect(again.textLang, Lang.ar);
-      expect(again.voiceLang, Lang.en);
+      expect(again.textLang, Lang.en);
+      expect(again.voiceLang, Lang.ar);
     });
   });
 

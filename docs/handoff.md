@@ -13,7 +13,7 @@ current state and how to start.
 
 ## Next
 
-- **English (2026-12-07):** all texts done (English default). Voice language in settings (follows the text language
+- **English (2026-12-07):** all texts done (Arabic is the default, English from settings). Voice language in settings (follows the text language
   until set). **English voices: 247 of 346 clips verified** (`tool/check_voices.py`); the rest were removed (the old
   batched transcription had put many clips on the wrong lines) and play in Arabic until redone. Redo them when the
   Gemini quota resets, then run `tool/check_voices.py` on them:

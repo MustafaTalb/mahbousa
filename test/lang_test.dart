@@ -24,15 +24,15 @@ void _english(String s, String what) {
 }
 
 void main() {
-  test('text language: English by default, the choice is saved', () async {
+  test('text language: Arabic by default, the choice is saved', () async {
     final store = InMemoryKeyValueStore();
     final s = SettingsRepository(store);
     await s.load();
-    expect(s.textLang, Lang.en);
-    s.textLang = Lang.ar;
+    expect(s.textLang, Lang.ar);
+    s.textLang = Lang.en;
     final again = SettingsRepository(store);
     await again.load();
-    expect(again.textLang, Lang.ar);
+    expect(again.textLang, Lang.en);
   });
 
   test('every name, chapter, scene, achievement and board has English text', () {
