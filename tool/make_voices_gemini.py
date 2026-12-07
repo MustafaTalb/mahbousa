@@ -205,6 +205,14 @@ def wav_b64(pcm):
 
 
 def transcribe(pcm, segs):
+    """In batches of 12 clips: one big request was often refused (503) or cut short."""
+    out = []
+    for k in range(0, len(segs), 12):
+        out += _transcribe(pcm, segs[k:k + 12])
+    return out
+
+
+def _transcribe(pcm, segs):
     lang, script = ("English", "English") if LANG == "en" else ("Arabic", "Arabic script")
     parts = [{"text": f"You get {len(segs)} short {lang} audio clips, in order. Transcribe each clip exactly, "
                       f"in {script}. If a clip has no words (a laugh, breath or noise), use an empty string. "
