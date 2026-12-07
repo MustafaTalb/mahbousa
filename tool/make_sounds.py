@@ -142,8 +142,55 @@ def bearoff():
     return reverb(buf, wet=0.15, decay=0.3)
 
 
-# ---- pin: whoosh + punchy impact + metallic ring
+# ---- pin: iron chains burst from the ground, rattle around the checker and lock with a clunk
+def resonate_noise(dur, freqs, qs, burst=0.003):
+    """noise burst through narrow resonators: a short metallic knock, not a chime."""
+    n = int(dur * SR)
+    x = np.zeros(n)
+    m = int(burst * SR)
+    x[:m] = rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 4))
+    y = np.zeros(n)
+    for f, q in zip(freqs, qs):
+        b, a = signal.iirpeak(min(f, SR / 2 - 100), q, fs=SR)
+        y += signal.lfilter(b, a, x)
+    return y
+
+
+def clink(strength, lo=1400, hi=3600):
+    # حلقة حديد: رنّة معدن قصيرة غير متناغمة
+    base = rng.uniform(lo, hi)
+    freqs = [base * r * rng.uniform(0.97, 1.03) for r in (1.0, 1.59, 2.37, 3.3)]
+    y = resonate_noise(0.12, freqs, rng.uniform(20, 45, 4), burst=rng.uniform(0.0006, 0.0014))
+    y *= env_exp(0.12, rng.uniform(0.025, 0.045))
+    return highpass(y, 800) * strength / (np.abs(y).max() + 1e-9)
+
+
 def pin():
+    buf = np.zeros(int(SR * 1.3))
+    # الأرض بتنشق: ضربة واطية مكتومة
+    place(buf, sweep_sine(0.35, 100, 45, 0.1) * 0.6, 0)
+    # السلسلة طالعة حلقة ورا حلقة: كل حلقة بتدق بالي قبلها (دقتين)، ومعها خشخشة خفيفة
+    t = 0.03
+    n = 26
+    for i in range(n):
+        k = i / n
+        loud = 0.55 + 0.4 * np.sin(np.pi * k)
+        place(buf, clink(loud), t)
+        place(buf, clink(loud * rng.uniform(0.4, 0.7)), t + rng.uniform(0.006, 0.014))
+        if rng.random() < 0.5:
+            place(buf, clink(0.25, 2500, 5500), t + rng.uniform(0.01, 0.02))
+        t += rng.uniform(0.022, 0.034)
+    # بتنشد: آخر حلقتين أقوى وأوطى، وبعدين بتهدا بخشخشة
+    place(buf, clink(1.0, 900, 1600), t + 0.03)
+    place(buf, clink(0.6, 900, 1600), t + 0.045)
+    for k in range(6):
+        place(buf, clink(0.18, 2500, 5000), t + 0.09 + k * rng.uniform(0.025, 0.05))
+    buf = np.tanh(buf * 1.3)
+    return reverb(buf, wet=0.2, decay=0.45)
+
+
+# ---- grab: whoosh + punchy impact + metallic ring (the steal hand, hunger)
+def grab():
     buf = np.zeros(int(SR * 1.4))
     wd = 0.24
     w = rng.standard_normal(int(wd * SR))
@@ -305,7 +352,7 @@ def ready():
 
 
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
-          ("pin", pin), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
+          ("pin", pin), ("grab", grab), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
           ("door", door), ("ready", ready)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:

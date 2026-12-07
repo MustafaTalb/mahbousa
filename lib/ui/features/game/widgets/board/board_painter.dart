@@ -1,6 +1,7 @@
 // الطبقة المتحركة: الحجار، التضوية، آثار النقلات، والأنميشن.
 
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/chain_art.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 
 // ======================================================================
@@ -51,6 +53,9 @@ class BoardPainter extends CustomPainter {
   /// القمقم: الكومة المسجونة (خانة) وكم دور باقي، أو null.
   final (int, int)? jar;
 
+  /// صورة حلقة السلسلة للحجر المحبوس (null: بتنرسم بالكود).
+  final ui.Image? chainTile;
+
   BoardPainter({
     required this.board,
     required this.theme,
@@ -70,6 +75,7 @@ class BoardPainter extends CustomPainter {
     this.hidden = const <int>{},
     this.hungerMarks = const <int, int>{},
     this.jar,
+    this.chainTile,
   });
 
   /// لون دليل النقلات: ضو شمعة دهبي دافي (بدل الأخضر).
@@ -142,8 +148,10 @@ class BoardPainter extends CustomPainter {
       var idx = 0;
       if (hasPin) {
         final animating = impactPoint == p && impactT > 0 && impactT < 1;
-        _checker(canvas, pos[0], r, board.pin[p],
-            pinned: true, chain: animating ? min(1.0, impactT * 1.8) : 1.0);
+        _checker(canvas, pos[0], r, board.pin[p], pinned: true);
+        // سلاسل بتطلع من الأرض وبتلتف عالمحبوس، والحابس فوقها
+        ChainArt(tile: chainTile)
+            .grip(canvas, g, p, <Offset>[pos[0]], r, animating ? min(1.0, impactT * 1.15) : 1.0);
         idx = 1;
       }
       final end = skipPoint == p ? pos.length - 1 : pos.length;
@@ -357,76 +365,8 @@ class BoardPainter extends CustomPainter {
     }
   }
 
-  /// سلسلة حديد وقفل على الحجر المحبوس. [progress] من 0 لـ 1.
-  void _chains(Canvas c, Offset center, double rr, double progress) {
-    final metal = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = rr * 0.1
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFCFD8DC);
-    final outline = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = rr * 0.16
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xCC263238);
-    const n = 6;
-    for (final diag in <List<Offset>>[
-      <Offset>[const Offset(-0.8, -0.8), const Offset(0.8, 0.8)],
-      <Offset>[const Offset(0.8, -0.8), const Offset(-0.8, 0.8)],
-    ]) {
-      final a = center + diag[0] * rr;
-      final b = center + diag[1] * rr;
-      final ang = atan2(b.dy - a.dy, b.dx - a.dx);
-      final len = (b - a).distance / n;
-      for (var i = 0; i < n; i++) {
-        final t = (i + 0.5) / n;
-        if (t > progress) break;
-        final m = Offset.lerp(a, b, t)!;
-        c.save();
-        c.translate(m.dx, m.dy);
-        c.rotate(ang);
-        if (i.isEven) {
-          final rect = Rect.fromCenter(center: Offset.zero, width: len * 1.25, height: len * 0.62);
-          c.drawOval(rect, outline);
-          c.drawOval(rect, metal);
-        } else {
-          c.drawLine(Offset(-len * 0.45, 0), Offset(len * 0.45, 0), outline);
-          c.drawLine(Offset(-len * 0.45, 0), Offset(len * 0.45, 0), metal);
-        }
-        c.restore();
-      }
-    }
-    if (progress >= 0.8) {
-      final k = ((progress - 0.8) / 0.2).clamp(0.0, 1.0).toDouble();
-      final lc = center + Offset(rr * 0.55, rr * 0.5);
-      final w = rr * 0.5 * k;
-      final h = rr * 0.4 * k;
-      if (w > 0.5) {
-        c.drawArc(
-            Rect.fromCenter(center: lc - Offset(0, h * 0.45), width: w * 0.7, height: h * 1.3),
-            pi,
-            pi,
-            false,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = rr * 0.09 * k
-              ..color = const Color(0xFF90A4AE));
-        final body = Rect.fromCenter(center: lc, width: w, height: h);
-        c.drawRRect(
-            RRect.fromRectAndRadius(body, Radius.circular(rr * 0.06)),
-            Paint()
-              ..shader = const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFE082), Color(0xFFC79100)],
-              ).createShader(body));
-        c.drawCircle(lc, rr * 0.06 * k, Paint()..color = const Color(0xFF3E2723));
-      }
-    }
-  }
-
   void _checker(Canvas c, Offset center, double r, int color,
-      {bool pinned = false, Color? ring, double lift = 0, double chain = 1}) {
+      {bool pinned = false, Color? ring, double lift = 0}) {
     final cols = color == white ? theme.light : theme.dark;
     final rr = r * (1 + 0.18 * lift);
 
@@ -456,7 +396,7 @@ class BoardPainter extends CustomPainter {
     }
 
     if (pinned) {
-      // الحجر المحبوس: معتّم ومربوط بسلسلة وقفل
+      // الحجر المحبوس: معتّم (السلاسل بتنرسم فوقه بعدين)
       c.drawCircle(center, rr, Paint()..color = const Color(0x44000000));
       c.drawCircle(
           center,
@@ -465,7 +405,6 @@ class BoardPainter extends CustomPainter {
             ..color = const Color(0xAAE53935)
             ..style = PaintingStyle.stroke
             ..strokeWidth = rr * 0.08);
-      _chains(c, center, rr, chain);
     }
     if (ring != null) {
       c.drawCircle(

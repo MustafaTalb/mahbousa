@@ -25,7 +25,9 @@ import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/asset_image_builder.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/chain_art.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/web_overlay.dart';
@@ -367,7 +369,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       case GameEventType.eaten:
         // الجوع: الحجر المحبوس انأكل ورجع لورا.
         if (e.moves.isEmpty) break;
-        _audio.play(Sound.pin);
+        _audio.play(Sound.grab);
         HapticFeedback.heavyImpact();
         _impactPoint = e.moves.first.from;
         _impactBig = false;
@@ -385,7 +387,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           Future<void>.delayed(const Duration(milliseconds: 950), () {
             if (!mounted) return;
             _steal.forward(from: 0);
-            _audio.play(Sound.pin);
+            _audio.play(Sound.grab);
           });
           _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 1500);
           break;
@@ -685,29 +687,33 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     BoardBackground(theme: widget.theme, size: size),
                     CheckerSpritesBuilder(
                       theme: widget.theme,
-                      builder: (context, sprites) => CustomPaint(
-                        size: size,
-                        painter: BoardPainter(
-                          sprites: sprites,
-                          board: viewModel.board,
-                          theme: widget.theme,
-                          current: viewModel.current,
-                          selected: viewModel.selected,
-                          selectable: viewModel.selectablePoints,
-                          destinations: viewModel.destinations,
-                          trail: viewModel.trail,
-                          trailPlayer: viewModel.trailPlayer,
-                          flight: _flight.isAnimating ? _flightInfo : null,
-                          flightT: _flight.value,
-                          impactPoint: _impact.isAnimating ? _impactPoint : null,
-                          impactT: k,
-                          impactBig: _impactBig,
-                          impactSeed: _impactSeed,
-                          hidden: _covered.value,
-                          hungerMarks: viewModel.hungerMarks,
-                          jar: viewModel.jarPoint == null
-                              ? null
-                              : (viewModel.jarPoint!, viewModel.jarLeft),
+                      builder: (context, sprites) => AssetImageBuilder(
+                        asset: chainTileAsset,
+                        builder: (context, chainTile) => CustomPaint(
+                          size: size,
+                          painter: BoardPainter(
+                            sprites: sprites,
+                            chainTile: chainTile,
+                            board: viewModel.board,
+                            theme: widget.theme,
+                            current: viewModel.current,
+                            selected: viewModel.selected,
+                            selectable: viewModel.selectablePoints,
+                            destinations: viewModel.destinations,
+                            trail: viewModel.trail,
+                            trailPlayer: viewModel.trailPlayer,
+                            flight: _flight.isAnimating ? _flightInfo : null,
+                            flightT: _flight.value,
+                            impactPoint: _impact.isAnimating ? _impactPoint : null,
+                            impactT: k,
+                            impactBig: _impactBig,
+                            impactSeed: _impactSeed,
+                            hidden: _covered.value,
+                            hungerMarks: viewModel.hungerMarks,
+                            jar: viewModel.jarPoint == null
+                                ? null
+                                : (viewModel.jarPoint!, viewModel.jarLeft),
+                          ),
                         ),
                       ),
                     ),
