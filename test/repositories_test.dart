@@ -135,6 +135,14 @@ void main() {
       expect(engine.calls, contains('voice voices/laugh_shaitan.ogg 1.0'));
     });
 
+    test('a line with no English clip is spoken in Arabic', () {
+      final only =
+          AudioRepository(engine: engine, settings: settings, englishClips: {'hajji_win_1'});
+      settings.voiceLang = Lang.en;
+      only.voice('hajji_win_2');
+      expect(engine.calls, contains('voice voices/hajji_win_2.ogg 1.0'));
+    });
+
     test('English voice path', () async {
       settings.voiceLang = Lang.en;
       audio.voice('hajji_win_1');

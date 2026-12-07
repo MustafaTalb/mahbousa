@@ -3,19 +3,21 @@
 Read `CLAUDE.md` first (the game, the rules you must not break, tech, architecture, pipelines). This file is the
 current state and how to start.
 
-## State (2026-12-06 evening)
+## State (2026-12-07 evening)
 
 - `main` = everything (merged from `ccr-683a761b-2r7582`): pause menu, story levels (picked before the story,
   changeable in settings with taunts), achievements on the home screen (rules moved to settings), quick match locked
   until a villain is beaten (stays open across stories), hidden test mode (7 taps on the home title), feminine lines
   for talking to a girl, new boards (nabbash, abulwaqt), re-recorded genie lines.
-- Tests: 122 passing; `flutter analyze` 0 issues.
+- Tests: 128 passing; `flutter analyze` 0 issues.
 
 ## Next
 
-- **English (2026-12-07):** all texts done (English default, text language in settings, separate from voices).
-  On the branch, not merged yet. **English voices: wait for the owner's go**, then add a voice-language setting
-  and record `text_en` with Gemini TTS.
+- **English (2026-12-07):** all texts done (English default). Voice language in settings (follows the text language
+  until set). **English voices: 247 of 346 clips verified** (`tool/check_voices.py`); the rest were removed (the old
+  batched transcription had put many clips on the wrong lines) and play in Arabic until redone. Redo them when the
+  Gemini quota resets, then run `tool/check_voices.py` on them:
+  `python3 tool/make_voices_gemini.py --lang en --redo hajji_gloat_3 hajji_gloat_3_f hajji_win_2 fahad_gloat_3 nimer_pinned_1 nimer_pinned_2_f nimer_gloat_1 nimer_khashab_win_1 nimer_double_1 nimer_win_1 nimer_lose_2 shaitan_pinned_3 shaitan_gloat_3 shaitan_win_1 shaitan_lose_1 shaitan_lose_2 khayal_khashab_win_1 khayal_double_1 ghoula_khashab_win_1 mared_pinned_1 mared_pinned_1_f mared_gloat_2_f mared_khashab_win_1 mared_khashab_lose_1 abulwaqt_gloat_1 abulwaqt_gloat_2 abulwaqt_win_1 abulwaqt_lose_1 abulwaqt_lose_1_f nabbash_khashab_win_1 nabbash_khashab_lose_1 nabbash_sheshbesh_1 nimer_ability_1 nimer_ability_2 ghoula_eat_1 abulwaqt_intro_1 robot_intro_1 hajji_pinned_deep_2 hajji_pinned_light_1 hajji_gloat_deep_1 hajji_gloat_deep_1_f hajji_gloat_deep_2 hajji_gloat_light_1 hajji_forced_release_1 hajji_freed_1 hajji_double_11 hajji_double_6_1 hajji_sheshbesh_1 fahad_sheshbesh_1 nimer_pinned_deep_2 nimer_forced_release_1 nimer_freed_1 nimer_double_11 nimer_sheshbesh_1 shaitan_pinned_light_1 shaitan_gloat_deep_2 shaitan_gloat_deep_2_f shaitan_gloat_light_1 shaitan_gloat_light_1_f shaitan_double_11 shaitan_double_6_1 shaitan_sheshbesh_1 shaitan_collapse_1 shaitan_collapse_2 shaitan_collapse_3 shaitan_collapse_3_f shaitan_chains_1 shaitan_chains_2 shaitan_chains_2_f khayal_freed_1 khayal_sheshbesh_1 ghoula_gloat_deep_1 ghoula_forced_release_1 ghoula_freed_1 ghoula_double_6_1 ghoula_sheshbesh_1 shumu_sheshbesh_1 mared_forced_release_1 mared_sheshbesh_1 abulwaqt_pinned_deep_1 abulwaqt_gloat_light_1 abulwaqt_forced_release_1 yasmin_gloat_1 yasmin_gloat_2 yasmin_gloat_3 yasmin_sheshbesh_1 yasmin_win_1 yasmin_pinned_deep_1 yasmin_pinned_light_1 ankabut_web_1_f ankabut_pinned_1_f ankabut_gloat_2 ankabut_pinned_light_1 ankabut_gloat_deep_1 ankabut_gloat_light_1 ankabut_forced_release_1 ankabut_double_1 ankabut_double_6_1 ankabut_sheshbesh_1`
 
 - **Ankabut board:** done (the owner's Gemini picture). Its web curse is now drawn by `web_overlay.dart`: wispy silk
   spun by a spider each time the webs move.

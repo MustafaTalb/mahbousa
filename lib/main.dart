@@ -39,7 +39,10 @@ Future<void> main() async {
     story.load(),
     achievements.load(),
   ]);
-  final audio = AudioRepository(engine: AudioPlayersEngine(), settings: settings);
+  final audio = AudioRepository(
+      engine: AudioPlayersEngine(),
+      settings: settings,
+      englishClips: await AudioRepository.englishClipsIn(rootBundle));
   await audio.init().timeout(const Duration(seconds: 4), onTimeout: () {});
 
   runApp(MahbousaApp(

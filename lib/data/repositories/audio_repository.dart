@@ -3,6 +3,8 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter/services.dart';
+
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/domain/i18n/lang.dart';
@@ -10,7 +12,8 @@ import 'package:mahbousa/domain/i18n/lang.dart';
 enum Sound { click, dice, move, pin, grab, smash, khashab, bearoff, win, lose, slap, door, ready }
 
 class AudioRepository {
-  AudioRepository({required AudioEngine engine, required SettingsRepository settings})
+  AudioRepository(
+      {required AudioEngine engine, required SettingsRepository settings, this.englishClips})
       : _engine = engine,
         _settings = settings {
     _settings.addListener(_applyMusic);
@@ -54,8 +57,27 @@ class AudioRepository {
     if (a.sfxOn) _engine.playEffect(_effect(s), a.sfxVolume);
   }
 
-  /// ملف الجملة: بالإنجليزي من assets/voices_en (الضحكات ما إلها لغة، بتضل بـ assets/voices).
-  String _voicePath(String clipId) => _settings.voiceLang == Lang.en && !clipId.startsWith('laugh_')
+  /// الجمل اللي إلها صوت إنجليزي ([englishClipsIn])؛ null = كلها (بالتستات).
+  final Set<String>? englishClips;
+
+  /// أسماء ملفات assets/voices_en من الـ manifest. جملة ما إلها ملف إنجليزي بتنحكى بالعربي.
+  static Future<Set<String>> englishClipsIn(AssetBundle bundle) async {
+    const dir = 'assets/voices_en/';
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+      return <String>{
+        for (final a in manifest.listAssets())
+          if (a.startsWith(dir) && a.endsWith('.ogg')) a.substring(dir.length, a.length - 4),
+      };
+    } catch (_) {
+      return const <String>{};
+    }
+  }
+
+  /// ملف الجملة: بالإنجليزي من assets/voices_en إذا موجود (الضحكات ما إلها لغة، بتضل بـ assets/voices).
+  String _voicePath(String clipId) => _settings.voiceLang == Lang.en &&
+          !clipId.startsWith('laugh_') &&
+          (englishClips?.contains(clipId) ?? true)
       ? 'voices_en/$clipId.ogg'
       : 'voices/$clipId.ogg';
 

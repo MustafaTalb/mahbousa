@@ -205,45 +205,33 @@ def wav_b64(pcm):
 
 
 def transcribe(pcm, segs):
-    """In batches of up to 16 clips: one big request was often refused (503) or cut short."""
-    n = -(-len(segs) // 16)
-    size = -(-len(segs) // n)
-    out = []
-    for k in range(0, len(segs), size):
-        out += _transcribe(pcm, segs[k:k + size])
-    return out
+    """One request per piece: batched clips came back with transcripts on the wrong clips."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(lambda seg: _transcribe(pcm[seg[0]:seg[1]]), segs))
 
 
-def _transcribe(pcm, segs):
-    lang, script = ("English", "English") if LANG == "en" else ("Arabic", "Arabic script")
-    parts = [{"text": f"You get {len(segs)} short {lang} audio clips, in order. Transcribe each clip exactly, "
-                      f"in {script}. If a clip has no words (a laugh, breath or noise), use an empty string. "
-                      f"Answer with a JSON object with keys clip_1 to clip_{len(segs)}, one transcript each."}]
-    for k, (a, b) in enumerate(segs, 1):
-        parts += [{"text": f"Clip {k}:"}, {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(pcm[a:b])}}]
-    keys = [f"clip_{k}" for k in range(1, len(segs) + 1)]
-    # a schema with one required key per clip: a bare array often came back with clips merged
-    schema = {"type": "OBJECT", "properties": {k: {"type": "STRING"} for k in keys}, "required": keys,
-              "propertyOrdering": keys}
-    body = {"contents": [{"parts": parts}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
+def _transcribe(piece):
+    lang = "English" if LANG == "en" else "Levantine Arabic, in Arabic script"
+    body = {"contents": [{"parts": [
+        {"text": f"Transcribe this {lang} audio exactly, every word as spoken. If it has no words (a laugh, "
+                 f"breath or noise), answer with nothing. Output only the words."},
+        {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(piece)}}]}]}
     last = None
-    models = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.8-flash",
-              "gemini-flash-lite-latest"]
-    for attempt in range(3):
+    models = ["gemini-3.5-transcribe", "gemini-2.5-flash", "gemini-3.7-flash", "gemini-3.6-flash",
+              "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+    for attempt in range(4):
         for model in models:
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
             try:
-                d = json.load(urllib.request.urlopen(req, timeout=300))
-                out = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
-                if isinstance(out, dict) and all(k in out for k in keys):
-                    return [str(out[k]) for k in keys]
-                last = f"{model}: {len(out)} transcripts for {len(segs)} clips"
+                d = json.load(urllib.request.urlopen(req, timeout=120))
+                parts = d["candidates"][0].get("content", {}).get("parts", [])
+                return parts[0]["text"].strip() if parts else ""
             except Exception as e:  # noqa: BLE001
                 last = f"{model}: {e!r}"
-            print("  ", last, flush=True)
+        print("  ", last, flush=True)
         time.sleep(30 * (attempt + 1))  # busy (503) or per-minute limit: wait, then try again
     raise RuntimeError(f"transcription failed: {last}")
 
