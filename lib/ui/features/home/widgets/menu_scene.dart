@@ -3,6 +3,7 @@
 
 import 'dart:math';
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// خلفية الشاشة الرئيسية.
@@ -33,12 +34,14 @@ class MenuScene extends StatefulWidget {
 }
 
 class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMixin {
-  late final AnimationController _t =
-      AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
+  /// ثواني متواصلة (مش دورة 0..1): الغبرة كانت تنط لما ترجع الدورة من أولها.
+  final ValueNotifier<double> _time = ValueNotifier<double>(0);
+  late final Ticker _ticker = createTicker((e) => _time.value = e.inMicroseconds / 1e6)..start();
 
   @override
   void dispose() {
-    _t.dispose();
+    _ticker.dispose();
+    _time.dispose();
     super.dispose();
   }
 
@@ -46,9 +49,9 @@ class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     return ClipRect(
       child: AnimatedBuilder(
-        animation: _t,
+        animation: _time,
         builder: (context, child) {
-          final v = _t.value * 2 * pi;
+          final v = _time.value / 6 * 2 * pi;
           final breath = 1.0 + 0.008 * (0.5 + 0.5 * sin(v));
           return Stack(
             fit: StackFit.expand,
@@ -56,29 +59,32 @@ class _MenuSceneState extends State<MenuScene> with SingleTickerProviderStateMix
               Transform.scale(
                 scale: breath,
                 alignment: Alignment.centerLeft,
+                filterQuality: FilterQuality.low,
                 child: child,
               ),
-              CustomPaint(painter: _ScenePainter(_t.value)),
+              RepaintBoundary(child: CustomPaint(painter: _ScenePainter(_time.value))),
             ],
           );
         },
-        child: Image.asset(
+        // الصورة بتترسم مرة وحدة وبتنكبّر كطبقة (بدل ما تنعاد كل فريم).
+        child: RepaintBoundary(
+            child: Image.asset(
           menuRoomAsset,
           fit: BoxFit.cover,
           alignment: _align,
           filterQuality: FilterQuality.medium,
           errorBuilder: (context, error, stack) => const ColoredBox(color: Color(0xFF0A0203)),
-        ),
+        )),
       ),
     );
   }
 }
 
 class _ScenePainter extends CustomPainter {
-  _ScenePainter(this.t);
+  _ScenePainter(this.time);
 
-  /// 0..1 على دورة 6 ثواني.
-  final double t;
+  /// ثواني متواصلة.
+  final double time;
 
   /// ذرات غبرة ثابتة (نفس البذرة بكل مرة).
   static final List<_Ember> _embers = List<_Ember>.unmodifiable(List<_Ember>.generate(22, (i) {
@@ -102,7 +108,7 @@ class _ScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final k = _scale(size);
-    final v = t * 2 * pi;
+    final v = time / 6 * 2 * pi;
 
     // الشموع: رجفة عشوائية الشكل
     for (var i = 0; i < _candles.length; i++) {
@@ -135,7 +141,7 @@ class _ScenePainter extends CustomPainter {
     // غبرة بطيئة بضو القمر: بتنزل وبتطوف
     final paint = Paint();
     for (final e in _embers) {
-      final p = (t * e.speed * 0.35 + e.phase) % 1.0;
+      final p = (time / 6 * e.speed * 0.35 + e.phase) % 1.0;
       final y = size.height * p;
       final x = size.width * 0.75 * e.x + sin((p * 4 + e.phase * 10)) * 22;
       final a = (sin(p * pi) * 0.35).clamp(0.0, 1.0);
@@ -145,7 +151,7 @@ class _ScenePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ScenePainter old) => old.t != t;
+  bool shouldRepaint(covariant _ScenePainter old) => old.time != time;
 }
 
 class _Ember {
