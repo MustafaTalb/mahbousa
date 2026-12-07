@@ -22,8 +22,7 @@ current state and how to start.
 - **Voices:** all feminine lines recorded and checked by single-clip transcription (2026-12-07).
 - **Shaitan curses (2026-12-07):** darkness and possession removed; new **collapse** (bone fist smashes a point
   into a pit) and **chains** (a pin binds the neighbours one turn). Pin sound = real CC0 chain recording.
-  Wood-smash sound for the fist impact: being fetched by session `session_01FDen2geiK5rJcBDzLEkgXu`
-  (`assets/sounds/smash.wav`, then add `Sound.smash` and play it in `_collapseHit`).
+  Fist impact = `Sound.smash` (CC0 wood hit + splintering). Both sounds approved by the owner.
 - **Shaitan board:** not redone yet.
 - **Online (idea, not built):** Cloudflare Workers + Durable Objects free plan, dart2js engine, server dice. A test
   worker `mahbousa-online` exists on the owner's account.
