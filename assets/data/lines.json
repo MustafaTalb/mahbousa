@@ -216,7 +216,16 @@
    "character": "hajji",
    "event": "pinned",
    "text": "الأيام دوّارة يا ابني",
-   "say": "الأَيّام دَوّارَة يا ابْني"
+   "say": "الأَيّام دَوّارَة يا ابْني",
+   "to": "m"
+  },
+  {
+   "id": "hajji_pinned_3_f",
+   "character": "hajji",
+   "event": "pinned",
+   "text": "الأيام دوّارة يا بنتي",
+   "say": "الأيام دوّارة يا بنتي",
+   "to": "f"
   },
   {
    "id": "hajji_gloat_1",
@@ -355,14 +364,32 @@
    "character": "fahad",
    "event": "gloat",
    "text": "خلص، نام هونيك",
-   "say": "خَلَص، نام هونيك"
+   "say": "خَلَص، نام هونيك",
+   "to": "m"
+  },
+  {
+   "id": "fahad_gloat_3_f",
+   "character": "fahad",
+   "event": "gloat",
+   "text": "خلص، نامي هونيك",
+   "say": "خلص، نامي هونيك",
+   "to": "f"
   },
   {
    "id": "fahad_khashab_win_1",
    "character": "fahad",
    "event": "khashab_win",
    "text": "خشب يا معلم! خلّصت عليك",
-   "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك"
+   "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك",
+   "to": "m"
+  },
+  {
+   "id": "fahad_khashab_win_1_f",
+   "character": "fahad",
+   "event": "khashab_win",
+   "text": "خشب يا ستّي! خلّصت عليكي",
+   "say": "خشب يا سِتّي! خلّصت عليكي",
+   "to": "f"
   },
   {
    "id": "fahad_khashab_lose_1",
@@ -899,7 +926,16 @@
    "character": "mared",
    "event": "pinned",
    "text": "تتجرأ عالمارد؟",
-   "say": "تتجرأ عالمارد؟"
+   "say": "تتجرأ عالمارد؟",
+   "to": "m"
+  },
+  {
+   "id": "mared_pinned_1_f",
+   "character": "mared",
+   "event": "pinned",
+   "text": "تتجرّئي عالمارد؟",
+   "say": "تتجرّئي عالمارد؟",
+   "to": "f"
   },
   {
    "id": "mared_pinned_2",
@@ -920,7 +956,16 @@
    "character": "mared",
    "event": "gloat",
    "text": "انحبس يا ابن آدم",
-   "say": "انحبس يا ابن آدم"
+   "say": "انحبس يا ابن آدم",
+   "to": "m"
+  },
+  {
+   "id": "mared_gloat_2_f",
+   "character": "mared",
+   "event": "gloat",
+   "text": "انحبسي يا بنت حوّا",
+   "say": "انحبسي يا بنت حوّا",
+   "to": "f"
   },
   {
    "id": "mared_khashab_win_1",
@@ -948,14 +993,32 @@
    "character": "mared",
    "event": "win",
    "text": "انزل عن سطحي",
-   "say": "انزل عن سطحي"
+   "say": "انزل عن سطحي",
+   "to": "m"
+  },
+  {
+   "id": "mared_win_1_f",
+   "character": "mared",
+   "event": "win",
+   "text": "انزلي عن سطحي",
+   "say": "انزلي عن سطحي",
+   "to": "f"
   },
   {
    "id": "mared_lose_1",
    "character": "mared",
    "event": "lose",
    "text": "غلبتني... بس الريح ما بتنسى",
-   "say": "غلبتني... بس الريح ما بتنسى"
+   "say": "غلبتني... بس الريح ما بتنسى",
+   "to": "m"
+  },
+  {
+   "id": "mared_lose_1_f",
+   "character": "mared",
+   "event": "lose",
+   "text": "غلبتيني... بس الريح ما بتنسى",
+   "say": "غلبتيني... بس الريح ما بتنسى",
+   "to": "f"
   },
   {
    "id": "abulwaqt_pinned_1",
@@ -1406,8 +1469,8 @@
    "id": "mared_jar_1",
    "character": "mared",
    "event": "jar",
-   "text": "بأمري... حجارك صاروا سجنا القمقم!",
-   "say": "بأمري... حجارك صاروا سُجَنا القُمقُم!"
+   "text": "بأمري... حجارك صاروا بالقمقم!",
+   "say": "بأمري... حجارك صاروا بالقُمقُم!"
   },
   {
    "id": "abulwaqt_intro_1",
@@ -1678,7 +1741,16 @@
    "character": "nimer",
    "event": "gloat_deep",
    "text": "جنب اليك! جهّز حالك للخشب",
-   "say": "جنب اليك! جهّز حالك للخشب"
+   "say": "جنب اليك! جهّز حالك للخشب",
+   "to": "m"
+  },
+  {
+   "id": "nimer_gloat_deep_1_f",
+   "character": "nimer",
+   "event": "gloat_deep",
+   "text": "جنب اليك! جهّزي حالك للخشب",
+   "say": "جنب اليك! جهّزي حالك للخشب",
+   "to": "f"
   },
   {
    "id": "nimer_gloat_deep_2",
@@ -1901,7 +1973,16 @@
    "character": "ghoula",
    "event": "pinned_deep",
    "text": "جنب اليك؟! رح آكلك حيّ",
-   "say": "جنب اليك؟! رح آكلك حيّ"
+   "say": "جنب اليك؟! رح آكلك حيّ",
+   "to": "m"
+  },
+  {
+   "id": "ghoula_pinned_deep_1_f",
+   "character": "ghoula",
+   "event": "pinned_deep",
+   "text": "جنب اليك؟! رح آكلك حيّة",
+   "say": "جنب اليك؟! رح آكلك حيّة",
+   "to": "f"
   },
   {
    "id": "ghoula_pinned_light_1",
@@ -2041,7 +2122,16 @@
    "character": "mared",
    "event": "gloat_deep",
    "text": "جنب اليك يا ابن آدم... ركّع",
-   "say": "جنب اليك يا ابن آدم... ركّع"
+   "say": "جنب اليك يا ابن آدم... ركّع",
+   "to": "m"
+  },
+  {
+   "id": "mared_gloat_deep_1_f",
+   "character": "mared",
+   "event": "gloat_deep",
+   "text": "جنب اليك يا بنت حوّا... ركّعي",
+   "say": "جنب اليك يا بنت حوّا... ركّعي",
+   "to": "f"
   },
   {
    "id": "mared_gloat_light_1",

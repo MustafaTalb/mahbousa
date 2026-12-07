@@ -13,10 +13,9 @@ current state and how to start.
 
 ## Next
 
-- **Voices left:** `tool/pending_female_lines.json` (10 feminine lines whose take was bad or failed: hajji 1, fahad 2,
-  nimer 1, ghoula 1, mared 5) and `mared_jar_1` (new text "بأمري... حجارك صاروا بالقمقم!", its take was misread).
-  Gemini TTS free quota is a few requests a day.
-- **Ankabut board:** the owner will bring a new Gemini picture (not purple, real attic webs). The FLUX try was rejected.
+- **Ankabut board:** done (the owner's Gemini picture). Its web curse is now drawn by `web_overlay.dart`: wispy silk
+  spun by a spider each time the webs move.
+- **Voices:** all feminine lines recorded and checked by single-clip transcription (2026-12-07).
 - **Shaitan board:** not redone yet.
 - **Online (idea, not built):** Cloudflare Workers + Durable Objects free plan, dart2js engine, server dice. A test
   worker `mahbousa-online` exists on the owner's account.
