@@ -322,32 +322,94 @@ def locked():
 
 
 def abyss():
-    """شيطان العتمة (final boss): driving toms, a low Hijaz ostinato, rising pad. 120 bpm, a bit of action."""
+    """شيطان العتمة (final boss): action, but easy to play under a whole duel. 135 bpm (18 bars = 32 s).
+    A darbuka maqsum groove over taiko-like toms, a pumping Hijaz bass in eighths, low staccato strings
+    answering each other, brass stabs and a dark choir. The groove builds over bars 1-8, is full over 9-16,
+    and bars 17-18 drop to toms and a fill that throws back into the start. Highs are kept soft (no bright
+    bells, a low-passed tek) so it drives without tiring the ear."""
     D = 73.42
-    beat = 0.5
+    beat = 60 / 135
+    bars = 18
+    bar = beat * 4
     drums = np.zeros(N)
-    for bar in range(int(LOOP / (beat * 4))):
-        b0 = bar * beat * 4
-        for off, k, g in ((0, "tom", 1.0), (0.75, "tom", 0.5), (1.5, "tom", 0.7), (2, "tom", 0.9),
-                          (2.5, "tek", 0.4), (3, "tom", 0.6), (3.5, "tek", 0.5), (3.75, "tek", 0.3)):
-            add(drums, g * drum(k, 0.7), b0 + off * beat)
-    riff = np.zeros(N)
-    pattern = [0, 0, 1, 0, 2, 1, 0, 1]  # 8 eighth notes
-    for k in range(int(LOOP / (beat / 2))):
-        st = HIJAZ[pattern[k % 8]] + (5 if (k // 32) % 4 == 2 else 0)
-        f = note(D, st)
-        t = np.arange(int(0.24 * SR)) / SR
-        tone = (saw(f, t) + saw(f * 1.006, t)) * np.exp(-t * 9) * np.minimum(1, t / 0.005)
-        add(riff, tone, k * beat / 2)
-    riff = lowpass(riff, 700, 3)
-    p = pad([(note(D * 2, 0), note(D * 2, 4), note(D * 2, 7)), (note(D * 2, 1), note(D * 2, 5), note(D * 2, 8)),
-             (note(D * 2, 5), note(D * 2, 8), note(D * 2, 12)), (note(D * 2, 4), note(D * 2, 7), note(D * 2, 11))],
-            cutoff=1200, attack=2.0)
-    hits = np.zeros(N)
-    for tt in (0.0, 16.0):
-        add(hits, bell(note(D * 4, 0), 4.0, 0.7), tt)
-    mix = drone([(D, 1.0)], cutoff=300) * 0.20 + drums * 0.42 + riff * 0.22 + p * 0.12 + hits * 0.12
-    return finish(mix, cutoff=5000, room=0.7, wet=0.25, rms_db=-21.5)
+    # maqsum: D T . T D . T .  (eighths)
+    maqsum = [(0, "doum", 1.0), (0.5, "tek", 0.45), (1.5, "tek", 0.35), (2, "doum", 0.8), (3, "tek", 0.45)]
+    for k in range(bars):
+        b0 = k * bar
+        full = 8 <= k < 16
+        drop = k >= 16
+        for off, kind, g in maqsum:
+            if drop and kind == "tek":
+                continue
+            add(drums, g * drum(kind, 0.5), b0 + off * beat)
+        # taiko: on 1 and the "and" of 3, more in the full part
+        toms = [(0, 1.0), (2.5, 0.6)] + ([(1.75, 0.45), (3.5, 0.5)] if full else [])
+        if drop:
+            toms = [(0, 1.0), (1, 0.6), (2, 0.8), (3, 0.6)]
+        for off, g in toms:
+            add(drums, g * drum("tom", 0.8), b0 + off * beat)
+        # light eighth shaker in the full part (low-passed: no hiss)
+        if full:
+            for e in range(8):
+                add(drums, (0.18 if e % 2 else 0.1) * click(0.7), b0 + e * beat / 2)
+    # fill into the loop start: rolling toms over the last two beats
+    for e in range(8):
+        add(drums, (0.35 + 0.08 * e) * drum("tom", 0.6), (bars - 1) * bar + 2 * beat + e * beat / 4)
+    drums = lowpass(drums, 3800, 2)
+
+    # pumping bass: eighths on the root with Hijaz turns, each note ducked like a sidechain
+    bass = np.zeros(N)
+    roots = [0, 0, 1, 0, 0, 0, 4, 1]  # one per bar
+    for k in range(bars):
+        if k >= 16:
+            continue
+        st = HIJAZ[roots[k % 8]]
+        for e in range(8):
+            f = note(D / 2, st + (12 if e in (3, 7) else 0))
+            t = np.arange(int(beat / 2 * SR)) / SR
+            tone = (saw(f, t) + 0.6 * np.sin(2 * np.pi * f * t)) * np.minimum(1, t / 0.02) * np.exp(-t * 4)
+            add(bass, tone * (0.6 if k < 8 else 1.0), k * bar + e * beat / 2)
+    bass = lowpass(bass, 750, 3)
+
+    # staccato low strings: a call (bars 1-2 of each 4) and an answer a fifth up
+    strings = np.zeros(N)
+    call = [0, 1, 2, 1, 0, None, 3, 2]
+    for k in range(bars):
+        if k >= 16 or k % 2:
+            continue
+        up = 7 if (k // 2) % 2 else 0
+        for e, stp in enumerate(call):
+            if stp is None:
+                continue
+            f = note(D, HIJAZ[stp] + up)
+            t = np.arange(int(0.22 * SR)) / SR
+            tone = (saw(f * 0.997, t) + saw(f * 1.004, t)) * np.exp(-t * 11) * np.minimum(1, t / 0.006)
+            add(strings, tone * (0.5 if k < 8 else 0.85), k * bar + e * beat / 2)
+    strings = lowpass(strings, 2200, 3)
+
+    # brass stabs on the downbeat every two bars in the full part
+    brass = np.zeros(N)
+    for k in range(8, 16, 2):
+        t = np.arange(int(1.2 * SR)) / SR
+        chord = [note(D, 0), note(D, 7), note(D, 12), note(D, 16 if k % 4 == 0 else 13)]
+        st = sum(saw(f, t) + saw(f * 1.005, t) for f in chord) * np.exp(-t * 3.2) * np.minimum(1, t / 0.03)
+        # filter opens on the attack: a brassy "bwah"
+        cut = 500 + 1600 * np.exp(-t * 6)
+        y = np.zeros_like(st)
+        z = 0.0
+        for i in range(len(st)):
+            a = 1 - np.exp(-2 * np.pi * cut[i] / SR)
+            z += a * (st[i] - z)
+            y[i] = z
+        add(brass, y, k * bar)
+
+    ch = choir([(note(D * 2, 0), note(D * 2, 4), note(D * 2, 7)), (note(D * 2, 1), note(D * 2, 5), note(D * 2, 8)),
+                (note(D * 2, -2), note(D * 2, 1), note(D * 2, 5)), (note(D * 2, 0), note(D * 2, 4), note(D * 2, 7))],
+               every=LOOP / 4)
+    # phone speakers barely play below ~200 Hz: the drive has to live in the low mids too
+    mix = (drone([(D / 2, 1.0)], cutoff=260) * 0.08 + drums * 0.40 + bass * 0.24 + strings * 0.30
+           + brass * 0.15 + ch * 0.16)
+    return finish(mix, cutoff=4200, room=0.7, wet=0.22, rms_db=-22.0)
 
 
 ROOMS = {"diwan": diwan, "kitchen": kitchen, "cellar": cellar, "roof": roof, "clockroom": clockroom,

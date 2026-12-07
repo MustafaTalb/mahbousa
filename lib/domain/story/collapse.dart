@@ -7,7 +7,7 @@ import 'dart:math';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/story/web.dart';
 
-const int collapseEvery = 4;
+const int collapseEvery = 5;
 const int collapseMax = 3;
 
 /// زوايا الأرباع بنص الطريق (بالنسبة للبطل): ما بتنكسر.
