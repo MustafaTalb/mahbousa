@@ -205,8 +205,8 @@ def wav_b64(pcm):
 
 
 def transcribe(pcm, segs):
-    """In batches of up to 24 clips: one big request was often refused (503) or cut short."""
-    n = -(-len(segs) // 24)
+    """In batches of up to 16 clips: one big request was often refused (503) or cut short."""
+    n = -(-len(segs) // 16)
     size = -(-len(segs) // n)
     out = []
     for k in range(0, len(segs), size):
@@ -218,10 +218,15 @@ def _transcribe(pcm, segs):
     lang, script = ("English", "English") if LANG == "en" else ("Arabic", "Arabic script")
     parts = [{"text": f"You get {len(segs)} short {lang} audio clips, in order. Transcribe each clip exactly, "
                       f"in {script}. If a clip has no words (a laugh, breath or noise), use an empty string. "
-                      f"Answer with a JSON array of exactly {len(segs)} strings, one per clip, in order."}]
+                      f"Answer with a JSON object with keys clip_1 to clip_{len(segs)}, one transcript each."}]
     for k, (a, b) in enumerate(segs, 1):
         parts += [{"text": f"Clip {k}:"}, {"inline_data": {"mime_type": "audio/wav", "data": wav_b64(pcm[a:b])}}]
-    body = {"contents": [{"parts": parts}], "generationConfig": {"responseMimeType": "application/json"}}
+    keys = [f"clip_{k}" for k in range(1, len(segs) + 1)]
+    # a schema with one required key per clip: a bare array often came back with clips merged
+    schema = {"type": "OBJECT", "properties": {k: {"type": "STRING"} for k in keys}, "required": keys,
+              "propertyOrdering": keys}
+    body = {"contents": [{"parts": parts}],
+            "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema}}
     last = None
     models = ["gemini-flash-latest", "gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.8-flash",
               "gemini-flash-lite-latest"]
@@ -233,8 +238,8 @@ def _transcribe(pcm, segs):
             try:
                 d = json.load(urllib.request.urlopen(req, timeout=300))
                 out = json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
-                if len(out) == len(segs):
-                    return [str(t) for t in out]
+                if isinstance(out, dict) and all(k in out for k in keys):
+                    return [str(out[k]) for k in keys]
                 last = f"{model}: {len(out)} transcripts for {len(segs)} clips"
             except Exception as e:  # noqa: BLE001
                 last = f"{model}: {e!r}"
