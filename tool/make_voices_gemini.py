@@ -205,10 +205,12 @@ def wav_b64(pcm):
 
 
 def transcribe(pcm, segs):
-    """In batches of 12 clips: one big request was often refused (503) or cut short."""
+    """In batches of up to 24 clips: one big request was often refused (503) or cut short."""
+    n = -(-len(segs) // 24)
+    size = -(-len(segs) // n)
     out = []
-    for k in range(0, len(segs), 12):
-        out += _transcribe(pcm, segs[k:k + 12])
+    for k in range(0, len(segs), size):
+        out += _transcribe(pcm, segs[k:k + size])
     return out
 
 
