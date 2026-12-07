@@ -406,17 +406,81 @@ class CollapsePainter extends CustomPainter {
     // ظل القبضة عالخشب، أوضح كل ما قربت
     final near = 1 - lift;
     c.drawOval(
-        Rect.fromCenter(center: s.center, width: w * 0.9, height: w * 0.6),
+        Rect.fromCenter(center: s.center + Offset(w * 0.2, 0), width: w * 0.9, height: w * 0.6),
         Paint()
           ..color = Colors.black.withAlpha((120 * alpha * (0.4 + 0.6 * near)).round())
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, g.colW * (0.15 + 0.3 * lift)));
+    // المفاصل (يسار الصورة) هي اللي بتنزل عالخانة، والرسغ لليمين بيدوب بالدخان.
+    final dst = Rect.fromLTWH(at.dx - w * 0.3, at.dy - h * 0.52, w, h);
+    _fistSmoke(c, dst, s, k, alpha, front: false);
     c.drawImageRect(
         img,
         Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-        Rect.fromCenter(center: at, width: w, height: h),
+        dst,
         Paint()
           ..filterQuality = FilterQuality.medium
           ..color = Colors.white.withAlpha((255 * alpha).round()));
+    _fistSmoke(c, dst, s, k, alpha, front: true);
+  }
+
+  /// دخان أسود خفيف بيلفّ القبضة (أكتف عند الرسغ) وشرار طاير منها: بيخبّي التفاصيل شوي.
+  /// [front] الطبقة اللي فوق الصورة: أخف، لحتى العضم يضل باين.
+  void _fistSmoke(Canvas c, Rect box, _PitShape s, double k, double alpha, {required bool front}) {
+    final rng = Random(s.point * 131 + (front ? 7 : 0));
+    final w = box.width;
+    final center = box.center;
+    // لفّة الدخان: نتف عالحواف (بيضاوي حوالين القبضة) + كتلة عالرسغ (يمين) لتخبّي قصّة العضم.
+    final n = front ? 14 : 20;
+    for (var i = 0; i < n; i++) {
+      final wrist = i < (front ? 4 : 7);
+      final phase = rng.nextDouble() * 2 * pi;
+      Offset at;
+      if (wrist) {
+        at = Offset(box.left + w * (0.9 + 0.18 * rng.nextDouble()),
+            box.top + box.height * (0.3 + 0.55 * rng.nextDouble()));
+      } else {
+        final ang = rng.nextDouble() * 2 * pi;
+        final edge = front ? 0.92 + 0.12 * rng.nextDouble() : 0.95 + 0.25 * rng.nextDouble();
+        at = center + Offset(cos(ang) * w * 0.5 * edge, sin(ang) * box.height * 0.5 * edge);
+      }
+      // بيطلع لفوق وبيتمايل
+      at += Offset(sin(k * 9 + phase) * w * 0.03, -k * w * (0.06 + 0.1 * rng.nextDouble()));
+      final rad = w * (wrist ? 0.13 + 0.08 * rng.nextDouble() : 0.07 + 0.07 * rng.nextDouble());
+      final dens = front ? (wrist ? 0.7 : 0.42) : (wrist ? 0.9 : 0.55);
+      // دخان رمادي غامق، بعضه مضوّي بجمر الشقوق من تحت لحتى يبين عالخشب الأسود
+      final lit = rng.nextDouble() < 0.35;
+      final col = lit ? const Color(0xFF3A1C12) : const Color(0xFF1C1715);
+      c.drawCircle(
+          at,
+          rad,
+          Paint()
+            ..color = col.withAlpha((255 * dens * alpha).round())
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rad * 0.75));
+    }
+    if (!front) return;
+    // شرار: بيطلع من الشقوق وبيطير لبرّا ولفوق وبينطفي
+    final glow = Paint()..blendMode = BlendMode.plus;
+    for (var i = 0; i < 30; i++) {
+      final life = 0.35 + 0.4 * rng.nextDouble();
+      final q = ((k * 2.2 + rng.nextDouble()) % 1.0);
+      if (q > life) continue;
+      final e = q / life;
+      final from = Offset(box.left + box.width * (0.25 + 0.7 * rng.nextDouble()),
+          box.top + box.height * (0.2 + 0.7 * rng.nextDouble()));
+      final ang = -pi / 2 + (rng.nextDouble() - 0.5) * 2.2;
+      final dist = w * (0.15 + 0.35 * rng.nextDouble()) * e;
+      final at = from + Offset(cos(ang) * dist, sin(ang) * dist);
+      final a = alpha * (1 - e) * (0.6 + 0.4 * sin(e * 30 + i));
+      final rr = w * 0.011 * (1.2 - e * 0.6);
+      glow
+        ..color = const Color(0xFFFF7A1A).withAlpha((200 * a).clamp(0, 255).round())
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, rr * 2.5);
+      c.drawCircle(at, rr * 2.2, glow);
+      glow
+        ..color = const Color(0xFFFFE0A0).withAlpha((255 * a).clamp(0, 255).round())
+        ..maskFilter = null;
+      c.drawCircle(at, rr, glow);
+    }
   }
 
   void _flash(Canvas c, BoardGeometry g, _PitShape s, double after) {
