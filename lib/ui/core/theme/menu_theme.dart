@@ -27,6 +27,12 @@ class MenuText {
   static const String itemArabic = 'AmiriArabic';
   static const String latin = 'IMFell';
 
+  /// اسم اللعبة: بالإنجليزي بخط قوطي دراماتيكي (New Rocker)، والعربي بيضل بالرقعة.
+  static const String logoLatin = 'NewRocker';
+
+  static TextStyle logoStyle(double size) =>
+      titleStyle(size).copyWith(fontFamilyFallback: const [logoLatin]);
+
   static TextStyle titleStyle(double size) => TextStyle(
         fontFamily: title,
         fontFamilyFallback: const [latin],

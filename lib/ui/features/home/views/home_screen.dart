@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           key: const Key('home_title'),
                           onTap: _titleTap,
                           child: Text(context.lang.t('المحبوسة', 'Mahbousa'),
-                              style: MenuText.titleStyle(titleSize)),
+                              style: MenuText.logoStyle(titleSize)),
                         ),
                       ),
                       Text(

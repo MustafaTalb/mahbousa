@@ -42,6 +42,9 @@ flutter:
     - family: IMFell
       fonts:
         - asset: assets/fonts/IMFellEnglish-Regular.ttf
+    - family: NewRocker
+      fonts:
+        - asset: assets/fonts/NewRocker-Regular.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

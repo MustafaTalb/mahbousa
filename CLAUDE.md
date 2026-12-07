@@ -229,7 +229,7 @@ Story duels are not saved.
 - Flutter (Dart 3, stable).
 - Packages: `provider` (DI), `audioplayers`, `shared_preferences`, `material_ui` (Material widgets: Flutter
   deprecated `package:flutter/material.dart`), `flutter_lints`.
-- Fonts: Aref Ruqaa and Amiri (SIL OFL), IM Fell English for English (SIL OFL).
+- Fonts: Aref Ruqaa and Amiri (SIL OFL), IM Fell English for English, New Rocker for the English logo (SIL OFL).
 
 **Architecture** (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture):
 - **domain/**: pure Dart game (rules, AI, story curses) plus data-only models. **No Flutter imports.**
@@ -332,7 +332,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/story/intro_<id>.webp` (1200x1200) | FLUX.2 edits of each base picture | `python3 tool/make_story_scenes.py --data tool/intro_art.json [key]`. |
 | `assets/menu/card_*.webp` | FLUX.2 (two_player uses hajji's and nimer's bases as references) | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. |
 | `assets/menu/room_scene.webp` | the owner's picture (7 white candles + 1 red for the secret boss) | WebP q88; flames and dust in `menu_scene.dart`. |
-| `assets/fonts/` | Aref Ruqaa, Amiri, IM Fell English (SIL OFL 1.1, licences next to them) | Google Fonts. `python3 tool/make_arabic_fonts.py` makes Arabic-only subsets (`*Arabic-Bold.ttf`, no Latin letters) used as primary families, with IM Fell as `fontFamilyFallback`, so English draws in IM Fell and Arabic metrics stay the same. |
+| `assets/fonts/` | Aref Ruqaa, Amiri, IM Fell English, New Rocker (English logo only, `MenuText.logoStyle`) (SIL OFL 1.1, licences next to them) | Google Fonts. `python3 tool/make_arabic_fonts.py` makes Arabic-only subsets (`*Arabic-Bold.ttf`, no Latin letters) used as primary families, with IM Fell as `fontFamilyFallback`, so English draws in IM Fell and Arabic metrics stay the same. |
 | `assets/data/lines.json` | all character lines + voice settings (`characters.<id>.gemini`: voice + acting style) | edit by hand; Dart shows `text`. A line that addresses the opponent has two forms: `"to": "m"` and `<id>_f` with `"to": "f"`, used when the opponent is a girl (`Character.female`: yasmin, ghoula, ankabut). |
 | `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |
 | `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
