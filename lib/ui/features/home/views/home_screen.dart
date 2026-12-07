@@ -69,10 +69,12 @@ class _HomeScreenState extends State<HomeScreen> {
         final h = c.maxHeight;
         final titleSize = (h * 0.15).clamp(40.0, 64.0);
         final itemSize = (h * 0.075).clamp(22.0, 32.0);
+        // بالإنجليزي كلشي بيتقلب: القائمة عاليسار والغرفة (مقلوبة بالمراية) عاليمين.
+        final ltr = !context.lang.isAr;
         return Stack(
           children: [
             // الغرفة بتعبّي الشاشة: الطاولة عاليسار، ويمين الصورة معتم أصلاً تحت القائمة
-            const Positioned.fill(child: MenuScene()),
+            Positioned.fill(child: Transform.flip(flipX: ltr, child: const MenuScene())),
             // الغرفة بتكمّل ورا القائمة وبتغرق بالعتمة شوي شوي (بلا خط فاصل):
             // تدرّج عريض من نص الشاشة لحد طرفها، والقائمة فوق أعتم جزء.
             Positioned.fill(
@@ -80,8 +82,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
+                      begin: ltr ? Alignment.centerRight : Alignment.centerLeft,
+                      end: ltr ? Alignment.centerLeft : Alignment.centerRight,
                       colors: const [
                         Color(0x00000000),
                         Color(0x00000000),
@@ -116,15 +118,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            Positioned(
-              right: 0,
+            PositionedDirectional(
+              start: 0,
               top: 0,
               bottom: 0,
               width: panelW,
               child: SafeArea(
-                left: false,
+                left: ltr,
+                right: !ltr,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Sp.m, Sp.l, Sp.l, 0),
+                  padding: const EdgeInsetsDirectional.fromSTEB(Sp.l, Sp.l, Sp.m, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
