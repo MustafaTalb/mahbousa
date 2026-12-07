@@ -18,10 +18,11 @@ import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
+import 'package:mahbousa/domain/story/abyss_chains.dart';
+import 'package:mahbousa/domain/story/collapse.dart';
 import 'package:mahbousa/domain/story/darkness.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/jar.dart';
-import 'package:mahbousa/domain/story/possession.dart';
 import 'package:mahbousa/domain/story/stars.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/domain/story/web.dart';
@@ -183,9 +184,12 @@ class GameViewModel extends ChangeNotifier {
   Set<int> webs = const <int>{};
   int _webTurns = 0;
 
-  /// الاستحواذ: كم مرة باقي الشيطان يلعب دورك عنك بهالدق، وكم دور لعبت.
-  int possessionLeft = 0;
-  int _heroTurns = 0;
+  /// الانهيار: الخانات المكسورة (حفر لآخر الدق، ما حدا بينزل فيها)، وكم دور للشيطان لحد الضربة الجاية.
+  Set<int> pits = const <int>{};
+  int _collapseCount = 0;
+
+  /// سلاسل الهاوية: خانات حجارك المربوطة لدورك الجاي.
+  Set<int> _chained = const <int>{};
 
   /// الحصّة: زهرة الجوز اللي أخدها الساكن من دورك، بيلعبها قبل ما يرمي (أو null).
   int? stolenDie;
@@ -263,8 +267,16 @@ class GameViewModel extends ChangeNotifier {
   bool get isStoryRun => story != null && !story!.quick;
 
   /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
-  BoardState get _rulesBoard =>
-      isHumanTurn ? jarView(webView(board, webs, white), jarPoint, white) : board;
+  BoardState get _rulesBoard => isHumanTurn
+      ? chainView(jarView(webView(pitView(board, pits, white), webs, white), jarPoint, white),
+          chained, white)
+      : board;
+
+  /// حجارك المربوطة بالسلاسل هلّق (إذا انحبس حجر منهم تحت حجر إله، ما عاد مربوط).
+  Set<int> get chained => <int>{
+        for (final p in _chained)
+          if (board.tc[p] == white) p,
+      };
   bool _has(Curse c) => story?.chapter.has(c) ?? false;
   Ability? get ability => story?.ability;
 
@@ -531,8 +543,9 @@ class GameViewModel extends ChangeNotifier {
     abilityCharge = 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
-    possessionLeft = _has(Curse.possession) ? 1 : 0;
-    _heroTurns = 0;
+    pits = const <int>{};
+    _collapseCount = 0;
+    _chained = const <int>{};
     stolenDie = null;
     jarPoint = null;
     jarLeft = 0;
@@ -663,8 +676,6 @@ class GameViewModel extends ChangeNotifier {
     if (isHumanTurn) {
       phase = Phase.moving;
       allowed = rules.allowed(_rulesBoard, remaining, used);
-      if (mode == GameMode.vsComputer) _heroTurns++;
-      if (_maybePossess(a, b)) return;
       if ((story?.chapter.tutorial ?? false) && !_tipStart) {
         _tipStart = true;
         _showNotice(
@@ -705,7 +716,8 @@ class GameViewModel extends ChangeNotifier {
   Future<void> _runAi() async {
     final id = _token;
     if (level.index < _lowest.index) _lowest = level;
-    final thinking = _think(board, current, List<int>.of(remaining), level, _rng.nextInt(1 << 30));
+    final thinking = _think(pitView(board, pits, current), current, List<int>.of(remaining), level,
+        _rng.nextInt(1 << 30));
     await _wait(850);
     final choice = await thinking;
     if (_disposed || id != _token) return;
@@ -723,6 +735,13 @@ class GameViewModel extends ChangeNotifier {
       }
       _emit(GameEvent(GameEventType.move,
           player: current, moves: <Move>[m], before: before, pinned: pinned, result: ap.result));
+      if (pinned && ap.result == null && isStory && current == black && _has(Curse.chains)) {
+        final grip = chainedBy(board, m.to, white).difference(_chained);
+        if (grip.isNotEmpty) {
+          _chained = <int>{..._chained, ...grip};
+          _emit(GameEvent(GameEventType.say, player: black, tag: 'chains'));
+        }
+      }
       remaining.remove(m.die);
       used++;
       movesThisTurn = <Move>[...movesThisTurn, m];
@@ -749,8 +768,27 @@ class GameViewModel extends ChangeNotifier {
         if (_disposed || id != _token) return;
       }
     }
+    if (isStory &&
+        _has(Curse.collapse) &&
+        pits.length < collapseMax &&
+        ++_collapseCount >= collapseEvery) {
+      final p = collapseTarget(board, pits, white, _rng);
+      if (p != null) {
+        _collapseCount = 0;
+        pits = <int>{...pits, p};
+        _showNotice(_t('$_opp كسر الأرض تحتك!', '$_opp smashed the floor beneath you!'));
+        _emit(GameEvent(GameEventType.say, player: black, tag: 'collapse'));
+        _notify();
+        // القبضة بتطلع وبتضرب والمثلث بيوقع قبل ما يكمّل الدور
+        await _wait(collapseMs);
+        if (_disposed || id != _token) return;
+      }
+    }
     _endTurn();
   }
+
+  /// مدة أنميشن الضربة قبل ما ينتقل الدور.
+  static const int collapseMs = 2200;
 
   // ---------- لمسات اللاعب ----------
 
@@ -853,6 +891,7 @@ class GameViewModel extends ChangeNotifier {
     _stopClock();
     _checkForcedRelease();
     if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
+    if (current == white) _chained = const <int>{};
     if (current == white && jarPoint != null && --jarLeft <= 0) {
       jarPoint = null;
       _showNotice(_t('انفتح القمقم', 'The jar opened'));
@@ -973,20 +1012,6 @@ class GameViewModel extends ChangeNotifier {
     if (forcedReleases(_turnStart, board, current, d1, d2).isNotEmpty) {
       _emit(GameEvent(GameEventType.say, player: current, tag: 'forced_release'));
     }
-  }
-
-  /// الاستحواذ: مرة بالدق (بعد كم دور، وبس إذا في خيارات)، الشيطان بيلعب دورك بأسوأ نقلة.
-  bool _maybePossess(int a, int b) {
-    if (possessionLeft <= 0 || _heroTurns < 3 || _rng.nextInt(100) >= 40) return false;
-    if (allTurns(board, current, a, b).length < 3) return false;
-    possessionLeft--;
-    final worst = worstTurn(board, current, a, b);
-    _showNotice(_t('$_opp استحوذ على إيدك!', '$_opp took hold of your hand!'));
-    _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'possess'));
-    message = _t('$_opp عم يلعب عنك...', '$_opp is playing for you...');
-    _notify();
-    unawaited(_autoPlay(worst.moves));
-    return true;
   }
 
   // ---------- وضع القصة: الجوع والساعة ----------

@@ -69,7 +69,8 @@ EVENT_MOOD = {
     "double_6": "thrilled: he just rolled double sixes (doshesh)",
     "sheshbesh": "delighted: he just rolled six-five (shesh besh)",
     "web": "silky and cruel: she has just woven new webs across the player's path",
-    "possess": "cold, triumphant and menacing: he takes control of the player's hand and plays the turn for him",
+    "collapse": "furious and thunderous: his bony fist has just smashed a point of the board into a pit",
+    "chains": "cold, slow and cruel: chains from the abyss have just bound the player's checkers",
 }
 
 # Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):

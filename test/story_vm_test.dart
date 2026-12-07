@@ -11,7 +11,8 @@ import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
-import 'package:mahbousa/domain/story/possession.dart';
+import 'package:mahbousa/domain/story/abyss_chains.dart';
+import 'package:mahbousa/domain/story/collapse.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
@@ -320,30 +321,106 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('possession: once per game the hero turn is played with the worst move', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.possession}), hero: 'yasmin', seed: 1);
-    var possessed = 0;
+  testWidgets('collapse: pits appear every few demon turns, at most 3, and no one lands in them',
+      (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.collapse}), hero: 'nimer');
+    expect(vm.pits, isEmpty);
+    var said = 0;
     vm.onEvent = (e) {
-      if (e.type == GameEventType.say && e.tag == 'possess') possessed++;
+      if (e.type == GameEventType.say && e.tag == 'collapse') said++;
     };
-    expect(vm.possessionLeft, 1);
-    var aiTurns = 0;
-    var wasAi = false;
+    var bad = 0;
+    var heroChecks = 0;
     await _drive(t, vm, () {
-      final ai = vm.phase == Phase.aiThinking;
-      if (ai && !wasAi) aiTurns++;
-      wasAi = ai;
-      return possessed > 0 && aiTurns >= 14 || vm.phase == Phase.gameOver;
-    }, steps: 2000);
-    expect(possessed, 1);
-    expect(vm.possessionLeft, 0);
+      for (final p in vm.pits) {
+        if (vm.board.tc[p] != none || vm.board.pin[p] != none) bad++;
+      }
+      if (vm.phase == Phase.moving && vm.isHumanTurn) {
+        heroChecks++;
+        if (vm.allowed.any((m) => vm.pits.contains(m.to))) bad++;
+      }
+      return vm.pits.length >= 2 && heroChecks > 20 ||
+          vm.phase == Phase.gameOver ||
+          vm.phase == Phase.matchOver;
+    }, steps: 3000);
+    expect(vm.pits, isNotEmpty);
+    expect(vm.pits.length, lessThanOrEqualTo(collapseMax));
+    expect(said, vm.pits.length);
+    expect(bad, 0);
     await _done(t, vm);
   });
 
-  test('worst turn is never better than any other turn', () {
-    final s = BoardState.initial();
-    final w = worstTurn(s, white, 6, 5);
-    expect(allTurns(s, white, 6, 5).map((x) => x.moves.length).toSet(), contains(w.moves.length));
+  testWidgets('chains: a demon pin binds the hero checkers beside it for one hero turn', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.chains}), hero: 'hajji', seed: 3);
+    var gripped = 0;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'chains') gripped++;
+    };
+    var bad = 0;
+    var boundTurns = 0;
+    var sawBound = false;
+    await _drive(t, vm, () {
+      final c = vm.chained;
+      if (vm.phase == Phase.moving && vm.isHumanTurn && c.isNotEmpty) {
+        sawBound = true;
+        if (vm.allowed.any((m) => c.contains(m.from) || c.contains(m.to))) bad++;
+      }
+      if (vm.phase == Phase.aiThinking && sawBound) {
+        boundTurns++;
+        sawBound = false;
+        // بعد دورك ما عاد في سلاسل (لحد ما يحبس من جديد)
+        if (vm.chained.isNotEmpty) bad++;
+      }
+      return boundTurns >= 2 || vm.phase == Phase.gameOver || vm.phase == Phase.matchOver;
+    }, steps: 4000);
+    expect(gripped, greaterThanOrEqualTo(1));
+    expect(boundTurns, greaterThanOrEqualTo(1));
+    expect(bad, 0);
+    await _done(t, vm);
+  });
+
+  test('collapse target: an empty middle point the hero can reach the most', () {
+    final b = BoardState.empty();
+    b.tc[20] = white; // البطل (أبيض) بيمشي من 23 لـ 0
+    b.cnt[20] = 4;
+    b.tc[23] = white;
+    b.cnt[23] = 1;
+    b.tc[15] = black;
+    b.cnt[15] = 2;
+    final p = collapseTarget(b, const <int>{}, white, Random(1))!;
+    expect(relOf(white, p), inInclusiveRange(6, 17));
+    expect(b.tc[p], none);
+    expect(p, inInclusiveRange(14, 19)); // بزهرة وحدة من الكومة على 20
+    expect(p, isNot(15));
+    // الحفر الموجودة ما بتنعاد
+    final again = collapseTarget(b, <int>{p}, white, Random(1))!;
+    expect(again, isNot(p));
+    // اللاعبين التنين ما بينزلوا بالحفرة
+    final v = pitView(b, <int>{p}, black);
+    expect(v.canLand(black, p), isFalse);
+    expect(pitView(b, <int>{p}, white).canLand(white, p), isFalse);
+  });
+
+  test('chains: the hero checkers beside the pin are bound, nothing else', () {
+    final b = BoardState.empty();
+    b.tc[9] = white;
+    b.cnt[9] = 2;
+    b.tc[10] = black; // حبسة الشيطان
+    b.cnt[10] = 1;
+    b.pin[10] = white;
+    b.tc[11] = white;
+    b.cnt[11] = 1;
+    b.tc[12] = white;
+    b.cnt[12] = 3;
+    final c = chainedBy(b, 10, white);
+    expect(c, <int>{9, 11});
+    final v = chainView(b, c, white);
+    final froms = <int>{
+      for (final turn in allTurns(v, white, 4, 5))
+        for (final m in turn.moves) m.from,
+    };
+    expect(froms.intersection(c), isEmpty);
+    expect(froms, contains(12));
   });
 
   group('ability charge', () {

@@ -147,7 +147,7 @@ Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md` (its villain tabl
 | 5 | locked | العلّية | ساحرة العناكب (ankabut) | **web** | 3 |
 | 6 | roof | السطح | المارد (mared) | **jar** | 3 |
 | 7 | cellar | القبو | شيخ الشموع (shumu) | **darkness** | 3 |
-| 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | darkness + **possession** | 3 |
+| 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | **collapse** + **chains** | 3 |
 
 **Level:** the player picks it before the story (`difficulty.dart`, saved in StoryRepository, cleared by a new
 story): ابن حارة (easy), لعّيب قهوة (medium), شيخ الطاولة (hard). Every villain plays at that level. Settings can
@@ -176,7 +176,13 @@ The house goes ground floor → up to the roof → down to the cellar and under 
 - **darkness:** covers every point from the villain's rearmost checker to his frontmost, only after his first move.
   It creeps in light and darkens, and checkers vanish only under thick smoke. Each hero checker lights its point
   and the points on either side.
-- **possession:** once a game the boss plays one hero turn with the worst move.
+- **collapse:** every 4 of the demon's turns his bone fist (`assets/boards/demon_fist.webp`, the owner's Gemini
+  picture, cut by `tool/fist/make_fist.py`) bursts from smoke and smashes an empty point in the hero's middle path
+  (the one most of his checkers can reach). The triangle shatters into a pit for the rest of the game; neither
+  player can land there (`pitView`, the AI plays on it too). At most 3 pits. `collapse_overlay.dart`.
+- **chains:** whenever the demon pins, iron chains bind the hero checkers on the two points beside the pin for the
+  hero's next turn: they cannot move and nothing lands on them (`chainView`). `abyss_chains_overlay.dart`.
+- Every pin in the game is drawn with the same chain art (`chain_art.dart`, tile `assets/boards/abyss_chain.webp`).
 
 **Heroes:** each hero's ability is a **charge meter**: empty at the start of each game, +1 per pip moved, +20 per
 pin, full at 100; use it and it refills. There are no hints and no use counts.
@@ -206,7 +212,7 @@ Story duels are not saved.
 - `chooseTurn` in `ai.dart`: **easy** = net 1-ply with noise 0.3 (`easyNoise`; medium wins ~75%);
   **medium** = net 1-ply; **hard** = net plus every opponent reply (21 rolls) on the
   top 5 moves.
-- Curses use `turnValue` (possession) and `jarTarget`.
+- Curses use `jarTarget` (jar).
 
 **Weights**
 - `tool/nn/net.bin`, exported to `lib/domain/game/net_weights.dart` (base64, decoded once per isolate) by
@@ -287,7 +293,8 @@ lib/
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests): choose, adviseResign, jarTarget
   domain/game/resign.dart        resign advice from the net's outcome probabilities
   domain/game/dice_names.dart    roll names (شيش بيش...)
-  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, jar, possession,
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, jar, collapse,
+                                 abyss_chains,
                                  scenes, stars, story_context
   domain/achievements/           Achievement enum, storyAchievements, AchievementTracker
   domain/models/                 character.dart (roster; old save ids mapped), voice_line.dart
@@ -312,7 +319,9 @@ lib/
     widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
                                       trails, flight, sparks, chains, jar, hunger marks), web_overlay (webs
                                       spun by a spider), darkness_overlay
-                                      (creeping smoke), dice (incl. the steal animation)
+                                      (creeping smoke), dice (incl. the steal animation),
+                                      chain_art (pin chains), abyss_chains_overlay, collapse_overlay
+                                      (fist, shattering triangle, pits)
 test/                            engine, AI, story curses/flow/progress/VM, repositories, widget flows (test/helpers/harness.dart)
 tool/                            asset generators (below), td_train.dart, nn_bench.dart, nn_export.dart, nn/ (weights + logs)
 docs/                            handoff.md (state), superpowers/specs/ (architecture, menu, story), character-concepts/

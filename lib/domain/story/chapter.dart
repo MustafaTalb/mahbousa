@@ -5,8 +5,9 @@ import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
 /// jar: المارد بيسجن كومة من حجارك. steal: بياخد نقلة من كل جوز إلك وبيلعبها هو.
-/// web: ساحرة العناكب بتسكّر خانات بشباكها. possession: الشيطان بيلعب دورك عنك مرة بالدق.
-enum Curse { hunger, darkness, jar, clock, steal, web, possession }
+/// web: ساحرة العناكب بتسكّر خانات بشباكها. collapse: الشيطان بيكسر خانات بقبضته (حفر).
+/// chains: لما يحبس، بيربط حجارك اللي جنب الحبسة دور واحد.
+enum Curse { hunger, darkness, jar, clock, steal, web, collapse, chains }
 
 class Chapter {
   const Chapter({
@@ -48,7 +49,8 @@ String curseName(Curse c, Lang l) => switch (c) {
       Curse.clock => l.t('الساعة', 'The Clock'),
       Curse.steal => l.t('سرقة النقلة الرابعة', 'The Stolen Move'),
       Curse.web => l.t('الشبكة', 'The Web'),
-      Curse.possession => l.t('الاستحواذ', 'Possession'),
+      Curse.collapse => l.t('البيت بينهار', 'The House Collapses'),
+      Curse.chains => l.t('سلاسل الهاوية', 'Chains of the Abyss'),
     };
 
 String curseDesc(Curse c, Lang l) => switch (c) {
@@ -70,9 +72,12 @@ String curseDesc(Curse c, Lang l) => switch (c) {
       Curse.web => l.t(
           'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
           'She spins two webs on empty points in the middle of your path, and you cannot land there. Every 3 of her turns she spins them somewhere new.'),
-      Curse.possession => l.t(
-          'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
-          'Once a game, whenever he chooses, he takes hold of your hand and plays your turn for you... with the worst move.'),
+      Curse.collapse => l.t(
+          'كل 4 أدوار إله بتطلع قبضته من الدخان وبتكسر خانة فاضية بنص طريقك: بتصير حفرة لآخر الدق، وما حدا بينزل فيها. 3 حفر بالكتير.',
+          'Every 4 of his turns his fist bursts out of the smoke and smashes an empty point in the middle of your path. It stays a pit for the rest of the game and no one can land there. At most 3 pits.'),
+      Curse.chains => l.t(
+          'كل ما يحبس حجر إلك، بتطلع سلاسل وبتربط حجارك اللي عالخانتين جنب الحبسة لدورك الجاي: ما بتتحرك ولا بتنزل عليها.',
+          'Whenever he pins one of your checkers, chains burst out and bind your checkers on the two points beside it for your next turn: they cannot move and nothing lands on them.'),
     };
 
 /// ترتيب البيت: الطابق الأرضي (الديوان، المطبخ، الحديقة)، لفوق (غرفة الساعة، العلّية، السطح)،
@@ -160,7 +165,7 @@ final List<Chapter> chapters = <Chapter>[
     villain: shaitan,
     room: Txt('تحت البيت', 'Beneath the House'),
     target: 3,
-    curses: const <Curse>{Curse.darkness, Curse.possession},
+    curses: const <Curse>{Curse.collapse, Curse.chains},
     themeName: 'عرش العتمة',
     intro: Txt(
         'تحت البيت، بآخر الدرج، قاعد صاحب البيت الحقيقي: شيطان العتمة. '

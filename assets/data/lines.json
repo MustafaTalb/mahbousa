@@ -2138,6 +2138,66 @@
    "say": "شيش بيش... الحظ عبدي"
   },
   {
+   "id": "shaitan_collapse_1",
+   "character": "shaitan",
+   "event": "collapse",
+   "text": "هاد بيتي... وبيوقع وقت ما بدي",
+   "text_en": "This is my house... and it falls when I say",
+   "say": "هاد بيتي... وبيوقع وقت ما بدي"
+  },
+  {
+   "id": "shaitan_collapse_2",
+   "character": "shaitan",
+   "event": "collapse",
+   "text": "الأرض تحتك عم تنهار",
+   "text_en": "The floor beneath you is crumbling",
+   "say": "الأرض تحتك عم تنهار"
+  },
+  {
+   "id": "shaitan_collapse_3",
+   "character": "shaitan",
+   "event": "collapse",
+   "text": "وين بدك تمشي هلّق؟",
+   "text_en": "Where will you walk now?",
+   "say": "وين بدك تمشي هلّق؟",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_collapse_3_f",
+   "character": "shaitan",
+   "event": "collapse",
+   "text": "وين بدك تمشي هلّق؟",
+   "text_en": "Where will you walk now?",
+   "say": "وين بدك تمشي هلّق؟",
+   "to": "f"
+  },
+  {
+   "id": "shaitan_chains_1",
+   "character": "shaitan",
+   "event": "chains",
+   "text": "سلاسل الهاوية... ما بتفلت حدا",
+   "text_en": "The chains of the abyss let no one go",
+   "say": "سلاسل الهاوية... ما بتفلت حدا"
+  },
+  {
+   "id": "shaitan_chains_2",
+   "character": "shaitan",
+   "event": "chains",
+   "text": "جرّب تتحرك هلّق",
+   "text_en": "Try moving now",
+   "say": "جرّب تتحرك هلّق",
+   "to": "m"
+  },
+  {
+   "id": "shaitan_chains_2_f",
+   "character": "shaitan",
+   "event": "chains",
+   "text": "جرّبي تتحركي هلّق",
+   "text_en": "Try moving now",
+   "say": "جرّبي تتحركي هلّق",
+   "to": "f"
+  },
+  {
    "id": "khayal_pinned_deep_1",
    "character": "khayal",
    "event": "pinned_deep",
@@ -2588,32 +2648,6 @@
    "text": "شيش بيش: نتيجة ممتازة",
    "text_en": "Shesh Besh: excellent result",
    "say": "شيش بيش: نتيجة ممتازة"
-  },
-  {
-   "id": "shaitan_possess_1",
-   "character": "shaitan",
-   "event": "possess",
-   "text": "إيدك صارت إلي... هالدور أنا بلعبه",
-   "text_en": "Your hand is mine... I play this turn",
-   "say": "إيدك صارت إلي... هالدور أنا بلعبه"
-  },
-  {
-   "id": "shaitan_possess_2",
-   "character": "shaitan",
-   "event": "possess",
-   "text": "شوف كيف بيلعبوا بالعتمة",
-   "text_en": "Watch how they play in the dark",
-   "say": "شوف كيف بيلعبوا بالعتمة",
-   "to": "m"
-  },
-  {
-   "id": "shaitan_possess_2_f",
-   "character": "shaitan",
-   "event": "possess",
-   "text": "شوفي كيف بيلعبوا بالعتمة",
-   "text_en": "Watch how they play in the dark",
-   "say": "شوفي كيف بيلعبوا بالعتمة",
-   "to": "f"
   },
   {
    "id": "yasmin_pinned_1",

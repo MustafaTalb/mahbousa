@@ -37,7 +37,7 @@ void main() {
     final last = chapters.last;
     expect(last.villain, same(shaitan));
     expect(last.target, 3);
-    expect(last.curses, <Curse>{Curse.darkness, Curse.possession});
+    expect(last.curses, <Curse>{Curse.collapse, Curse.chains});
     // الحفظ القديم: المارد القديم صار شيطان العتمة.
     expect(characterById('marid'), same(shaitan));
   });

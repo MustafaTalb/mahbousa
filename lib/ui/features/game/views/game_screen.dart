@@ -25,10 +25,12 @@ import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/abyss_chains_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/asset_image_builder.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/chain_art.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/collapse_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/web_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
@@ -392,6 +394,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 1500);
           break;
         }
+        if (tag == 'chains') {
+          // السلاسل بتطلع من الخشب بعد الحبسة بشوي
+          Future<void>.delayed(const Duration(milliseconds: 350), () {
+            if (mounted) _audio.play(Sound.pin);
+          });
+          _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 900);
+          break;
+        }
+        if (tag == 'collapse') {
+          _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 1300);
+          break;
+        }
         if (tag == 'forced_release') {
           _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 300);
           _reply(1 - e.player, 'freed', Mood.happy, firstSpeakMs: 300, firstPlayer: e.player);
@@ -433,6 +447,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         });
         break;
     }
+  }
+
+  /// قبضة الشيطان ضربت الطاولة: رجّة قوية.
+  void _collapseHit() {
+    if (!mounted) return;
+    HapticFeedback.heavyImpact();
+    _impactPoint = null;
+    _impactBig = true;
+    _impactSeed++;
+    _impact.forward(from: 0);
   }
 
   void _land(GameEvent e, BoardState before) {
@@ -685,37 +709,47 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 child: Stack(
                   children: [
                     BoardBackground(theme: widget.theme, size: size),
-                    CheckerSpritesBuilder(
-                      theme: widget.theme,
-                      builder: (context, sprites) => AssetImageBuilder(
-                        asset: chainTileAsset,
-                        builder: (context, chainTile) => CustomPaint(
-                          size: size,
-                          painter: BoardPainter(
-                            sprites: sprites,
-                            chainTile: chainTile,
-                            board: viewModel.board,
-                            theme: widget.theme,
-                            current: viewModel.current,
-                            selected: viewModel.selected,
-                            selectable: viewModel.selectablePoints,
-                            destinations: viewModel.destinations,
-                            trail: viewModel.trail,
-                            trailPlayer: viewModel.trailPlayer,
-                            flight: _flight.isAnimating ? _flightInfo : null,
-                            flightT: _flight.value,
-                            impactPoint: _impact.isAnimating ? _impactPoint : null,
-                            impactT: k,
-                            impactBig: _impactBig,
-                            impactSeed: _impactSeed,
-                            hidden: _covered.value,
-                            hungerMarks: viewModel.hungerMarks,
-                            jar: viewModel.jarPoint == null
-                                ? null
-                                : (viewModel.jarPoint!, viewModel.jarLeft),
+                    // الانهيار: الحفر تحت الحجار، والقبضة والغبرة فوقها
+                    CollapseOverlay(
+                      pits: viewModel.pits,
+                      surface: widget.theme.imageFor(size),
+                      onImpact: _collapseHit,
+                      child: CheckerSpritesBuilder(
+                        theme: widget.theme,
+                        builder: (context, sprites) => AssetImageBuilder(
+                          asset: chainTileAsset,
+                          builder: (context, chainTile) => CustomPaint(
+                            size: size,
+                            painter: BoardPainter(
+                              sprites: sprites,
+                              chainTile: chainTile,
+                              board: viewModel.board,
+                              theme: widget.theme,
+                              current: viewModel.current,
+                              selected: viewModel.selected,
+                              selectable: viewModel.selectablePoints,
+                              destinations: viewModel.destinations,
+                              trail: viewModel.trail,
+                              trailPlayer: viewModel.trailPlayer,
+                              flight: _flight.isAnimating ? _flightInfo : null,
+                              flightT: _flight.value,
+                              impactPoint: _impact.isAnimating ? _impactPoint : null,
+                              impactT: k,
+                              impactBig: _impactBig,
+                              impactSeed: _impactSeed,
+                              hidden: _covered.value,
+                              hungerMarks: viewModel.hungerMarks,
+                              jar: viewModel.jarPoint == null
+                                  ? null
+                                  : (viewModel.jarPoint!, viewModel.jarLeft),
+                            ),
                           ),
                         ),
                       ),
+                    ),
+                    // سلاسل الهاوية: بتربط حجارك اللي جنب الحبسة
+                    Positioned.fill(
+                      child: AbyssChainsOverlay(board: viewModel.board, gripped: viewModel.chained),
                     ),
                     // الشبكة: خيوط عنكبوت، بتنحاك قدامك
                     Positioned.fill(child: WebOverlay(webs: viewModel.webs)),
