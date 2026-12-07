@@ -178,8 +178,10 @@ The house goes ground floor → up to the roof → down to the cellar and under 
   and the points on either side.
 - **collapse:** every 4 of the demon's turns his bone fist (`assets/boards/demon_fist.webp`, the owner's Gemini
   picture, cut by `tool/fist/make_fist.py`) bursts from smoke and smashes an empty point in the hero's middle path
-  (the one most of his checkers can reach). The triangle shatters into a pit for the rest of the game; neither
-  player can land there (`pitView`, the AI plays on it too). At most 3 pits. `collapse_overlay.dart`.
+  (the one most of his checkers can reach; never a quarter corner, hero-relative 6/11/12/17, which made it too
+  hard). The triangle shatters into a pit with fire burning inside for the rest of the game (the fire runs on a
+  continuous clock, so it never jumps at a loop); neither player can land there (`pitView`, the AI plays on it
+  too). At most 3 pits. `collapse_overlay.dart`.
 - **chains:** whenever the demon pins, iron chains bind the hero checkers on the two points beside the pin for the
   hero's next turn: they cannot move and nothing lands on them (`chainView`). `abyss_chains_overlay.dart`.
 - Every pin in the game is drawn with the same chain art (`chain_art.dart`, tile `assets/boards/abyss_chain.webp`).

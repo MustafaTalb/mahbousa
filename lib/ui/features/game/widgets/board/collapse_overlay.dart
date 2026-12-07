@@ -1,11 +1,13 @@
 // البيت بينهار (شيطان العتمة): دخان أسود بيتجمّع فوق الخانة، قبضته العضمية بتطلع منه وبتنزل
 // ضربة وحدة. المثلث نفسه بيتشقق من مكان الضربة، شقفه بتوقع لتحت بالعتمة، وبتضل حفرة لآخر الدق:
-// حيطان خشب مكسورة، عتمة، ووهج نار بعيد تحت مع جمر طالع.
+// حيطان خشب مكسورة، ونار عم تولّع جوّاها مع جمر طالع. نار الحفرة بتمشي على وقت متواصل (مش دورة 0..1)
+// لحتى ما يصير تقطيش لما ترجع الدورة من أولها.
 
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
@@ -46,9 +48,9 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
       AnimationController(vsync: this, duration: const Duration(milliseconds: 3000))
         ..addListener(_watchImpact);
 
-  /// الجمر والوهج جوّا الحفر.
-  late final AnimationController _idle =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4));
+  /// النار جوّا الحفر: ثواني متواصلة.
+  final ValueNotifier<double> _time = ValueNotifier<double>(0);
+  late final Ticker _fire = createTicker((e) => _time.value = e.inMicroseconds / 1e6);
 
   Set<int> _fresh = const <int>{};
   bool _hit = false;
@@ -92,9 +94,9 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
   void _change(Set<int> before) {
     _fresh = widget.pits.difference(before);
     if (widget.pits.isEmpty) {
-      _idle.stop();
-    } else if (!_idle.isAnimating) {
-      unawaited(_idle.repeat());
+      if (_fire.isActive) _fire.stop();
+    } else if (!_fire.isActive) {
+      unawaited(_fire.start());
     }
     if (_fresh.isEmpty) return;
     _hit = false;
@@ -114,15 +116,18 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
       s.removeListener(l);
     }
     _t.dispose();
-    _idle.dispose();
+    _fire.dispose();
+    _time.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // كل طبقة بـ RepaintBoundary: النار بترسم كل فريم بدون ما تعيد رسم الحجار.
     Widget layer(bool air) => IgnorePointer(
+            child: RepaintBoundary(
           child: AnimatedBuilder(
-            animation: Listenable.merge([_t, _idle]),
+            animation: air ? _t : Listenable.merge([_t, _time]),
             builder: (context, _) {
               if (widget.pits.isEmpty) return const SizedBox.expand();
               return CustomPaint(
@@ -131,7 +136,7 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
                   pits: widget.pits,
                   fresh: _t.isAnimating ? _fresh : const <int>{},
                   t: _t.isAnimating ? _t.value : 1.0,
-                  idle: _idle.value,
+                  time: _time.value,
                   air: air,
                   fist: _images[demonFistAsset],
                   surface: widget.surface == null ? null : _images[widget.surface],
@@ -139,7 +144,7 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
               );
             },
           ),
-        );
+        ));
     return Stack(
       fit: StackFit.expand,
       children: [layer(false), widget.child, layer(true)],
@@ -147,13 +152,13 @@ class _CollapseOverlayState extends State<CollapseOverlay> with TickerProviderSt
   }
 }
 
-/// رسم الحفر. للخانات بـ[fresh]: [t] تقدّم الضربة والانهيار؛ [idle] دورة الجمر.
+/// رسم الحفر. للخانات بـ[fresh]: [t] تقدّم الضربة والانهيار؛ [time] ثواني النار.
 class CollapsePainter extends CustomPainter {
   CollapsePainter({
     required this.pits,
     required this.fresh,
     required this.t,
-    required this.idle,
+    required this.time,
     required this.air,
     this.fist,
     this.surface,
@@ -162,7 +167,7 @@ class CollapsePainter extends CustomPainter {
   final Set<int> pits;
   final Set<int> fresh;
   final double t;
-  final double idle;
+  final double time;
 
   /// false: الحفرة والشقف (تحت الحجار)؛ true: الدخان والقبضة والغبرة والومضة (فوقها).
   final bool air;
@@ -200,9 +205,7 @@ class CollapsePainter extends CustomPainter {
 
   void _pit(Canvas c, BoardGeometry g, _PitShape s, double open) {
     if (open <= 0) return;
-    final pulse = 0.75 + 0.25 * sin(idle * 2 * pi * 2 + s.point);
     final hole = s.outline;
-    final b = hole.getBounds();
     // العتمة
     c.drawPath(hole, Paint()..color = Color.fromARGB((255 * open).round(), 4, 2, 2));
     c.save();
@@ -218,47 +221,7 @@ class CollapsePainter extends CustomPainter {
                 .withAlpha((230 * open).round())
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, g.colW * 0.02));
     }
-    // وهج نار بعيد تحت
-    final gr = max(b.width, b.height) * 0.55;
-    c.drawCircle(
-        s.depth,
-        gr,
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..shader = RadialGradient(colors: [
-            _ember.withAlpha((150 * open * pulse).round()),
-            _deep.withAlpha((80 * open * pulse).round()),
-            const Color(0x00000000),
-          ], stops: const [
-            0,
-            0.35,
-            1
-          ]).createShader(Rect.fromCircle(center: s.depth, radius: gr)));
-    // دخان خفيف طالع
-    final rng = Random(s.point * 23);
-    for (var i = 0; i < 5; i++) {
-      final ph = (idle * (0.6 + 0.4 * rng.nextDouble()) + rng.nextDouble()) % 1.0;
-      final at = Offset.lerp(s.depth, s.sample(rng, 0.7), ph)!;
-      final rad = g.colW * (0.15 + 0.25 * ph);
-      c.drawCircle(
-          at,
-          rad,
-          Paint()
-            ..color = const Color(0xFF2A1A16).withAlpha((70 * sin(ph * pi) * open).round())
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rad * 0.8));
-    }
-    // جمر طالع من تحت
-    for (var i = 0; i < 12; i++) {
-      final ph = (idle * (1.2 + rng.nextDouble()) + rng.nextDouble()) % 1.0;
-      final at = Offset.lerp(s.depth, s.sample(rng, 0.85), ph)!;
-      c.drawCircle(
-          at,
-          g.colW * (0.01 + 0.025 * ph),
-          Paint()
-            ..blendMode = BlendMode.plus
-            ..color = Color.lerp(const Color(0xFFFFD58A), _ember, ph)!
-                .withAlpha((230 * sin(ph * pi) * open).round()));
-    }
+    _fire(c, g, s, open);
     c.restore();
     // حفاف الخشب المكسور: خط فاتح رفيع
     c.drawPath(
@@ -268,6 +231,137 @@ class CollapsePainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeWidth = g.colW * 0.018
           ..color = const Color(0xFF8C6A50).withAlpha((170 * open).round()));
+  }
+
+  /// نار جوّا الحفرة: سرير جمر حامي على طول المثلث، ألسنة نار طالعة لفوق بتترجف، ودخان وشرار.
+  /// كل شي على [time] المتواصل؛ كل لسان إلو سرعته وطوره، ويوم بيخلص عمر شرارة بتطلع غيرها.
+  void _fire(Canvas c, BoardGeometry g, _PitShape s, double open) {
+    final w = g.colW;
+    final b = s.outline.getBounds();
+    final t = time;
+    final seed = s.point * 31.0;
+    double flick(double k) =>
+        0.72 + 0.16 * sin(t * 6.1 + k) + 0.08 * sin(t * 13.7 + k * 2.3) + 0.04 * sin(t * 23.0 + k);
+    // سرير الجمر: وهج طويل على طول المثلث
+    final bed = Rect.fromCenter(center: b.center, width: b.width * 1.3, height: b.height * 1.05);
+    c.drawOval(
+        bed,
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..shader = RadialGradient(colors: [
+            const Color(0xFFFF8A2A).withAlpha((190 * open * flick(seed)).round()),
+            _deep.withAlpha((150 * open).round()),
+            const Color(0x00000000),
+          ], stops: const [
+            0,
+            0.45,
+            1
+          ]).createShader(bed));
+    // النار: لهب كبير بيترجف على طول الحفرة، وفوقه ألسنة صغيرة طالعة لفوق (عالشاشة) بتصغر
+    // وبتغمق من أصفر لبرتقاني لأحمر وبتنطفي. كل لسان إلو عمر؛ لما يخلص بيولد غيره بمكان تاني،
+    // فما في دورة بترجع من أولها.
+    final top = g.isTop(s.point);
+    void blob(Offset at, double rx, double ry, List<Color> cs, List<double> stops) {
+      c.save();
+      c.translate(at.dx, at.dy);
+      c.scale(1, ry / rx);
+      c.drawCircle(
+          Offset.zero,
+          rx,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader = RadialGradient(colors: cs, stops: stops)
+                .createShader(Rect.fromCircle(center: Offset.zero, radius: rx)));
+      c.restore();
+    }
+
+    double yAt(double f) => top ? b.top + b.height * f : b.bottom - b.height * f;
+    const clear = Color(0x00000000);
+    // اللهب الكبير
+    for (var i = 0; i < 6; i++) {
+      final f = 0.06 + 0.16 * i;
+      final room = 1 - f * 0.9;
+      final k = seed + i * 2.9;
+      final h = w * (0.5 + 1.1 * room) * flick(k) * open;
+      final hw = w * (0.12 + 0.3 * room);
+      final sway = sin(t * 2.3 + k) * hw * 0.25;
+      final base = Offset(b.center.dx + sin(k * 1.9) * b.width * 0.08 * room, yAt(f));
+      final mid = Offset(base.dx + sway, base.dy - h * 0.42);
+      final a = open;
+      blob(mid, hw, h * 0.62, [
+        const Color(0xFFFF7A22).withAlpha((170 * a).round()),
+        const Color(0xFFC0300C).withAlpha((110 * a).round()),
+        clear,
+      ], const [
+        0,
+        0.55,
+        1
+      ]);
+      blob(Offset(base.dx + sway * 0.5, base.dy - h * 0.25), hw * 0.55, h * 0.38, [
+        const Color(0xFFFFF0B0).withAlpha((170 * a).round()),
+        const Color(0xFFFFA838).withAlpha((90 * a).round()),
+        clear,
+      ], const [
+        0,
+        0.5,
+        1
+      ]);
+    }
+    // الألسنة الصغيرة
+    const n = 60;
+    for (var i = 0; i < n; i++) {
+      final life = 0.55 + 0.45 * ((i * 0.618) % 1.0);
+      final cyc = t / life + i * 0.137;
+      final ph = cyc % 1.0;
+      final rng = Random(s.point * 7333 + i * 97 + cyc.floor() * 31);
+      final f = pow(rng.nextDouble(), 1.3).toDouble() * 0.92 + 0.03;
+      final room = 1 - f * 0.9;
+      final x = b.center.dx + (rng.nextDouble() - 0.5) * b.width * 0.55 * room;
+      final rise = w * (0.6 + 0.6 * rng.nextDouble()) * (0.5 + 0.5 * room);
+      final wob = sin(t * 3.1 + i * 2.1) * w * 0.05 * ph;
+      final at = Offset(x + wob, yAt(f) - w * 0.1 - rise * ph);
+      final rx = w * (0.04 + 0.09 * room) * (1.0 - 0.6 * ph);
+      final core = ph < 0.3
+          ? Color.lerp(const Color(0xFFFFF2C0), const Color(0xFFFFA838), ph / 0.3)!
+          : Color.lerp(const Color(0xFFFFA838), const Color(0xFFA0200A), (ph - 0.3) / 0.7)!;
+      final alpha = (open * 200 * pow(sin(ph * pi), 0.5)).round();
+      if (alpha <= 0 || rx <= 0) continue;
+      blob(at, rx, rx * 2.4, [core.withAlpha(alpha), core.withAlpha((alpha * 0.4).round()), clear],
+          const [0, 0.5, 1]);
+    }
+    // دخان خفيف طالع (كل نفخة إلها عمر، وبعدها بتطلع غيرها بمكان تاني)
+    for (var i = 0; i < 5; i++) {
+      final speed = 0.25 + 0.05 * i;
+      final life = t * speed + i * 0.37;
+      final ph = life % 1.0;
+      final rng = Random(s.point * 977 + i * 131 + life.floor() * 7);
+      final from = s.sample(rng, 0.6);
+      final at = from.translate(0, -w * 1.2 * ph);
+      final rad = w * (0.18 + 0.3 * ph);
+      c.drawCircle(
+          at,
+          rad,
+          Paint()
+            ..color = const Color(0xFF1E1210).withAlpha((80 * sin(ph * pi) * open).round())
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rad * 0.7));
+    }
+    // شرار طالع لفوق
+    for (var i = 0; i < 14; i++) {
+      final speed = 0.55 + 0.04 * i;
+      final life = t * speed + i * 0.211;
+      final ph = life % 1.0;
+      final rng = Random(s.point * 499 + i * 61 + life.floor() * 13);
+      final from = s.sample(rng, 0.8);
+      final drift = (rng.nextDouble() - 0.5) * w * 0.5;
+      final at = from.translate(drift * ph + sin(t * 4 + i) * w * 0.04, -w * 1.6 * ph);
+      c.drawCircle(
+          at,
+          w * (0.012 + 0.018 * (1 - ph)),
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..color = Color.lerp(const Color(0xFFFFE6A0), _ember, ph)!
+                .withAlpha((240 * sin(ph * pi) * open).round()));
+    }
   }
 
   /// شقف المثلث: قبل ما توقع هي الخشب نفسه (من صورة الطاولة) مع شقوق، وبعدين بتوقع لتحت.

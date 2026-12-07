@@ -10,12 +10,17 @@ import 'package:mahbousa/domain/story/web.dart';
 const int collapseEvery = 4;
 const int collapseMax = 3;
 
-/// الخانة اللي بيكسرها: فاضية بنص طريق [hero] (من 7 لـ 18 بالنسبة إله)، والأكتر حجار إله
-/// بتقدر توصلها بزهرة وحدة (يعني بتضرّه أكتر). التعادل بالصدفة. null إذا ما في خانة.
+/// زوايا الأرباع بنص الطريق (بالنسبة للبطل): ما بتنكسر.
+const Set<int> _corners = <int>{6, 11, 12, 17};
+
+/// الخانة اللي بيكسرها: فاضية بنص طريق [hero] (من 7 لـ 18 بالنسبة إله)، مش زاوية ربع (جنب البار
+/// أو عطرف الطاولة: حفرة هونيك بتصعّب اللعب كتير)، والأكتر حجار إله بتقدر توصلها بزهرة وحدة.
+/// التعادل بالصدفة. null إذا ما في خانة.
 int? collapseTarget(BoardState s, Set<int> pits, int hero, Random rng) {
   final free = <int>[
     for (var r = 6; r <= 17; r++)
-      if (!pits.contains(absOf(hero, r)) &&
+      if (!_corners.contains(r) &&
+          !pits.contains(absOf(hero, r)) &&
           s.tc[absOf(hero, r)] == none &&
           s.pin[absOf(hero, r)] == none)
         r,

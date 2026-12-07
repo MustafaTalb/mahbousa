@@ -392,6 +392,8 @@ void main() {
     expect(b.tc[p], none);
     expect(p, inInclusiveRange(14, 19)); // بزهرة وحدة من الكومة على 20
     expect(p, isNot(15));
+    // زوايا الأرباع ما بتنكسر
+    expect(const <int>{6, 11, 12, 17}, isNot(contains(relOf(white, p))));
     // الحفر الموجودة ما بتنعاد
     final again = collapseTarget(b, <int>{p}, white, Random(1))!;
     expect(again, isNot(p));
