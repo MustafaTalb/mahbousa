@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:mahbousa/data/services/key_value_store.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 
 @immutable
 class AudioSettings {
@@ -51,6 +52,16 @@ class SettingsRepository extends ChangeNotifier {
 
   AudioSettings get audio => _audio;
 
+  /// لغة الكتابة (الأساس إنجليزي). الأصوات إلها إعداد لحال.
+  Lang _textLang = Lang.en;
+  Lang get textLang => _textLang;
+  set textLang(Lang value) {
+    if (value == _textLang) return;
+    _textLang = value;
+    notifyListeners();
+    _store.setString('text_lang', value.name);
+  }
+
   /// آخر شكل طاولة (بين لاعبين).
   int get lastTheme => _lastTheme;
 
@@ -67,6 +78,7 @@ class SettingsRepository extends ChangeNotifier {
       voiceOn: _store.getBool('voiceOn') ?? d.voiceOn,
       voiceVolume: _store.getDouble('voiceVolume') ?? d.voiceVolume,
     );
+    _textLang = _store.getString('text_lang') == 'ar' ? Lang.ar : Lang.en;
     _lastTheme = _store.getInt('lastTheme') ?? 0;
     _lastPicks = <int>[_store.getInt('lastPickWhite') ?? 0, _store.getInt('lastPickBlack') ?? 1];
   }

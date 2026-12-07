@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
@@ -109,10 +110,10 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                       icon: const Icon(Icons.arrow_back),
                       color: _cream,
                     ),
-                    const Expanded(
-                      child: Text('اختار شكل الطاولة',
-                          style:
-                              TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
+                    Expanded(
+                      child: Text(context.lang.t('اختار شكل الطاولة', 'Choose a board'),
+                          style: const TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
                     ),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -121,8 +122,8 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                       ),
                       onPressed: _start,
-                      child: const Text('التالي ←',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      child: Text(context.lang.t('التالي ←', 'Next →'),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     ),
                   ],
                 ),
@@ -212,7 +213,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text(theme.name,
+                  child: Text(theme.label(context.lang),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -221,7 +222,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                 if (selected) const Icon(Icons.check_circle, color: _gold, size: 20),
               ],
             ),
-            Text(theme.subtitle,
+            Text(theme.sub(context.lang),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: _muted, fontSize: 12)),

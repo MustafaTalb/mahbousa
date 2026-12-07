@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -23,6 +24,7 @@ class PauseMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.lang;
     void close(PauseChoice c, [int points = 0]) =>
         Navigator.of(context).pop<PauseResult>((choice: c, points: points));
     const gap = SizedBox(height: Sp.s);
@@ -41,11 +43,12 @@ class PauseMenu extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('اللعب واقف', textAlign: TextAlign.center, style: MenuText.titleStyle(24)),
+              Text(l.t('اللعب واقف', 'Paused'),
+                  textAlign: TextAlign.center, style: MenuText.titleStyle(24)),
               const SizedBox(height: Sp.m),
               _PauseButton(
                 key: const Key('pause_resume'),
-                label: 'كمّل',
+                label: l.t('كمّل', 'Continue'),
                 main: true,
                 onTap: () => close(PauseChoice.resume),
               ),
@@ -60,8 +63,8 @@ class PauseMenu extends StatelessWidget {
                       label: resignLabel!,
                       note: switch (pts) {
                         null => '...',
-                        2 => 'بنقطتين',
-                        _ => 'بنقطة',
+                        2 => l.t('بنقطتين', '2 points'),
+                        _ => l.t('بنقطة', '1 point'),
                       },
                       onTap: pts == null ? null : () => close(PauseChoice.resign, pts),
                     );
@@ -71,20 +74,20 @@ class PauseMenu extends StatelessWidget {
               gap,
               _PauseButton(
                 key: const Key('pause_restart'),
-                label: 'عيد الشوط',
-                note: 'من صفر',
+                label: l.t('عيد الشوط', 'Restart match'),
+                note: l.t('من صفر', 'from zero'),
                 onTap: () => close(PauseChoice.restart),
               ),
               gap,
               _PauseButton(
                 key: const Key('pause_settings'),
-                label: 'الإعدادات',
+                label: l.t('الإعدادات', 'Settings'),
                 onTap: () => close(PauseChoice.settings),
               ),
               gap,
               _PauseButton(
                 key: const Key('pause_exit'),
-                label: 'اطلع',
+                label: l.t('اطلع', 'Exit'),
                 danger: true,
                 onTap: () => close(PauseChoice.exit),
               ),
@@ -132,7 +135,7 @@ class _PauseButtonState extends State<_PauseButton> {
     return Semantics(
       button: true,
       enabled: widget.onTap != null,
-      label: note == null ? widget.label : '${widget.label}، $note',
+      label: note == null ? widget.label : '${widget.label}${context.lang.t('، ', ', ')}$note',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _down = true),

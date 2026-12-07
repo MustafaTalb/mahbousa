@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -52,7 +53,7 @@ class SidePanel extends StatelessWidget {
             children: [
               IconButton(
                 key: const Key('pause_button'),
-                tooltip: 'إيقاف',
+                tooltip: context.lang.t('إيقاف', 'Pause'),
                 onPressed: onPause,
                 icon: const Icon(Icons.pause_rounded),
                 color: GameColors.cream,

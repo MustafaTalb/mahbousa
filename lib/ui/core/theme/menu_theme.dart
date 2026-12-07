@@ -22,9 +22,14 @@ class MenuText {
   static const String title = 'ArefRuqaa';
   static const String body = 'Amiri';
 
+  /// خطوط العناوين والأزرار بلا حروف لاتينية (tool/make_arabic_fonts.py): الحروف الإنجليزية
+  /// بتروح لخط مطبعة قديمة (IM Fell English)، والعربي بيضل بقياساته متل ما كان.
+  static const String itemArabic = 'AmiriArabic';
+  static const String latin = 'IMFell';
+
   static TextStyle titleStyle(double size) => TextStyle(
         fontFamily: title,
-        fontWeight: FontWeight.w700,
+        fontFamilyFallback: const [latin],
         fontSize: size,
         height: 1.15,
         color: MenuColors.blood,
@@ -35,7 +40,8 @@ class MenuText {
       );
 
   static TextStyle item(double size, {Color color = MenuColors.bone}) => TextStyle(
-        fontFamily: body,
+        fontFamily: itemArabic,
+        fontFamilyFallback: const [latin],
         fontWeight: FontWeight.w700,
         fontSize: size,
         height: 1.2,

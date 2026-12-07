@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -46,14 +47,18 @@ class _PlayScreenState extends State<PlayScreen> {
       _openStory();
       return;
     }
-    final line = _viewModel.continueLine;
+    final l = context.langNow;
+    final line = _viewModel.continueLine(l);
     final choice = await showMenuDialog<bool>(
       context,
-      title: 'البيت',
-      body: line == null ? 'خلصت القصة، والغرف كلها مفتوحة.' : 'وقفت عند: $line',
+      title: l.t('البيت', 'The House'),
+      body: line == null
+          ? l.t(
+              'خلصت القصة، والغرف كلها مفتوحة.', 'You finished the story, and every room is open.')
+          : l.t('وقفت عند: $line', 'You stopped at: $line'),
       actions: [
-        ('قصة جديدة', false, false),
-        (line == null ? 'الغرف' : 'كمّل', true, true),
+        (l.t('قصة جديدة', 'New story'), false, false),
+        (line == null ? l.t('الغرف', 'Rooms') : l.t('كمّل', 'Continue'), true, true),
       ],
     );
     if (!mounted || choice == null) return;
@@ -63,9 +68,10 @@ class _PlayScreenState extends State<PlayScreen> {
     }
     final sure = await showMenuDialog<bool>(
       context,
-      title: 'قصة جديدة؟',
-      body: 'تقدّمك ونجومك بالقصة رح يروحوا، وبتبلّش من أول باب.',
-      actions: [('لا', false, false), ('بلّش من جديد', true, true)],
+      title: l.t('قصة جديدة؟', 'New story?'),
+      body: l.t('تقدّمك ونجومك بالقصة رح يروحوا، وبتبلّش من أول باب.',
+          'Your story progress and stars will be lost, and you start again from the first door.'),
+      actions: [(l.t('لا', 'No'), false, false), (l.t('بلّش من جديد', 'Start over'), true, true)],
     );
     if (!mounted || sure != true) return;
     _viewModel.resetStory();
@@ -88,7 +94,7 @@ class _PlayScreenState extends State<PlayScreen> {
             padding: const EdgeInsets.all(Sp.l),
             child: Column(
               children: [
-                const MenuHeader(title: 'شو بدك تلعب؟'),
+                MenuHeader(title: context.lang.t('شو بدك تلعب؟', 'What do you want to play?')),
                 const SizedBox(height: Sp.m),
                 Expanded(
                   child: ListenableBuilder(
@@ -100,7 +106,7 @@ class _PlayScreenState extends State<PlayScreen> {
                           flex: 3,
                           child: ModeCard(
                             key: const Key('play_story'),
-                            title: 'القصة',
+                            title: context.lang.t('القصة', 'The Story'),
                             sub: _storySub(),
                             titleSize: 40,
                             glow: true,
@@ -118,8 +124,9 @@ class _PlayScreenState extends State<PlayScreen> {
                               Expanded(
                                 child: ModeCard(
                                   key: const Key('play_friend'),
-                                  title: 'ضد لاعب تاني',
-                                  sub: 'نفس الجوال • أونلاين قريبًا',
+                                  title: context.lang.t('ضد لاعب تاني', 'Two Players'),
+                                  sub: context.lang
+                                      .t('نفس الجوال • أونلاين قريبًا', 'Same phone • online soon'),
                                   titleSize: 26,
                                   onTap: () => _tap(const TwoPlayerScreen()),
                                   // صورة الكرت (tool/menu_art.json)، وقبل ما تنعمل: وجّين الأبطال
@@ -132,8 +139,9 @@ class _PlayScreenState extends State<PlayScreen> {
                               Expanded(
                                 child: ModeCard(
                                   key: const Key('play_quick'),
-                                  title: 'مباراة سريعة',
-                                  sub: 'روبو وسكان البيت اللي غلبتهم',
+                                  title: context.lang.t('مباراة سريعة', 'Quick Match'),
+                                  sub: context.lang.t('روبو وسكان البيت اللي غلبتهم',
+                                      'Robo and the residents you have beaten'),
                                   titleSize: 26,
                                   onTap: () => _tap(const QuickMatchScreen()),
                                   art: Image.asset('assets/menu/card_quick_match.webp',
@@ -162,10 +170,14 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 
   String _storySub() {
-    final line = _viewModel.continueLine;
-    if (line != null) return 'كمّل من عند $line';
-    if (_viewModel.storyStarted) return 'خلصت القصة: ارجع على أي غرفة';
-    return 'ورثت بيت جدّك... والباب تسكّر وراك';
+    final l = context.lang;
+    final line = _viewModel.continueLine(l);
+    if (line != null) return l.t('كمّل من عند $line', 'Continue from $line');
+    if (_viewModel.storyStarted) {
+      return l.t('خلصت القصة: ارجع على أي غرفة', 'Story finished: return to any room');
+    }
+    return l.t('ورثت بيت جدّك... والباب تسكّر وراك',
+        "You inherited your grandfather's house... and the door locked behind you");
   }
 }
 

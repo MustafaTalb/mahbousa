@@ -1,26 +1,51 @@
 // الإنجازات: شو هي، وشو لازم تعمل لتاخدها.
 
+import 'package:mahbousa/domain/i18n/lang.dart';
+
 enum Achievement {
-  enteredHouse('دخلت البيت', 'اربح أول فصل بالقصة.'),
-  halfHouse('نص البيت', 'اربح أول أربع فصول بالقصة.'),
-  leftHouse('طلعت من البيت', 'خلّص القصة للآخر.'),
-  sheikh('شيخ الطاولة', 'اربح كل فصول القصة على مستوى شيخ الطاولة.'),
-  allStars('كل النجوم', 'خد 3 نجوم بكل فصل من القصة.'),
-  khashab('خشب!', 'اربح دق بالخشب.'),
-  mars('مارس', 'اربح دق بمارس.'),
-  carpenter('نجّار', 'اربح 5 دقّات بالخشب.'),
-  jailer('السجّان', 'احبس 3 حجار لخصمك بنفس الوقت.'),
-  free('حر طليق', 'اربح دق بلا ما ينحبس ولا حجر إلك.'),
-  comeback('رجعة', 'اربح شوط كنت فيه ورا بنقطتين أو أكتر.'),
-  robot('فكّيت براغيه', 'اغلب روبو بشوط.'),
-  ghoula('لقمة صعبة', 'اغلب الغولة بلا ما تاكل ولا حجر إلك.', villain: 'ghoula'),
-  clock('أسرع من الوقت', 'اغلب أبو الوقت بلا ما يخلص وقتك ولا مرة.', villain: 'abulwaqt'),
-  friends('قعدة رفقات', 'خلّص شوط لاعبين على نفس التلفون.');
+  enteredHouse(Txt('دخلت البيت', 'Into the House'),
+      Txt('اربح أول فصل بالقصة.', 'Win the first chapter of the story.')),
+  halfHouse(Txt('نص البيت', 'Halfway Through'),
+      Txt('اربح أول أربع فصول بالقصة.', 'Win the first four chapters of the story.')),
+  leftHouse(
+      Txt('طلعت من البيت', 'Out of the House'), Txt('خلّص القصة للآخر.', 'Finish the story.')),
+  sheikh(
+      Txt('شيخ الطاولة', 'Master of the Board'),
+      Txt('اربح كل فصول القصة على مستوى شيخ الطاولة.',
+          'Win every chapter of the story on Master of the Board.')),
+  allStars(Txt('كل النجوم', 'All the Stars'),
+      Txt('خد 3 نجوم بكل فصل من القصة.', 'Get 3 stars in every chapter of the story.')),
+  khashab(Txt('خشب!', 'Khashab!'), Txt('اربح دق بالخشب.', 'Win a game by khashab.')),
+  mars(Txt('مارس', 'Mars'), Txt('اربح دق بمارس.', 'Win a game by mars.')),
+  carpenter(Txt('نجّار', 'Carpenter'), Txt('اربح 5 دقّات بالخشب.', 'Win 5 games by khashab.')),
+  jailer(Txt('السجّان', 'The Jailer'),
+      Txt('احبس 3 حجار لخصمك بنفس الوقت.', "Pin 3 of your opponent's checkers at the same time.")),
+  free(
+      Txt('حر طليق', 'Free as a Bird'),
+      Txt('اربح دق بلا ما ينحبس ولا حجر إلك.',
+          'Win a game without a single checker of yours pinned.')),
+  comeback(
+      Txt('رجعة', 'Comeback'),
+      Txt('اربح شوط كنت فيه ورا بنقطتين أو أكتر.',
+          'Win a match after being 2 or more points behind.')),
+  robot(Txt('فكّيت براغيه', 'Unscrewed'), Txt('اغلب روبو بشوط.', 'Beat Robo in a match.')),
+  ghoula(
+      Txt('لقمة صعبة', 'A Tough Bite'),
+      Txt('اغلب الغولة بلا ما تاكل ولا حجر إلك.',
+          'Beat the Ghoula without her eating any of your checkers.'),
+      villain: 'ghoula'),
+  clock(
+      Txt('أسرع من الوقت', 'Faster than Time'),
+      Txt('اغلب أبو الوقت بلا ما يخلص وقتك ولا مرة.',
+          'Beat the Timekeeper without ever running out of time.'),
+      villain: 'abulwaqt'),
+  friends(Txt('قعدة رفقات', 'Game Night'),
+      Txt('خلّص شوط لاعبين على نفس التلفون.', 'Finish a two-player match on the same phone.'));
 
   const Achievement(this.title, this.desc, {this.villain});
 
-  final String title;
-  final String desc;
+  final Txt title;
+  final Txt desc;
 
   /// إنجاز عن ساكن معيّن: وصفه مخفي لحد ما تغلبه (ما منحرق القصة).
   final String? villain;

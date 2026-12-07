@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -37,11 +38,11 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
     super.dispose();
   }
 
-  static String _levelName(QuickOpponent o) {
+  static String _levelName(QuickOpponent o, Lang l) {
     final ch = o.chapter;
-    if (ch == null) return 'الأصعب';
-    final level = levelName(o.level);
-    final curses = ch.curses.map(curseName).join(' + ');
+    if (ch == null) return l.t('الأصعب', 'Hardest');
+    final level = levelName(o.level, l);
+    final curses = ch.curses.map((c) => curseName(c, l)).join(' + ');
     return curses.isEmpty ? level : '$level • $curses';
   }
 
@@ -60,7 +61,9 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
         ..showSnackBar(SnackBar(
           backgroundColor: MenuColors.card,
           duration: const Duration(seconds: 2),
-          content: Text('كمّل القصة لتفتح هالخصم', style: MenuText.small(color: MenuColors.bone)),
+          content: Text(
+              context.langNow.t('كمّل القصة لتفتح هالخصم', 'Unlock this opponent in the story'),
+              style: MenuText.small(color: MenuColors.bone)),
         ));
       return;
     }
@@ -90,7 +93,9 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                 final opponents = _viewModel.quickOpponents;
                 return Column(
                   children: [
-                    const MenuHeader(title: 'مباراة سريعة: اختار خصمك'),
+                    MenuHeader(
+                        title: context.lang
+                            .t('مباراة سريعة: اختار خصمك', 'Quick match: pick your opponent')),
                     const SizedBox(height: Sp.m),
                     Expanded(
                       child: LayoutBuilder(builder: (context, c) {
@@ -105,8 +110,12 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                               width: w,
                               child: ModeCard(
                                 key: Key('quick_${o.character.id}'),
-                                title: o.unlocked ? o.character.name : '؟؟؟',
-                                sub: o.unlocked ? _levelName(o) : 'كمّل القصة لتفتحه',
+                                title: o.unlocked
+                                    ? o.character.name.of(context.lang)
+                                    : context.lang.t('؟؟؟', '???'),
+                                sub: o.unlocked
+                                    ? _levelName(o, context.lang)
+                                    : context.lang.t('كمّل القصة لتفتحه', 'Unlock in the story'),
                                 titleSize: 24,
                                 locked: !o.unlocked,
                                 onTap: () => _pick(o),

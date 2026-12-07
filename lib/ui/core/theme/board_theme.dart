@@ -1,6 +1,7 @@
 // أشكال الطاولة الخمسة.
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 
 enum FrameStyle { mosaic, marble, leather, lacquer, infernal }
 
@@ -9,8 +10,11 @@ enum FieldStyle { wood, leather, velvet, obsidian }
 enum CheckerStyle { classic, pearl, goldRim, insert, mosaic }
 
 class BoardTheme {
+  /// الاسم العربي هو المفتاح (الحفظ والقصة بيدوروا فيه).
   final String name;
   final String subtitle;
+  final String nameEn;
+  final String subtitleEn;
   final FrameStyle frameStyle;
 
   /// تدرّج الإطار.
@@ -46,6 +50,8 @@ class BoardTheme {
   const BoardTheme({
     required this.name,
     required this.subtitle,
+    required this.nameEn,
+    required this.subtitleEn,
     required this.frameStyle,
     required this.frame,
     required this.frameAccent,
@@ -69,6 +75,9 @@ class BoardTheme {
       ? null
       : 'assets/boards/${checkers}_checker_${light ? 'light' : 'dark'}.webp';
 
+  String label(Lang l) => l.t(name, nameEn);
+  String sub(Lang l) => l.t(subtitle, subtitleEn);
+
   /// الصورة الأقرب لنسبة الطاولة: عريضة للجوال (~1.62)، أطول للتابلت (~1.33).
   String? imageFor(Size size) => image == null
       ? null
@@ -82,6 +91,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   BoardTheme(
     name: 'شامي صدف',
     subtitle: 'خشب جوز مطعّم بالصدف',
+    nameEn: 'Damascene Mother-of-Pearl',
+    subtitleEn: 'Walnut inlaid with mother-of-pearl',
     frameStyle: FrameStyle.mosaic,
     frame: [Color(0xFF5E3722), Color(0xFF341C10)],
     frameAccent: Color(0xFFF1EADB),
@@ -108,6 +119,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   BoardTheme(
     name: 'رخام أبيض وجلد',
     subtitle: 'رخام أرابيسكاتو مع جلد كريمي',
+    nameEn: 'White Marble & Leather',
+    subtitleEn: 'Arabescato marble with cream leather',
     frameStyle: FrameStyle.marble,
     frame: [Color(0xFFF6F4F0), Color(0xFFDEDAD3)],
     frameAccent: Color(0xFF8C8782),
@@ -127,6 +140,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   BoardTheme(
     name: 'بورتورو أسود وذهب',
     subtitle: 'رخام أسود بعروق ذهبية',
+    nameEn: 'Portoro Black & Gold',
+    subtitleEn: 'Black marble with golden veins',
     frameStyle: FrameStyle.marble,
     frame: [Color(0xFF23211F), Color(0xFF0C0B0A)],
     frameAccent: Color(0xFFC9A44C),
@@ -146,6 +161,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   BoardTheme(
     name: 'جلد أخضر كلاسيكي',
     subtitle: 'جلد أخضر وأبيض مع درزات',
+    nameEn: 'Classic Green Leather',
+    subtitleEn: 'Green and white leather with stitching',
     frameStyle: FrameStyle.leather,
     frame: [Color(0xFF8E5D35), Color(0xFF5B391D)],
     frameAccent: Color(0xFFEAD5A8),
@@ -165,6 +182,8 @@ const List<BoardTheme> boardThemes = <BoardTheme>[
   BoardTheme(
     name: 'ملكي كحلي وذهب',
     subtitle: 'مخمل كحلي مع إطار ماهوغني لامع',
+    nameEn: 'Royal Navy & Gold',
+    subtitleEn: 'Navy velvet with a glossy mahogany frame',
     frameStyle: FrameStyle.lacquer,
     frame: [Color(0xFF66171A), Color(0xFF2A0708)],
     frameAccent: Color(0xFFD4AF37),
@@ -188,6 +207,8 @@ const List<BoardTheme> infernalThemes = <BoardTheme>[
   BoardTheme(
     name: 'عرش العتمة',
     subtitle: 'عتمة وجماجم',
+    nameEn: 'Throne of Darkness',
+    subtitleEn: 'Darkness and skulls',
     frameStyle: FrameStyle.infernal,
     frame: [Color(0xFF0E080B), Color(0xFF020102)],
     frameAccent: Color(0xFF8E0000),
@@ -214,6 +235,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'ديوان الخيال',
     subtitle: 'جوز عتيق وصدف شاحب',
+    nameEn: "The Shade's Diwan",
+    subtitleEn: 'Old walnut and pale mother-of-pearl',
     frameStyle: FrameStyle.mosaic,
     frame: [Color(0xFF4A3426), Color(0xFF241810)],
     frameAccent: Color(0xFFC9D6DC),
@@ -235,6 +258,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'مطبخ الغولة',
     subtitle: 'نحاس محروق وخشب تقطيع',
+    nameEn: "The Ghoula's Kitchen",
+    subtitleEn: 'Burnt copper and chopping wood',
     frameStyle: FrameStyle.leather,
     frame: [Color(0xFF7A4326), Color(0xFF3A1E10)],
     frameAccent: Color(0xFFD08A50),
@@ -256,6 +281,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'قبو الشموع',
     subtitle: 'حجر أسود وشمع وذهب',
+    nameEn: 'Cellar of Candles',
+    subtitleEn: 'Black stone, wax and gold',
     frameStyle: FrameStyle.marble,
     frame: [Color(0xFF242220), Color(0xFF0C0B0A)],
     frameAccent: Color(0xFFC9A44C),
@@ -277,6 +304,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'سطح المارد',
     subtitle: 'لازورد وفضة النجوم',
+    nameEn: "The Marid's Roof",
+    subtitleEn: 'Lapis lazuli and star silver',
     frameStyle: FrameStyle.lacquer,
     frame: [Color(0xFF1E3470), Color(0xFF0A1434)],
     frameAccent: Color(0xFFD8DEE8),
@@ -298,6 +327,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'غرفة الساعة',
     subtitle: 'نحاس أصفر وماهوغني',
+    nameEn: 'The Clock Room',
+    subtitleEn: 'Brass and mahogany',
     frameStyle: FrameStyle.lacquer,
     frame: [Color(0xFF5A2418), Color(0xFF2A0E08)],
     frameAccent: Color(0xFFD0A850),
@@ -319,6 +350,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'حديقة النبّاش',
     subtitle: 'تراب وخشب وحديد صدي',
+    nameEn: "The Gravedigger's Garden",
+    subtitleEn: 'Soil, wood and rusted iron',
     frameStyle: FrameStyle.lacquer,
     frame: [Color(0xFF3A2C20), Color(0xFF1A130C)],
     frameAccent: Color(0xFF8A5A32),
@@ -340,6 +373,8 @@ const List<BoardTheme> villainThemes = <BoardTheme>[
   BoardTheme(
     name: 'عرش العناكب',
     subtitle: 'خشب أسود وخيوط فضة',
+    nameEn: 'Throne of Spiders',
+    subtitleEn: 'Black wood and silver threads',
     frameStyle: FrameStyle.infernal,
     frame: [Color(0xFF3A0A0C), Color(0xFF160304)],
     frameAccent: Color(0xFF5A5A5E),

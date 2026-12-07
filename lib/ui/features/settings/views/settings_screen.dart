@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
@@ -51,6 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _build(BuildContext context, AudioSettings a) {
+    final l = context.lang;
     return Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
@@ -66,18 +68,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: const Icon(Icons.arrow_back),
                   color: _cream,
                 ),
-                const Text('الإعدادات',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
+                Text(l.t('الإعدادات', 'Settings'),
+                    style:
+                        const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
               ],
             ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Sp.m, 0, Sp.m, Sp.m),
                 children: [
+                  _language(),
                   _levels(),
                   _section(
                     icon: Icons.music_note,
-                    title: 'الموسيقى',
+                    title: l.t('الموسيقى', 'Music'),
                     on: a.musicOn,
                     volume: a.musicVolume,
                     onToggle: _viewModel.setMusicOn,
@@ -86,7 +90,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   _section(
                     icon: Icons.graphic_eq,
-                    title: 'المؤثرات (الزهر، الحجار، الأزرار)',
+                    title: l.t(
+                        'المؤثرات (الزهر، الحجار، الأزرار)', 'Effects (dice, checkers, buttons)'),
                     on: a.sfxOn,
                     volume: a.sfxVolume,
                     onToggle: (v) {
@@ -98,7 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   _section(
                     icon: Icons.record_voice_over,
-                    title: 'أصوات الشخصيات',
+                    title: l.t('أصوات الشخصيات', 'Character voices'),
                     on: a.voiceOn,
                     volume: a.voiceVolume,
                     onToggle: _viewModel.setVoiceOn,
@@ -109,9 +114,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: Sp.s),
-                  const Text(
-                    'أصوات الشخصيات: أصوات عربية عصبية (أردني، لبناني، سعودي، سوري). الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
-                    style: TextStyle(color: _muted, fontSize: 12),
+                  Text(
+                    l.t('أصوات الشخصيات أصوات أصلية بالذكاء الاصطناعي. الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
+                        'Character voices are original AI voices. The evil laughs and dice sounds come from free CC0 libraries.'),
+                    style: const TextStyle(color: _muted, fontSize: 12),
                   ),
                   const SizedBox(height: Sp.s),
                   Align(
@@ -123,9 +129,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         showRules(context);
                       },
                       icon: const Icon(Icons.menu_book_rounded, color: _gold),
-                      label: const Text('القوانين',
-                          style:
-                              TextStyle(color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
+                      label: Text(l.t('القوانين', 'Rules'),
+                          style: const TextStyle(
+                              color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -137,8 +143,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// مستوى سكان البيت: 3 أزرار، والتغيير بيصير فورًا (حتى بنص الدق).
-  Widget _levels() {
+  /// لغة الكتابة: إنجليزي أو عربي (الأصوات إلها إعداد لحال).
+  Widget _language() {
+    final l = context.lang;
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
@@ -150,16 +157,89 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.local_fire_department, color: _gold),
-              SizedBox(width: 10),
-              Text('مستوى سكان البيت',
-                  style: TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
-              SizedBox(width: Sp.s),
+              const Icon(Icons.translate, color: _gold),
+              const SizedBox(width: 10),
+              Text(l.t('لغة الكتابة', 'Text language'),
+                  style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: Sp.s),
+          Row(
+            children: [
+              Expanded(
+                  child: _choice(
+                      'settings_lang_en', 'English', l == Lang.en, () => _setLang(Lang.en))),
+              const SizedBox(width: Sp.s),
+              Expanded(
+                  child: _choice(
+                      'settings_lang_ar', 'العربية', l == Lang.ar, () => _setLang(Lang.ar))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _setLang(Lang l) {
+    if (_viewModel.textLang == l) return;
+    _audio.play(Sound.click);
+    _viewModel.textLang = l;
+  }
+
+  /// زر اختيار (اللغة).
+  Widget _choice(String key, String label, bool on, VoidCallback onTap) {
+    return Semantics(
+      button: true,
+      selected: on,
+      child: GestureDetector(
+        key: Key(key),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? const Color(0xFF3A1410) : const Color(0xFF1E1412),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: on ? MenuColors.ember : const Color(0xFF4E342E), width: on ? 1.5 : 1),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  color: on ? _cream : _muted, fontSize: 16, fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+
+  /// مستوى سكان البيت: 3 أزرار، والتغيير بيصير فورًا (حتى بنص الدق).
+  Widget _levels() {
+    final lang = context.lang;
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      decoration: BoxDecoration(
+        color: _panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF4E342E)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.local_fire_department, color: _gold),
+              const SizedBox(width: 10),
+              Text(lang.t('مستوى سكان البيت', "The residents' level"),
+                  style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+              const SizedBox(width: Sp.s),
               Flexible(
-                child: Text('بيتغيّر فورًا، حتى بنص الدق',
-                    overflow: TextOverflow.ellipsis, style: TextStyle(color: _muted, fontSize: 12)),
+                child: Text(
+                    lang.t('بيتغيّر فورًا، حتى بنص الدق', 'Takes effect at once, even mid-game'),
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: _muted, fontSize: 12)),
               ),
             ],
           ),
@@ -203,7 +283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     size: 16, color: on ? MenuColors.ember : _muted.withValues(alpha: 0.6)),
               const SizedBox(width: Sp.xs),
               Flexible(
-                child: Text(levelName(l),
+                child: Text(levelName(l, context.lang),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -225,7 +305,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => _TauntDialog(
-        title: levelName(l),
+        title: levelName(l, context.langNow),
         line: line,
         easier: easier,
         taunter: widget.taunter,
@@ -335,7 +415,10 @@ class _TauntDialog extends StatelessWidget {
                           context.read<AudioRepository>().play(Sound.click);
                           Navigator.of(context).pop();
                         },
-                        child: Text(easier ? 'ماشي...' : 'يلّا!',
+                        child: Text(
+                            easier
+                                ? context.lang.t('ماشي...', 'Fine...')
+                                : context.lang.t('يلّا!', 'Bring it!'),
                             style: MenuText.item(18, color: MenuColors.ember)),
                       ),
                     ),

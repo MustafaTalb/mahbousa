@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/story/scenes.dart';
@@ -136,7 +137,8 @@ class _CutsceneScreenState extends State<CutsceneScreen> with TickerProviderStat
                 top: false,
                 child: AnimatedBuilder(
                   animation: _text,
-                  builder: (context, _) => _Caption(text: panel.text, t: _text.value),
+                  builder: (context, _) =>
+                      _Caption(text: panel.text.of(context.lang), t: _text.value),
                 ),
               ),
             ),
@@ -147,7 +149,8 @@ class _CutsceneScreenState extends State<CutsceneScreen> with TickerProviderStat
                 child: TextButton(
                   key: const Key('cutscene_skip'),
                   onPressed: _finish,
-                  child: Text('تخطّى', style: MenuText.small(color: MenuColors.ash, size: 17)),
+                  child: Text(context.lang.t('تخطّى', 'Skip'),
+                      style: MenuText.small(color: MenuColors.ash, size: 17)),
                 ),
               ),
             ),

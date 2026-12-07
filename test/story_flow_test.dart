@@ -112,10 +112,11 @@ void main() {
 
   test('the final boss stays secret until you reach him', () {
     for (final c in chapters.take(chapters.length - 1)) {
-      expect(c.intro.contains('شيطان'), isFalse, reason: c.id);
+      expect(c.intro.ar.contains('شيطان') || c.intro.en.contains('Demon'), isFalse, reason: c.id);
       final scene = scenesBefore[c.id];
       for (final p in scene?.panels ?? const <ScenePanel>[]) {
-        expect(p.text.contains('شيطان'), isFalse, reason: p.image);
+        expect(p.text.ar.contains('شيطان') || p.text.en.contains('Demon'), isFalse,
+            reason: p.image);
       }
     }
     expect(scenesBefore.keys.toSet(), <String>{for (final c in chapters) c.id});

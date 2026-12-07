@@ -51,7 +51,7 @@ class Avatar extends StatelessWidget {
         color: Color(character.bg),
         alignment: Alignment.center,
         child: Text(
-          character.name.replaceAll('ال', '').characters.first,
+          character.name.ar.replaceAll('ال', '').characters.first,
           style: TextStyle(
               color: Color(character.skin), fontSize: size * 0.5, fontWeight: FontWeight.bold),
         ),

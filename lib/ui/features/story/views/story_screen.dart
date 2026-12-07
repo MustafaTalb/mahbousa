@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -56,10 +57,10 @@ class _StoryScreenState extends State<StoryScreen> {
                   children: [
                     MenuHeader(
                         title: pickLevel
-                            ? 'شو مستواك؟'
+                            ? context.lang.t('شو مستواك؟', "What's your level?")
                             : hero == null
-                                ? 'مين بدك تكون؟'
-                                : 'البيت'),
+                                ? context.lang.t('مين بدك تكون؟', 'Who do you want to be?')
+                                : context.lang.t('البيت', 'The House')),
                     const SizedBox(height: Sp.s),
                     Expanded(
                         child: pickLevel
@@ -83,8 +84,11 @@ class _StoryScreenState extends State<StoryScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-            'ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
-            'لتطلع لازم تغلب سكان البيت واحد واحد.',
+            context.lang.t(
+                'ورثت بيت جدك القديم بالشام. بالغرفة المهجورة الطاولة مصفوفة، والباب انقفل وراك. '
+                    'لتطلع لازم تغلب سكان البيت واحد واحد.',
+                "You inherited your grandfather's old house in Damascus. In the abandoned room the board is set, and the door locked behind you. "
+                    'To get out, you must beat the residents of the house one by one.'),
             style: MenuText.small(color: MenuColors.ash, size: 16)),
         const SizedBox(height: Sp.m),
         Expanded(
@@ -124,9 +128,10 @@ class _StoryScreenState extends State<StoryScreen> {
                 ],
               ),
               const SizedBox(height: Sp.s),
-              Text(levelName(l), textAlign: TextAlign.center, style: MenuText.item(24)),
+              Text(levelName(l, context.lang),
+                  textAlign: TextAlign.center, style: MenuText.item(24)),
               const SizedBox(height: Sp.s),
-              Text(levelDesc(l),
+              Text(levelDesc(l, context.lang),
                   textAlign: TextAlign.center,
                   style: MenuText.small(color: MenuColors.ash, size: 15)),
             ],
@@ -144,7 +149,9 @@ class _StoryScreenState extends State<StoryScreen> {
           children: [
             Expanded(
               child: Text(
-                  'المستوى: ${levelName(_vm.playLevel)}. ورثت بيت جدك، ولتطلع منو لازم تغلب سكانو.',
+                  context.lang.t(
+                      'المستوى: ${levelName(_vm.playLevel, context.lang)}. ورثت بيت جدك، ولتطلع منو لازم تغلب سكانو.',
+                      "Level: ${levelName(_vm.playLevel, context.lang)}. You inherited your grandfather's house; to get out, beat its residents."),
                   style: MenuText.small(color: MenuColors.ash, size: 16)),
             ),
             if (_vm.level != null)
@@ -154,7 +161,8 @@ class _StoryScreenState extends State<StoryScreen> {
                   _click();
                   _vm.chooseLevel(null);
                 },
-                child: Text('غيّر المستوى', style: MenuText.small(color: MenuColors.dim, size: 15)),
+                child: Text(context.lang.t('غيّر المستوى', 'Change level'),
+                    style: MenuText.small(color: MenuColors.dim, size: 15)),
               ),
           ],
         ),
@@ -195,18 +203,20 @@ class _StoryScreenState extends State<StoryScreen> {
             children: [
               Avatar(character: c, mood: Mood.happy, size: size, circle: false),
               const SizedBox(height: Sp.s),
-              Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20)),
+              Text(c.name.of(context.lang),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20)),
               const SizedBox(height: Sp.xs),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(abilityIcon(a), size: 18, color: const Color(0xFF80DEEA)),
                   const SizedBox(width: Sp.xs),
-                  Text(abilityName(a),
+                  Text(abilityName(a, context.lang),
                       style: MenuText.small(color: const Color(0xFF80DEEA), size: 16)),
                 ],
               ),
-              Text(abilityDesc(a), textAlign: TextAlign.center, style: MenuText.small(size: 14)),
+              Text(abilityDesc(a, context.lang),
+                  textAlign: TextAlign.center, style: MenuText.small(size: 14)),
             ],
           ),
         );
@@ -225,7 +235,7 @@ class _StoryScreenState extends State<StoryScreen> {
             const SizedBox(width: Sp.s),
             Expanded(
               child: Text(
-                  '${hero.name} • ${abilityName(abilityOf(hero.id))} • ${levelName(_vm.playLevel)}',
+                  '${hero.name.of(context.lang)} • ${abilityName(abilityOf(hero.id), context.lang)} • ${levelName(_vm.playLevel, context.lang)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MenuText.small(color: MenuColors.ash, size: 16)),
@@ -240,7 +250,8 @@ class _StoryScreenState extends State<StoryScreen> {
                 _click();
                 _vm.changeHero();
               },
-              child: Text('غيّر الشخصية', style: MenuText.small(color: MenuColors.dim, size: 15)),
+              child: Text(context.lang.t('غيّر الشخصية', 'Change character'),
+                  style: MenuText.small(color: MenuColors.dim, size: 15)),
             ),
           ],
         ),
@@ -277,7 +288,7 @@ class _StoryScreenState extends State<StoryScreen> {
         final size = (box.maxHeight * 0.4).clamp(40.0, 140.0);
         return Column(
           children: [
-            Text('${i + 1}. ${ch.room}',
+            Text('${i + 1}. ${ch.room.of(context.lang)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: MenuText.item(18, color: MenuColors.ash)),
@@ -289,13 +300,18 @@ class _StoryScreenState extends State<StoryScreen> {
             else
               Avatar(character: ch.villain, size: size, circle: false),
             const SizedBox(height: Sp.s),
-            Text(locked ? '؟؟؟' : ch.villain.name,
+            Text(locked ? context.lang.t('؟؟؟', '???') : ch.villain.name.of(context.lang),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: MenuText.item(20, color: locked ? MenuColors.dim : MenuColors.ember)),
             if (!locked)
-              Text(ch.curses.isEmpty ? 'بدون لعنة' : ch.curses.map(curseName).join(' + '),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(size: 14)),
+              Text(
+                  ch.curses.isEmpty
+                      ? context.lang.t('بدون لعنة', 'No curse')
+                      : ch.curses.map((c) => curseName(c, context.lang)).join(' + '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MenuText.small(size: 14)),
             const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

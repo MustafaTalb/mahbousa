@@ -23,7 +23,8 @@ class LinesRepository {
         _lines
             .putIfAbsent(m['character'] as String, () => <String, List<VoiceLine>>{})
             .putIfAbsent(m['event'] as String, () => <VoiceLine>[])
-            .add(VoiceLine(m['id'] as String, m['text'] as String, to: m['to'] as String?));
+            .add(VoiceLine(m['id'] as String, m['text'] as String,
+                to: m['to'] as String?, textEn: m['text_en'] as String?));
       }
     } catch (_) {
       // بدون جمل: الشخصيات بتتفاعل بالوجه بس.

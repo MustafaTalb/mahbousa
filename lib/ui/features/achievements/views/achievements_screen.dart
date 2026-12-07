@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -43,8 +44,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(child: MenuHeader(title: 'الإنجازات')),
-                      Text('${_vm.count} من ${_vm.total}',
+                      Expanded(
+                          child: MenuHeader(title: context.lang.t('الإنجازات', 'Achievements'))),
+                      Text(
+                          context.lang
+                              .t('${_vm.count} من ${_vm.total}', '${_vm.count} of ${_vm.total}'),
                           style: MenuText.item(18, color: MenuColors.gold)),
                     ],
                   ),
@@ -105,11 +109,11 @@ class _Card extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(entry.achievement.title,
+                Text(entry.achievement.title.of(context.lang),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: MenuText.item(19, color: on ? MenuColors.bone : MenuColors.ash)),
-                Text(entry.desc,
+                Text(entry.desc.of(context.lang),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: MenuText.small(size: 14, color: on ? MenuColors.ash : MenuColors.dim)),

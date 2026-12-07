@@ -11,6 +11,7 @@ import 'package:mahbousa/domain/achievements/tracker.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/dice_names.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/game/forced_release.dart';
 import 'package:mahbousa/domain/game/resign.dart';
@@ -85,7 +86,9 @@ class GameViewModel extends ChangeNotifier {
     this.story,
     StoryRepository? storyRepo,
     AchievementsRepository? achievements,
+    Lang Function()? lang,
   })  : _level = level,
+        _lang = lang ?? _arabic,
         _ai = ai,
         _storyRepo = storyRepo,
         _achievements = achievements,
@@ -100,6 +103,11 @@ class GameViewModel extends ChangeNotifier {
 
   final GameMode mode;
   final AiLevel _level;
+
+  /// لغة الكتابة (من الإعدادات، بتنقرا كل مرة).
+  final Lang Function() _lang;
+  static Lang _arabic() => Lang.ar;
+  String _t(String ar, String en) => _lang().t(ar, en);
 
   /// مستوى الكمبيوتر. ضد سكان البيت بيتبع مستوى القصة، ولو تغيّر من الإعدادات بنص الدق.
   AiLevel get level => story != null ? (_storyRepo?.playLevel ?? _level) : _level;
@@ -296,7 +304,7 @@ class GameViewModel extends ChangeNotifier {
   /// خيارات الحساب للزهر الحالي.
   List<(int, int)> get calculationChoices => calculationOptions(d1, d2);
 
-  String get _opp => story?.chapter.villain.name ?? 'الكمبيوتر';
+  String get _opp => story?.chapter.villain.name.of(_lang()) ?? _t('الكمبيوتر', 'Robo');
 
   void _showNotice(String text) {
     notice = text;
@@ -358,18 +366,18 @@ class GameViewModel extends ChangeNotifier {
   int get trailPlayer => phase == Phase.aiThinking ? current : 1 - current;
 
   String playerName(int p) {
-    if (mode == GameMode.vsComputer) return p == white ? 'أنت' : _opp;
-    return p == white ? 'الأبيض' : 'الأسود';
+    if (mode == GameMode.vsComputer) return p == white ? _t('أنت', 'You') : _opp;
+    return p == white ? _t('الأبيض', 'White') : _t('الأسود', 'Black');
   }
 
   bool _isResign(GameResult r) => _resignedBy != null && identical(r, lastResult);
 
   String resultTitle(GameResult r) => _isResign(r)
-      ? 'تسليم'
+      ? _t('تسليم', 'Resigned')
       : switch (r.kind) {
-          WinKind.khashab => 'خشب!',
-          WinKind.mars => 'مارس!',
-          WinKind.normal => 'ربح الدق',
+          WinKind.khashab => _t('خشب!', 'Khashab!'),
+          WinKind.mars => _t('مارس!', 'Mars!'),
+          WinKind.normal => _t('ربح الدق', 'Game won'),
         };
 
   String resultSubtitle(GameResult r) {
@@ -378,29 +386,46 @@ class GameViewModel extends ChangeNotifier {
     final w = playerName(r.winner);
     final l = playerName(1 - r.winner);
     if (_isResign(r)) {
-      if (aiWon) return 'سلّمت الدق، ${_pts(r.points)} لـ $_opp';
-      return '$l سلّم الدق، ${_pts(r.points)} لـ $w';
+      if (aiWon) {
+        return _t('سلّمت الدق، ${_pts(r.points)} لـ $_opp',
+            'You resigned the game: ${_pts(r.points)} to $_opp');
+      }
+      return _t('$l سلّم الدق، ${_pts(r.points)} لـ $w',
+          '$l resigned the game: ${_pts(r.points)} to ${youWon ? 'you' : w}');
     }
     if (r.kind == WinKind.khashab) {
-      if (youWon) return 'حبست أم $_opp وأخدت ${_pts(5)}';
-      if (aiWon) return '$_opp حبس أمك وأخد ${_pts(5)}';
-      return '$w حبس أم $l وأخد 5 نقاط';
+      if (youWon) {
+        return _t('حبست أم $_opp وأخدت ${_pts(5)}',
+            "You pinned $_opp's last checker on its start: ${_pts(5)}");
+      }
+      if (aiWon) {
+        return _t('$_opp حبس أمك وأخد ${_pts(5)}',
+            '$_opp pinned your last checker on its start: ${_pts(5)}');
+      }
+      return _t('$w حبس أم $l وأخد 5 نقاط', "$w pinned $l's last checker on its start: 5 points");
     }
     if (r.kind == WinKind.mars) {
-      if (youWon) return 'شلت كل حجارك قبل ما يشيل ولا حجر، ${_pts(2)} إلك';
-      if (aiWon) return '$_opp شال كل حجاره قبل ما تشيل ولا حجر، ${_pts(2)} إله';
-      return '$w شال كل حجاره قبل ما يشيل $l ولا حجر، نقطتين';
+      if (youWon) {
+        return _t('شلت كل حجارك قبل ما يشيل ولا حجر، ${_pts(2)} إلك',
+            'You bore off all 15 before $_opp bore off any: ${_pts(2)}');
+      }
+      if (aiWon) {
+        return _t('$_opp شال كل حجاره قبل ما تشيل ولا حجر، ${_pts(2)} إله',
+            '$_opp bore off all 15 before you bore off any: ${_pts(2)}');
+      }
+      return _t('$w شال كل حجاره قبل ما يشيل $l ولا حجر، نقطتين',
+          '$w bore off all 15 before $l bore off any: 2 points');
     }
-    if (youWon) return 'ربحت الدق، ${_pts(1)} إلك';
-    if (aiWon) return '$_opp ربح الدق، ${_pts(1)} إله';
-    return '$w ربح الدق، نقطة';
+    if (youWon) return _t('ربحت الدق، ${_pts(1)} إلك', 'You won the game: ${_pts(1)}');
+    if (aiWon) return _t('$_opp ربح الدق، ${_pts(1)} إله', '$_opp won the game: ${_pts(1)}');
+    return _t('$w ربح الدق، نقطة', '$w won the game: 1 point');
   }
 
   /// "نقطة" / "نقطتين" / "5 نقاط".
   String _pts(int n) => switch (n) {
-        1 => 'نقطة',
-        2 => 'نقطتين',
-        _ => '$n نقاط',
+        1 => _t('نقطة', '1 point'),
+        2 => _t('نقطتين', '2 points'),
+        _ => _t('$n نقاط', '$n points'),
       };
 
   String matchWinnerText() {
@@ -408,19 +433,23 @@ class GameViewModel extends ChangeNotifier {
     if (r == null) return '';
     final st = story;
     if (st != null && st.quick) {
+      final v = st.chapter.villain.name.of(_lang());
       return r.winner == white
-          ? 'ربحت الشوط'
-          : '${st.chapter.villain.name} ربح الشوط... جرّب كمان مرة';
+          ? _t('ربحت الشوط', 'You won the match')
+          : _t('$v ربح الشوط... جرّب كمان مرة', '$v won the match... try again');
     }
     if (st != null) {
+      final v = st.chapter.villain.name.of(_lang());
       return r.winner == white
-          ? 'غلبت ${st.chapter.villain.name}! الباب اللي بعده انفتح'
-          : '${st.chapter.villain.name} غلبك... جرّب كمان مرة';
+          ? _t('غلبت $v! الباب اللي بعده انفتح', 'You beat $v! The next door is open')
+          : _t('$v غلبك... جرّب كمان مرة', '$v beat you... try again');
     }
     if (mode == GameMode.vsComputer) {
-      return r.winner == white ? 'ربحت الشوط' : 'روبو ربح الشوط... جرّب كمان مرة';
+      return r.winner == white
+          ? _t('ربحت الشوط', 'You won the match')
+          : _t('روبو ربح الشوط... جرّب كمان مرة', 'Robo won the match... try again');
     }
-    return '${playerName(r.winner)} ربح الشوط';
+    return _t('${playerName(r.winner)} ربح الشوط', '${playerName(r.winner)} won the match');
   }
 
   // ---------- أدوات داخلية ----------
@@ -511,7 +540,7 @@ class GameViewModel extends ChangeNotifier {
     _stopClock();
     if (opening) {
       phase = Phase.opening;
-      message = 'ارمِ الزهر لنشوف مين بيبلش';
+      message = _t('ارمِ الزهر لنشوف مين بيبلش', 'Roll the dice to see who starts');
     } else {
       _toWaitingRoll();
     }
@@ -527,10 +556,11 @@ class GameViewModel extends ChangeNotifier {
     if (isHumanTurn && mode == GameMode.vsComputer) unawaited(_maybeOfferResign());
     if (isHumanTurn) {
       message = mode == GameMode.vsComputer
-          ? 'دورك، ارمِ الزهر'
-          : 'دور ${playerName(current)}، ارمِ الزهر';
+          ? _t('دورك، ارمِ الزهر', 'Your turn, roll the dice')
+          : _t('دور ${playerName(current)}، ارمِ الزهر',
+              "${playerName(current)}'s turn, roll the dice");
     } else {
-      message = '$_opp عم يرمي...';
+      message = _t('$_opp عم يرمي...', '$_opp is rolling...');
       final id = _token;
       _later(700, () {
         if (id == _token && phase == Phase.waitingRoll && !isHumanTurn) {
@@ -550,7 +580,7 @@ class GameViewModel extends ChangeNotifier {
     final a = _die();
     final b = _die();
     rollSeq++;
-    _showNotice(rollName(a, b));
+    _showNotice(rollName(a, b, _lang()));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _beginTurn(a, b);
   }
@@ -566,10 +596,13 @@ class GameViewModel extends ChangeNotifier {
     openingDice = <int>[a, b];
     current = a > b ? white : black;
     if (mode == GameMode.vsComputer) {
-      message = 'أنت $a والكمبيوتر $b، '
-          '${current == white ? 'أنت بتبلش' : 'الكمبيوتر بيبلش'}';
+      message = _t(
+          'أنت $a والكمبيوتر $b، '
+              '${current == white ? 'أنت بتبلش' : 'الكمبيوتر بيبلش'}',
+          'You $a, $_opp $b: ${current == white ? 'you start' : '$_opp starts'}');
     } else {
-      message = 'الأبيض $a والأسود $b، ${playerName(current)} بيبلش';
+      message = _t('الأبيض $a والأسود $b، ${playerName(current)} بيبلش',
+          'White $a, Black $b: ${playerName(current)} starts');
     }
     _showNotice(message);
     rollSeq++;
@@ -586,7 +619,7 @@ class GameViewModel extends ChangeNotifier {
     final a = _die();
     final b = _die();
     rollSeq++;
-    _showNotice(rollName(a, b));
+    _showNotice(rollName(a, b, _lang()));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _beginTurn(a, b);
   }
@@ -600,7 +633,7 @@ class GameViewModel extends ChangeNotifier {
     remaining = steal ? <int>[a, a, a] : diceList(a, b);
     if (steal) {
       stolenDie = a;
-      _showNotice('$_opp سرق النقلة الرابعة!');
+      _showNotice(_t('$_opp سرق النقلة الرابعة!', '$_opp stole the fourth move!'));
       _emit(GameEvent(GameEventType.say, player: black, tag: 'steal'));
     }
     used = 0;
@@ -614,8 +647,10 @@ class GameViewModel extends ChangeNotifier {
     if (rules.maxLen == 0) {
       allowed = <Move>[];
       phase = Phase.moving;
-      message = isHumanTurn ? 'ما في ولا نقلة ممكنة، الدور رح ينتقل' : 'الكمبيوتر ما عنده نقلات';
-      _showNotice(isHumanTurn ? 'ما في نقلات' : 'ما عنده نقلات');
+      message = isHumanTurn
+          ? _t('ما في ولا نقلة ممكنة، الدور رح ينتقل', 'No legal move, the turn passes')
+          : _t('الكمبيوتر ما عنده نقلات', '$_opp has no moves');
+      _showNotice(isHumanTurn ? _t('ما في نقلات', 'No moves') : _t('ما عنده نقلات', 'No moves'));
       _notify();
       final id = _token;
       // إذا معك قدرة عالزهر، منستنى شوي أكتر لحتى تلحق تستعملها.
@@ -632,11 +667,13 @@ class GameViewModel extends ChangeNotifier {
       if (_maybePossess(a, b)) return;
       if ((story?.chapter.tutorial ?? false) && !_tipStart) {
         _tipStart = true;
-        _showNotice('احبس حجاره: انزل على حجر وحيد إله');
+        _showNotice(
+            _t('احبس حجاره: انزل على حجر وحيد إله', 'Pin his checkers: land on a lone one'));
       }
       message = mode == GameMode.vsComputer
-          ? 'اختار حجر وبعدين الخانة الخضرا'
-          : '${playerName(current)}: اختار حجر وبعدين الخانة الخضرا';
+          ? _t('اختار حجر وبعدين الخانة الخضرا', 'Pick a checker, then a glowing point')
+          : _t('${playerName(current)}: اختار حجر وبعدين الخانة الخضرا',
+              '${playerName(current)}: pick a checker, then a glowing point');
       _notify();
       // ضد الكمبيوتر: إذا في دور واحد بس ممكن، بينلعب لحالو. إذا معك قدرة عالزهر
       // (صبر/حساب) منستنى لتقرر، إلا إذا الرمية جوز وكل نقلاتها شيل (ما في داعي للقدرة).
@@ -655,7 +692,7 @@ class GameViewModel extends ChangeNotifier {
     } else {
       phase = Phase.aiThinking;
       allowed = <Move>[];
-      message = '$_opp عم يلعب...';
+      message = _t('$_opp عم يلعب...', '$_opp is playing...');
       _notify();
       unawaited(_runAi());
     }
@@ -681,7 +718,8 @@ class GameViewModel extends ChangeNotifier {
       final pinned = _isPin(before, m, current);
       if (pinned && ap.result == null && (story?.chapter.tutorial ?? false) && !_tipPinned) {
         _tipPinned = true;
-        _showNotice('انحبس حجرك! ما بيتحرك لحتى يقوم عنه');
+        _showNotice(_t('انحبس حجرك! ما بيتحرك لحتى يقوم عنه',
+            "Your checker is pinned! It can't move until he leaves"));
       }
       _emit(GameEvent(GameEventType.move,
           player: current, moves: <Move>[m], before: before, pinned: pinned, result: ap.result));
@@ -704,7 +742,7 @@ class GameViewModel extends ChangeNotifier {
         _jarCount = 0;
         jarPoint = p;
         jarLeft = jarTurns;
-        _showNotice('$_opp سجن حجارك بالقمقم!');
+        _showNotice(_t('$_opp سجن حجارك بالقمقم!', '$_opp locked your checkers in the jar!'));
         _emit(GameEvent(GameEventType.say, player: black, tag: 'jar'));
         _notify();
         await _wait(700);
@@ -782,7 +820,7 @@ class GameViewModel extends ChangeNotifier {
     }
     if (pinned && res == null && (story?.chapter.tutorial ?? false) && !_tipPin) {
       _tipPin = true;
-      _showNotice('حبسته! ما بيتحرك لحتى تقوم عنه');
+      _showNotice(_t('حبسته! ما بيتحرك لحتى تقوم عنه', "Pinned! It can't move until you leave"));
     }
     _emit(GameEvent(GameEventType.move,
         player: current, moves: done, before: before, pinned: pinned, result: res));
@@ -795,7 +833,9 @@ class GameViewModel extends ChangeNotifier {
     final last = path.last.to;
     if (allowed.isEmpty) {
       phase = Phase.confirm;
-      message = mode == GameMode.vsComputer ? 'خلصت نقلاتك' : 'خلصت نقلات ${playerName(current)}';
+      message = mode == GameMode.vsComputer
+          ? _t('خلصت نقلاتك', 'Your moves are done')
+          : _t('خلصت نقلات ${playerName(current)}', "${playerName(current)}'s moves are done");
       final id = _token;
       _later(900, () {
         if (id == _token && phase == Phase.confirm) _endTurn();
@@ -815,12 +855,12 @@ class GameViewModel extends ChangeNotifier {
     if (isStory && current == black && _has(Curse.hunger)) _feedHunger();
     if (current == white && jarPoint != null && --jarLeft <= 0) {
       jarPoint = null;
-      _showNotice('انفتح القمقم');
+      _showNotice(_t('انفتح القمقم', 'The jar opened'));
     }
     if (isStory && current == black && _has(Curse.web) && ++_webTurns >= webRespinTurns) {
       _webTurns = 0;
       webs = spinWebs(board, white, _rng);
-      _showNotice('$_opp حاكت شباك جديدة');
+      _showNotice(_t('$_opp حاكت شباك جديدة', '$_opp spun new webs'));
       _emit(GameEvent(GameEventType.say, player: black, tag: 'web'));
     }
     if (current == black && movesThisTurn.isNotEmpty) _villainMoved = true;
@@ -941,9 +981,9 @@ class GameViewModel extends ChangeNotifier {
     if (allTurns(board, current, a, b).length < 3) return false;
     possessionLeft--;
     final worst = worstTurn(board, current, a, b);
-    _showNotice('$_opp استحوذ على إيدك!');
+    _showNotice(_t('$_opp استحوذ على إيدك!', '$_opp took hold of your hand!'));
     _emit(GameEvent(GameEventType.say, player: 1 - current, tag: 'possess'));
-    message = '$_opp عم يلعب عنك...';
+    message = _t('$_opp عم يلعب عنك...', '$_opp is playing for you...');
     _notify();
     unawaited(_autoPlay(worst.moves));
     return true;
@@ -970,7 +1010,7 @@ class GameViewModel extends ChangeNotifier {
     final before = board;
     final ap = board.applyMove(current, m);
     board = ap.state;
-    _showNotice('$_opp لعب النقلة المسروقة');
+    _showNotice(_t('$_opp لعب النقلة المسروقة', '$_opp played the stolen move'));
     _emit(GameEvent(GameEventType.move,
         player: current,
         moves: <Move>[m],
@@ -993,7 +1033,7 @@ class GameViewModel extends ChangeNotifier {
     final before = board;
     board = r.board;
     final ate = story?.chapter.villain.id == 'ghoula' ? 'أكلت' : 'أكل';
-    _showNotice('$_opp $ate حجرك! رجع لورا');
+    _showNotice(_t('$_opp $ate حجرك! رجع لورا', '$_opp ate your checker! It went back'));
     _emit(GameEvent(GameEventType.eaten, player: black, moves: r.eaten, before: before));
   }
 
@@ -1021,7 +1061,7 @@ class GameViewModel extends ChangeNotifier {
       if (id != _token || seq != clockSeq || phase != Phase.moving || !isHumanTurn) return;
       if (allowed.isEmpty || _autoPlaying) return;
       final m = allowed[_rng.nextInt(allowed.length)];
-      _showNotice('خلص الوقت!');
+      _showNotice(_t('خلص الوقت!', "Time's up!"));
       _emit(const GameEvent(GameEventType.say, player: black, tag: 'timeout'));
       _humanMoves(<Move>[m]);
     });
@@ -1033,7 +1073,7 @@ class GameViewModel extends ChangeNotifier {
   void usePatience() {
     if (ability != Ability.patience || !canUseAbility) return;
     abilityCharge = 0;
-    _showNotice('صبرت... ورميت من جديد');
+    _showNotice(_t('صبرت... ورميت من جديد', 'Patience... and a fresh roll'));
     final a = _die();
     final b = _die();
     rollSeq++;
@@ -1046,7 +1086,7 @@ class GameViewModel extends ChangeNotifier {
     if (ability != Ability.calculation || !canUseAbility) return;
     if (!calculationChoices.contains((a, b))) return;
     abilityCharge = 0;
-    _showNotice('حسبتها: $a و $b');
+    _showNotice(_t('حسبتها: $a و $b', 'Calculated: $a and $b'));
     _beginTurn(a, b);
   }
 
@@ -1066,7 +1106,8 @@ class GameViewModel extends ChangeNotifier {
     abilityCharge = 0;
     final (a, b) = luckRoll(_rng);
     rollSeq++;
-    _showNotice('الحظ معك: ${rollName(a, b)}!');
+    _showNotice(_t(
+        'الحظ معك: ${rollName(a, b, _lang())}!', 'Luck is with you: ${rollName(a, b, _lang())}!'));
     _emit(GameEvent(GameEventType.dice, player: current, dice: <int>[a, b]));
     _beginTurn(a, b);
   }

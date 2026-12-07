@@ -9,9 +9,13 @@ current state and how to start.
   changeable in settings with taunts), achievements on the home screen (rules moved to settings), quick match locked
   until a villain is beaten (stays open across stories), hidden test mode (7 taps on the home title), feminine lines
   for talking to a girl, new boards (nabbash, abulwaqt), re-recorded genie lines.
-- Tests: 118 passing; `flutter analyze` 0 issues.
+- Tests: 122 passing; `flutter analyze` 0 issues.
 
 ## Next
+
+- **English (2026-12-07):** all texts done (English default, text language in settings, separate from voices).
+  On the branch, not merged yet. **English voices: wait for the owner's go**, then add a voice-language setting
+  and record `text_en` with Gemini TTS.
 
 - **Ankabut board:** done (the owner's Gemini picture). Its web curse is now drawn by `web_overlay.dart`: wispy silk
   spun by a spider each time the webs move.

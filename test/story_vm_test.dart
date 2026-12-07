@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -60,9 +61,9 @@ class FakeAi implements AiPlayer {
 Chapter _chapter({Set<Curse> curses = const <Curse>{}, int target = 2}) => Chapter(
       id: 'test',
       villain: villains[1],
-      room: 'غرفة',
+      room: const Txt('غرفة', 'Room'),
       target: target,
-      intro: '',
+      intro: const Txt('', ''),
       themeName: 'شامي صدف',
       curses: curses,
     );
@@ -116,7 +117,7 @@ bool Function() _heroFirstMove(GameViewModel vm) =>
 void main() {
   testWidgets('story names: the villain instead of the computer', (t) async {
     final vm = _vm(FakeAi(), _chapter());
-    expect(vm.playerName(black), villains[1].name);
+    expect(vm.playerName(black), villains[1].name.ar);
     expect(vm.isStory, isTrue);
     expect(vm.abilityCharge, 0);
     await _done(t, vm);

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
+import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/achievements/achievement.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -16,6 +17,7 @@ import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/core/widgets/achievement_toast.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -81,6 +83,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final GameViewModel viewModel;
   late final AudioRepository _audio;
   late final LinesRepository _lines;
+  late final SettingsRepository _settings;
 
   /// العتمة: الخانات اللي الدخان فيها كثيف (حجارها ما بتنرسم). DarknessOverlay بيحدّثها مع الأنميشن.
   final ValueNotifier<Set<int>> _covered = ValueNotifier<Set<int>>(<int>{});
@@ -114,6 +117,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     super.initState();
     _audio = context.read<AudioRepository>();
     _lines = context.read<LinesRepository>();
+    _settings = context.read<SettingsRepository>();
     _covered.addListener(_coveredChanged);
     viewModel = GameViewModel(
       mode: widget.mode,
@@ -123,6 +127,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       story: widget.story,
       storyRepo: widget.story == null ? null : context.read<StoryRepository>(),
       achievements: context.read<AchievementsRepository>(),
+      lang: () => _settings.textLang,
     );
     viewModel.onEvent = _onEvent;
     // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
@@ -178,6 +183,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   Future<void> _confirmLeave() async {
     final story = widget.story != null;
+    final l = context.langNow;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -186,11 +192,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           borderRadius: BorderRadius.circular(Sp.m),
           side: const BorderSide(color: MenuColors.cardEdge),
         ),
-        title: Text('بدك تطلع؟', style: MenuText.item(24, color: MenuColors.ember)),
+        title: Text(l.t('بدك تطلع؟', 'Leave?'), style: MenuText.item(24, color: MenuColors.ember)),
         content: Text(
             story
-                ? 'الدق ما بينحفظ: إذا طلعت هلأ بتعيده من أوله.'
-                : 'الشوط ما بينحفظ: إذا طلعت هلأ بيروح وما بتكمّله بعدين.',
+                ? l.t('الدق ما بينحفظ: إذا طلعت هلأ بتعيده من أوله.',
+                    "Games aren't saved: leave now and you'll replay this one from the start.")
+                : l.t('الشوط ما بينحفظ: إذا طلعت هلأ بيروح وما بتكمّله بعدين.',
+                    "Matches aren't saved: leave now and this match is lost."),
             style: MenuText.small(color: MenuColors.bone, size: 17)),
         actions: [
           TextButton(
@@ -198,14 +206,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               _audio.play(Sound.click);
               Navigator.of(context).pop(false);
             },
-            child: Text('ضل والعب', style: MenuText.item(18, color: MenuColors.dim)),
+            child: Text(l.t('ضل والعب', 'Stay'), style: MenuText.item(18, color: MenuColors.dim)),
           ),
           TextButton(
             onPressed: () {
               _audio.play(Sound.click);
               Navigator.of(context).pop(true);
             },
-            child: Text('اطلع', style: MenuText.item(18, color: MenuColors.ember)),
+            child: Text(l.t('اطلع', 'Leave'), style: MenuText.item(18, color: MenuColors.ember)),
           ),
         ],
       ),
@@ -240,7 +248,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         (fallback == null ? null : _lines.pick(ch.id, fallback, toFemale: toFemale));
     final id = ++_reactSeq;
     final talking = speak && line != null;
-    setState(() => _reactions[player] = _Reaction(mood, talking ? null : line?.text, id));
+    setState(() => _reactions[player] =
+        _Reaction(mood, talking ? null : line?.textOf(_settings.textLang), id));
     _pop[player].forward(from: 0);
     if (!talking) {
       _hideLater(player, id, 3200);
@@ -259,7 +268,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         if (!mounted) return;
         // الفقاعة مع الصوت؛ بس إذا لسا هي آخر ردة فعل لهالشخصية.
         if (_reactions[player]?.id != id) return;
-        setState(() => _reactions[player] = _Reaction(mood, line.text, id));
+        setState(() => _reactions[player] = _Reaction(mood, line.textOf(_settings.textLang), id));
         _pop[player].forward(from: 0);
         _hideLater(player, id, 3400);
       });
@@ -498,8 +507,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final label = !canResign
         ? null
         : vm.mode == GameMode.vsComputer
-            ? 'سلّم الدق'
-            : '${vm.playerName(vm.resigner)} بيسلّم الدق';
+            ? context.langNow.t('سلّم الدق', 'Resign the game')
+            : context.langNow.t('${vm.playerName(vm.resigner)} بيسلّم الدق',
+                '${vm.playerName(vm.resigner)} resigns the game');
     final res = await showDialog<PauseResult>(
       context: context,
       builder: (_) => PauseMenu(resignLabel: label, resignCost: canResign ? vm.resignCost() : null),
@@ -601,7 +611,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 return Stack(children: [
                   Padding(
                     padding: const EdgeInsets.all(Sp.s),
+                    // اللوحة عاليمين والطاولة عاليسار بكل اللغات (الفقاعات والكف محسوبين هيك).
                     child: Row(
+                      textDirection: TextDirection.rtl,
                       children: [
                         SizedBox(
                           width: sidePanelWidth(total),
@@ -855,6 +867,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   /// فقاعة كلام جنب صورة الشخصية (الأبيض فوق، الأسود تحت).
   Widget _bubble(int player, Size total) {
+    final lang = context.lang;
     final r = _reactions[player];
     final text = r?.text;
     Widget child = const SizedBox.shrink(key: ValueKey<String>('empty'));
@@ -887,16 +900,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: lang.isAr ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                   children: [
-                    Text(ch.name,
-                        textDirection: TextDirection.rtl,
+                    Text(ch.name.of(lang),
+                        textDirection: lang.isAr ? TextDirection.rtl : TextDirection.ltr,
                         style: TextStyle(
                             fontSize: 11,
                             color: demon ? const Color(0xFFFF8A80) : const Color(0xFF8D6E63),
                             fontWeight: FontWeight.bold)),
                     Text(text,
-                        textDirection: TextDirection.rtl,
+                        textDirection: lang.isAr ? TextDirection.rtl : TextDirection.ltr,
                         style: TextStyle(
                             fontSize: 18,
                             color: demon ? const Color(0xFFFFEBEE) : const Color(0xFF2B1B12),

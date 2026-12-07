@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -155,7 +156,8 @@ class LengthChips extends StatelessWidget {
       height: Sp.touch,
       child: Row(
         children: [
-          Text('الشوط لـ', style: MenuText.item(20, color: MenuColors.ash)),
+          Text(context.lang.t('الشوط لـ', 'Match to'),
+              style: MenuText.item(20, color: MenuColors.ash)),
           const SizedBox(width: Sp.m),
           for (final n in lengths) ...[
             _LengthChip(
@@ -187,7 +189,7 @@ class _LengthChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'الشوط لـ $n',
+      label: context.lang.t('الشوط لـ $n', 'Match to $n'),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(

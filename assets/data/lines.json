@@ -202,6 +202,7 @@
    "character": "hajji",
    "event": "pinned",
    "text": "لا حول ولا قوة إلا بالله!",
+   "text_en": "God give me patience!",
    "say": "لا حَوْلَ وَلا قُوَّةَ إِلّا بِالله!"
   },
   {
@@ -209,6 +210,7 @@
    "character": "hajji",
    "event": "pinned",
    "text": "يا رجل! حبستني؟",
+   "text_en": "Come on, man! You pinned me?",
    "say": "يا رَجُل! حَبَسْتْني؟"
   },
   {
@@ -216,6 +218,7 @@
    "character": "hajji",
    "event": "pinned",
    "text": "الأيام دوّارة يا ابني",
+   "text_en": "What goes around comes around, son",
    "say": "الأَيّام دَوّارَة يا ابْني",
    "to": "m"
   },
@@ -224,6 +227,7 @@
    "character": "hajji",
    "event": "pinned",
    "text": "الأيام دوّارة يا بنتي",
+   "text_en": "What goes around comes around, my girl",
    "say": "الأيام دوّارة يا بنتي",
    "to": "f"
   },
@@ -232,6 +236,7 @@
    "character": "hajji",
    "event": "gloat",
    "text": "شغل نضيف!",
+   "text_en": "Clean work!",
    "say": "شُغُل نِضيف!"
   },
   {
@@ -239,6 +244,7 @@
    "character": "hajji",
    "event": "gloat",
    "text": "هيك بيلعبوا الكبار",
+   "text_en": "That's how the grown-ups play",
    "say": "هِيك بِيِلْعَبوا الكْبار"
   },
   {
@@ -246,6 +252,7 @@
    "character": "hajji",
    "event": "gloat",
    "text": "خليك محبوس شوي",
+   "text_en": "Stay pinned a while",
    "say": "خَلّيك مَحْبوس شْوَيّ",
    "to": "m"
   },
@@ -254,6 +261,7 @@
    "character": "hajji",
    "event": "gloat",
    "text": "خليكي محبوسة شوي",
+   "text_en": "Stay pinned a while",
    "say": "خليكي محبوسة شوي",
    "to": "f"
   },
@@ -262,6 +270,7 @@
    "character": "hajji",
    "event": "khashab_win",
    "text": "خشب! خلص الحكي",
+   "text_en": "Khashab! End of story",
    "say": "خَشَب! خَلَص الحَكي"
   },
   {
@@ -269,6 +278,7 @@
    "character": "hajji",
    "event": "khashab_lose",
    "text": "خشب؟! ما بصدّق!",
+   "text_en": "Khashab?! I can't believe it!",
    "say": "خَشَب؟! ما بْصَدِّق!"
   },
   {
@@ -276,6 +286,7 @@
    "character": "hajji",
    "event": "double_2",
    "text": "دوبارة! الله أكبر",
+   "text_en": "A double! God is great",
    "say": "دوبارَة! الله أَكْبَر"
   },
   {
@@ -283,6 +294,7 @@
    "character": "hajji",
    "event": "win",
    "text": "مبروك علينا!",
+   "text_en": "Congratulations to us!",
    "say": "مَبْروك عَلَيْنا!"
   },
   {
@@ -290,6 +302,7 @@
    "character": "hajji",
    "event": "win",
    "text": "هاي الخبرة يا شباب",
+   "text_en": "That's experience, boys",
    "say": "هاي الخِبْرَة يا شَباب"
   },
   {
@@ -297,6 +310,7 @@
    "character": "hajji",
    "event": "lose",
    "text": "مبروك، بس الجاي إلي",
+   "text_en": "Well done, but the next one's mine",
    "say": "مَبْروك، بَس الجّاي إِلي"
   },
   {
@@ -304,6 +318,7 @@
    "character": "hajji",
    "event": "lose",
    "text": "ما عليش، كلها لعبة",
+   "text_en": "Never mind, it's only a game",
    "say": "ما عَلَيْش، كُلّْها لِعْبَة"
   },
   {
@@ -311,6 +326,7 @@
    "character": "fahad",
    "event": "pinned",
    "text": "ولك شو هالحركة؟!",
+   "text_en": "Hey, what kind of move is that?!",
    "say": "وَلَك شو هالحَرَكَة؟!"
   },
   {
@@ -318,6 +334,7 @@
    "character": "fahad",
    "event": "pinned",
    "text": "ماشي... بتشوف!",
+   "text_en": "Fine... you'll see!",
    "say": "ماشي... بِتْشوف!"
   },
   {
@@ -325,6 +342,7 @@
    "character": "fahad",
    "event": "pinned",
    "text": "حبستني؟ هلق بتعرف مين أنا",
+   "text_en": "You pinned me? Now you'll find out who I am",
    "say": "حَبَسْتْني؟ هَلَّق بْتِعْرَف مين أَنا",
    "to": "m"
   },
@@ -333,6 +351,7 @@
    "character": "fahad",
    "event": "pinned",
    "text": "حبستيني؟ هلق بتعرفي مين أنا",
+   "text_en": "You pinned me? Now you'll find out who I am",
    "say": "حبستيني؟ هلق بتعرفي مين أنا",
    "to": "f"
   },
@@ -341,6 +360,7 @@
    "character": "fahad",
    "event": "gloat",
    "text": "انحبست يا حلو!",
+   "text_en": "Pinned, sweetheart!",
    "say": "اِنْحَبَسْت يا حِلو!",
    "to": "m"
   },
@@ -349,6 +369,7 @@
    "character": "fahad",
    "event": "gloat",
    "text": "انحبستي يا حلوة!",
+   "text_en": "Pinned, sweetheart!",
    "say": "انحبستي يا حلوة!",
    "to": "f"
   },
@@ -357,6 +378,7 @@
    "character": "fahad",
    "event": "gloat",
    "text": "شغل نضيف نضيف!",
+   "text_en": "Clean, clean work!",
    "say": "شُغُل نِضيف نِضيف!"
   },
   {
@@ -364,6 +386,7 @@
    "character": "fahad",
    "event": "gloat",
    "text": "خلص، نام هونيك",
+   "text_en": "That's it, sleep over there",
    "say": "خَلَص، نام هونيك",
    "to": "m"
   },
@@ -372,6 +395,7 @@
    "character": "fahad",
    "event": "gloat",
    "text": "خلص، نامي هونيك",
+   "text_en": "That's it, sleep over there",
    "say": "خلص، نامي هونيك",
    "to": "f"
   },
@@ -380,6 +404,7 @@
    "character": "fahad",
    "event": "khashab_win",
    "text": "خشب يا معلم! خلّصت عليك",
+   "text_en": "Khashab, boss! I finished you off",
    "say": "خَشَب يا مْعَلِّم! خَلَّصْت عَلَيك",
    "to": "m"
   },
@@ -388,6 +413,7 @@
    "character": "fahad",
    "event": "khashab_win",
    "text": "خشب يا ستّي! خلّصت عليكي",
+   "text_en": "Khashab, lady! I finished you off",
    "say": "خشب يا سِتّي! خلّصت عليكي",
    "to": "f"
   },
@@ -396,6 +422,7 @@
    "character": "fahad",
    "event": "khashab_lose",
    "text": "خشب؟! لا لا لا!",
+   "text_en": "Khashab?! No no no!",
    "say": "خَشَب؟! لا لا لا!"
   },
   {
@@ -403,6 +430,7 @@
    "character": "fahad",
    "event": "double_2",
    "text": "دوبارة! يا سلام",
+   "text_en": "A double! Beautiful",
    "say": "دوبارَة! يا سَلام"
   },
   {
@@ -410,6 +438,7 @@
    "character": "fahad",
    "event": "win",
    "text": "قلتلك، ما حدا بيقدر علي",
+   "text_en": "Told you, nobody can beat me",
    "say": "قُلْتِلَّك، ما حَدا بِيِقْدَر عَلَيّ"
   },
   {
@@ -417,6 +446,7 @@
    "character": "fahad",
    "event": "win",
    "text": "هيك الشغل!",
+   "text_en": "That's how it's done!",
    "say": "هيك الشُّغُل!"
   },
   {
@@ -424,6 +454,7 @@
    "character": "fahad",
    "event": "lose",
    "text": "حظ، مش أكتر",
+   "text_en": "Luck, nothing more",
    "say": "حَظّ، مِش أَكْتَر"
   },
   {
@@ -431,6 +462,7 @@
    "character": "fahad",
    "event": "lose",
    "text": "بدي ثاري!",
+   "text_en": "I want revenge!",
    "say": "بِدّي ثاري!"
   },
   {
@@ -438,6 +470,7 @@
    "character": "nimer",
    "event": "pinned",
    "text": "لا لا لا! مش معقول!",
+   "text_en": "No no no! No way!",
    "say": "لا لا لا! مِش مَعْقول!"
   },
   {
@@ -445,6 +478,7 @@
    "character": "nimer",
    "event": "pinned",
    "text": "يا زلمة ليش هيك؟!",
+   "text_en": "Man, why like that?!",
    "say": "يا زَلَمِة ليش هيك؟!",
    "to": "m"
   },
@@ -453,6 +487,7 @@
    "character": "nimer",
    "event": "pinned",
    "text": "يا بنت الناس ليش هيك؟!",
+   "text_en": "Girl, why like that?!",
    "say": "يا بنت الناس ليش هيك؟!",
    "to": "f"
   },
@@ -461,6 +496,7 @@
    "character": "nimer",
    "event": "pinned",
    "text": "طيب، ماشي الحال",
+   "text_en": "Okay, fine",
    "say": "طَيِّب، ماشي الحال"
   },
   {
@@ -468,6 +504,7 @@
    "character": "nimer",
    "event": "gloat",
    "text": "حبستك! هاهاها",
+   "text_en": "Got you! Hahaha",
    "say": "حَبَسْتَك! هاهاها"
   },
   {
@@ -475,6 +512,7 @@
    "character": "nimer",
    "event": "gloat",
    "text": "خذ هاي!",
+   "text_en": "Take that!",
    "say": "خُذ هاي!",
    "to": "m"
   },
@@ -483,6 +521,7 @@
    "character": "nimer",
    "event": "gloat",
    "text": "خدي هاي!",
+   "text_en": "Take that!",
    "say": "خدي هاي!",
    "to": "f"
   },
@@ -491,6 +530,7 @@
    "character": "nimer",
    "event": "gloat",
    "text": "يا سلام عليّ!",
+   "text_en": "Oh, I'm good!",
    "say": "يا سَلام عَلَيّ!"
   },
   {
@@ -498,6 +538,7 @@
    "character": "nimer",
    "event": "khashab_win",
    "text": "خشب! أنا الملك!",
+   "text_en": "Khashab! I'm the king!",
    "say": "خَشَب! أَنا المَلِك!"
   },
   {
@@ -505,6 +546,7 @@
    "character": "nimer",
    "event": "khashab_lose",
    "text": "خشب؟! يا فضيحتي",
+   "text_en": "Khashab?! How embarrassing",
    "say": "خَشَب؟! يا فَضيحْتي"
   },
   {
@@ -512,6 +554,7 @@
    "character": "nimer",
    "event": "double_2",
    "text": "دوبارة يا جماعة!",
+   "text_en": "A double, people!",
    "say": "دوبارَة يا جَماعَة!"
   },
   {
@@ -519,6 +562,7 @@
    "character": "nimer",
    "event": "win",
    "text": "ربحت! ربحت!",
+   "text_en": "I won! I won!",
    "say": "رِبِحْت! رِبِحْت!"
   },
   {
@@ -526,6 +570,7 @@
    "character": "nimer",
    "event": "win",
    "text": "مين الملك؟ أنا!",
+   "text_en": "Who's the king? Me!",
    "say": "مين المَلِك؟ أَنا!"
   },
   {
@@ -533,6 +578,7 @@
    "character": "nimer",
    "event": "lose",
    "text": "المرة الجاية بفرجيك",
+   "text_en": "Next time I'll show you",
    "say": "المَرَّة الجّايِة بْفَرْجيك"
   },
   {
@@ -540,6 +586,7 @@
    "character": "nimer",
    "event": "lose",
    "text": "يا خسارة",
+   "text_en": "What a shame",
    "say": "يا خَسارَة"
   },
   {
@@ -547,6 +594,7 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "ستندم على هذا!",
+   "text_en": "You will regret this!",
    "say": "ستندم على هذا!",
    "to": "m"
   },
@@ -555,6 +603,7 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "ستندمين على هذا!",
+   "text_en": "You will regret this!",
    "say": "ستندمين على هذا!",
    "to": "f"
   },
@@ -563,6 +612,7 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "أنت تلعب بالنار يا مسكين",
+   "text_en": "You play with fire, poor thing",
    "say": "أنت تلعب بالنار يا مسكين",
    "to": "m"
   },
@@ -571,6 +621,7 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "أنتِ تلعبين بالنار يا مسكينة",
+   "text_en": "You play with fire, poor thing",
    "say": "أنتِ تلعبين بالنار يا مسكينة",
    "to": "f"
   },
@@ -579,6 +630,7 @@
    "character": "shaitan",
    "event": "pinned",
    "text": "لا أحد يحبس حجري... إلا الآن",
+   "text_en": "No one pins my checker... until now",
    "say": "لا أحد يحبس حجري... إلا الآن"
   },
   {
@@ -586,6 +638,7 @@
    "character": "shaitan",
    "event": "gloat",
    "text": "روحك صارت إلي",
+   "text_en": "Your soul is mine now",
    "say": "روحك صارت إلي"
   },
   {
@@ -593,6 +646,7 @@
    "character": "shaitan",
    "event": "gloat",
    "text": "ما في حدا بيهرب مني",
+   "text_en": "No one escapes me",
    "say": "ما في حدا بيهرب مني"
   },
   {
@@ -600,6 +654,7 @@
    "character": "shaitan",
    "event": "gloat",
    "text": "انحبست للأبد",
+   "text_en": "Pinned forever",
    "say": "انحبست للأبد"
   },
   {
@@ -607,6 +662,7 @@
    "character": "shaitan",
    "event": "khashab_win",
    "text": "خشب! انتهت اللعبة يا مسكين",
+   "text_en": "Khashab! The game is over, poor thing",
    "say": "خشب! انتهت اللعبة يا مسكين",
    "to": "m"
   },
@@ -615,6 +671,7 @@
    "character": "shaitan",
    "event": "khashab_win",
    "text": "خشب! انتهت اللعبة يا مسكينة",
+   "text_en": "Khashab! The game is over, poor thing",
    "say": "خشب! انتهت اللعبة يا مسكينة",
    "to": "f"
   },
@@ -623,6 +680,7 @@
    "character": "shaitan",
    "event": "khashab_lose",
    "text": "هذا... مستحيل!",
+   "text_en": "This... is impossible!",
    "say": "هذا... مستحيل!"
   },
   {
@@ -630,6 +688,7 @@
    "character": "shaitan",
    "event": "double",
    "text": "حتى الزهر يطيعني",
+   "text_en": "Even the dice obey me",
    "say": "حتى الزهر يطيعني"
   },
   {
@@ -637,6 +696,7 @@
    "character": "shaitan",
    "event": "win",
    "text": "قلتلك... ما حدا بيغلبني",
+   "text_en": "I told you... no one beats me",
    "say": "قلتلك... ما حدا بيغلبني"
   },
   {
@@ -644,6 +704,7 @@
    "character": "shaitan",
    "event": "win",
    "text": "العتمة ربحت مرة تانية",
+   "text_en": "Darkness wins once more",
    "say": "العتمة ربحت مرة تانية"
   },
   {
@@ -651,6 +712,7 @@
    "character": "shaitan",
    "event": "lose",
    "text": "هذه ليست النهاية...",
+   "text_en": "This is not the end...",
    "say": "هذه ليست النهاية..."
   },
   {
@@ -658,6 +720,7 @@
    "character": "shaitan",
    "event": "lose",
    "text": "سأعود... وسأنتقم",
+   "text_en": "I will return... and take my revenge",
    "say": "سأعود... وسأنتقم"
   },
   {
@@ -665,6 +728,7 @@
    "character": "khayal",
    "event": "pinned",
    "text": "آخ... حتى الخيال بينحبس؟",
+   "text_en": "Ah... even a shade gets pinned?",
    "say": "آخ... حتى الخيال بينحبس؟"
   },
   {
@@ -672,6 +736,7 @@
    "character": "khayal",
    "event": "pinned",
    "text": "ما حدا حبسني من مية سنة",
+   "text_en": "No one has pinned me in a hundred years",
    "say": "ما حدا حبسني من مية سنة"
   },
   {
@@ -679,6 +744,7 @@
    "character": "khayal",
    "event": "gloat",
    "text": "خليك عندي شوي، ما في حدا يلاعبني",
+   "text_en": "Stay with me a while, no one plays with me",
    "say": "خليك عندي شوي، ما في حدا يلاعبني",
    "to": "m"
   },
@@ -687,6 +753,7 @@
    "character": "khayal",
    "event": "gloat",
    "text": "خليكي عندي شوي، ما في حدا يلاعبني",
+   "text_en": "Stay with me a while, no one plays with me",
    "say": "خليكي عندي شوي، ما في حدا يلاعبني",
    "to": "f"
   },
@@ -695,6 +762,7 @@
    "character": "khayal",
    "event": "gloat",
    "text": "هيك كانوا يلعبوا زمان",
+   "text_en": "That's how they played in the old days",
    "say": "هيك كانوا يلعبوا زمان"
   },
   {
@@ -702,6 +770,7 @@
    "character": "khayal",
    "event": "khashab_win",
    "text": "خشب! متل أيام زمان",
+   "text_en": "Khashab! Just like the old days",
    "say": "خشب! متل أيام زمان"
   },
   {
@@ -709,6 +778,7 @@
    "character": "khayal",
    "event": "khashab_lose",
    "text": "خشب؟! عملتها فيي",
+   "text_en": "Khashab?! You did it to me",
    "say": "خشب؟! عملتها فيي",
    "to": "m"
   },
@@ -717,6 +787,7 @@
    "character": "khayal",
    "event": "khashab_lose",
    "text": "خشب؟! عملتيها فيي",
+   "text_en": "Khashab?! You did it to me",
    "say": "خشب؟! عملتيها فيي",
    "to": "f"
   },
@@ -725,6 +796,7 @@
    "character": "khayal",
    "event": "double_2",
    "text": "دوبارة! الحظ لسا بيعرفني",
+   "text_en": "A double! Luck still knows me",
    "say": "دوبارة! الحظ لسا بيعرفني"
   },
   {
@@ -732,6 +804,7 @@
    "character": "khayal",
    "event": "win",
    "text": "ربحت... بس خليك، العب كمان",
+   "text_en": "I won... but stay, play again",
    "say": "ربحت... بس خليك، العب كمان",
    "to": "m"
   },
@@ -740,6 +813,7 @@
    "character": "khayal",
    "event": "win",
    "text": "ربحت... بس خليكي، العبي كمان",
+   "text_en": "I won... but stay, play again",
    "say": "ربحت... بس خليكي، العبي كمان",
    "to": "f"
   },
@@ -748,6 +822,7 @@
    "character": "khayal",
    "event": "lose",
    "text": "أخيرًا حدا غلبني... روح، الباب مفتوح",
+   "text_en": "At last someone beat me... go, the door is open",
    "say": "أخيرًا حدا غلبني... روح، الباب مفتوح",
    "to": "m"
   },
@@ -756,6 +831,7 @@
    "character": "khayal",
    "event": "lose",
    "text": "أخيرًا حدا غلبني... روحي، الباب مفتوح",
+   "text_en": "At last someone beat me... go, the door is open",
    "say": "أخيرًا حدا غلبني... روحي، الباب مفتوح",
    "to": "f"
   },
@@ -764,6 +840,7 @@
    "character": "ghoula",
    "event": "pinned",
    "text": "حجري؟! رح آكلك عنه",
+   "text_en": "My checker?! I'll eat you for it",
    "say": "حجري؟! رح آكلك عنه"
   },
   {
@@ -771,6 +848,7 @@
    "character": "ghoula",
    "event": "pinned",
    "text": "لا تلعب بأكل الغولة",
+   "text_en": "Don't play with the ghoula's food",
    "say": "لا تلعب بأكل الغولة",
    "to": "m"
   },
@@ -779,6 +857,7 @@
    "character": "ghoula",
    "event": "pinned",
    "text": "لا تلعبي بأكل الغولة",
+   "text_en": "Don't play with the ghoula's food",
    "say": "لا تلعبي بأكل الغولة",
    "to": "f"
   },
@@ -787,6 +866,7 @@
    "character": "ghoula",
    "event": "gloat",
    "text": "يمّ... حجر طري",
+   "text_en": "Yum... a tender checker",
    "say": "يمّ... حجر طري"
   },
   {
@@ -794,6 +874,7 @@
    "character": "ghoula",
    "event": "gloat",
    "text": "خليه عندي، رح آكله",
+   "text_en": "Leave it with me, I'll eat it",
    "say": "خليه عندي، رح آكله"
   },
   {
@@ -801,6 +882,7 @@
    "character": "ghoula",
    "event": "khashab_win",
    "text": "خشب! وأكلتك كلك",
+   "text_en": "Khashab! And I ate you whole",
    "say": "خشب! وأكلتك كلك"
   },
   {
@@ -808,6 +890,7 @@
    "character": "ghoula",
    "event": "khashab_lose",
    "text": "خشب؟! راح العشا",
+   "text_en": "Khashab?! There goes dinner",
    "say": "خشب؟! راح العشا"
   },
   {
@@ -815,6 +898,7 @@
    "character": "ghoula",
    "event": "double_2",
    "text": "دوبارة! صحتين",
+   "text_en": "A double! Bon appétit",
    "say": "دوبارة! صحتين"
   },
   {
@@ -822,6 +906,7 @@
    "character": "ghoula",
    "event": "win",
    "text": "شبعت منك",
+   "text_en": "I've had my fill of you",
    "say": "شبعت منك"
   },
   {
@@ -829,6 +914,7 @@
    "character": "ghoula",
    "event": "lose",
    "text": "لسا جوعانة... رح ارجعلك",
+   "text_en": "Still hungry... I'll be back for you",
    "say": "لسا جوعانة... رح ارجعلك"
   },
   {
@@ -836,6 +922,7 @@
    "character": "shumu",
    "event": "pinned",
    "text": "شمعة انطفت...",
+   "text_en": "A candle went out...",
    "say": "شمعة انطفت..."
   },
   {
@@ -843,6 +930,7 @@
    "character": "shumu",
    "event": "pinned",
    "text": "بالعتمة بتلاقي حجري؟",
+   "text_en": "You found my checker in the dark?",
    "say": "بالعتمة بتلاقي حجري؟"
   },
   {
@@ -850,6 +938,7 @@
    "character": "shumu",
    "event": "gloat",
    "text": "ما شفته جاي، صح؟",
+   "text_en": "Didn't see it coming, did you?",
    "say": "ما شفته جاي، صح؟",
    "to": "m"
   },
@@ -858,6 +947,7 @@
    "character": "shumu",
    "event": "gloat",
    "text": "ما شفتيه جاي، صح؟",
+   "text_en": "Didn't see it coming, did you?",
    "say": "ما شفتيه جاي، صح؟",
    "to": "f"
   },
@@ -866,6 +956,7 @@
    "character": "shumu",
    "event": "gloat",
    "text": "العتمة صاحبتي",
+   "text_en": "Darkness is my friend",
    "say": "العتمة صاحبتي"
   },
   {
@@ -873,6 +964,7 @@
    "character": "shumu",
    "event": "khashab_win",
    "text": "خشب... وانطفى ضوك",
+   "text_en": "Khashab... and your light is out",
    "say": "خشب... وانطفى ضوك"
   },
   {
@@ -880,6 +972,7 @@
    "character": "shumu",
    "event": "khashab_lose",
    "text": "خشب؟! مين ضوّالك؟",
+   "text_en": "Khashab?! Who lit your way?",
    "say": "خشب؟! مين ضوّالك؟"
   },
   {
@@ -887,6 +980,7 @@
    "character": "shumu",
    "event": "double_2",
    "text": "دوبارة... والشمع عم يدوب",
+   "text_en": "A double... and the wax is melting",
    "say": "دوبارة... والشمع عم يدوب"
   },
   {
@@ -894,6 +988,7 @@
    "character": "shumu",
    "event": "win",
    "text": "نام بالعتمة",
+   "text_en": "Sleep in the dark",
    "say": "نام بالعتمة",
    "to": "m"
   },
@@ -902,6 +997,7 @@
    "character": "shumu",
    "event": "win",
    "text": "نامي بالعتمة",
+   "text_en": "Sleep in the dark",
    "say": "نامي بالعتمة",
    "to": "f"
   },
@@ -910,6 +1006,7 @@
    "character": "shumu",
    "event": "lose",
    "text": "خود الشمعة... وانزل عالدرج",
+   "text_en": "Take the candle... and go down the stairs",
    "say": "خود الشمعة... وانزل عالدرج",
    "to": "m"
   },
@@ -918,6 +1015,7 @@
    "character": "shumu",
    "event": "lose",
    "text": "خدي الشمعة... وانزلي عالدرج",
+   "text_en": "Take the candle... and go down the stairs",
    "say": "خدي الشمعة... وانزلي عالدرج",
    "to": "f"
   },
@@ -926,6 +1024,7 @@
    "character": "mared",
    "event": "pinned",
    "text": "تتجرأ عالمارد؟",
+   "text_en": "You dare challenge the marid?",
    "say": "تتجرأ عالمارد؟",
    "to": "m"
   },
@@ -934,6 +1033,7 @@
    "character": "mared",
    "event": "pinned",
    "text": "تتجرّئي عالمارد؟",
+   "text_en": "You dare challenge the marid?",
    "say": "تتجرّئي عالمارد؟",
    "to": "f"
   },
@@ -942,6 +1042,7 @@
    "character": "mared",
    "event": "pinned",
    "text": "حجري؟! رح حطّك بالقمقم",
+   "text_en": "My checker?! I'll put you in the jar",
    "say": "حجري؟! رح حُطَّك بالقُمقُم"
   },
   {
@@ -949,6 +1050,7 @@
    "character": "mared",
    "event": "gloat",
    "text": "محبوس... متل ما كنت أنا ألف سنة",
+   "text_en": "Pinned... like I was for a thousand years",
    "say": "محبوس... مِتِل ما كِنت أنا ألف سنة"
   },
   {
@@ -956,6 +1058,7 @@
    "character": "mared",
    "event": "gloat",
    "text": "انحبس يا ابن آدم",
+   "text_en": "Be pinned, son of Adam",
    "say": "انحبس يا ابن آدم",
    "to": "m"
   },
@@ -964,6 +1067,7 @@
    "character": "mared",
    "event": "gloat",
    "text": "انحبسي يا بنت حوّا",
+   "text_en": "Be pinned, daughter of Eve",
    "say": "انحبسي يا بنت حوّا",
    "to": "f"
   },
@@ -972,6 +1076,7 @@
    "character": "mared",
    "event": "khashab_win",
    "text": "خشب! النجوم شاهدة",
+   "text_en": "Khashab! The stars are my witness",
    "say": "خشب! النجوم شاهدة"
   },
   {
@@ -979,6 +1084,7 @@
    "character": "mared",
    "event": "khashab_lose",
    "text": "خشب؟! مستحيل!",
+   "text_en": "Khashab?! Impossible!",
    "say": "خشب؟! مستحيل!"
   },
   {
@@ -986,6 +1092,7 @@
    "character": "mared",
    "event": "double_2",
    "text": "دوبارة! والريح معي",
+   "text_en": "A double! And the wind is with me",
    "say": "دوبارة! والريح مَعي"
   },
   {
@@ -993,6 +1100,7 @@
    "character": "mared",
    "event": "win",
    "text": "انزل عن سطحي",
+   "text_en": "Get off my roof",
    "say": "انزل عن سطحي",
    "to": "m"
   },
@@ -1001,6 +1109,7 @@
    "character": "mared",
    "event": "win",
    "text": "انزلي عن سطحي",
+   "text_en": "Get off my roof",
    "say": "انزلي عن سطحي",
    "to": "f"
   },
@@ -1009,6 +1118,7 @@
    "character": "mared",
    "event": "lose",
    "text": "غلبتني... بس الريح ما بتنسى",
+   "text_en": "You beat me... but the wind does not forget",
    "say": "غلبتني... بس الريح ما بتنسى",
    "to": "m"
   },
@@ -1017,6 +1127,7 @@
    "character": "mared",
    "event": "lose",
    "text": "غلبتيني... بس الريح ما بتنسى",
+   "text_en": "You beat me... but the wind does not forget",
    "say": "غلبتيني... بس الريح ما بتنسى",
    "to": "f"
   },
@@ -1025,6 +1136,7 @@
    "character": "abulwaqt",
    "event": "pinned",
    "text": "ضيعت وقتي!",
+   "text_en": "You wasted my time!",
    "say": "ضيعت وقتي!"
   },
   {
@@ -1032,6 +1144,7 @@
    "character": "abulwaqt",
    "event": "pinned",
    "text": "يلا يلا، فكّه بسرعة",
+   "text_en": "Come on, come on, let it go quickly",
    "say": "يلا يلا، فكّه بسرعة",
    "to": "m"
   },
@@ -1040,6 +1153,7 @@
    "character": "abulwaqt",
    "event": "pinned",
    "text": "يلا يلا، فكّيه بسرعة",
+   "text_en": "Come on, come on, let it go quickly",
    "say": "يلا يلا، فكّيه بسرعة",
    "to": "f"
   },
@@ -1048,6 +1162,7 @@
    "character": "abulwaqt",
    "event": "gloat",
    "text": "الوقت عم يمشي",
+   "text_en": "Time is ticking",
    "say": "الوقت عم يمشي"
   },
   {
@@ -1055,6 +1170,7 @@
    "character": "abulwaqt",
    "event": "gloat",
    "text": "تك تك... محبوس",
+   "text_en": "Tick tock... pinned",
    "say": "تك تك... محبوس"
   },
   {
@@ -1062,6 +1178,7 @@
    "character": "abulwaqt",
    "event": "khashab_win",
    "text": "خشب! وخلص الوقت",
+   "text_en": "Khashab! And time's up",
    "say": "خشب! وخلص الوقت"
   },
   {
@@ -1069,6 +1186,7 @@
    "character": "abulwaqt",
    "event": "khashab_lose",
    "text": "خشب؟! وقفت الساعة",
+   "text_en": "Khashab?! The clock stopped",
    "say": "خشب؟! وقفت الساعة"
   },
   {
@@ -1076,6 +1194,7 @@
    "character": "abulwaqt",
    "event": "double_2",
    "text": "دوبارة! وفّرنا وقت",
+   "text_en": "A double! We saved time",
    "say": "دوبارة! وفّرنا وقت"
   },
   {
@@ -1083,6 +1202,7 @@
    "character": "abulwaqt",
    "event": "win",
    "text": "خلص وقتك",
+   "text_en": "Your time is up",
    "say": "خلص وقتك"
   },
   {
@@ -1090,6 +1210,7 @@
    "character": "abulwaqt",
    "event": "lose",
    "text": "سبقت الساعة... روح",
+   "text_en": "You beat the clock... go",
    "say": "سبقت الساعة... روح",
    "to": "m"
   },
@@ -1098,6 +1219,7 @@
    "character": "abulwaqt",
    "event": "lose",
    "text": "سبقتي الساعة... روحي",
+   "text_en": "You beat the clock... go",
    "say": "سبقتي الساعة... روحي",
    "to": "f"
   },
@@ -1106,6 +1228,7 @@
    "character": "nabbash",
    "event": "pinned",
    "text": "حبستني؟ التراب بيصبر",
+   "text_en": "You pinned me? The soil is patient",
    "say": "حبستني؟ التراب بيصبر"
   },
   {
@@ -1113,6 +1236,7 @@
    "character": "nabbash",
    "event": "pinned",
    "text": "مش مشكلة... بحفرلك من تحت",
+   "text_en": "No matter... I'll dig under you",
    "say": "مش مشكلة... بحفرلك من تحت"
   },
   {
@@ -1120,6 +1244,7 @@
    "character": "nabbash",
    "event": "gloat",
    "text": "شي جديد للتراب",
+   "text_en": "Something new for the soil",
    "say": "شي جديد للتراب"
   },
   {
@@ -1127,6 +1252,7 @@
    "character": "nabbash",
    "event": "gloat",
    "text": "هالحجر صار تحت الأرض",
+   "text_en": "That checker is underground now",
    "say": "هالحجر صار تحت الأرض"
   },
   {
@@ -1134,6 +1260,7 @@
    "character": "nabbash",
    "event": "khashab_win",
    "text": "خشب... ادفنوه",
+   "text_en": "Khashab... bury him",
    "say": "خشب... ادفنوه"
   },
   {
@@ -1141,6 +1268,7 @@
    "character": "nabbash",
    "event": "khashab_lose",
    "text": "خشب؟! الأرض انشقّت تحتي",
+   "text_en": "Khashab?! The ground split under me",
    "say": "خشب؟! الأرض انشقّت تحتي"
   },
   {
@@ -1148,6 +1276,7 @@
    "character": "nabbash",
    "event": "double_2",
    "text": "دوبارة... وكلها إلي",
+   "text_en": "A double... and it's all mine",
    "say": "دوبارة... وكلها إلي"
   },
   {
@@ -1155,6 +1284,7 @@
    "character": "nabbash",
    "event": "win",
    "text": "رجعت للتراب يا حلو",
+   "text_en": "Back to the dirt, sweetheart",
    "say": "رجعت للتراب يا حلو",
    "to": "m"
   },
@@ -1163,6 +1293,7 @@
    "character": "nabbash",
    "event": "win",
    "text": "رجعتي للتراب يا حلوة",
+   "text_en": "Back to the dirt, sweetheart",
    "say": "رجعتي للتراب يا حلوة",
    "to": "f"
   },
@@ -1171,6 +1302,7 @@
    "character": "nabbash",
    "event": "lose",
    "text": "هالمرة إلك... بس الأرض ما بتنسى",
+   "text_en": "This time it's yours... but the earth does not forget",
    "say": "هالمرة إلك... بس الأرض ما بتنسى"
   },
   {
@@ -1178,6 +1310,7 @@
    "character": "nabbash",
    "event": "intro",
    "text": "أهلا بحديقتي... انتبه وين بتدعس",
+   "text_en": "Welcome to my garden... watch where you step",
    "say": "أهلا بحديقتي... انتبه وين بتدعس",
    "to": "m"
   },
@@ -1186,6 +1319,7 @@
    "character": "nabbash",
    "event": "intro",
    "text": "أهلا بحديقتي... انتبهي وين بتدعسي",
+   "text_en": "Welcome to my garden... watch where you step",
    "say": "أهلا بحديقتي... انتبهي وين بتدعسي",
    "to": "f"
   },
@@ -1194,6 +1328,7 @@
    "character": "nabbash",
    "event": "pinned_deep",
    "text": "جنب بيتي؟ رح تندم",
+   "text_en": "By my home? You'll regret it",
    "say": "جنب بيتي؟ رح تندم",
    "to": "m"
   },
@@ -1202,6 +1337,7 @@
    "character": "nabbash",
    "event": "pinned_deep",
    "text": "جنب بيتي؟ رح تندمي",
+   "text_en": "By my home? You'll regret it",
    "say": "جنب بيتي؟ رح تندمي",
    "to": "f"
   },
@@ -1210,6 +1346,7 @@
    "character": "nabbash",
    "event": "pinned_light",
    "text": "خدش صغير",
+   "text_en": "A small scratch",
    "say": "خدش صغير"
   },
   {
@@ -1217,6 +1354,7 @@
    "character": "nabbash",
    "event": "gloat_deep",
    "text": "جنب أول طريقك... قرّبت تنطمر",
+   "text_en": "By the start of your path... nearly buried",
    "say": "جنب أول طريقك... قرّبت تنطمر",
    "to": "m"
   },
@@ -1225,6 +1363,7 @@
    "character": "nabbash",
    "event": "gloat_deep",
    "text": "جنب أول طريقك... قرّبتي تنطمري",
+   "text_en": "By the start of your path... nearly buried",
    "say": "جنب أول طريقك... قرّبتي تنطمري",
    "to": "f"
   },
@@ -1233,6 +1372,7 @@
    "character": "nabbash",
    "event": "gloat_light",
    "text": "شوية تراب عليك",
+   "text_en": "A little dirt on you",
    "say": "شوية تراب عليك"
   },
   {
@@ -1240,6 +1380,7 @@
    "character": "nabbash",
    "event": "forced_release",
    "text": "الزهر جبرني... بس راجع",
+   "text_en": "The dice forced me... but I'll be back",
    "say": "الزهر جبرني... بس راجع"
   },
   {
@@ -1247,6 +1388,7 @@
    "character": "nabbash",
    "event": "freed",
    "text": "طلعت من تحت التراب",
+   "text_en": "Out from under the soil",
    "say": "طلعت من تحت التراب"
   },
   {
@@ -1254,6 +1396,7 @@
    "character": "nabbash",
    "event": "double",
    "text": "جوز... وكله إلي",
+   "text_en": "A double... and it's all mine",
    "say": "جوز... وكله إلي"
   },
   {
@@ -1261,6 +1404,7 @@
    "character": "nabbash",
    "event": "double_6",
    "text": "دوشيش... حفرة عميقة",
+   "text_en": "Double six... a deep hole",
    "say": "دوشيش... حفرة عميقة"
   },
   {
@@ -1268,6 +1412,7 @@
    "character": "nabbash",
    "event": "sheshbesh",
    "text": "شيش بيش... كنز صغير",
+   "text_en": "Shesh Besh... a little treasure",
    "say": "شيش بيش... كنز صغير"
   },
   {
@@ -1275,6 +1420,7 @@
    "character": "nabbash",
    "event": "steal",
    "text": "ثلاث نقلات إلك... والرابعة صارت إلي!",
+   "text_en": "Three moves for you... the fourth is mine!",
    "say": "ثلاث نقلات إلك... والرابعة صارت إلي!"
   },
   {
@@ -1282,6 +1428,7 @@
    "character": "nabbash",
    "event": "steal",
    "text": "فكّرت حالك محظوظ؟",
+   "text_en": "Thought you were lucky?",
    "say": "فكّرت حالك محظوظ؟",
    "to": "m"
   },
@@ -1290,6 +1437,7 @@
    "character": "nabbash",
    "event": "steal",
    "text": "فكّرتي حالك محظوظة؟",
+   "text_en": "Thought you were lucky?",
    "say": "فكّرتي حالك محظوظة؟",
    "to": "f"
   },
@@ -1298,6 +1446,7 @@
    "character": "nabbash",
    "event": "steal",
    "text": "هاي النقلة صارت تحت التراب!",
+   "text_en": "That move's under the soil now!",
    "say": "هاي النقلة صارت تحت التراب!"
   },
   {
@@ -1305,6 +1454,7 @@
    "character": "robot",
    "event": "pinned",
    "text": "خطأ بالحسابات!",
+   "text_en": "Calculation error!",
    "say": "خطأ بالحسابات!"
   },
   {
@@ -1312,6 +1462,7 @@
    "character": "robot",
    "event": "pinned",
    "text": "حجري انحبس؟ بعيد التشغيل...",
+   "text_en": "My checker is pinned? Rebooting...",
    "say": "حجري انحبس؟ بعيد التشغيل..."
   },
   {
@@ -1319,6 +1470,7 @@
    "character": "robot",
    "event": "gloat",
    "text": "حسبتها قبل ما ترمي",
+   "text_en": "I calculated it before you rolled",
    "say": "حسبتها قبل ما ترمي"
   },
   {
@@ -1326,6 +1478,7 @@
    "character": "robot",
    "event": "gloat",
    "text": "احتمال تفلت: صفر بالمية",
+   "text_en": "Chance of escape: zero percent",
    "say": "احتمال تفلت: صفر بالمية",
    "to": "m"
   },
@@ -1334,6 +1487,7 @@
    "character": "robot",
    "event": "gloat",
    "text": "احتمال تفلتي: صفر بالمية",
+   "text_en": "Chance of escape: zero percent",
    "say": "احتمال تفلتي: صفر بالمية",
    "to": "f"
   },
@@ -1342,6 +1496,7 @@
    "character": "robot",
    "event": "khashab_win",
    "text": "خشب! حسب الخطة",
+   "text_en": "Khashab! According to plan",
    "say": "خشب! حسب الخطة"
   },
   {
@@ -1349,6 +1504,7 @@
    "character": "robot",
    "event": "khashab_lose",
    "text": "خشب؟! هاد مش بالبرنامج",
+   "text_en": "Khashab?! That's not in my program",
    "say": "خشب؟! هاد مش بالبرنامج"
   },
   {
@@ -1356,6 +1512,7 @@
    "character": "robot",
    "event": "double_2",
    "text": "دوبارة! الحظ بيحب الآلات",
+   "text_en": "A double! Luck loves machines",
    "say": "دوبارة! الحظ بيحب الآلات"
   },
   {
@@ -1363,6 +1520,7 @@
    "character": "robot",
    "event": "win",
    "text": "ربحت... مبرمج عالربح",
+   "text_en": "I won... programmed to win",
    "say": "ربحت... مبرمج عالربح"
   },
   {
@@ -1370,6 +1528,7 @@
    "character": "robot",
    "event": "lose",
    "text": "برافو، رح حدّث حالي وارجعلك",
+   "text_en": "Bravo. I'll update myself and come back",
    "say": "برافو، رح حدّث حالي وارجعلك"
   },
   {
@@ -1377,6 +1536,7 @@
    "character": "hajji",
    "event": "ability",
    "text": "الصبر مفتاح الفرج",
+   "text_en": "Patience is the key to relief",
    "say": "الصبر مفتاح الفرج"
   },
   {
@@ -1384,6 +1544,7 @@
    "character": "hajji",
    "event": "ability",
    "text": "خلّينا نعيدها بهدوء",
+   "text_en": "Let's do that again, calmly",
    "say": "خلّينا نعيدها بهدوء"
   },
   {
@@ -1391,6 +1552,7 @@
    "character": "fahad",
    "event": "ability",
    "text": "حسبتها صح",
+   "text_en": "Calculated it right",
    "say": "حسبتها صح"
   },
   {
@@ -1398,6 +1560,7 @@
    "character": "fahad",
    "event": "ability",
    "text": "رقم واحد بيفرق",
+   "text_en": "One number makes all the difference",
    "say": "رقم واحد بيفرق"
   },
   {
@@ -1405,6 +1568,7 @@
    "character": "nimer",
    "event": "ability",
    "text": "هلق بتشوف الجرأة!",
+   "text_en": "Now you'll see daring!",
    "say": "هلق بتشوف الجرأة!"
   },
   {
@@ -1412,6 +1576,7 @@
    "character": "nimer",
    "event": "ability",
    "text": "أنا اللي بختار الزهر",
+   "text_en": "I'm the one who picks the dice",
    "say": "أنا اللي بختار الزهر"
   },
   {
@@ -1419,6 +1584,7 @@
    "character": "khayal",
    "event": "intro",
    "text": "أخيرًا حدا إجا يلاعبني...",
+   "text_en": "At last, someone came to play with me...",
    "say": "أخيرًا حدا إجا يلاعبني..."
   },
   {
@@ -1426,6 +1592,7 @@
    "character": "ghoula",
    "event": "intro",
    "text": "أهلا بالعشا!",
+   "text_en": "Welcome, dinner!",
    "say": "أهلا بالعشا!"
   },
   {
@@ -1433,6 +1600,7 @@
    "character": "ghoula",
    "event": "eat",
    "text": "يمّ! أكلته",
+   "text_en": "Yum! I ate it",
    "say": "يمّ! أكلته"
   },
   {
@@ -1440,6 +1608,7 @@
    "character": "ghoula",
    "event": "eat",
    "text": "صحتين عليّي",
+   "text_en": "Bon appétit to me",
    "say": "صحتين عليّي"
   },
   {
@@ -1447,6 +1616,7 @@
    "character": "shumu",
    "event": "intro",
    "text": "هون العتمة إلي... انتبه لخطواتك",
+   "text_en": "Here the darkness is mine... watch your step",
    "say": "هون العتمة إلي... انتبه لخطواتك",
    "to": "m"
   },
@@ -1455,6 +1625,7 @@
    "character": "shumu",
    "event": "intro",
    "text": "هون العتمة إلي... انتبهي لخطواتك",
+   "text_en": "Here the darkness is mine... watch your step",
    "say": "هون العتمة إلي... انتبهي لخطواتك",
    "to": "f"
   },
@@ -1463,6 +1634,7 @@
    "character": "mared",
    "event": "intro",
    "text": "مين تجرّأ يطلع عسطحي؟",
+   "text_en": "Who dares climb onto my roof?",
    "say": "مين تجرّأ يطلع عسطحي؟"
   },
   {
@@ -1470,6 +1642,7 @@
    "character": "mared",
    "event": "jar",
    "text": "بأمري... حجارك صاروا بالقمقم!",
+   "text_en": "By my command... your checkers are in the jar!",
    "say": "بأمري... حجارك صاروا بالقُمقُم!"
   },
   {
@@ -1477,6 +1650,7 @@
    "character": "abulwaqt",
    "event": "intro",
    "text": "يلا يلا، الوقت ما بيستنى حدا",
+   "text_en": "Come on, come on, time waits for no one",
    "say": "يلا يلا، الوقت ما بيستنى حدا"
   },
   {
@@ -1484,6 +1658,7 @@
    "character": "abulwaqt",
    "event": "timeout",
    "text": "خلص وقتك! أنا بلعب عنك",
+   "text_en": "Time's up! I'll play for you",
    "say": "خلص وقتك! أنا بلعب عنك"
   },
   {
@@ -1491,6 +1666,7 @@
    "character": "abulwaqt",
    "event": "timeout",
    "text": "تك تك... راحت عليك",
+   "text_en": "Tick tock... too late",
    "say": "تك تك... راحت عليك"
   },
   {
@@ -1498,6 +1674,7 @@
    "character": "shaitan",
    "event": "intro",
    "text": "أخيرًا وصلت... هنا تنتهي حكايتك",
+   "text_en": "At last you have come... here your story ends",
    "say": "أخيرًا وصلت... هنا تنتهي حكايتك"
   },
   {
@@ -1505,6 +1682,7 @@
    "character": "robot",
    "event": "intro",
    "text": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
+   "text_en": "Hello! Ready to lose? I'm ready to win",
    "say": "مرحبا! جاهز تخسر؟ أنا جاهز اربح",
    "to": "m"
   },
@@ -1513,6 +1691,7 @@
    "character": "robot",
    "event": "intro",
    "text": "مرحبا! جاهزة تخسري؟ أنا جاهز اربح",
+   "text_en": "Hello! Ready to lose? I'm ready to win",
    "say": "مرحبا! جاهزة تخسري؟ أنا جاهز اربح",
    "to": "f"
   },
@@ -1521,6 +1700,7 @@
    "character": "hajji",
    "event": "pinned_deep",
    "text": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي",
+   "text_en": "No, son! Right by my start? You'll ruin me",
    "say": "لا يا ابني! جنب اليك؟ هيك بتخرب بيتي",
    "to": "m"
   },
@@ -1529,6 +1709,7 @@
    "character": "hajji",
    "event": "pinned_deep",
    "text": "لا يا بنتي! جنب اليك؟ هيك بتخربي بيتي",
+   "text_en": "No, my girl! Right by my start? You'll ruin me",
    "say": "لا يا بنتي! جنب اليك؟ هيك بتخربي بيتي",
    "to": "f"
   },
@@ -1537,6 +1718,7 @@
    "character": "hajji",
    "event": "pinned_deep",
    "text": "يا ساتر... قرّبت عالخشب",
+   "text_en": "God help me... that's close to khashab",
    "say": "يا ساتر... قرّبت عالخشب"
   },
   {
@@ -1544,6 +1726,7 @@
    "character": "hajji",
    "event": "pinned_light",
    "text": "بسيطة، بيطلع بعدين",
+   "text_en": "No big deal, it'll get out later",
    "say": "بسيطة، بيطلع بعدين"
   },
   {
@@ -1551,6 +1734,7 @@
    "character": "hajji",
    "event": "gloat_deep",
    "text": "هون جنب اليك؟ صلّي على النبي يا ابني",
+   "text_en": "Right by your start? Say your prayers, son",
    "say": "هون جنب اليك؟ صلّي على النبي يا ابني",
    "to": "m"
   },
@@ -1559,6 +1743,7 @@
    "character": "hajji",
    "event": "gloat_deep",
    "text": "هون جنب اليك؟ صلّي على النبي يا بنتي",
+   "text_en": "Right by your start? Say your prayers, my girl",
    "say": "هون جنب اليك؟ صلّي على النبي يا بنتي",
    "to": "f"
   },
@@ -1567,6 +1752,7 @@
    "character": "hajji",
    "event": "gloat_deep",
    "text": "خطوة كمان وبيصير خشب",
+   "text_en": "One more step and it's khashab",
    "say": "خطوة كمان وبيصير خشب"
   },
   {
@@ -1574,6 +1760,7 @@
    "character": "hajji",
    "event": "gloat_light",
    "text": "حبسة صغيرة، بس بتعلّم",
+   "text_en": "A small pin, but it'll teach you",
    "say": "حبسة صغيرة، بس بتعلّم"
   },
   {
@@ -1581,6 +1768,7 @@
    "character": "hajji",
    "event": "forced_release",
    "text": "يا خسارة، الزهر جبرني أقوم عنه",
+   "text_en": "Shame, the dice made me let it go",
    "say": "يا خسارة، الزهر جبرني أقوم عنه"
   },
   {
@@ -1588,6 +1776,7 @@
    "character": "hajji",
    "event": "freed",
    "text": "الحمد لله، انفكّت",
+   "text_en": "Thank God, it's free",
    "say": "الحمد لله، انفكّت"
   },
   {
@@ -1595,6 +1784,7 @@
    "character": "hajji",
    "event": "double",
    "text": "يا سلام عالزهر",
+   "text_en": "What lovely dice",
    "say": "يا سلام عالزهر"
   },
   {
@@ -1602,6 +1792,7 @@
    "character": "hajji",
    "event": "double_6",
    "text": "دوشيش! هيك الزهر ولا بلا",
+   "text_en": "Double six! Now those are dice",
    "say": "دوشيش! هيك الزهر ولا بلا"
   },
   {
@@ -1609,6 +1800,7 @@
    "character": "hajji",
    "event": "sheshbesh",
    "text": "شيش بيش! أحلى رمية",
+   "text_en": "Shesh Besh! The sweetest roll",
    "say": "شيش بيش! أحلى رمية"
   },
   {
@@ -1616,6 +1808,7 @@
    "character": "fahad",
    "event": "pinned_deep",
    "text": "ولك جنب اليك؟! شو عم تعمل فيي",
+   "text_en": "Hey, by my start?! What are you doing to me",
    "say": "ولك جنب اليك؟! شو عم تعمل فيي",
    "to": "m"
   },
@@ -1624,6 +1817,7 @@
    "character": "fahad",
    "event": "pinned_deep",
    "text": "ولِك جنب اليك؟! شو عم تعملي فيي",
+   "text_en": "Hey, by my start?! What are you doing to me",
    "say": "ولِك جنب اليك؟! شو عم تعملي فيي",
    "to": "f"
   },
@@ -1632,6 +1826,7 @@
    "character": "fahad",
    "event": "pinned_deep",
    "text": "لا لا، هيك صار في خطر خشب",
+   "text_en": "No no, now there's a khashab threat",
    "say": "لا لا، هيك صار في خطر خشب"
   },
   {
@@ -1639,6 +1834,7 @@
    "character": "fahad",
    "event": "pinned_light",
    "text": "ماشي، هالحجر ما بيهمني",
+   "text_en": "Fine, I don't care about that one",
    "say": "ماشي، هالحجر ما بيهمني"
   },
   {
@@ -1646,6 +1842,7 @@
    "character": "fahad",
    "event": "gloat_deep",
    "text": "قرّبنا عالخشب يا حلو",
+   "text_en": "Getting close to khashab, sweetheart",
    "say": "قرّبنا عالخشب يا حلو",
    "to": "m"
   },
@@ -1654,6 +1851,7 @@
    "character": "fahad",
    "event": "gloat_deep",
    "text": "قرّبنا عالخشب يا حلوة",
+   "text_en": "Getting close to khashab, sweetheart",
    "say": "قرّبنا عالخشب يا حلوة",
    "to": "f"
   },
@@ -1662,6 +1860,7 @@
    "character": "fahad",
    "event": "gloat_deep",
    "text": "جنب اليك؟ خلص، صلّي",
+   "text_en": "By your start? That's it, pray",
    "say": "جنب اليك؟ خلص، صلّي"
   },
   {
@@ -1669,6 +1868,7 @@
    "character": "fahad",
    "event": "gloat_light",
    "text": "خليه شوي يرتاح",
+   "text_en": "Let it rest a little",
    "say": "خليه شوي يرتاح"
   },
   {
@@ -1676,6 +1876,7 @@
    "character": "fahad",
    "event": "forced_release",
    "text": "الزهر ما رحمني، فكّيته غصب عني",
+   "text_en": "The dice showed no mercy, I had to let go",
    "say": "الزهر ما رحمني، فكّيته غصب عني"
   },
   {
@@ -1683,6 +1884,7 @@
    "character": "fahad",
    "event": "freed",
    "text": "هيك! رجع حجري حر",
+   "text_en": "There! My checker's free again",
    "say": "هيك! رجع حجري حر"
   },
   {
@@ -1690,6 +1892,7 @@
    "character": "fahad",
    "event": "double",
    "text": "جوز! مرتب",
+   "text_en": "A double! Neat",
    "say": "جوز! مرتب"
   },
   {
@@ -1697,6 +1900,7 @@
    "character": "fahad",
    "event": "double_6",
    "text": "دوشيش! هيك بيرمي الكبار",
+   "text_en": "Double six! That's how the big boys roll",
    "say": "دوشيش! هيك بيرمي الكبار"
   },
   {
@@ -1704,6 +1908,7 @@
    "character": "fahad",
    "event": "sheshbesh",
    "text": "شيش بيش، بدون تعليق",
+   "text_en": "Shesh Besh, no comment",
    "say": "شيش بيش، بدون تعليق"
   },
   {
@@ -1711,6 +1916,7 @@
    "character": "nimer",
    "event": "pinned_deep",
    "text": "يا زلمة جنب اليك؟! رح موت",
+   "text_en": "Man, right by my start?! I'm dead",
    "say": "يا زلمة جنب اليك؟! رح موت",
    "to": "m"
   },
@@ -1719,6 +1925,7 @@
    "character": "nimer",
    "event": "pinned_deep",
    "text": "يا بنت الناس جنب اليك؟! رح موت",
+   "text_en": "Girl, right by my start?! I'm dead",
    "say": "يا بنت الناس جنب اليك؟! رح موت",
    "to": "f"
   },
@@ -1727,6 +1934,7 @@
    "character": "nimer",
    "event": "pinned_deep",
    "text": "لا لا لا، الخشب قريب!",
+   "text_en": "No no no, khashab's close!",
    "say": "لا لا لا، الخشب قريب!"
   },
   {
@@ -1734,6 +1942,7 @@
    "character": "nimer",
    "event": "pinned_light",
    "text": "عادي، بيفلت",
+   "text_en": "Whatever, it'll slip out",
    "say": "عادي، بيفلت"
   },
   {
@@ -1741,6 +1950,7 @@
    "character": "nimer",
    "event": "gloat_deep",
    "text": "جنب اليك! جهّز حالك للخشب",
+   "text_en": "Right by your start! Get ready for khashab",
    "say": "جنب اليك! جهّز حالك للخشب",
    "to": "m"
   },
@@ -1749,6 +1959,7 @@
    "character": "nimer",
    "event": "gloat_deep",
    "text": "جنب اليك! جهّزي حالك للخشب",
+   "text_en": "Right by your start! Get ready for khashab",
    "say": "جنب اليك! جهّزي حالك للخشب",
    "to": "f"
   },
@@ -1757,6 +1968,7 @@
    "character": "nimer",
    "event": "gloat_deep",
    "text": "هاي حبسة محترمة!",
+   "text_en": "Now that's a proper pin!",
    "say": "هاي حبسة محترمة!"
   },
   {
@@ -1764,6 +1976,7 @@
    "character": "nimer",
    "event": "gloat_light",
    "text": "حبسة صغيرة للتسلاية",
+   "text_en": "A little pin, just for fun",
    "say": "حبسة صغيرة للتسلاية"
   },
   {
@@ -1771,6 +1984,7 @@
    "character": "nimer",
    "event": "forced_release",
    "text": "يا حرام، كان رح يصير خشب!",
+   "text_en": "Oh no, that was almost khashab!",
    "say": "يا حرام، كان رح يصير خشب!"
   },
   {
@@ -1778,6 +1992,7 @@
    "character": "nimer",
    "event": "freed",
    "text": "فلت! هيييه",
+   "text_en": "It's out! Woohoo",
    "say": "فلت! هيييه"
   },
   {
@@ -1785,6 +2000,7 @@
    "character": "nimer",
    "event": "double",
    "text": "جوز يا جماعة!",
+   "text_en": "A double, people!",
    "say": "جوز يا جماعة!"
   },
   {
@@ -1792,6 +2008,7 @@
    "character": "nimer",
    "event": "double_6",
    "text": "دوشيش! شو هالحظ",
+   "text_en": "Double six! What luck",
    "say": "دوشيش! شو هالحظ"
   },
   {
@@ -1799,6 +2016,7 @@
    "character": "nimer",
    "event": "sheshbesh",
    "text": "شيش بيش يا شباب!",
+   "text_en": "Shesh Besh, guys!",
    "say": "شيش بيش يا شباب!"
   },
   {
@@ -1806,6 +2024,7 @@
    "character": "shaitan",
    "event": "pinned_deep",
    "text": "تقترب من نهايتي؟ لن أسمح",
+   "text_en": "You near my end? I will not allow it",
    "say": "تقترب من نهايتي؟ لن أسمح"
   },
   {
@@ -1813,6 +2032,7 @@
    "character": "shaitan",
    "event": "pinned_deep",
    "text": "جرأة... ستدفع ثمنها",
+   "text_en": "Daring... you will pay for it",
    "say": "جرأة... ستدفع ثمنها",
    "to": "m"
   },
@@ -1821,6 +2041,7 @@
    "character": "shaitan",
    "event": "pinned_deep",
    "text": "جرأة... ستدفعين ثمنها",
+   "text_en": "Daring... you will pay for it",
    "say": "جرأة... ستدفعين ثمنها",
    "to": "f"
   },
@@ -1829,6 +2050,7 @@
    "character": "shaitan",
    "event": "pinned_light",
    "text": "حجرٌ واحد لا يعني شيئًا",
+   "text_en": "One checker means nothing",
    "say": "حجرٌ واحد لا يعني شيئًا"
   },
   {
@@ -1836,6 +2058,7 @@
    "character": "shaitan",
    "event": "gloat_deep",
    "text": "قرب البيت الأول... نهايتك تقترب",
+   "text_en": "Near the first house... your end draws close",
    "say": "قرب البيت الأول... نهايتك تقترب"
   },
   {
@@ -1843,6 +2066,7 @@
    "character": "shaitan",
    "event": "gloat_deep",
    "text": "خطوة واحدة وتصير لي",
+   "text_en": "One step and you are mine",
    "say": "خطوة واحدة وتصير لي",
    "to": "m"
   },
@@ -1851,6 +2075,7 @@
    "character": "shaitan",
    "event": "gloat_deep",
    "text": "خطوة واحدة وتصيرين لي",
+   "text_en": "One step and you are mine",
    "say": "خطوة واحدة وتصيرين لي",
    "to": "f"
   },
@@ -1859,6 +2084,7 @@
    "character": "shaitan",
    "event": "gloat_light",
    "text": "تذوّق القيد",
+   "text_en": "Taste the chains",
    "say": "تذوّق القيد",
    "to": "m"
   },
@@ -1867,6 +2093,7 @@
    "character": "shaitan",
    "event": "gloat_light",
    "text": "تذوّقي القيد",
+   "text_en": "Taste the chains",
    "say": "تذوّقي القيد",
    "to": "f"
   },
@@ -1875,6 +2102,7 @@
    "character": "shaitan",
    "event": "forced_release",
    "text": "النرد خانني... هذه المرة",
+   "text_en": "The dice betrayed me... this time",
    "say": "النرد خانني... هذه المرة"
   },
   {
@@ -1882,6 +2110,7 @@
    "character": "shaitan",
    "event": "freed",
    "text": "لا قيد يحبسني",
+   "text_en": "No chain can hold me",
    "say": "لا قيد يحبسني"
   },
   {
@@ -1889,6 +2118,7 @@
    "character": "shaitan",
    "event": "double",
    "text": "النرد ينحني لي",
+   "text_en": "The dice bow to me",
    "say": "النرد ينحني لي"
   },
   {
@@ -1896,6 +2126,7 @@
    "character": "shaitan",
    "event": "double_6",
    "text": "ستة وستة... كما أمرت",
+   "text_en": "Six and six... as I commanded",
    "say": "ستة وستة... كما أمرت"
   },
   {
@@ -1903,6 +2134,7 @@
    "character": "shaitan",
    "event": "sheshbesh",
    "text": "شيش بيش... الحظ عبدي",
+   "text_en": "Shesh Besh... luck is my slave",
    "say": "شيش بيش... الحظ عبدي"
   },
   {
@@ -1910,6 +2142,7 @@
    "character": "khayal",
    "event": "pinned_deep",
    "text": "حتى جنب اليك؟ يا زمن...",
+   "text_en": "Even by my start? Oh, time...",
    "say": "حتى جنب اليك؟ يا زمن..."
   },
   {
@@ -1917,6 +2150,7 @@
    "character": "khayal",
    "event": "pinned_light",
    "text": "حجر صغير، متل أيامي",
+   "text_en": "A small checker, like my days",
    "say": "حجر صغير، متل أيامي"
   },
   {
@@ -1924,6 +2158,7 @@
    "character": "khayal",
    "event": "gloat_deep",
    "text": "جنب اليك؟ متل أيام زمان",
+   "text_en": "By your start? Like the old days",
    "say": "جنب اليك؟ متل أيام زمان"
   },
   {
@@ -1931,6 +2166,7 @@
    "character": "khayal",
    "event": "gloat_light",
    "text": "خليه يستنى معي",
+   "text_en": "Let it wait with me",
    "say": "خليه يستنى معي"
   },
   {
@@ -1938,6 +2174,7 @@
    "character": "khayal",
    "event": "forced_release",
    "text": "آخ... الزهر جبرني أتركه",
+   "text_en": "Ah... the dice made me leave it",
    "say": "آخ... الزهر جبرني أتركه"
   },
   {
@@ -1945,6 +2182,7 @@
    "character": "khayal",
    "event": "freed",
    "text": "انفكّ... متل روحي",
+   "text_en": "Set free... like my soul",
    "say": "انفكّ... متل روحي"
   },
   {
@@ -1952,6 +2190,7 @@
    "character": "khayal",
    "event": "double",
    "text": "زهر جوز، متل أول مرة",
+   "text_en": "A double, like the very first time",
    "say": "زهر جوز، متل أول مرة"
   },
   {
@@ -1959,6 +2198,7 @@
    "character": "khayal",
    "event": "double_6",
    "text": "دوشيش! من زمان ما شفته",
+   "text_en": "Double six! I haven't seen that in ages",
    "say": "دوشيش! من زمان ما شفته"
   },
   {
@@ -1966,6 +2206,7 @@
    "character": "khayal",
    "event": "sheshbesh",
    "text": "شيش بيش... ذكريات",
+   "text_en": "Shesh Besh... memories",
    "say": "شيش بيش... ذكريات"
   },
   {
@@ -1973,6 +2214,7 @@
    "character": "ghoula",
    "event": "pinned_deep",
    "text": "جنب اليك؟! رح آكلك حيّ",
+   "text_en": "By my start?! I'll eat you alive",
    "say": "جنب اليك؟! رح آكلك حيّ",
    "to": "m"
   },
@@ -1981,6 +2223,7 @@
    "character": "ghoula",
    "event": "pinned_deep",
    "text": "جنب اليك؟! رح آكلك حيّة",
+   "text_en": "By my start?! I'll eat you alive",
    "say": "جنب اليك؟! رح آكلك حيّة",
    "to": "f"
   },
@@ -1989,6 +2232,7 @@
    "character": "ghoula",
    "event": "pinned_light",
    "text": "حجر نحيف، ما بيشبّع",
+   "text_en": "A skinny checker, not filling",
    "say": "حجر نحيف، ما بيشبّع"
   },
   {
@@ -1996,6 +2240,7 @@
    "character": "ghoula",
    "event": "gloat_deep",
    "text": "جنب اليك... العشا قرّب",
+   "text_en": "By your start... dinner is near",
    "say": "جنب اليك... العشا قرّب"
   },
   {
@@ -2003,6 +2248,7 @@
    "character": "ghoula",
    "event": "gloat_light",
    "text": "مقبّلات",
+   "text_en": "Appetizers",
    "say": "مقبّلات"
   },
   {
@@ -2010,6 +2256,7 @@
    "character": "ghoula",
    "event": "forced_release",
    "text": "لا! العشا هرب من تمي",
+   "text_en": "No! Dinner escaped my mouth",
    "say": "لا! العشا هرب من تمي"
   },
   {
@@ -2017,6 +2264,7 @@
    "character": "ghoula",
    "event": "freed",
    "text": "رجعلي حجري... جوعانة أكتر",
+   "text_en": "My checker's back... and I'm hungrier",
    "say": "رجعلي حجري... جوعانة أكتر"
   },
   {
@@ -2024,6 +2272,7 @@
    "character": "ghoula",
    "event": "double",
    "text": "جوز! صحتين",
+   "text_en": "A double! Bon appétit",
    "say": "جوز! صحتين"
   },
   {
@@ -2031,6 +2280,7 @@
    "character": "ghoula",
    "event": "double_6",
    "text": "دوشيش! وليمة",
+   "text_en": "Double six! A feast",
    "say": "دوشيش! وليمة"
   },
   {
@@ -2038,6 +2288,7 @@
    "character": "ghoula",
    "event": "sheshbesh",
    "text": "شيش بيش، طبخة حلوة",
+   "text_en": "Shesh Besh, a tasty dish",
    "say": "شيش بيش، طبخة حلوة"
   },
   {
@@ -2045,6 +2296,7 @@
    "character": "shumu",
    "event": "pinned_deep",
    "text": "جنب اليك؟ ضو كتير هون",
+   "text_en": "By my start? Too much light here",
    "say": "جنب اليك؟ ضو كتير هون"
   },
   {
@@ -2052,6 +2304,7 @@
    "character": "shumu",
    "event": "pinned_light",
    "text": "شمعة صغيرة انطفت",
+   "text_en": "A small candle went out",
    "say": "شمعة صغيرة انطفت"
   },
   {
@@ -2059,6 +2312,7 @@
    "character": "shumu",
    "event": "gloat_deep",
    "text": "جنب اليك... والعتمة عم تقرّب",
+   "text_en": "By your start... and the darkness draws near",
    "say": "جنب اليك... والعتمة عم تقرّب"
   },
   {
@@ -2066,6 +2320,7 @@
    "character": "shumu",
    "event": "gloat_light",
    "text": "شوية عتمة عليه",
+   "text_en": "A little darkness on it",
    "say": "شوية عتمة عليه"
   },
   {
@@ -2073,6 +2328,7 @@
    "character": "shumu",
    "event": "forced_release",
    "text": "الريح طفت الشمعة... وفلت",
+   "text_en": "The wind blew out the candle... and it slipped away",
    "say": "الريح طفت الشمعة... وفلت"
   },
   {
@@ -2080,6 +2336,7 @@
    "character": "shumu",
    "event": "freed",
    "text": "رجع الضو لحجري",
+   "text_en": "The light is back on my checker",
    "say": "رجع الضو لحجري"
   },
   {
@@ -2087,6 +2344,7 @@
    "character": "shumu",
    "event": "double",
    "text": "جوز... والشمع عم يدوب",
+   "text_en": "A double... and the wax is melting",
    "say": "جوز... والشمع عم يدوب"
   },
   {
@@ -2094,6 +2352,7 @@
    "character": "shumu",
    "event": "double_6",
    "text": "دوشيش... كل الشموع ولعت",
+   "text_en": "Double six... every candle is lit",
    "say": "دوشيش... كل الشموع ولعت"
   },
   {
@@ -2101,6 +2360,7 @@
    "character": "shumu",
    "event": "sheshbesh",
    "text": "شيش بيش... ضو وعتمة",
+   "text_en": "Shesh Besh... light and darkness",
    "say": "شيش بيش... ضو وعتمة"
   },
   {
@@ -2108,6 +2368,7 @@
    "character": "mared",
    "event": "pinned_deep",
    "text": "جنب اليك؟! النجوم غضبانة",
+   "text_en": "By my start?! The stars are angry",
    "say": "جنب اليك؟! النجوم غضبانة"
   },
   {
@@ -2115,6 +2376,7 @@
    "character": "mared",
    "event": "pinned_light",
    "text": "حبة رمل عالسطح",
+   "text_en": "A grain of sand on the roof",
    "say": "حبة رمل عالسطح"
   },
   {
@@ -2122,6 +2384,7 @@
    "character": "mared",
    "event": "gloat_deep",
    "text": "جنب اليك يا ابن آدم... ركّع",
+   "text_en": "By your start, son of Adam... kneel",
    "say": "جنب اليك يا ابن آدم... ركّع",
    "to": "m"
   },
@@ -2130,6 +2393,7 @@
    "character": "mared",
    "event": "gloat_deep",
    "text": "جنب اليك يا بنت حوّا... ركّعي",
+   "text_en": "By your start, daughter of Eve... kneel",
    "say": "جنب اليك يا بنت حوّا... ركّعي",
    "to": "f"
   },
@@ -2138,6 +2402,7 @@
    "character": "mared",
    "event": "gloat_light",
    "text": "هيك بيبلّش العقاب",
+   "text_en": "This is how the punishment begins",
    "say": "هيك بيبلّش العقاب"
   },
   {
@@ -2145,6 +2410,7 @@
    "character": "mared",
    "event": "forced_release",
    "text": "الزهر عصاني! مستحيل",
+   "text_en": "The dice defied me! Impossible",
    "say": "الزهر عصاني! مستحيل"
   },
   {
@@ -2152,6 +2418,7 @@
    "character": "mared",
    "event": "freed",
    "text": "المارد ما بينحبس",
+   "text_en": "The marid cannot be pinned",
    "say": "المارد ما بينحبس"
   },
   {
@@ -2159,6 +2426,7 @@
    "character": "mared",
    "event": "double",
    "text": "جوز! شبّيك لبّيك",
+   "text_en": "A double! Your wish is my command",
    "say": "جوز! شُبّيك لُبّيك"
   },
   {
@@ -2166,6 +2434,7 @@
    "character": "mared",
    "event": "double_6",
    "text": "دوشيش! عاصفة عالسطح",
+   "text_en": "Double six! A storm on the roof",
    "say": "دوشيش! عاصفة عالسَّطِح"
   },
   {
@@ -2173,6 +2442,7 @@
    "character": "mared",
    "event": "sheshbesh",
    "text": "شيش بيش... ريح طيبة",
+   "text_en": "Shesh Besh... a fair wind",
    "say": "شيش بيش... ريح طَيّبة"
   },
   {
@@ -2180,6 +2450,7 @@
    "character": "abulwaqt",
    "event": "pinned_deep",
    "text": "جنب اليك؟! ما في وقت",
+   "text_en": "By my start?! There's no time",
    "say": "جنب اليك؟! ما في وقت"
   },
   {
@@ -2187,6 +2458,7 @@
    "character": "abulwaqt",
    "event": "pinned_light",
    "text": "دقيقة ضايعة، بسيطة",
+   "text_en": "A wasted minute, no big deal",
    "say": "دقيقة ضايعة، بسيطة"
   },
   {
@@ -2194,6 +2466,7 @@
    "character": "abulwaqt",
    "event": "gloat_deep",
    "text": "جنب اليك... وقتك عم يخلص",
+   "text_en": "By your start... your time is running out",
    "say": "جنب اليك... وقتك عم يخلص"
   },
   {
@@ -2201,6 +2474,7 @@
    "character": "abulwaqt",
    "event": "gloat_light",
    "text": "تك... محبوس شوي",
+   "text_en": "Tick... pinned a while",
    "say": "تك... محبوس شوي"
   },
   {
@@ -2208,6 +2482,7 @@
    "character": "abulwaqt",
    "event": "forced_release",
    "text": "الساعة غلطت! فكّيته غصب عني",
+   "text_en": "The clock slipped! I had to let it go",
    "say": "الساعة غلطت! فكّيته غصب عني"
   },
   {
@@ -2215,6 +2490,7 @@
    "character": "abulwaqt",
    "event": "freed",
    "text": "رجع الوقت يمشي",
+   "text_en": "Time is moving again",
    "say": "رجع الوقت يمشي"
   },
   {
@@ -2222,6 +2498,7 @@
    "character": "abulwaqt",
    "event": "double",
    "text": "جوز! وفّرنا وقت",
+   "text_en": "A double! We saved time",
    "say": "جوز! وفّرنا وقت"
   },
   {
@@ -2229,6 +2506,7 @@
    "character": "abulwaqt",
    "event": "double_6",
    "text": "دوشيش! بالدقيقة",
+   "text_en": "Double six! Right on the minute",
    "say": "دوشيش! بالدقيقة"
   },
   {
@@ -2236,6 +2514,7 @@
    "character": "abulwaqt",
    "event": "sheshbesh",
    "text": "شيش بيش، عالوقت",
+   "text_en": "Shesh Besh, right on time",
    "say": "شيش بيش، عالوقت"
   },
   {
@@ -2243,6 +2522,7 @@
    "character": "robot",
    "event": "pinned_deep",
    "text": "تحذير: خطر خشب مرتفع!",
+   "text_en": "Warning: high khashab risk!",
    "say": "تحذير: خطر خشب مرتفع!"
   },
   {
@@ -2250,6 +2530,7 @@
    "character": "robot",
    "event": "pinned_light",
    "text": "خسارة بسيطة، تحت السيطرة",
+   "text_en": "Minor loss, under control",
    "say": "خسارة بسيطة، تحت السيطرة"
   },
   {
@@ -2257,6 +2538,7 @@
    "character": "robot",
    "event": "gloat_deep",
    "text": "احتمال الخشب: عالي جدًا",
+   "text_en": "Khashab probability: very high",
    "say": "احتمال الخشب: عالي جدًا"
   },
   {
@@ -2264,6 +2546,7 @@
    "character": "robot",
    "event": "gloat_light",
    "text": "حبسة محسوبة",
+   "text_en": "A calculated pin",
    "say": "حبسة محسوبة"
   },
   {
@@ -2271,6 +2554,7 @@
    "character": "robot",
    "event": "forced_release",
    "text": "خطأ: الزهر أجبرني على الانسحاب",
+   "text_en": "Error: the dice forced me to withdraw",
    "say": "خطأ: الزهر أجبرني على الانسحاب"
   },
   {
@@ -2278,6 +2562,7 @@
    "character": "robot",
    "event": "freed",
    "text": "تم تحرير الحجر بنجاح",
+   "text_en": "Checker released successfully",
    "say": "تم تحرير الحجر بنجاح"
   },
   {
@@ -2285,6 +2570,7 @@
    "character": "robot",
    "event": "double",
    "text": "جوز! حسب الخطة",
+   "text_en": "A double! According to plan",
    "say": "جوز! حسب الخطة"
   },
   {
@@ -2292,6 +2578,7 @@
    "character": "robot",
    "event": "double_6",
    "text": "دوشيش! أقصى قيمة",
+   "text_en": "Double six! Maximum value",
    "say": "دوشيش! أقصى قيمة"
   },
   {
@@ -2299,6 +2586,7 @@
    "character": "robot",
    "event": "sheshbesh",
    "text": "شيش بيش: نتيجة ممتازة",
+   "text_en": "Shesh Besh: excellent result",
    "say": "شيش بيش: نتيجة ممتازة"
   },
   {
@@ -2306,6 +2594,7 @@
    "character": "shaitan",
    "event": "possess",
    "text": "إيدك صارت إلي... هالدور أنا بلعبه",
+   "text_en": "Your hand is mine... I play this turn",
    "say": "إيدك صارت إلي... هالدور أنا بلعبه"
   },
   {
@@ -2313,6 +2602,7 @@
    "character": "shaitan",
    "event": "possess",
    "text": "شوف كيف بيلعبوا بالعتمة",
+   "text_en": "Watch how they play in the dark",
    "say": "شوف كيف بيلعبوا بالعتمة",
    "to": "m"
   },
@@ -2321,6 +2611,7 @@
    "character": "shaitan",
    "event": "possess",
    "text": "شوفي كيف بيلعبوا بالعتمة",
+   "text_en": "Watch how they play in the dark",
    "say": "شوفي كيف بيلعبوا بالعتمة",
    "to": "f"
   },
@@ -2329,6 +2620,7 @@
    "character": "yasmin",
    "event": "pinned",
    "text": "لك لا! حبستلي حجري؟",
+   "text_en": "Oh no! You pinned my checker?",
    "say": "لك لا! حبستلي حجري؟"
   },
   {
@@ -2336,6 +2628,7 @@
    "character": "yasmin",
    "event": "pinned",
    "text": "ولو! هيك بتعمل فيي؟",
+   "text_en": "Really! You'd do that to me?",
    "say": "ولو! هيك بتعمل فيي؟"
   },
   {
@@ -2343,6 +2636,7 @@
    "character": "yasmin",
    "event": "pinned",
    "text": "ماشي... لسا ما خلصنا",
+   "text_en": "Fine... we're not done yet",
    "say": "ماشي... لسا ما خلصنا"
   },
   {
@@ -2350,6 +2644,7 @@
    "character": "yasmin",
    "event": "gloat",
    "text": "حبستك! شو رأيك؟",
+   "text_en": "Got you! What do you think?",
    "say": "حبستك! شو رأيك؟"
   },
   {
@@ -2357,6 +2652,7 @@
    "character": "yasmin",
    "event": "gloat",
    "text": "لا تزعل، هيك اللعب",
+   "text_en": "Don't be upset, that's the game",
    "say": "لا تزعل، هيك اللعب"
   },
   {
@@ -2364,6 +2660,7 @@
    "character": "yasmin",
    "event": "gloat",
    "text": "خليه عندي شوي",
+   "text_en": "I'll keep it a while",
    "say": "خليه عندي شوي"
   },
   {
@@ -2371,6 +2668,7 @@
    "character": "yasmin",
    "event": "khashab_win",
    "text": "خشب! قلتلك ما تستهين فيي",
+   "text_en": "Khashab! I told you not to underestimate me",
    "say": "خشب! قلتلك ما تستهين فيي"
   },
   {
@@ -2378,6 +2676,7 @@
    "character": "yasmin",
    "event": "khashab_lose",
    "text": "خشب؟! لا لا مش معقول",
+   "text_en": "Khashab?! No no, no way",
    "say": "خشب؟! لا لا مش معقول"
   },
   {
@@ -2385,6 +2684,7 @@
    "character": "yasmin",
    "event": "double",
    "text": "جوز! يا حلو الحظ",
+   "text_en": "A double! Sweet luck",
    "say": "جوز! يا حلو الحظ"
   },
   {
@@ -2392,6 +2692,7 @@
    "character": "yasmin",
    "event": "double_2",
    "text": "دوبارة! هيك بحبها",
+   "text_en": "Double two! Just how I like it",
    "say": "دوبارة! هيك بحبها"
   },
   {
@@ -2399,6 +2700,7 @@
    "character": "yasmin",
    "event": "double_6",
    "text": "دوشيش! شفت شو بيصير؟",
+   "text_en": "Double six! See what happens?",
    "say": "دوشيش! شفت شو بيصير؟"
   },
   {
@@ -2406,6 +2708,7 @@
    "character": "yasmin",
    "event": "sheshbesh",
    "text": "شيش بيش! الحظ ماشي معي",
+   "text_en": "Shesh Besh! Luck is on my side",
    "say": "شيش بيش! الحظ ماشي معي"
   },
   {
@@ -2413,6 +2716,7 @@
    "character": "yasmin",
    "event": "win",
    "text": "ربحت! اعترف إني أشطر",
+   "text_en": "I won! Admit I'm better",
    "say": "ربحت! اعترف إني أشطر"
   },
   {
@@ -2420,6 +2724,7 @@
    "character": "yasmin",
    "event": "win",
    "text": "هيك بتلعب ياسمين",
+   "text_en": "That's how Yasmin plays",
    "say": "هيك بتلعب ياسمين"
   },
   {
@@ -2427,6 +2732,7 @@
    "character": "yasmin",
    "event": "lose",
    "text": "برافو عليك، بس الجاي إلي",
+   "text_en": "Well done, but the next one's mine",
    "say": "برافو عليك، بس الجاي إلي"
   },
   {
@@ -2434,6 +2740,7 @@
    "character": "yasmin",
    "event": "lose",
    "text": "ماشي، بس رح ارجعلك",
+   "text_en": "Fine, but I'll be back for you",
    "say": "ماشي، بس رح ارجعلك"
   },
   {
@@ -2441,6 +2748,7 @@
    "character": "yasmin",
    "event": "ability",
    "text": "الحظ معي اليوم!",
+   "text_en": "Luck's with me today!",
    "say": "الحظ معي اليوم!"
   },
   {
@@ -2448,6 +2756,7 @@
    "character": "yasmin",
    "event": "ability",
    "text": "يلا يا زهر، جوز!",
+   "text_en": "Come on, dice, a double!",
    "say": "يلا يا زهر، جوز!"
   },
   {
@@ -2455,6 +2764,7 @@
    "character": "yasmin",
    "event": "pinned_deep",
    "text": "جنب اليك؟! لا لا، الخشب قريب!",
+   "text_en": "By my start?! No no, khashab's close!",
    "say": "جنب اليك؟! لا لا، الخشب قريب!"
   },
   {
@@ -2462,6 +2772,7 @@
    "character": "yasmin",
    "event": "pinned_light",
    "text": "عادي، بيفلت",
+   "text_en": "Whatever, it'll slip out",
    "say": "عادي، بيفلت"
   },
   {
@@ -2469,6 +2780,7 @@
    "character": "yasmin",
    "event": "gloat_deep",
    "text": "جنب اليك! خطوة كمان وبيصير خشب",
+   "text_en": "By your start! One more step and it's khashab",
    "say": "جنب اليك! خطوة كمان وبيصير خشب"
   },
   {
@@ -2476,6 +2788,7 @@
    "character": "yasmin",
    "event": "gloat_light",
    "text": "حبسة زغيرة للتسلاية",
+   "text_en": "A tiny pin, just for fun",
    "say": "حبسة زغيرة للتسلاية"
   },
   {
@@ -2483,6 +2796,7 @@
    "character": "yasmin",
    "event": "forced_release",
    "text": "يا خسارة! الزهر جبرني أفكه",
+   "text_en": "Shame! The dice made me let it go",
    "say": "يا خسارة! الزهر جبرني أفكه"
   },
   {
@@ -2490,6 +2804,7 @@
    "character": "yasmin",
    "event": "freed",
    "text": "فلت حجري! هيييه",
+   "text_en": "My checker's free! Woohoo",
    "say": "فلت حجري! هيييه"
   },
   {
@@ -2497,6 +2812,7 @@
    "character": "ankabut",
    "event": "intro",
    "text": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان",
+   "text_en": "Welcome, my guest... watch your step, the threads are everywhere",
    "say": "أهلا بضيفي... انتبه لخطواتك، الخيوط بكل مكان",
    "to": "m"
   },
@@ -2505,6 +2821,7 @@
    "character": "ankabut",
    "event": "intro",
    "text": "أهلا بضيفتي... انتبهي لخطواتك، الخيوط بكل مكان",
+   "text_en": "Welcome, my guest... watch your step, the threads are everywhere",
    "say": "أهلا بضيفتي... انتبهي لخطواتك، الخيوط بكل مكان",
    "to": "f"
   },
@@ -2513,6 +2830,7 @@
    "character": "ankabut",
    "event": "web",
    "text": "حكتلك خيط جديد... انتبه",
+   "text_en": "I spun you a new thread... careful",
    "say": "حكتلك خيط جديد... انتبه",
    "to": "m"
   },
@@ -2521,6 +2839,7 @@
    "character": "ankabut",
    "event": "web",
    "text": "حكتلك خيط جديد... انتبهي",
+   "text_en": "I spun you a new thread... careful",
    "say": "حكتلك خيط جديد... انتبهي",
    "to": "f"
   },
@@ -2529,6 +2848,7 @@
    "character": "ankabut",
    "event": "web",
    "text": "الشبكة عم تكبر حواليك",
+   "text_en": "The web is growing around you",
    "say": "الشبكة عم تكبر حواليك"
   },
   {
@@ -2536,6 +2856,7 @@
    "character": "ankabut",
    "event": "pinned",
    "text": "قطعتلي خيط؟",
+   "text_en": "You cut one of my threads?",
    "say": "قطعتلي خيط؟",
    "to": "m"
   },
@@ -2544,6 +2865,7 @@
    "character": "ankabut",
    "event": "pinned",
    "text": "قطعتيلي خيط؟",
+   "text_en": "You cut one of my threads?",
    "say": "قطعتيلي خيط؟",
    "to": "f"
   },
@@ -2552,6 +2874,7 @@
    "character": "ankabut",
    "event": "pinned",
    "text": "حبستني؟ بس الشبكة لسا إلي",
+   "text_en": "You pinned me? But the web is still mine",
    "say": "حبستني؟ بس الشبكة لسا إلي"
   },
   {
@@ -2559,6 +2882,7 @@
    "character": "ankabut",
    "event": "gloat",
    "text": "علقت بالشبكة يا حلو",
+   "text_en": "Caught in the web, sweetheart",
    "say": "علقت بالشبكة يا حلو",
    "to": "m"
   },
@@ -2567,6 +2891,7 @@
    "character": "ankabut",
    "event": "gloat",
    "text": "علقتي بالشبكة يا حلوة",
+   "text_en": "Caught in the web, sweetheart",
    "say": "علقتي بالشبكة يا حلوة",
    "to": "f"
   },
@@ -2575,6 +2900,7 @@
    "character": "ankabut",
    "event": "gloat",
    "text": "هدّي... كل ما تتحرك بتعلق أكتر",
+   "text_en": "Easy... the more you move, the more you're stuck",
    "say": "هدّي... كل ما تتحرك بتعلق أكتر",
    "to": "m"
   },
@@ -2583,6 +2909,7 @@
    "character": "ankabut",
    "event": "gloat",
    "text": "هدّي... كل ما تتحركي بتعلقي أكتر",
+   "text_en": "Easy... the more you move, the more you're stuck",
    "say": "هدّي... كل ما تتحركي بتعلقي أكتر",
    "to": "f"
   },
@@ -2591,6 +2918,7 @@
    "character": "ankabut",
    "event": "pinned_deep",
    "text": "جنب اليك؟ رح احيك حواليك أكتر",
+   "text_en": "By my start? I'll spin more around you",
    "say": "جنب اليك؟ رح احيك حواليك أكتر"
   },
   {
@@ -2598,6 +2926,7 @@
    "character": "ankabut",
    "event": "pinned_light",
    "text": "خيط صغير انقطع",
+   "text_en": "A little thread snapped",
    "say": "خيط صغير انقطع"
   },
   {
@@ -2605,6 +2934,7 @@
    "character": "ankabut",
    "event": "gloat_deep",
    "text": "جنب اليك... الشبكة صارت حوالين رقبتك",
+   "text_en": "By your start... the web is around your neck",
    "say": "جنب اليك... الشبكة صارت حوالين رقبتك"
   },
   {
@@ -2612,6 +2942,7 @@
    "character": "ankabut",
    "event": "gloat_light",
    "text": "خيط زغير عليك",
+   "text_en": "A tiny thread on you",
    "say": "خيط زغير عليك"
   },
   {
@@ -2619,6 +2950,7 @@
    "character": "ankabut",
    "event": "forced_release",
    "text": "انفلت من شبكتي... غصب عني",
+   "text_en": "It slipped my web... I had no choice",
    "say": "انفلت من شبكتي... غصب عني"
   },
   {
@@ -2626,6 +2958,7 @@
    "character": "ankabut",
    "event": "freed",
    "text": "رجع خيطي إلي",
+   "text_en": "My thread is mine again",
    "say": "رجع خيطي إلي"
   },
   {
@@ -2633,6 +2966,7 @@
    "character": "ankabut",
    "event": "khashab_win",
    "text": "خشب! وصرت فريسة بشبكتي",
+   "text_en": "Khashab! Now you're prey in my web",
    "say": "خشب! وصرت فريسة بشبكتي",
    "to": "m"
   },
@@ -2641,6 +2975,7 @@
    "character": "ankabut",
    "event": "khashab_win",
    "text": "خشب! وصرتي فريسة بشبكتي",
+   "text_en": "Khashab! Now you're prey in my web",
    "say": "خشب! وصرتي فريسة بشبكتي",
    "to": "f"
   },
@@ -2649,6 +2984,7 @@
    "character": "ankabut",
    "event": "khashab_lose",
    "text": "خشب؟! انقطعت الشبكة كلها",
+   "text_en": "Khashab?! The whole web is torn",
    "say": "خشب؟! انقطعت الشبكة كلها"
   },
   {
@@ -2656,6 +2992,7 @@
    "character": "ankabut",
    "event": "double",
    "text": "جوز... خيطين بنفس الوقت",
+   "text_en": "A double... two threads at once",
    "say": "جوز... خيطين بنفس الوقت"
   },
   {
@@ -2663,6 +3000,7 @@
    "character": "ankabut",
    "event": "double_6",
    "text": "دوشيش... شبكة كاملة",
+   "text_en": "Double six... a whole web",
    "say": "دوشيش... شبكة كاملة"
   },
   {
@@ -2670,6 +3008,7 @@
    "character": "ankabut",
    "event": "sheshbesh",
    "text": "شيش بيش... حياكة حلوة",
+   "text_en": "Shesh Besh... lovely weaving",
    "say": "شيش بيش... حياكة حلوة"
   },
   {
@@ -2677,6 +3016,7 @@
    "character": "ankabut",
    "event": "win",
    "text": "نام بالشبكة... للأبد",
+   "text_en": "Sleep in the web... forever",
    "say": "نام بالشبكة... للأبد"
   },
   {
@@ -2684,6 +3024,7 @@
    "character": "ankabut",
    "event": "lose",
    "text": "قطعت خيوطي... بس العناكب ما بتنسى",
+   "text_en": "You cut my threads... but spiders never forget",
    "say": "قطعت خيوطي... بس العناكب ما بتنسى",
    "to": "m"
   },
@@ -2692,6 +3033,7 @@
    "character": "ankabut",
    "event": "lose",
    "text": "قطعتي خيوطي... بس العناكب ما بتنسى",
+   "text_en": "You cut my threads... but spiders never forget",
    "say": "قطعتي خيوطي... بس العناكب ما بتنسى",
    "to": "f"
   }

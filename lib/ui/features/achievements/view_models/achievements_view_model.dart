@@ -5,14 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/achievements/achievement.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 
-typedef AchievementEntry = ({
-  Achievement achievement,
-  bool unlocked,
-  String desc,
-  String? progress
-});
+typedef AchievementEntry = ({Achievement achievement, bool unlocked, Txt desc, String? progress});
 
 class AchievementsViewModel extends ChangeNotifier {
   AchievementsViewModel(this._repo, this._story) {
@@ -22,7 +18,7 @@ class AchievementsViewModel extends ChangeNotifier {
   final AchievementsRepository _repo;
   final StoryRepository _story;
 
-  static const String secret = 'سر من أسرار البيت.';
+  static const Txt secret = Txt('سر من أسرار البيت.', 'A secret of the house.');
 
   int get count => _repo.count;
   int get total => Achievement.values.length;

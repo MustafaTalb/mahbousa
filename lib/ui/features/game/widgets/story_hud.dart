@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -81,11 +82,12 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
     final live = _live;
     final charge = widget.charge.clamp(0.0, 1.0);
     final pct = (charge * 100).round();
-    final name = abilityName(widget.ability);
+    final lang = context.lang;
+    final name = abilityName(widget.ability, lang);
     return Semantics(
       button: true,
       enabled: widget.enabled,
-      label: full ? '$name، جاهزة' : '$name، $pct%',
+      label: full ? lang.t('$name، جاهزة', '$name, ready') : '$name, $pct%',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled
@@ -284,9 +286,9 @@ Future<(int, int)?> pickCalculation(
   return showDialog<(int, int)>(
     context: context,
     builder: (context) => _ChoiceDialog<(int, int)>(
-      title: 'الحساب: زهرك $d1 و $d2',
+      title: context.langNow.t('الحساب: زهرك $d1 و $d2', 'Calculation: your dice are $d1 and $d2'),
       options: options,
-      label: (o) => '${o.$1} و ${o.$2}',
+      label: (o) => context.langNow.t('${o.$1} و ${o.$2}', '${o.$1} and ${o.$2}'),
     ),
   );
 }
@@ -296,7 +298,7 @@ Future<int?> pickDaring(BuildContext context) {
   return showDialog<int>(
     context: context,
     builder: (context) => _ChoiceDialog<int>(
-      title: 'الجرأة: شو بدك يطلع زهر؟',
+      title: context.langNow.t('الجرأة: شو بدك يطلع زهر؟', 'Daring: which number do you want?'),
       options: const <int>[1, 2, 3, 4, 5, 6],
       label: (o) => '$o',
     ),
@@ -339,7 +341,7 @@ class _ChoiceDialog<T> extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('لا', style: TextStyle(color: GameColors.muted)),
+          child: Text(context.lang.t('لا', 'No'), style: const TextStyle(color: GameColors.muted)),
         ),
       ],
     );

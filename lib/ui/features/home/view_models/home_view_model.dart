@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/achievements/achievement.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 class HomeViewModel extends ChangeNotifier {
@@ -25,12 +26,13 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   /// مثلًا: "3 من 15".
-  String get achievementsLine => '${_achievements.count} من ${Achievement.values.length}';
+  String achievementsLine(Lang l) => l.t('${_achievements.count} من ${Achievement.values.length}',
+      '${_achievements.count} of ${Achievement.values.length}');
 
   /// مثلًا: "الغولة • المطبخ"، أو null إذا القصة ما بلّشت أو خلصت.
-  String? get continueStoryLine {
+  String? continueStoryLine(Lang l) {
     final ch = _story.currentChapter;
-    return _story.started && ch != null ? '${ch.villain.name} • ${ch.room}' : null;
+    return _story.started && ch != null ? '${ch.villain.name.of(l)} • ${ch.room.of(l)}' : null;
   }
 
   /// ساكن القصة الحالي (بيحكي لما يتغيّر المستوى)، إلا شيطان العتمة: سر.

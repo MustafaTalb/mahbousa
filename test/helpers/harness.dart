@@ -8,6 +8,7 @@ import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
@@ -23,10 +24,12 @@ class TestApp {
   final StoryRepository story;
   final AchievementsRepository achievements;
 
-  static Future<TestApp> create() async {
+  /// الاختبارات القديمة مكتوبة عالنص العربي، فالأساس هون عربي (التطبيق نفسه بيبلش إنجليزي).
+  static Future<TestApp> create({Lang lang = Lang.ar}) async {
     final store = InMemoryKeyValueStore();
     final settings = SettingsRepository(store);
     await settings.load();
+    settings.textLang = lang;
     final story = StoryRepository(store);
     await story.load();
     final audio = AudioRepository(engine: const SilentAudioEngine(), settings: settings);

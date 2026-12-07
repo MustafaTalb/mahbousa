@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
@@ -154,7 +155,10 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                     color: _cream,
                   ),
                   Expanded(
-                    child: Text(_vsComputer ? 'اختار شخصيتك' : 'اختار الشخصيات',
+                    child: Text(
+                        _vsComputer
+                            ? context.lang.t('اختار شخصيتك', 'Choose your character')
+                            : context.lang.t('اختار الشخصيات', 'Choose the characters'),
                         style: const TextStyle(
                             fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
                   ),
@@ -166,8 +170,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                     ),
                     onPressed: _start,
-                    child: const Text('يلا نلعب',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: Text(context.lang.t('يلا نلعب', "Let's play"),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ],
               ),
@@ -221,7 +225,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('خصمك', style: TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
+            Text(context.lang.t('خصمك', 'Your opponent'),
+                style: const TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
             const SizedBox(height: Sp.xs),
             Flexible(
               child: FittedBox(
@@ -229,10 +234,10 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
               ),
             ),
             const SizedBox(height: Sp.xs),
-            Text(_demon.name,
+            Text(_demon.name.of(context.lang),
                 style: const TextStyle(
                     color: Color(0xFF4FC3D7), fontSize: 17, fontWeight: FontWeight.bold)),
-            Text(_demon.desc,
+            Text(_demon.desc.of(context.lang),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -245,7 +250,9 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   Widget _row(int player, double h) {
     final avatarSize = (h - 72).clamp(36.0, 150.0).toDouble();
-    final label = _vsComputer ? null : (player == 0 ? 'الأبيض' : 'الأسود');
+    final label = _vsComputer
+        ? null
+        : (player == 0 ? context.lang.t('الأبيض', 'White') : context.lang.t('الأسود', 'Black'));
     return Row(
       children: [
         if (label != null)
@@ -293,12 +300,12 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                         ),
                       ),
                       const SizedBox(height: Sp.xs),
-                      Text(ch.name,
+                      Text(ch.name.of(context.lang),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                               color: _cream, fontSize: 13, fontWeight: FontWeight.bold)),
-                      Text(ch.desc,
+                      Text(ch.desc.of(context.lang),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: _muted, fontSize: 10)),

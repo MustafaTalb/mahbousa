@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/features/achievements/views/achievements_screen.dart';
@@ -134,11 +135,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: GestureDetector(
                           key: const Key('home_title'),
                           onTap: _titleTap,
-                          child: Text('المحبوسة', style: MenuText.titleStyle(titleSize)),
+                          child: Text(context.lang.t('المحبوسة', 'Mahbousa'),
+                              style: MenuText.titleStyle(titleSize)),
                         ),
                       ),
-                      Text('الخشب 5 • المارس 2 • العادي 1',
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small()),
+                      Text(
+                          context.lang.t(
+                              'الخشب 5 • المارس 2 • العادي 1', 'Khashab 5 • Mars 2 • Normal win 1'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MenuText.small()),
                       Expanded(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.only(top: Sp.m, bottom: Sp.l),
@@ -183,8 +189,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final on = _viewModel.toggleTestUnlock();
     _audio.play(Sound.ready);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(on ? 'وضع التجربة: كلشي مفتوح' : 'رجع كلشي متل ما كان',
-          textAlign: TextAlign.center, style: MenuText.item(18)),
+      content: Text(
+          on
+              ? context.langNow.t('وضع التجربة: كلشي مفتوح', 'Test mode: everything unlocked')
+              : context.langNow.t('رجع كلشي متل ما كان', 'Back to normal'),
+          textAlign: TextAlign.center,
+          style: MenuText.item(18)),
       backgroundColor: const Color(0xFF241A0C),
       duration: const Duration(seconds: 2),
     ));
@@ -196,7 +206,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _menu(double itemSize) {
-    final storyLine = _viewModel.continueStoryLine;
+    final l = context.lang;
+    final storyLine = _viewModel.continueStoryLine(l);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -204,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (storyLine != null) ...[
           MenuItem(
             key: const Key('menu_continue_story'),
-            label: 'كمّل القصة',
+            label: l.t('كمّل القصة', 'Continue the story'),
             sub: storyLine,
             highlight: true,
             size: itemSize,
@@ -214,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
         MenuItem(
           key: const Key('menu_play'),
-          label: 'العب',
+          label: l.t('العب', 'Play'),
           highlight: storyLine == null,
           size: itemSize,
           onTap: () => _push(const PlayScreen()),
@@ -222,14 +233,14 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: Sp.s),
         MenuItem(
           key: const Key('menu_settings'),
-          label: 'الإعدادات',
+          label: l.t('الإعدادات', 'Settings'),
           size: itemSize * 0.8,
           onTap: () => _push(SettingsScreen(taunter: _viewModel.taunter)),
         ),
         MenuItem(
           key: const Key('menu_achievements'),
-          label: 'الإنجازات',
-          sub: _viewModel.achievementsLine,
+          label: l.t('الإنجازات', 'Achievements'),
+          sub: _viewModel.achievementsLine(l),
           size: itemSize * 0.8,
           onTap: () => _push(const AchievementsScreen()),
         ),

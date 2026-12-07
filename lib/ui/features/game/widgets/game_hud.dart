@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/game/resign.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -39,7 +40,7 @@ class _RollButtonState extends State<RollButton> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'ارمِ الزهر',
+      label: context.lang.t('ارمِ الزهر', 'Roll the dice'),
       child: GestureDetector(
         onTap: widget.onRoll,
         child: AnimatedBuilder(
@@ -185,7 +186,10 @@ class ResignOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final points = offer.points == 2 ? 'بنقطتين (مارس)' : 'بنقطة';
+    final l = context.lang;
+    final points = offer.points == 2
+        ? l.t('بنقطتين (مارس)', 'for 2 points (mars)')
+        : l.t('بنقطة', 'for 1 point');
     return Container(
       constraints: const BoxConstraints(maxWidth: 360),
       padding: const EdgeInsets.all(Sp.m),
@@ -204,15 +208,15 @@ class ResignOfferCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('الدق محسوم... بتسلّم $points؟',
+                Text(l.t('الدق محسوم... بتسلّم $points؟', 'The game is decided... resign $points?'),
                     style: const TextStyle(
                         color: GameColors.cream, fontSize: 15, fontWeight: FontWeight.bold)),
                 const SizedBox(height: Sp.s),
                 Row(
                   children: [
-                    _choice(context, 'سلّم', const Color(0xFFD50000), onAccept),
+                    _choice(context, l.t('سلّم', 'Resign'), const Color(0xFFD50000), onAccept),
                     const SizedBox(width: Sp.s),
-                    _choice(context, 'كمّل', const Color(0xFF3A2A22), onDecline),
+                    _choice(context, l.t('كمّل', 'Play on'), const Color(0xFF3A2A22), onDecline),
                   ],
                 ),
               ],

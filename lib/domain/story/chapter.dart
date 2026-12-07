@@ -1,5 +1,6 @@
 // فصول وضع القصة "البيت": كل غرفة فيها ساكن، ولكل ساكن لعنة.
 
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/models/character.dart';
 
 /// لعنات السكان (بوضع القصة بس).
@@ -21,7 +22,7 @@ class Chapter {
 
   final String id;
   final Character villain;
-  final String room;
+  final Txt room;
   final Set<Curse> curses;
 
   /// الشوط لكم نقطة.
@@ -29,7 +30,7 @@ class Chapter {
 
   /// أول فصل: نصايح قصيرة وقت اللعب.
   final bool tutorial;
-  final String intro;
+  final Txt intro;
 
   /// اسم شكل الطاولة (طاولة الساكن من villainThemes، أو infernalThemes).
   final String themeName;
@@ -40,31 +41,38 @@ class Chapter {
 Character _v(String id) => villains.firstWhere((c) => c.id == id);
 
 /// شرح اللعنة (لشاشة البداية).
-String curseName(Curse c) => switch (c) {
-      Curse.hunger => 'الجوع',
-      Curse.darkness => 'العتمة',
-      Curse.jar => 'القمقم',
-      Curse.clock => 'الساعة',
-      Curse.steal => 'سرقة النقلة الرابعة',
-      Curse.web => 'الشبكة',
-      Curse.possession => 'الاستحواذ',
+String curseName(Curse c, Lang l) => switch (c) {
+      Curse.hunger => l.t('الجوع', 'Hunger'),
+      Curse.darkness => l.t('العتمة', 'Darkness'),
+      Curse.jar => l.t('القمقم', 'The Jar'),
+      Curse.clock => l.t('الساعة', 'The Clock'),
+      Curse.steal => l.t('سرقة النقلة الرابعة', 'The Stolen Move'),
+      Curse.web => l.t('الشبكة', 'The Web'),
+      Curse.possession => l.t('الاستحواذ', 'Possession'),
     };
 
-String curseDesc(Curse c) => switch (c) {
-      Curse.hunger =>
-        'إذا حبست حجرك 5 أدوار إلها بتاكله، وبيرجع لورا فوق أبعد حجر إلك عن البيت (إذا هيك بيتأخر 6 خطوات أو أكتر). مرتين بالدق بالكتير.',
-      Curse.darkness =>
-        'بعد أول نقلة إله، العتمة بتغطي كل شي بين أبعد حجر إله وأقربه، وبتلحق حجاره. كل حجر إلك بيضوّي خانته واللي قبلها واللي بعدها.',
-      Curse.jar =>
-        'كل 3 أدوار إله بيسجن كومة من حجارك بقمقمه دورين إلك: ما بتتحرك منها ولا بتنزل عليها.',
-      Curse.clock =>
-        '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
-      Curse.steal =>
-        'كل ما ترمي جوز، بتلعب 3 نقلات بس، والرابعة بياخدها هو وبيلعبها بحجاره قبل ما يرمي.',
-      Curse.web =>
-        'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
-      Curse.possession =>
-        'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
+String curseDesc(Curse c, Lang l) => switch (c) {
+      Curse.hunger => l.t(
+          'إذا حبست حجرك 5 أدوار إلها بتاكله، وبيرجع لورا فوق أبعد حجر إلك عن البيت (إذا هيك بيتأخر 6 خطوات أو أكتر). مرتين بالدق بالكتير.',
+          'If she keeps one of your checkers pinned for 5 of her turns, she eats it: it goes back onto your farthest checker from home (only if that sets it back 6 pips or more). At most twice a game.'),
+      Curse.darkness => l.t(
+          'بعد أول نقلة إله، العتمة بتغطي كل شي بين أبعد حجر إله وأقربه، وبتلحق حجاره. كل حجر إلك بيضوّي خانته واللي قبلها واللي بعدها.',
+          'After his first move, darkness covers everything between his rearmost and frontmost checkers, and follows them. Each of your checkers lights its own point and the points on either side.'),
+      Curse.jar => l.t(
+          'كل 3 أدوار إله بيسجن كومة من حجارك بقمقمه دورين إلك: ما بتتحرك منها ولا بتنزل عليها.',
+          'Every 3 of his turns he locks one of your stacks in his jar for 2 of your turns: nothing moves off it and nothing lands on it.'),
+      Curse.clock => l.t(
+          '10 ثواني لكل نقلة (15 لأول نقلة بالدور)، وإذا خلص الوقت بتنلعب نقلة عشوائية عنك.',
+          '10 seconds per move (15 for the first move of a turn). When time runs out, a random move is played for you.'),
+      Curse.steal => l.t(
+          'كل ما ترمي جوز، بتلعب 3 نقلات بس، والرابعة بياخدها هو وبيلعبها بحجاره قبل ما يرمي.',
+          'Whenever you roll a double you play only 3 moves. He steals the 4th and plays it with his own checkers before he rolls.'),
+      Curse.web => l.t(
+          'بتحيك شبكتين على خانات فاضية بنص طريقك، وما فيك تنزل عليهن. كل 3 أدوار إلها بتحيكهن بمكان جديد.',
+          'She spins two webs on empty points in the middle of your path, and you cannot land there. Every 3 of her turns she spins them somewhere new.'),
+      Curse.possession => l.t(
+          'مرة بالدق، بوقت ما بيختاره، بيستحوذ على إيدك وبيلعب دورك عنك... بأسوأ نقلة.',
+          'Once a game, whenever he chooses, he takes hold of your hand and plays your turn for you... with the worst move.'),
     };
 
 /// ترتيب البيت: الطابق الأرضي (الديوان، المطبخ، الحديقة)، لفوق (غرفة الساعة، العلّية، السطح)،
@@ -73,77 +81,90 @@ final List<Chapter> chapters = <Chapter>[
   Chapter(
     id: 'diwan',
     villain: _v('khayal'),
-    room: 'الديوان',
+    room: Txt('الديوان', 'The Diwan'),
     target: 1,
     tutorial: true,
     themeName: 'ديوان الخيال',
-    intro: 'الباب انقفل وراك. بالديوان في خيال قاعد عالطاولة من زمان، ناطر حدا يلاعبه. '
-        'دق واحد: احبس حجاره، وإذا حبست آخر حجر إله ببداية طريقه بتربح خشب.',
+    intro: Txt(
+        'الباب انقفل وراك. بالديوان في خيال قاعد عالطاولة من زمان، ناطر حدا يلاعبه. '
+            'دق واحد: احبس حجاره، وإذا حبست آخر حجر إله ببداية طريقه بتربح خشب.',
+        'The door locked behind you. In the diwan a shade has sat at the board for ages, waiting for someone to play. One game: pin his checkers, and if you pin his last checker on its starting point, you win by khashab.'),
   ),
   Chapter(
     id: 'kitchen',
     villain: _v('ghoula'),
-    room: 'المطبخ',
+    room: Txt('المطبخ', 'The Kitchen'),
     target: 2,
     curses: const <Curse>{Curse.hunger},
     themeName: 'مطبخ الغولة',
-    intro: 'ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
+    intro: Txt('ريحة شي عم يحترق. الغولة جوعانة، وأي حجر بتحبسه بتطوّل عليه... لا تخليه عندها.',
+        'Something is burning. The ghoula is hungry, and any checker she pins she keeps for a long time... don\'t leave it with her.'),
   ),
   Chapter(
     id: 'garden',
     villain: _v('nabbash'),
-    room: 'الحديقة',
+    room: Txt('الحديقة', 'The Garden'),
     target: 2,
     curses: const <Curse>{Curse.steal},
     themeName: 'حديقة النبّاش',
-    intro: 'بالحديقة الأرض محفورة، وفي حدا عم ينبش بالعتمة. النبّاش بياخد اللي مش إله... '
-        'وأول شي بياخده: حظّك.',
+    intro: Txt(
+        'بالحديقة الأرض محفورة، وفي حدا عم ينبش بالعتمة. النبّاش بياخد اللي مش إله... '
+            'وأول شي بياخده: حظّك.',
+        'The garden is full of holes, and someone is digging in the dark. The gravedigger takes what isn\'t his... and the first thing he takes is your luck.'),
   ),
   Chapter(
     id: 'clockroom',
     villain: _v('abulwaqt'),
-    room: 'غرفة الساعة',
+    room: Txt('غرفة الساعة', 'Clock Room'),
     target: 2,
     curses: const <Curse>{Curse.clock},
     themeName: 'غرفة الساعة',
-    intro: 'تكتكة بكل الحيطان. أبو الوقت ما بيستنى حدا: إذا فكّرت كتير، بيلعب عنك.',
+    intro: Txt('تكتكة بكل الحيطان. أبو الوقت ما بيستنى حدا: إذا فكّرت كتير، بيلعب عنك.',
+        'Ticking in every wall. The Timekeeper waits for no one: think too long and he plays for you.'),
   ),
   Chapter(
     id: 'locked',
     villain: _v('ankabut'),
-    room: 'العلّية',
+    room: Txt('العلّية', 'The Attic'),
     target: 3,
     curses: const <Curse>{Curse.web},
     themeName: 'عرش العناكب',
-    intro: 'العلّية مليانة خيوط من سقفها لأرضها. ساحرة العناكب قاعدة بنص شبكتها، '
-        'وكل ما تمشي بتحيكلك خيط جديد عطريقك.',
+    intro: Txt(
+        'العلّية مليانة خيوط من سقفها لأرضها. ساحرة العناكب قاعدة بنص شبكتها، '
+            'وكل ما تمشي بتحيكلك خيط جديد عطريقك.',
+        'The attic is threaded from ceiling to floor. The spider witch sits in the middle of her web, and with every step you take she spins a new thread across your path.'),
   ),
   Chapter(
     id: 'roof',
     villain: _v('mared'),
-    room: 'السطح',
+    room: Txt('السطح', 'The Roof'),
     target: 3,
     curses: const <Curse>{Curse.jar},
     themeName: 'سطح المارد',
-    intro: 'عالسطح الريح قوية، والمارد قاعد بين النجوم، وقمقمه جنبه... ناطر يسجن فيه حجارك.',
+    intro: Txt('عالسطح الريح قوية، والمارد قاعد بين النجوم، وقمقمه جنبه... ناطر يسجن فيه حجارك.',
+        'The wind is strong on the roof. The marid sits among the stars with his jar beside him... waiting to lock your checkers inside.'),
   ),
   Chapter(
     id: 'cellar',
     villain: _v('shumu'),
-    room: 'القبو',
+    room: Txt('القبو', 'The Cellar'),
     target: 3,
     curses: const <Curse>{Curse.darkness},
     themeName: 'قبو الشموع',
-    intro: 'رجعت نزلت لتحت، للقبو. شيخ الشموع بيخبّي حجاره بالعتمة، وما بيضوي إلا حوالين حجارك.',
+    intro: Txt(
+        'رجعت نزلت لتحت، للقبو. شيخ الشموع بيخبّي حجاره بالعتمة، وما بيضوي إلا حوالين حجارك.',
+        'Back down, all the way to the cellar. The Candle Sheikh hides his checkers in the dark, and light shines only around yours.'),
   ),
   Chapter(
     id: 'abyss',
     villain: shaitan,
-    room: 'تحت البيت',
+    room: Txt('تحت البيت', 'Beneath the House'),
     target: 3,
     curses: const <Curse>{Curse.darkness, Curse.possession},
     themeName: 'عرش العتمة',
-    intro: 'تحت البيت، بآخر الدرج، قاعد صاحب البيت الحقيقي: شيطان العتمة. '
-        'ما حدا بيهرب منه... إلا إذا غلبته.',
+    intro: Txt(
+        'تحت البيت، بآخر الدرج، قاعد صاحب البيت الحقيقي: شيطان العتمة. '
+            'ما حدا بيهرب منه... إلا إذا غلبته.',
+        'Beneath the house, at the bottom of the stairs, sits the true master of the house: the Demon of Darkness. No one escapes him... unless they beat him.'),
   ),
 ];

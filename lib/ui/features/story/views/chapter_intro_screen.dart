@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -59,7 +60,10 @@ class ChapterIntroScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ch = story.chapter;
     precacheTheme(context, _theme); // الطاولة جاهزة قبل ما يبلش الشوط (من الكاش إذا انحمّلت)
-    final length = ch.target == 1 ? 'دق واحد' : 'الشوط لـ ${ch.target}';
+    final l = context.lang;
+    final length = ch.target == 1
+        ? l.t('دق واحد', 'One game')
+        : l.t('الشوط لـ ${ch.target}', 'Match to ${ch.target}');
     return Scaffold(
       backgroundColor: MenuColors.bg,
       body: DecoratedBox(
@@ -82,7 +86,7 @@ class ChapterIntroScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      MenuHeader(title: ch.room),
+                      MenuHeader(title: ch.room.of(l)),
                       Expanded(
                         child: Row(
                           children: [
@@ -92,17 +96,19 @@ class ChapterIntroScreen extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(ch.villain.name,
+                                    Text(ch.villain.name.of(l),
                                         style: MenuText.titleStyle(42).copyWith(height: 1.7)),
                                     const SizedBox(height: Sp.s),
-                                    Text(ch.intro,
+                                    Text(ch.intro.of(l),
                                         style: MenuText.small(color: MenuColors.bone, size: 17)
                                             .copyWith(height: 1.6)),
                                     const SizedBox(height: Sp.m),
                                     for (final c in ch.curses) ...[
-                                      Text('اللعنة: ${curseName(c)}',
+                                      Text(
+                                          l.t('اللعنة: ${curseName(c, l)}',
+                                              'Curse: ${curseName(c, l)}'),
                                           style: MenuText.item(20, color: MenuColors.ember)),
-                                      Text(curseDesc(c),
+                                      Text(curseDesc(c, l),
                                           style: MenuText.small(color: MenuColors.ash, size: 16)
                                               .copyWith(height: 1.5)),
                                       const SizedBox(height: Sp.s),
@@ -128,7 +134,7 @@ class ChapterIntroScreen extends StatelessWidget {
                                 backgroundColor: const Color(0xFF8E1010),
                                 foregroundColor: Colors.white),
                             onPressed: () => _start(context),
-                            child: Text('ادخل', style: MenuText.item(22)),
+                            child: Text(l.t('ادخل', 'Enter'), style: MenuText.item(22)),
                           ),
                         ),
                       ),

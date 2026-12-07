@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
+import 'package:mahbousa/domain/i18n/lang.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 
@@ -47,9 +48,9 @@ class PlayViewModel extends ChangeNotifier {
   bool get canContinueStory => storyStarted && !_story.finished;
 
   /// مثلًا: "الغولة • المطبخ"، أو null إذا ما في شي يتكمّل.
-  String? get continueLine {
+  String? continueLine(Lang l) {
     final ch = _story.currentChapter;
-    return storyStarted && ch != null ? '${ch.villain.name} • ${ch.room}' : null;
+    return storyStarted && ch != null ? '${ch.villain.name.of(l)} • ${ch.room.of(l)}' : null;
   }
 
   /// روبو أول شي (عالأصعب)، وبعدين سكان البيت بالترتيب. الساكن بينفتح بس بعد ما تغلبه بالقصة

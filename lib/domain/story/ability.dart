@@ -2,6 +2,8 @@
 
 import 'dart:math';
 
+import 'package:mahbousa/domain/i18n/lang.dart';
+
 enum Ability { patience, calculation, daring, luck }
 
 Ability abilityOf(String heroId) => switch (heroId) {
@@ -11,18 +13,22 @@ Ability abilityOf(String heroId) => switch (heroId) {
       _ => Ability.luck,
     };
 
-String abilityName(Ability a) => switch (a) {
-      Ability.patience => 'الصبر',
-      Ability.calculation => 'الحساب',
-      Ability.daring => 'الجرأة',
-      Ability.luck => 'الحظ',
+String abilityName(Ability a, Lang l) => switch (a) {
+      Ability.patience => l.t('الصبر', 'Patience'),
+      Ability.calculation => l.t('الحساب', 'Calculation'),
+      Ability.daring => l.t('الجرأة', 'Daring'),
+      Ability.luck => l.t('الحظ', 'Luck'),
     };
 
-String abilityDesc(Ability a) => switch (a) {
-      Ability.patience => 'بعد ما ترمي وقبل ما تنقل: بتعيد رمية الزهرين.',
-      Ability.calculation => 'بعد ما ترمي وقبل ما تنقل: زيد أو نقّص 1 على زهر واحد.',
-      Ability.daring => 'قبل ما ترمي: بتختار رقم زهر واحد، والتاني بيطلع عشوائي.',
-      Ability.luck => 'قبل ما ترمي: الرمية بتطلع جوز أكيد (الرقم عالحظ)، يعني بتلعب 4 نقلات.',
+String abilityDesc(Ability a, Lang l) => switch (a) {
+      Ability.patience => l.t('بعد ما ترمي وقبل ما تنقل: بتعيد رمية الزهرين.',
+          'After you roll, before you move: roll both dice again.'),
+      Ability.calculation => l.t('بعد ما ترمي وقبل ما تنقل: زيد أو نقّص 1 على زهر واحد.',
+          'After you roll, before you move: add or take 1 from one die.'),
+      Ability.daring => l.t('قبل ما ترمي: بتختار رقم زهر واحد، والتاني بيطلع عشوائي.',
+          'Before you roll: choose one die\'s number; the other is random.'),
+      Ability.luck => l.t('قبل ما ترمي: الرمية بتطلع جوز أكيد (الرقم عالحظ)، يعني بتلعب 4 نقلات.',
+          'Before you roll: a sure double, so you play 4 moves.'),
     };
 
 /// القدرة بتشتغل عالزهر بعد الرمية (لازم ما تكون نقلت ولا حجر).

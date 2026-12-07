@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -26,7 +27,7 @@ class MenuHeader extends StatelessWidget {
             },
             icon: const Icon(Icons.arrow_back),
             color: MenuColors.dim,
-            tooltip: 'رجوع',
+            tooltip: context.lang.t('رجوع', 'Back'),
           ),
           const SizedBox(width: Sp.s),
           Expanded(

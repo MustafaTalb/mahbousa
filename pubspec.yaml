@@ -33,8 +33,15 @@ flutter:
   fonts:
     - family: ArefRuqaa
       fonts:
-        - asset: assets/fonts/ArefRuqaa-Bold.ttf
+        - asset: assets/fonts/ArefRuqaaArabic-Bold.ttf
           weight: 700
+    - family: AmiriArabic
+      fonts:
+        - asset: assets/fonts/AmiriArabic-Bold.ttf
+          weight: 700
+    - family: IMFell
+      fonts:
+        - asset: assets/fonts/IMFellEnglish-Regular.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

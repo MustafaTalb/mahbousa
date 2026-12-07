@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
@@ -46,7 +47,8 @@ class _TwoPlayerScreenState extends State<TwoPlayerScreen> {
       ..showSnackBar(SnackBar(
         backgroundColor: MenuColors.card,
         duration: const Duration(seconds: 2),
-        content: Text('الأونلاين جاي قريبًا', style: MenuText.small(color: MenuColors.bone)),
+        content: Text(context.langNow.t('الأونلاين جاي قريبًا', 'Online is coming soon'),
+            style: MenuText.small(color: MenuColors.bone)),
       ));
   }
 
@@ -61,7 +63,7 @@ class _TwoPlayerScreenState extends State<TwoPlayerScreen> {
             padding: const EdgeInsets.all(Sp.l),
             child: Column(
               children: [
-                const MenuHeader(title: 'ضد لاعب تاني'),
+                MenuHeader(title: context.lang.t('ضد لاعب تاني', 'Two Players')),
                 const SizedBox(height: Sp.m),
                 Expanded(
                   child: Row(
@@ -70,8 +72,8 @@ class _TwoPlayerScreenState extends State<TwoPlayerScreen> {
                       Expanded(
                         child: ModeCard(
                           key: const Key('play_same_phone'),
-                          title: 'على نفس الجوال',
-                          sub: 'تنين، دور بدور',
+                          title: context.lang.t('على نفس الجوال', 'On the same phone'),
+                          sub: context.lang.t('تنين، دور بدور', 'Two of you, taking turns'),
                           onTap: _samePhone,
                           art: const HumansArt(),
                         ),
@@ -80,10 +82,11 @@ class _TwoPlayerScreenState extends State<TwoPlayerScreen> {
                       Expanded(
                         child: ModeCard(
                           key: const Key('play_online'),
-                          title: 'أونلاين',
-                          sub: 'العب مع صاحبك من جواله',
+                          title: context.lang.t('أونلاين', 'Online'),
+                          sub: context.lang
+                              .t('العب مع صاحبك من جواله', 'Play a friend on their phone'),
                           locked: true,
-                          badge: 'قريبًا',
+                          badge: context.lang.t('قريبًا', 'Soon'),
                           onTap: _online,
                           art: const Padding(
                             padding: EdgeInsets.only(bottom: Sp.xxl),

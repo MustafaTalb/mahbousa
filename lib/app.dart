@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
@@ -82,7 +83,7 @@ class _MahbousaAppState extends State<MahbousaApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return widget.dependencies.provide(
       child: MaterialApp(
-        title: 'المحبوسة',
+        title: 'Mahbousa',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
@@ -92,7 +93,7 @@ class _MahbousaAppState extends State<MahbousaApp> with WidgetsBindingObserver {
           ),
         ),
         builder: (context, child) => Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: context.lang.isAr ? TextDirection.rtl : TextDirection.ltr,
           child: child ?? const SizedBox.shrink(),
         ),
         home: widget.home,

@@ -2,6 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/achievements/achievement.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -59,8 +60,9 @@ class _Banner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('إنجاز جديد', style: MenuText.small(color: MenuColors.gold, size: 13)),
-                Text(achievement.title, style: MenuText.item(20)),
+                Text(context.lang.t('إنجاز جديد', 'New achievement'),
+                    style: MenuText.small(color: MenuColors.gold, size: 13)),
+                Text(achievement.title.of(context.lang), style: MenuText.item(20)),
               ],
             ),
           ],

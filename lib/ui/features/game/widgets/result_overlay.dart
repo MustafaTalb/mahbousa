@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -31,6 +32,7 @@ class ResultOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.lang;
     final r = viewModel.lastResult;
     final over = viewModel.phase == Phase.gameOver || viewModel.phase == Phase.matchOver;
     if (r == null || !over) return const SizedBox.shrink();
@@ -104,16 +106,28 @@ class ResultOverlay extends StatelessWidget {
                       runSpacing: 8,
                       alignment: WrapAlignment.center,
                       children: matchOver && onContinue != null && (viewModel.starsEarned ?? 0) > 0
-                          ? [ActionButton('كمّل', onContinue!, key: const Key('story_continue'))]
+                          ? [
+                              ActionButton(l.t('كمّل', 'Continue'), onContinue!,
+                                  key: const Key('story_continue'))
+                            ]
                           : matchOver
                               ? [
-                                  ActionButton(viewModel.isStoryRun ? 'عيد' : 'شوط جديد',
+                                  ActionButton(
+                                      viewModel.isStoryRun
+                                          ? l.t('عيد', 'Retry')
+                                          : l.t('شوط جديد', 'New match'),
                                       viewModel.newMatch),
-                                  ActionButton(viewModel.isStoryRun ? 'رجوع للبيت' : 'القائمة',
+                                  ActionButton(
+                                      viewModel.isStoryRun
+                                          ? l.t('رجوع للبيت', 'Back to the house')
+                                          : l.t('القائمة', 'Menu'),
                                       () => Navigator.of(context).maybePop(),
                                       color: GameColors.muted),
                                 ]
-                              : [ActionButton('الدق اللي بعده', viewModel.nextGame)],
+                              : [
+                                  ActionButton(
+                                      l.t('الدق اللي بعده', 'Next game'), viewModel.nextGame)
+                                ],
                     ),
                   ],
                 ),
