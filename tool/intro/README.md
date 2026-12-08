@@ -50,6 +50,13 @@ Awad (71.5 s each). Waiting for the owner's choice; then wire the intro into the
 
 Then (2026-12-08) the plain cut with Awad-like music: `film_ar_music.mp4` / `film_en_music.mp4` (73.1 s).
 
+Owner (2026-12-08 evening): nabbash's last word sounded garbled (a lip click at the piece's end, squeezed by
+tempo 1.3): now `nabbash_ar_2.wav 0-1.38` at tempo 1.0, and no tuba / bass drum under his line. The logo shot began
+with ~0.12 s of black that read as a gap: `seg/r10b.mp4` = r10 from 0.125 s. Shot 9's eyes still not liked: the owner
+regenerates it from `shot9_start.jpg` (FLUX.2 edit of the shot-9 first frame + the shaitan portrait: one small pair
+of eyes in the arch, no skull) and the prompt in the session; the full portrait is not given to the video model
+(shaitan stays secret).
+
 ## Owner's requests (2026-12-07)
 1. **Same voice as in the game**: khayal sounded different between shots (each shot was its own TTS request with
    its own acting note). Regenerate all of a character's film lines in ONE request with the exact game style

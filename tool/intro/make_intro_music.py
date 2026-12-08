@@ -195,7 +195,7 @@ for b in range(bars):
     # bass: double bass pizz (tuba doubles under the gravedigger)
     for q, d in enumerate(BASS[b % 4]):
         put(cbass.note(deg(d, -1), 105 if q == 0 else 88, 0.4), bt + q * BEAT, 1.0 * loud, -0.1)
-        if sec == 4:
+        if sec == 4 and inshot < 2:            # tuba under the gravedigger, out before his deep line
             put(tuba.note(deg(d, -1), 85, 0.3), bt + q * BEAT, 0.38, -0.1)
     # off-beat pizz chords (violins + violas), 16ths for the clockmaker
     if sec == 5:
@@ -218,7 +218,7 @@ for b in range(bars):
         for q in range(4):
             put(kit.hit("log_hi" if q % 2 == 0 else "log_lo"), bt + q * BEAT, 0.4, 0.55, human=0)
             put(kit.hit("clave"), bt + q * BEAT + 0.25, 0.25, -0.55, human=0)
-    if sec == 4:   # the gravedigger's heavy steps
+    if sec == 4 and inshot < 2:   # the gravedigger's heavy steps
         put(kit.hit("bdrum"), bt, 0.42); put(kit.hit("bdrum"), bt + 2 * BEAT, 0.3)
     if sec in (2, 4):
         put(kit.hit("rim"), bt + 3.5 * BEAT, 0.2, 0.3)
