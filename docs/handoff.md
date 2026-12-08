@@ -13,6 +13,11 @@ current state and how to start.
 
 ## Next
 
+- **Intro film (2026-12-08, on the branch, not merged):** "التلفون" plays once on the first launch (Arabic, or
+  English when the text language is English), skippable; settings → "فيلم المقدمة" replays it. `video_player`
+  behind `VideoEngine`; the APK grows ~16 MB. Not built for Android here (no SDK): the first CI build after "مرج"
+  is its first real run, so ask the owner to check it plays, skips and pauses when he leaves the app.
+  Tools and shot notes: `tool/intro/README.md`. Tests: 132.
 - **English (2026-12-07):** all texts done (Arabic is the default, English from settings). Voice language in settings (follows the text language
   until set). **English voices: 247 of 346 clips verified** (`tool/check_voices.py`); the rest were removed (the old
   batched transcription had put many clips on the wrong lines) and play in Arabic until redone. Redo them when the

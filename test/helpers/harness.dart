@@ -14,6 +14,8 @@ import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 
+import 'fake_video.dart';
+
 class TestApp {
   TestApp._(this.store, this.settings, this.lines, this.audio, this.story, this.achievements);
 
@@ -23,6 +25,7 @@ class TestApp {
   final AudioRepository audio;
   final StoryRepository story;
   final AchievementsRepository achievements;
+  final FakeVideoEngine video = FakeVideoEngine();
 
   /// الاختبارات القديمة مكتوبة عالنص العربي، فالأساس هون عربي (التطبيق نفسه بيبلش إنجليزي).
   static Future<TestApp> create({Lang lang = Lang.ar}) async {
@@ -47,6 +50,7 @@ class TestApp {
         ai: const InlineAiPlayer(),
         story: story,
         achievements: achievements,
+        video: video,
       );
 
   /// بيفتح [screen] كأول شاشة بالتطبيق، بحجم شاشة جوال بالعرض.

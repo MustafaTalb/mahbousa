@@ -121,6 +121,14 @@ class AudioRepository {
     _applyMusic();
   }
 
+  /// فيلم المقدمة شغّال: الموسيقى بتسكت لحتى يخلص.
+  void setFilm(bool value) {
+    _film = value;
+    _applyMusic();
+  }
+
+  bool _film = false;
+
   void appPaused() {
     _appPaused = true;
     _applyMusic();
@@ -138,10 +146,11 @@ class AudioRepository {
     final game = _gameMusic;
     if (_inGame && game != null) {
       _engine.setMusic(game,
-          playing: a.musicOn && !_appPaused, volume: a.musicVolume * gameMusicFactor);
+          playing: a.musicOn && !_appPaused && !_film, volume: a.musicVolume * gameMusicFactor);
       return;
     }
-    _engine.setMusic(_music, playing: a.musicOn && !_inGame && !_appPaused, volume: a.musicVolume);
+    _engine.setMusic(_music,
+        playing: a.musicOn && !_inGame && !_appPaused && !_film, volume: a.musicVolume);
   }
 }
 

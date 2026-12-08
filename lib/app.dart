@@ -9,6 +9,7 @@ import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
+import 'package:mahbousa/data/services/video_engine.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/ui/features/home/views/home_screen.dart';
 
@@ -21,6 +22,7 @@ class AppDependencies {
     required this.ai,
     required this.story,
     required this.achievements,
+    required this.video,
   });
 
   final SettingsRepository settings;
@@ -29,6 +31,7 @@ class AppDependencies {
   final AiPlayer ai;
   final StoryRepository story;
   final AchievementsRepository achievements;
+  final VideoEngine video;
 
   /// بيلف [child] بالـ providers.
   Widget provide({required Widget child}) => MultiProvider(
@@ -39,6 +42,7 @@ class AppDependencies {
           Provider<AiPlayer>.value(value: ai),
           ChangeNotifierProvider<StoryRepository>.value(value: story),
           ChangeNotifierProvider<AchievementsRepository>.value(value: achievements),
+          Provider<VideoEngine>.value(value: video),
         ],
         child: child,
       );
