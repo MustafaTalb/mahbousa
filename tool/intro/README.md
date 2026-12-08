@@ -7,8 +7,18 @@ pictures and the prompts below; we cut them, hide flaws, and put our own voices,
 - `place.py out.wav total "src.wav a b at tempo" ...`: lays voice pieces on a shot's timeline (atempo per piece).
 - `shot.py clip start dur track.wav music.wav out.mp4 "t0 t1 text" ...`: one shot with burnt-in Arabic subtitles.
 - `hide.py in_dir out_dir`: blackens nabbash's face inside the hood, tracking his glowing eyes (keeps the eyes).
-- `eyespr.png`: shaitan's eyes cut from `assets/avatars/shaitan_angry.webp` (irises + glow only), pasted over the
-  generated eyes of shot 9 after inpainting them away.
+- `film_voices.py out char [--lang en] "event|line" ...`: a character's film lines in ONE request with the game's
+  own prompt builder, model order and HUMAN/DEMON filter (`make_voices_gemini.py`), so the voice matches the game.
+  The auto cut often fails (models pause mid-line, 3.8-flash may read the instructions first): then cut the
+  `<char>_<lang>_raw.wav` by hand (whisper per run + energy envelope).
+- `align.py clip start dur "src a b [lo hi]" ...`: lip sync. The generator's gibberish audio drives the lips, so a
+  joint DP fits the pieces (in order, tempo 0.85-1.35) onto that audio's speech envelope. Prints place.py specs.
+- `eyes.py frames_in frames_out` + `eyes_hi.png`: shot 9's generated eyes inpainted away and replaced by shaitan's
+  eyes cut from `assets/story/intro_shaitan.webp` (1200 px), with embers and a red light spill.
+- `split.py`: Awad-style diagonal split (speaker + the other caller reacting in a ping-pong loop, sliding divider).
+- `assemble.py out sfx_dir shots...`: joins the shots and mixes music (ducked), thunder, drone, smash + laugh.
+  sfx_dir: thunder.wav and drone.wav (numpy-synthesized) and laugh_shaitan.ogg (taken from the release APK, since
+  CI makes it from OpenGameArt, which this sandbox cannot reach).
 
 Lip timing: find mouth-open windows from the clip's own (gibberish) audio (`silencedetect`) and mouth crops tiled
 at 6-8 fps; write lines that fill those windows; generate them in one TTS request per character; cut at silences.
@@ -28,7 +38,11 @@ at 6-8 fps; write lines that fill those windows; generate them in one TTS reques
 
 Music: `assets/music/bg.ogg` under everything, sidechain-ducked by the voices, fades out in shot 8.
 
-## Owner's open requests (2026-12-07)
+## Done 2026-12-08
+Unified voices, shot 7 voice, aligned lips, new eyes; four cuts sent: Arabic plain + Awad, English plain +
+Awad (71.5 s each). Waiting for the owner's choice; then wire the intro into the app.
+
+## Owner's requests (2026-12-07)
 1. **Same voice as in the game**: khayal sounded different between shots (each shot was its own TTS request with
    its own acting note). Regenerate all of a character's film lines in ONE request with the exact game style
    prompt (`lines.json` `characters.<id>.gemini`), and compare with the game clips before using them.

@@ -3,12 +3,14 @@ import sys, subprocess
 from PIL import Image, ImageDraw, ImageFont
 clip, start, dur, track, music, out = sys.argv[1:7]
 subs = [s.split(" ", 2) for s in sys.argv[7:]]
-f = ImageFont.truetype('/home/user/mahbousa/assets/fonts/ArefRuqaa-Bold.ttf', 34)
+fa = ImageFont.truetype('/home/user/mahbousa/assets/fonts/ArefRuqaa-Bold.ttf', 34)
+fe = ImageFont.truetype('/home/user/mahbousa/assets/fonts/IMFellEnglish-Regular.ttf', 32)
 inputs, chain, last = ["-ss", start, "-t", dur, "-i", clip], "", "[0:v]"
 for k, (a, b, t) in enumerate(subs):
     im = Image.new('RGBA', (864, 480), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.text((432, 432), t, font=f, anchor='mm', fill=(240, 228, 200), stroke_width=3, stroke_fill=(0, 0, 0),
-           direction='rtl', language='ar')
+    ar = any('\u0600' <= ch <= '\u06ff' for ch in t)
+    d.text((432, 432), t, font=fa if ar else fe, anchor='mm', fill=(240, 228, 200), stroke_width=3,
+           stroke_fill=(0, 0, 0), **({'direction': 'rtl', 'language': 'ar'} if ar else {}))
     p = f"{out}.sub{k}.png"; im.save(p); inputs += ["-i", p]
     chain += f"{last}[{k + 1}:v]overlay=enable='between(t,{a},{b})'[v{k}];"; last = f"[v{k}]"
 n = len(subs)
