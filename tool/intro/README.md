@@ -35,7 +35,7 @@ at 6-8 fps; write lines that fill those windows; generate them in one TTS reques
 | 1 | 935c64be | 0-2.7 + 5.4-8 (xfade) | thunder |
 | 2 | 210cf646 | 1.5-8 | ألو غولة! اسمعي هالخبرية!… هِهِه… في واحد جديد دخل البيت! |
 | 3 | fd5238b6 | 0.5-8 | واحد جديد؟ يا عيني!… مممم… لحمو طري؟… منيح! إجا العشا! |
-| 4 | 18607d01 | 0-8 | أوووف!… لاااا يا مجنونة! مو للأكل!… هاد بيعرف يلعب طاولة! |
+| 4 | 18607d01 | 2-8 (owner: shorter pause before the reply) | أوووف!… لاااا يا مجنونة! مو للأكل!… هاد بيعرف يلعب طاولة! |
 | 5 | 5f3da8c8 | 0-8, face hidden | (thud) أنا بلعب!… وإذا خسر… بدفنو بإيدي. |
 | 6 | 30da79ba | 0-8 | يلا يلا، بسرعة!… تِك تِك! الوقت عم يمشي!… وأنا كمان بدي إلعب معو! |
 | 7 | 46da488b | 0-8 | (3 s silent stare) إنت!… إي إنت… بتعرف تلعب محبوسة؟ |
@@ -56,6 +56,10 @@ with ~0.12 s of black that read as a gap: `seg/r10b.mp4` = r10 from 0.125 s. Sho
 regenerates it from `shot9_start.jpg` (FLUX.2 edit of the shot-9 first frame + the shaitan portrait: one small pair
 of eyes in the arch, no skull) and the prompt in the session; the full portrait is not given to the video model
 (shaitan stays secret).
+
+Owner (later): shot 4 now starts at 2.0 s of its clip (6 s, one bar shorter; the score's tune/bass follow the
+bar inside each shot); abulwaqt's last line is split "وأنا كمان | بدي إلعب معو" and laid on his mouth (5.60 and 6.40,
+tempo 0.9). Starts now: 0 4.92 11.42 18.92 24.92 32.92 40.92 48.92 56.92 64.92 (71.0 s).
 
 ## Owner's requests (2026-12-07)
 1. **Same voice as in the game**: khayal sounded different between shots (each shot was its own TTS request with

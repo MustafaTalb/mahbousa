@@ -193,7 +193,7 @@ for b in range(bars):
     inshot = int((bt - S[sec]) / 2.0 + 0.01) if sec >= 2 else b    # bar index inside the shot
     loud = 1.0 if sec != 1 else 0.85
     # bass: double bass pizz (tuba doubles under the gravedigger)
-    for q, d in enumerate(BASS[b % 4]):
+    for q, d in enumerate(BASS[inshot % 4]):
         put(cbass.note(deg(d, -1), 105 if q == 0 else 88, 0.4), bt + q * BEAT, 1.0 * loud, -0.1)
         if sec == 4 and inshot < 2:            # tuba under the gravedigger, out before his deep line
             put(tuba.note(deg(d, -1), 85, 0.3), bt + q * BEAT, 0.38, -0.1)
@@ -223,7 +223,7 @@ for b in range(bars):
     if sec in (2, 4):
         put(kit.hit("rim"), bt + 3.5 * BEAT, 0.2, 0.3)
     # the tune: clarinet (khayal), bassoon (ghoula, gravedigger), oboe+clarinet (khayal again), harmon trumpet (clock)
-    half = b % 2
+    half = inshot % 2
     if sec == 5:
         tune, inst, octave, g = TUNE_CLOCK, harmon, 1, 0.32
         notes = tune[half * 8:half * 8 + 8]
