@@ -32,7 +32,7 @@ at 6-8 fps; write lines that fill those windows; generate them in one TTS reques
 | 4 | 18607d01 | 0-8 | أوووف!… لاااا يا مجنونة! مو للأكل!… هاد بيعرف يلعب طاولة! |
 | 5 | 5f3da8c8 | 0-8, face hidden | (thud) أنا بلعب!… وإذا خسر… بدفنو بإيدي. |
 | 6 | 30da79ba | 0-8 | يلا يلا، بسرعة!… تِك تِك! الوقت عم يمشي!… وأنا كمان بدي إلعب معو! |
-| 7 | 46da488b | 0-8 | (3 s silent stare) إنت!… إي إنت… بتعرف تلعب محبوسة؟ — voice still missing |
+| 7 | 46da488b | 0-8 | (3 s silent stare) إنت!… إي إنت… بتعرف تلعب محبوسة؟ |
 | 8 | cedf4b47 | 0-8 | silent; candles dim, he looks back |
 | 9 | 4fe21102 | 0-8, eyes replaced | drone; then logo + smash.wav + laugh_shaitan (from the release APK) |
 
