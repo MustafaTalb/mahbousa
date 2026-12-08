@@ -16,7 +16,13 @@ pictures and the prompts below; we cut them, hide flaws, and put our own voices,
 - `eyes.py frames_in frames_out` + `eyes_hi.png`: shot 9's generated eyes inpainted away and replaced by shaitan's
   eyes cut from `assets/story/intro_shaitan.webp` (1200 px), with embers and a red light spill.
 - `split.py`: Awad-style diagonal split (speaker + the other caller reacting in a ping-pong loop, sliding divider).
-- `assemble.py out sfx_dir shots...`: joins the shots and mixes music (ducked), thunder, drone, smash + laugh.
+- `assemble.py [--music score.wav] out sfx_dir shots...`: joins the shots and mixes music (ducked), thunder, drone,
+  smash + laugh. With `--music` the fitted score plays as is (lighter ducking, mids carved for the voices) and the
+  logo is held 1.6 s for the final hit.
+- `make_intro_music.py vsco_dir out.wav "shot starts"`: the Awad-style score fitted to the shots (sneaky comic
+  groove per caller, suspense that stops dead, darbuka maqsum drop under the logo), played on real samples from
+  VS Chamber Orchestra Community Edition (VSCO-2-CE, **CC0 1.0**, github.com/sgossner/VSCO-2-CE, SFZ branch;
+  the docstring has the sparse git fetch). Rated 8.5/10 for the mix by the Gemini listener (the synth version: 3).
   sfx_dir: thunder.wav and drone.wav (numpy-synthesized) and laugh_shaitan.ogg (taken from the release APK, since
   CI makes it from OpenGameArt, which this sandbox cannot reach).
 
@@ -41,6 +47,8 @@ Music: `assets/music/bg.ogg` under everything, sidechain-ducked by the voices, f
 ## Done 2026-12-08
 Unified voices, shot 7 voice, aligned lips, new eyes; four cuts sent: Arabic plain + Awad, English plain +
 Awad (71.5 s each). Waiting for the owner's choice; then wire the intro into the app.
+
+Then (2026-12-08) the plain cut with Awad-like music: `film_ar_music.mp4` / `film_en_music.mp4` (73.1 s).
 
 ## Owner's requests (2026-12-07)
 1. **Same voice as in the game**: khayal sounded different between shots (each shot was its own TTS request with
