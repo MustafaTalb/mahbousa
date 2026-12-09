@@ -1,4 +1,4 @@
-# Intro film "التلفون" (work in progress)
+# Intro film "التلفون" (done: marketing/intro_{ar,en}.mp4, not in the app)
 
 The owner makes the clips on TAAFT's free video generator (864x480, 8 s, gibberish audio) from our character
 pictures and the prompts below; we cut them, hide flaws, and put our own voices, subtitles, music and SFX on top.

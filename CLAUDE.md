@@ -106,12 +106,6 @@ the AI, architecture, and story or character writing.
 - Matches go to 3, 5 or 7 points (default 5).
 - The first game starts with an opening roll; after that the **winner starts**.
 
-**Intro film**
-- "التلفون" (71 s) plays once, on the first launch (`SettingsRepository.introSeen`, key `intro_seen`), before the
-  home menu; Skip or back ends it. Arabic by default, English when the text language is English
-  (`assets/intro/intro_{ar,en}.mp4`). Settings has "فيلم المقدمة" to watch it again. Menu music is silenced while it
-  plays (`AudioRepository.setFilm`).
-
 **Menus**
 - Home: [كمّل القصة if the story is started and not finished] + العب + settings + achievements (the rules live in
   settings). The title stays fixed;
@@ -241,9 +235,8 @@ Story duels are not saved.
 
 **App:**
 - Flutter (Dart 3, stable).
-- Packages: `provider` (DI), `audioplayers`, `shared_preferences`, `video_player` (intro film, behind
-  `VideoEngine`), `material_ui` (Material widgets: Flutter deprecated `package:flutter/material.dart`),
-  `flutter_lints`.
+- Packages: `provider` (DI), `audioplayers`, `shared_preferences`, `material_ui` (Material widgets: Flutter
+  deprecated `package:flutter/material.dart`), `flutter_lints`.
 - Fonts: Aref Ruqaa and Amiri (SIL OFL), IM Fell English for English, New Rocker for the English logo (SIL OFL).
 
 **Architecture** (Flutter's official MVVM + Repository, docs.flutter.dev/app-architecture):
@@ -309,14 +302,12 @@ lib/
                                  scenes, stars, story_context
   domain/achievements/           Achievement enum, storyAchievements, AchievementTracker
   domain/models/                 character.dart (roster; old save ids mapped), voice_line.dart
-  data/services/                 key_value_store.dart, audio_engine.dart (two players crossfading music loops),
-                                 video_engine.dart (video_player behind VideoEngine / VideoClip)
+  data/services/                 key_value_store.dart, audio_engine.dart (two players crossfading music loops)
   data/repositories/             settings, lines, audio (Sound enum, music), story (hero, level, stars, losses, hard wins),
                                  achievements
   ui/core/theme/                 board_theme.dart (themes incl. each villain's board), menu_theme.dart, spacing.dart (Sp tokens)
   ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
   ui/features/home/              title screen, widgets/menu_scene.dart (room picture, candles, dust)
-  ui/features/intro/             IntroScreen (intro film: first run, or from settings)
   ui/features/play/              PlayScreen (modes), TwoPlayerScreen, QuickMatchScreen; PlayViewModel
   ui/features/setup/             theme and character pickers
   ui/features/settings/          audio, story level (with taunts), rules button
@@ -360,7 +351,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/voices_en/<line id>.ogg` | Gemini TTS from `text_en` (light Levantine accent) | `python3 tool/make_voices_gemini.py --lang en <character>` or `--lang en --redo <ids>`. Pieces are transcribed one request each (batched transcription put transcripts on the wrong clips). **Always verify** with `python3 tool/check_voices.py [--lang en|ar] [ids]`: one transcription per clip, cached in `tool/voices_raw/check-<lang>.json`; prints BAD lines and a redo command (Khashab / Shesh Besh are often misheard: listen before redoing). |
 | `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0); `pin.wav` is `chain_03.ogg` from "80 CC0 RPG SFX" by rubberduck (https://opengameart.org/content/80-cc0-rpg-sfx, CC0), pitched down 0.82x, EQ, trimmed, faded, limited; `smash.wav` (demon fist) layers Kenney Impact Sounds `impactPunch_heavy_000` + `impactWood_heavy_002` (https://kenney.nl/assets/impact-sounds, CC0) with `wood_hit_01`, `wood_breaking_02`, `wood_breaking_01`, `wood_falling_01` from "100 CC0 metal and wood SFX" by rubberduck (https://opengameart.org/content/100-cc0-metal-and-wood-sfx, CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
 | `assets/music/story_<chapter id>.ogg`, `bg.ogg` | original synthesized loops (maqam colours; the garden has shovel strikes; the abyss is the action one: 135 bpm maqsum + toms, pumping Hijaz bass, staccato strings, brass stabs, mids kept present for phone speakers and highs soft) | `python3 tool/make_story_music.py [chapter ...]`, `python3 tool/make_music.py assets/music/bg.ogg`. |
-| `assets/intro/intro_{ar,en}.mp4` (intro film, 1280x720, x264 crf 27, ~7.8 MB each) | the owner's TAAFT clips from our character pictures; our voices (Gemini TTS, game prompts), burnt subtitles, score on VSCO-2-CE samples (**CC0 1.0**), Kenney/OpenGameArt CC0 SFX | `tool/intro/` (README there: shots, lip sync, `make_intro_music.py`, `assemble.py --music`); then `ffmpeg -c:v libx264 -preset slow -crf 27 -movflags +faststart -c:a aac -b:a 128k`. |
+| `marketing/intro_{ar,en}.mp4` (intro film "التلفون", 71 s, 1280x720; **not in the app**, for marketing only) | the owner's TAAFT clips from our character pictures; our voices (Gemini TTS, game prompts), burnt subtitles, score on VSCO-2-CE samples (**CC0 1.0**), Kenney/OpenGameArt CC0 SFX | `tool/intro/` (README there: shots, lip sync, `make_intro_music.py`, `assemble.py --music`). |
 | `android_overlay/.../mipmap-*` | the owner's Gemini picture `tool/icon/icon_src.jpg` (skeletal hand from smoke gripping a checker) | `python3 tool/make_icon.py [--preview out.png]` (Pillow): adaptive background + Android 13 monochrome (silhouette cut from the art) + legacy. |
 
 ## 11. Run, check, build

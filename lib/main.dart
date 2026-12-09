@@ -13,10 +13,7 @@ import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/services/key_value_store.dart';
-import 'package:mahbousa/data/services/video_engine.dart';
 import 'package:mahbousa/domain/game/ai_player.dart';
-import 'package:mahbousa/ui/features/home/views/home_screen.dart';
-import 'package:mahbousa/ui/features/intro/views/intro_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,9 +43,6 @@ Future<void> main() async {
       engine: AudioPlayersEngine(),
       settings: settings,
       englishClips: await AudioRepository.englishClipsIn(rootBundle));
-  // أول مرة: فيلم المقدمة قبل القائمة، والموسيقى ساكتة لحتى يخلص.
-  final firstRun = !settings.introSeen;
-  if (firstRun) audio.setFilm(true);
   await audio.init().timeout(const Duration(seconds: 4), onTimeout: () {});
 
   runApp(MahbousaApp(
@@ -59,8 +53,6 @@ Future<void> main() async {
       ai: const IsolateAiPlayer(),
       story: story,
       achievements: achievements,
-      video: const VideoPlayerEngine(),
     ),
-    home: firstRun ? const IntroScreen(firstRun: true) : const HomeScreen(),
   ));
 }

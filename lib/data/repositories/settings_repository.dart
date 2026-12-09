@@ -72,15 +72,6 @@ class SettingsRepository extends ChangeNotifier {
     _store.setString('voice_lang', value.name);
   }
 
-  /// فيلم المقدمة بيطلع أول مرة بس تنفتح اللعبة.
-  bool _introSeen = false;
-  bool get introSeen => _introSeen;
-  set introSeen(bool value) {
-    if (value == _introSeen) return;
-    _introSeen = value;
-    _store.setBool('intro_seen', value);
-  }
-
   /// آخر شكل طاولة (بين لاعبين).
   int get lastTheme => _lastTheme;
 
@@ -100,7 +91,6 @@ class SettingsRepository extends ChangeNotifier {
     _textLang = _store.getString('text_lang') == 'en' ? Lang.en : Lang.ar;
     final voice = _store.getString('voice_lang');
     _voiceLang = voice == null ? _textLang : (voice == 'ar' ? Lang.ar : Lang.en);
-    _introSeen = _store.getBool('intro_seen') ?? false;
     _lastTheme = _store.getInt('lastTheme') ?? 0;
     _lastPicks = <int>[_store.getInt('lastPickWhite') ?? 0, _store.getInt('lastPickBlack') ?? 1];
   }

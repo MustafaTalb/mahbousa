@@ -13,7 +13,6 @@ import 'package:mahbousa/domain/story/difficulty.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/rules_dialog.dart';
-import 'package:mahbousa/ui/features/intro/views/intro_screen.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
 
@@ -122,33 +121,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: const TextStyle(color: _muted, fontSize: 12),
                   ),
                   const SizedBox(height: Sp.s),
-                  Wrap(
-                    spacing: Sp.m,
-                    children: <Widget>[
-                      TextButton.icon(
-                        key: const Key('settings_rules'),
-                        onPressed: () {
-                          _audio.play(Sound.click);
-                          showRules(context);
-                        },
-                        icon: const Icon(Icons.menu_book_rounded, color: _gold),
-                        label: Text(l.t('القوانين', 'Rules'),
-                            style: const TextStyle(
-                                color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
-                      ),
-                      TextButton.icon(
-                        key: const Key('settings_intro'),
-                        onPressed: () {
-                          _audio.play(Sound.click);
-                          Navigator.of(context)
-                              .push(MaterialPageRoute<void>(builder: (_) => const IntroScreen()));
-                        },
-                        icon: const Icon(Icons.movie_rounded, color: _gold),
-                        label: Text(l.t('فيلم المقدمة', 'Intro film'),
-                            style: const TextStyle(
-                                color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
-                      ),
-                    ],
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('settings_rules'),
+                      onPressed: () {
+                        _audio.play(Sound.click);
+                        showRules(context);
+                      },
+                      icon: const Icon(Icons.menu_book_rounded, color: _gold),
+                      label: Text(l.t('القوانين', 'Rules'),
+                          style: const TextStyle(
+                              color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
                   ),
                 ],
               ),
