@@ -3,12 +3,13 @@
 // بتفتح بقعة ضو، وبالآخر العتمة بتنزاح عن الطاولة كلها. بعدها الشموع بتضل مولعة للآخر.
 
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mahbousa/ui/features/game/widgets/board/board_geometry.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/fire_overlay.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/cellar_art.dart';
 
 /// مدة مشهد التوليع.
 const int cellarIntroMs = 5400;
@@ -19,22 +20,24 @@ const List<double> cellarLights = <double>[0.32, 0.50, 0.65];
 const double cellarLiftFrom = 0.70;
 const double cellarLiftTo = 0.96;
 
-/// شمعة عالبار: [base] نص قاعدتها، [w] عرضها، [h] طولها.
-typedef CellarCandle = ({Offset base, double w, double h});
+/// شمعة عالبار: [art] أي صورة (0 طويلة، 1 نص، 2 قصيرة)، [base] نص قاعدتها، [w] عرضها، [h] طولها.
+typedef CellarCandle = ({int art, Offset base, double w, double h});
 
-List<CellarCandle> cellarCandles(BoardGeometry g) {
-  final bar = g.barRect;
-  final x = bar.center.dx;
-  final bw = g.barW;
+/// الشموع عالبار: النص فوق، القصيرة تحت، والطويلة بالنص.
+List<CellarCandle> cellarCandles(BoardGeometry g, List<ui.Image?> art) {
+  final x = g.barRect.center.dx;
+  final w = g.barW * 1.05;
+  double h(int i) => candleHeight(art, i, w);
   return <CellarCandle>[
-    (base: Offset(x, g.margin + g.fieldH * 0.22), w: bw * 0.46, h: bw * 1.45),
-    (base: Offset(x, g.size.height - g.margin - g.fieldH * 0.03), w: bw * 0.46, h: bw * 1.2),
-    (base: Offset(x, g.size.height / 2 + bw * 0.9), w: bw * 0.6, h: bw * 2.0),
+    (art: 1, base: Offset(x, g.margin + g.fieldH * 0.25), w: w, h: h(1)),
+    (art: 2, base: Offset(x, g.size.height - g.margin - g.fieldH * 0.02), w: w, h: h(2)),
+    (art: 0, base: Offset(x, g.size.height / 2 + h(0) * 0.5), w: w, h: h(0)),
   ];
 }
 
 /// راس فتيلة الشمعة.
-Offset _wick(CellarCandle c) => Offset(c.base.dx, c.base.dy - c.h - c.w * 0.32);
+Offset _wick(CellarCandle c) => Offset(c.base.dx + (cellarWickAt[c.art].dx - 0.5) * c.w,
+    c.base.dy - c.h * (1 - cellarWickAt[c.art].dy));
 
 /// قدّيش الشمعة [i] مولعة عند [v] من المشهد.
 double cellarLit(int i, double v) =>
@@ -63,6 +66,16 @@ class CellarCandles extends StatefulWidget {
 
 class _CellarCandlesState extends State<CellarCandles> with SingleTickerProviderStateMixin {
   final ValueNotifier<double> _time = ValueNotifier<double>(0);
+  final ArtImages _art = ArtImages();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _art.load(context, <String>[...cellarCandleAssets, ...cellarFlameAssets], () {
+      if (mounted) setState(() {});
+    });
+  }
+
   late final Ticker _ticker = createTicker((e) => _time.value = e.inMicroseconds / 1e6);
 
   @override
@@ -73,6 +86,7 @@ class _CellarCandlesState extends State<CellarCandles> with SingleTickerProvider
 
   @override
   void dispose() {
+    _art.dispose();
     _ticker.dispose();
     _time.dispose();
     super.dispose();
@@ -89,7 +103,13 @@ class _CellarCandlesState extends State<CellarCandles> with SingleTickerProvider
             if (widget.dark && v >= cellarLiftTo) return const SizedBox.expand();
             return CustomPaint(
               size: Size.infinite,
-              painter: CellarPainter(v: v, time: _time.value, dark: widget.dark),
+              painter: CellarPainter(
+                v: v,
+                time: _time.value,
+                dark: widget.dark,
+                candles: _art.all(cellarCandleAssets),
+                flames: _art.all(cellarFlameAssets),
+              ),
             );
           },
         ),
@@ -99,27 +119,35 @@ class _CellarCandlesState extends State<CellarCandles> with SingleTickerProvider
 }
 
 class CellarPainter extends CustomPainter {
-  CellarPainter({required this.v, required this.time, required this.dark});
+  CellarPainter({
+    required this.v,
+    required this.time,
+    required this.dark,
+    this.candles = const <ui.Image?>[null, null, null],
+    this.flames = const <ui.Image?>[null, null, null, null],
+  });
 
   final double v;
   final double time;
   final bool dark;
+  final List<ui.Image?> candles;
+  final List<ui.Image?> flames;
 
   double _flick(int i) => 0.9 + 0.07 * sin(time * 7 + i * 2.1) + 0.03 * sin(time * 19 + i);
 
   @override
   void paint(Canvas canvas, Size size) {
     final g = BoardGeometry(size);
-    final candles = cellarCandles(g);
+    final spots = cellarCandles(g, candles);
     if (dark) {
-      _darkness(canvas, size, g, candles);
+      _darkness(canvas, size, g, spots);
       return;
     }
     // ضو الشموع عالخشب، وبعدين الشموع نفسها
-    for (var i = 0; i < candles.length; i++) {
+    for (var i = 0; i < spots.length; i++) {
       final k = cellarLit(i, v);
       if (k <= 0) continue;
-      final at = _wick(candles[i]);
+      final at = _wick(spots[i]);
       final r = g.colW * (2.4 + (i == 2 ? 0.8 : 0)) * _flick(i);
       canvas.drawCircle(
           at,
@@ -136,8 +164,8 @@ class CellarPainter extends CustomPainter {
               1
             ]).createShader(Rect.fromCircle(center: at, radius: r)));
     }
-    for (var i = 0; i < candles.length; i++) {
-      final c = candles[i];
+    for (var i = 0; i < spots.length; i++) {
+      final c = spots[i];
       // ظل الشمعة عالبار
       canvas.drawOval(
           Rect.fromCenter(
@@ -145,7 +173,11 @@ class CellarPainter extends CustomPainter {
           Paint()
             ..color = Colors.black.withValues(alpha: 0.45)
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, c.w * 0.25));
-      paintCandle(canvas, c.base, c.w, c.h, time: time, flame: cellarLit(i, v), seed: i * 1.7);
+      final wick = drawCandle(canvas, candles, c.art, c.base, c.w);
+      if (wick != null) {
+        drawCandleFlame(canvas, flames, wick, c.w * 1.05,
+            time: time, seed: i * 1.7, k: cellarLit(i, v));
+      }
     }
   }
 
@@ -244,7 +276,7 @@ class CellarPainter extends CustomPainter {
               ..color = const Color(0xFFFFE0A0).withValues(alpha: 1 - s));
       }
     }
-    paintFlame(c, head, g.colW * 0.16 * k, time: time, seed: 5);
+    drawCandleFlame(c, flames, head, g.colW * 0.45, time: time, seed: 5, k: k);
   }
 
   @override
