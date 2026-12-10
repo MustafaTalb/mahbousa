@@ -2450,30 +2450,6 @@
    "say": "النار جايتك... وين بدك تهربي؟"
   },
   {
-   "id": "shumu_candle_1",
-   "character": "shumu",
-   "event": "candle",
-   "text": "رجعت ولّعتها... وقوّتك عم تدوب",
-   "text_en": "I lit it again... and your power is melting",
-   "say": "رجعت ولّعتها... وقوّتك عم تدوب"
-  },
-  {
-   "id": "shumu_candle_out_1",
-   "character": "shumu",
-   "event": "candle_out",
-   "text": "طفيتلي شمعتي؟!",
-   "text_en": "You blew out my candle?!",
-   "say": "طفيتلي شمعتي؟!"
-  },
-  {
-   "id": "shumu_candle_out_2",
-   "character": "shumu",
-   "event": "candle_out",
-   "text": "ما حدا بيطفي شموعي!",
-   "text_en": "No one blows out my candles!",
-   "say": "ما حدا بيطفي شموعي!"
-  },
-  {
    "id": "mared_pinned_deep_1",
    "character": "mared",
    "event": "pinned_deep",

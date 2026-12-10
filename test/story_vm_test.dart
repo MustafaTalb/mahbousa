@@ -386,30 +386,6 @@ void main() {
     await _done(t, vm);
   });
 
-  testWidgets('candle: eats the charge each villain turn, a hero pin blows it out', (t) async {
-    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.candle}), hero: 'nimer', seed: 3);
-    expect(vm.candleLit, isTrue);
-    var out = 0;
-    var relit = 0;
-    vm.onEvent = (e) {
-      if (e.type == GameEventType.say && e.tag == 'candle_out') out++;
-      if (e.type == GameEventType.say && e.tag == 'candle') relit++;
-    };
-    var bites = 0;
-    var seq = vm.candleSeq;
-    await _drive(t, vm, () {
-      if (vm.candleSeq != seq) {
-        seq = vm.candleSeq;
-        if (vm.candleLit) bites++;
-      }
-      return out >= 1 && bites >= 2 || vm.phase == Phase.gameOver || vm.phase == Phase.matchOver;
-    }, steps: 4000);
-    expect(bites, greaterThanOrEqualTo(2));
-    expect(out, greaterThanOrEqualTo(1));
-    expect(relit, lessThanOrEqualTo(out));
-    await _done(t, vm);
-  });
-
   testWidgets('chains: a demon pin binds the hero checkers beside it for one hero turn', (t) async {
     final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.chains}), hero: 'hajji', seed: 3);
     var gripped = 0;

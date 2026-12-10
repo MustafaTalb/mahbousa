@@ -77,8 +77,6 @@ EVENT_MOOD = {
     "collapse": "furious and thunderous: his bony fist has just smashed a point of the board into a pit",
     "chains": "cold, slow and cruel: chains from the abyss have just bound the player's checkers",
     "fire": "slow, delighted and sinister: he just dropped a lit candle and set the board on fire",
-    "candle": "quiet, greedy whisper: he relit the candle that drinks the player's power",
-    "candle_out": "outraged, hissing: the player just blew out his candle",
 }
 
 # Trimming and pause shortening happen in numpy on peak-normalised audio (see tidy()):

@@ -25,7 +25,6 @@ enum Sound {
   ready,
   match,
   ignite,
-  snuff,
   fire,
 }
 

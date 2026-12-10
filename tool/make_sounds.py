@@ -398,19 +398,6 @@ def ignite():
     return reverb(highpass(buf, 60), wet=0.25, decay=0.8)
 
 
-# ---- snuff: the candle is blown out (a short breath, a tiny tss, then the wick hisses)
-def snuff():
-    buf = np.zeros(int(SR * 0.9))
-    d = 0.42
-    t = t_axis(d)
-    breath = bandpass(rng.standard_normal(len(t)), 350, 2400) * np.sin(np.pi * np.minimum(t / d, 1)) ** 1.5
-    place(buf, breath, 0.0)
-    td = t_axis(0.35)
-    tss = bandpass(rng.standard_normal(len(td)), 3500, 9000) * np.exp(-td / 0.09) * 0.25
-    place(buf, tss, 0.3)
-    return reverb(buf, wet=0.2, decay=0.6)
-
-
 # ---- fire: a lit candle drops on the board: whoosh, a wooden knock, and the board burns
 def fire():
     buf = np.zeros(int(SR * 2.4))
@@ -436,7 +423,7 @@ def fire():
 
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
           ("pin", pin), ("grab", grab), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
-          ("door", door), ("ready", ready), ("match", match), ("ignite", ignite), ("snuff", snuff),
+          ("door", door), ("ready", ready), ("match", match), ("ignite", ignite),
           ("fire", fire)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:

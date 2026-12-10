@@ -16,7 +16,6 @@ import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
-import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -442,16 +441,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         }
         if (tag == 'fire') {
           _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 900);
-          break;
-        }
-        if (tag == 'candle_out') {
-          _audio.play(Sound.snuff);
-          _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 500);
-          break;
-        }
-        if (tag == 'candle') {
-          _audio.play(Sound.ignite);
-          _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 400);
           break;
         }
         if (tag == 'forced_release') {
@@ -934,8 +923,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       key: const Key('ability_button'),
       ability: ability,
       charge: vm.abilityCharge / GameViewModel.abilityChargeMax,
-      candleLit: vm.story?.chapter.has(Curse.candle) ?? false ? vm.candleLit : null,
-      candleSeq: vm.candleSeq,
       enabled: vm.canUseAbility,
       onTap: _useAbility,
     );

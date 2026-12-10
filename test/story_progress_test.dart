@@ -27,7 +27,7 @@ void main() {
     expect(ankabut.villain.id, 'ankabut');
     expect(ankabut.curses, <Curse>{Curse.web});
     expect(chapters[6].villain.id, 'shumu');
-    expect(chapters[6].curses, <Curse>{Curse.candle, Curse.fire});
+    expect(chapters[6].curses, <Curse>{Curse.fire});
     // كل لعنة لساكن واحد بس.
     final seen = <Curse>{};
     for (final c in chapters.take(chapters.length - 1)) {

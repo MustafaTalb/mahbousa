@@ -20,7 +20,6 @@ import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/abyss_chains.dart';
 import 'package:mahbousa/domain/story/collapse.dart';
-import 'package:mahbousa/domain/story/candle.dart';
 import 'package:mahbousa/domain/story/fire.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/jar.dart';
@@ -193,11 +192,6 @@ class GameViewModel extends ChangeNotifier {
   Fire? fire;
   int _fireWait = 0;
   bool _fireLit = false;
-
-  /// شمعة البركة: مولعة على عدّادك؟ وكم دور إله من ما طفيتها. [candleSeq] بيزيد كل ما تاكل.
-  bool candleLit = false;
-  int _candleOff = 0;
-  int candleSeq = 0;
 
   /// الخانات اللي ما حدا بينزل عليها: الحفر والنار.
   Set<int> get blocked {
@@ -550,8 +544,6 @@ class GameViewModel extends ChangeNotifier {
     fire = null;
     _fireWait = 0;
     _fireLit = false;
-    candleLit = _has(Curse.candle);
-    _candleOff = 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
     pits = const <int>{};
@@ -798,7 +790,6 @@ class GameViewModel extends ChangeNotifier {
     if (isStory && _has(Curse.fire)) {
       if (!await _fireTurn(id)) return;
     }
-    if (isStory && _has(Curse.candle)) _candleTurn();
     _endTurn();
   }
 
@@ -828,22 +819,6 @@ class GameViewModel extends ChangeNotifier {
     // الشمعة بتوقع والنار بتولع قبل ما يكمّل الدور
     await _wait(fireMs);
     return !_disposed && id == _token;
-  }
-
-  /// شمعة البركة بآخر دور الساكن: بتاكل من شحنتك، أو بيرجع يولّعها.
-  void _candleTurn() {
-    if (candleLit) {
-      final bite = candleBite(abilityCharge, abilityChargeMax);
-      if (bite > 0) {
-        abilityCharge -= bite;
-        candleSeq++;
-      }
-    } else if (++_candleOff >= candleRelight) {
-      candleLit = true;
-      candleSeq++;
-      _showNotice(_t('$_opp رجع ولّع شمعته على قوّتك', '$_opp relit his candle on your power'));
-      _emit(GameEvent(GameEventType.say, player: black, tag: 'candle'));
-    }
   }
 
   /// مدة أنميشن الضربة قبل ما ينتقل الدور.
@@ -918,13 +893,6 @@ class GameViewModel extends ChangeNotifier {
       done.add(m);
       res = ap.result;
       if (res != null) break;
-    }
-    if (pinned && res == null && candleLit && current == white && _has(Curse.candle)) {
-      // حبسة منك بتطفي شمعة البركة
-      candleLit = false;
-      _candleOff = 0;
-      _showNotice(_t('طفيت شمعته!', 'You blew out his candle!'));
-      _emit(GameEvent(GameEventType.say, player: black, tag: 'candle_out'));
     }
     if (pinned && res == null && (story?.chapter.tutorial ?? false) && !_tipPin) {
       _tipPin = true;

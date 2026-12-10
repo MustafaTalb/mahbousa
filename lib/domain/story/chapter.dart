@@ -7,8 +7,8 @@ import 'package:mahbousa/domain/models/character.dart';
 /// jar: المارد بيسجن كومة من حجارك. steal: بياخد نقلة من كل جوز إلك وبيلعبها هو.
 /// web: ساحرة العناكب بتسكّر خانات بشباكها. collapse: الشيطان بيكسر خانات بقبضته (حفر).
 /// chains: لما يحبس، بيربط حجارك اللي جنب الحبسة دور واحد.
-/// candle: شيخ الشموع بياكل من شحنة قدرتك (شمعة البركة). fire: نار ماشية عطريقك (الحريق).
-enum Curse { hunger, jar, clock, steal, web, candle, fire, collapse, chains }
+/// fire: شيخ الشموع بيوقّع شمعة وبتولع نار ماشية عطريقك (الحريق).
+enum Curse { hunger, jar, clock, steal, web, fire, collapse, chains }
 
 class Chapter {
   const Chapter({
@@ -45,7 +45,6 @@ Character _v(String id) => villains.firstWhere((c) => c.id == id);
 /// شرح اللعنة (لشاشة البداية).
 String curseName(Curse c, Lang l) => switch (c) {
       Curse.hunger => l.t('الجوع', 'Hunger'),
-      Curse.candle => l.t('شمعة البركة', 'The Leeching Candle'),
       Curse.fire => l.t('الحريق', 'The Fire'),
       Curse.jar => l.t('القمقم', 'The Jar'),
       Curse.clock => l.t('الساعة', 'The Clock'),
@@ -59,9 +58,6 @@ String curseDesc(Curse c, Lang l) => switch (c) {
       Curse.hunger => l.t(
           'إذا حبست حجرك 5 أدوار إلها بتاكله، وبيرجع لورا فوق أبعد حجر إلك عن البيت (إذا هيك بيتأخر 6 خطوات أو أكتر). مرتين بالدق بالكتير.',
           'If she keeps one of your checkers pinned for 5 of her turns, she eats it: it goes back onto your farthest checker from home (only if that sets it back 6 pips or more). At most twice a game.'),
-      Curse.candle => l.t(
-          'شمعته على عدّاد قدرتك، وبتاكل 8 من شحنتك بآخر كل دور إله. احبسله حجر لتطفيها، وبعد 3 أدوار بيرجع يولّعها.',
-          'His candle sits on your power meter and eats 8 charge after each of his turns. Pin one of his checkers to blow it out; he relights it 3 turns later.'),
       Curse.fire => l.t(
           'بيوقّع شمعة على خانة فاضية بطريقك وبتولع نار. بكل دور إله النار بتمشي خانة باتجاه حجارك اللي ورا وبتترك جمر. ما حدا بينزل عالنار ولا عالجمر، وبتنطفي إذا صدمت ببرج.',
           'He drops a candle on an empty point of your path and it catches fire. Each of his turns the fire moves one point towards your rear checkers, leaving embers. No one lands on fire or embers; it dies when it hits a stack.'),
@@ -159,12 +155,12 @@ final List<Chapter> chapters = <Chapter>[
     villain: _v('shumu'),
     room: Txt('القبو', 'The Cellar'),
     target: 3,
-    curses: const <Curse>{Curse.candle, Curse.fire},
+    curses: const <Curse>{Curse.fire},
     themeName: 'قبو الشموع',
     intro: Txt(
-        'رجعت نزلت لتحت، للقبو. شيخ الشموع قاعد بالعتمة بين شموعه: شمعة بتشرب قوّتك، '
-            'وشمعة بتولّع الطاولة تحت حجارك.',
-        'Back down, all the way to the cellar. The Candle Sheikh sits in the dark among his candles: one drinks your power, another sets the board on fire beneath your checkers.'),
+        'رجعت نزلت لتحت، للقبو. شيخ الشموع قاعد بالعتمة بين شموعه... '
+            'وشمعة وحدة منهن بتكفي لتولّع الطاولة تحت حجارك.',
+        'Back down, all the way to the cellar. The Candle Sheikh sits in the dark among his candles... and one of them is enough to set the board on fire beneath your checkers.'),
   ),
   Chapter(
     id: 'abyss',

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/engine.dart';
-import 'package:mahbousa/domain/story/candle.dart';
 import 'package:mahbousa/domain/story/collapse.dart';
 import 'package:mahbousa/domain/story/fire.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
@@ -105,15 +104,6 @@ void main() {
       expect(b.total(white), 15);
       expect(b.cnt[23], 14);
       expect(h.turnsLeft(b), isEmpty);
-    });
-  });
-
-  group('candle', () {
-    test('eats 8 of the charge, never below 0, never a full meter', () {
-      expect(candleBite(50, 100), candleDrain);
-      expect(candleBite(5, 100), 5);
-      expect(candleBite(0, 100), 0);
-      expect(candleBite(100, 100), 0);
     });
   });
 
