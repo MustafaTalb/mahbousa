@@ -154,11 +154,11 @@ final List<Chapter> chapters = <Chapter>[
     villain: _v('shumu'),
     room: Txt('القبو', 'The Cellar'),
     target: 3,
-    curses: const <Curse>{Curse.darkness},
+    // لعنة العتمة انشالت (طلب صاحب اللعبة)؛ اللعنة الجديدة لسا ما انختارت.
+    curses: const <Curse>{},
     themeName: 'قبو الشموع',
-    intro: Txt(
-        'رجعت نزلت لتحت، للقبو. شيخ الشموع بيخبّي حجاره بالعتمة، وما بيضوي إلا حوالين حجارك.',
-        'Back down, all the way to the cellar. The Candle Sheikh hides his checkers in the dark, and light shines only around yours.'),
+    intro: Txt('رجعت نزلت لتحت، للقبو. شيخ الشموع قاعد بين شموعه... وناطرك.',
+        'Back down, all the way to the cellar. The Candle Sheikh sits among his candles... waiting for you.'),
   ),
   Chapter(
     id: 'abyss',
