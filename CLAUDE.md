@@ -13,7 +13,7 @@ It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect 
   - **Quick match:** against روبو, or against any villain you have beaten.
   - **Two players:** on the same phone.
 - **Feel:** original AI art for characters, boards and cutscenes; voiced lines (Gemini TTS); per-room music;
-  sounds and animations (pins, khashab, slaps, darkness smoke, the gravedigger's stealing hand).
+  sounds and animations (pins, khashab, slaps, the cellar's candle lighting and fire, the gravedigger's stealing hand).
 - **The computer:** a neural net trained by self-play on these exact rules. It beats the old hand-tuned AI
   71% of games, 420:122 in points.
 
@@ -146,7 +146,7 @@ Spec: `docs/superpowers/specs/2026-12-02-story-mode-design.md` (its villain tabl
 | 4 | clockroom | غرفة الساعة | أبو الوقت (abulwaqt) | **clock** | 2 |
 | 5 | locked | العلّية | ساحرة العناكب (ankabut) | **web** | 3 |
 | 6 | roof | السطح | المارد (mared) | **jar** | 3 |
-| 7 | cellar | القبو | شيخ الشموع (shumu) | **darkness** | 3 |
+| 7 | cellar | القبو | شيخ الشموع (shumu) | **candle** + **fire** | 3 |
 | 8 | abyss | تحت البيت | شيطان العتمة (shaitan, secret) | **collapse** + **chains** | 3 |
 
 **Level:** the player picks it before the story (`difficulty.dart`, saved in StoryRepository, cleared by a new
@@ -173,9 +173,18 @@ The house goes ground floor → up to the roof → down to the cellar and under 
   3 villain turns (`webView` gives the hero a board with the webs closed).
 - **jar:** every 3 of his turns the genie locks the hero stack that hurts most (by the net) for 2 hero turns.
   It cannot move and nothing lands on it (`jarView`, works like the web).
-- **darkness:** covers every point from the villain's rearmost checker to his frontmost, only after his first move.
-  It creeps in light and darkens, and checkers vanish only under thick smoke. Each hero checker lights its point
-  and the points on either side.
+- **Cellar entrance** (any match against shumu, `cellar_candles.dart`): the board and side panel start dark; a match
+  is struck and lights 3 candles on the bar one by one (each opens a pool of light), then the dark lifts. The
+  candles stay lit all match; the bar is always empty in Mahbousa (no hitting).
+- **candle** (شمعة البركة): his candle burns on the hero's ability meter (`story_hud.dart`) and eats 8 charge at
+  the end of each of his turns (never a full meter). A hero pin blows it out; he relights it 3 of his turns later.
+  `candle.dart`. It attacks the ability itself, not the dice.
+- **fire** (الحريق): after 2 of his turns a lit candle drops on an empty point of the hero's middle path (picked
+  like the collapse target) and catches fire. At the end of each of his turns the fire moves one point towards the
+  hero's rear, leaving embers behind for a turn; it jumps a lone checker and dies on a stack, a pin or the hero's
+  start, then a new candle falls 2 of his turns later. No one lands on the fire or embers (`pitView` with
+  `GameViewModel.blocked`). `fire.dart`, `fire_overlay.dart` (each point's heat eases to its target, so catching,
+  moving and dying share one smooth calculation).
 - **collapse:** every 5 of the demon's turns his bone fist (`assets/boards/demon_fist.webp`, the owner's Gemini
   picture, cut by `tool/fist/make_fist.py`) bursts from smoke and smashes an empty point in the hero's middle path
   (the one most of his checkers can reach; never a quarter corner, hero-relative 6/11/12/17, which made it too
@@ -297,8 +306,8 @@ lib/
   domain/game/ai_player.dart     AiPlayer: IsolateAiPlayer (app), InlineAiPlayer (tests): choose, adviseResign, jarTarget
   domain/game/resign.dart        resign advice from the net's outcome probabilities
   domain/game/dice_names.dart    roll names (شيش بيش...)
-  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, darkness, web, jar, collapse,
-                                 abyss_chains,
+  domain/story/                  chapter (Curse, Chapter, chapters), ability, hunger, web, jar, candle, fire,
+                                 collapse, abyss_chains,
                                  scenes, stars, story_context
   domain/achievements/           Achievement enum, storyAchievements, AchievementTracker
   domain/models/                 character.dart (roster; old save ids mapped), voice_line.dart
@@ -322,8 +331,9 @@ lib/
                                       speech_bubble, action_button, game_colors, pause_menu
     widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
                                       trails, flight, sparks, chains, jar, hunger marks), web_overlay (webs
-                                      spun by a spider), darkness_overlay
-                                      (creeping smoke), dice (incl. the steal animation),
+                                      spun by a spider), cellar_candles (entrance lighting, bar
+                                      candles), fire_overlay (falling candle, moving fire), dice
+                                      (incl. the steal animation),
                                       chain_art (pin chains), abyss_chains_overlay, collapse_overlay
                                       (fist, shattering triangle, pits)
 test/                            engine, AI, story curses/flow/progress/VM, repositories, widget flows (test/helpers/harness.dart)
@@ -349,7 +359,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/data/lines.json` | all character lines + voice settings (`characters.<id>.gemini`: voice + acting style) | edit by hand; Dart shows `text`. A line that addresses the opponent has two forms: `"to": "m"` and `<id>_f` with `"to": "f"`, used when the opponent is a girl (`Character.female`: yasmin, ghoula, ankabut). |
 | `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |
 | `assets/voices_en/<line id>.ogg` | Gemini TTS from `text_en` (light Levantine accent) | `python3 tool/make_voices_gemini.py --lang en <character>` or `--lang en --redo <ids>`. Pieces are transcribed one request each (batched transcription put transcripts on the wrong clips). **Always verify** with `python3 tool/check_voices.py [--lang en|ar] [ids]`: one transcription per clip, cached in `tool/voices_raw/check-<lang>.json`; prints BAD lines and a redo command (Khashab / Shesh Besh are often misheard: listen before redoing). |
-| `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0); `pin.wav` is `chain_03.ogg` from "80 CC0 RPG SFX" by rubberduck (https://opengameart.org/content/80-cc0-rpg-sfx, CC0), pitched down 0.82x, EQ, trimmed, faded, limited; `smash.wav` (demon fist) layers Kenney Impact Sounds `impactPunch_heavy_000` + `impactWood_heavy_002` (https://kenney.nl/assets/impact-sounds, CC0) with `wood_hit_01`, `wood_breaking_02`, `wood_breaking_01`, `wood_falling_01` from "100 CC0 metal and wood SFX" by rubberduck (https://opengameart.org/content/100-cc0-metal-and-wood-sfx, CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
+| `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0); `pin.wav` is `chain_03.ogg` from "80 CC0 RPG SFX" by rubberduck (https://opengameart.org/content/80-cc0-rpg-sfx, CC0), pitched down 0.82x, EQ, trimmed, faded, limited; `match`, `ignite`, `snuff`, `fire` (the cellar) are synthesized; `smash.wav` (demon fist) layers Kenney Impact Sounds `impactPunch_heavy_000` + `impactWood_heavy_002` (https://kenney.nl/assets/impact-sounds, CC0) with `wood_hit_01`, `wood_breaking_02`, `wood_breaking_01`, `wood_falling_01` from "100 CC0 metal and wood SFX" by rubberduck (https://opengameart.org/content/100-cc0-metal-and-wood-sfx, CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
 | `assets/music/story_<chapter id>.ogg`, `bg.ogg` | original synthesized loops (maqam colours; the garden has shovel strikes; the abyss is the action one: 135 bpm maqsum + toms, pumping Hijaz bass, staccato strings, brass stabs, mids kept present for phone speakers and highs soft) | `python3 tool/make_story_music.py [chapter ...]`, `python3 tool/make_music.py assets/music/bg.ogg`. |
 | `marketing/intro_{ar,en}.mp4` (intro film "التلفون", 71 s, 1280x720; **not in the app**, for marketing only) | the owner's TAAFT clips from our character pictures; our voices (Gemini TTS, game prompts), burnt subtitles, score on VSCO-2-CE samples (**CC0 1.0**), Kenney/OpenGameArt CC0 SFX | `tool/intro/` (README there: shots, lip sync, `make_intro_music.py`, `assemble.py --music`). |
 | `android_overlay/.../mipmap-*` | the owner's Gemini picture `tool/icon/icon_src.jpg` (skeletal hand from smoke gripping a checker) | `python3 tool/make_icon.py [--preview out.png]` (Pillow): adaptive background + Android 13 monochrome (silhouette cut from the art) + legacy. |

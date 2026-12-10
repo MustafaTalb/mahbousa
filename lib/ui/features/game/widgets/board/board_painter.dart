@@ -45,9 +45,7 @@ class BoardPainter extends CustomPainter {
   /// صور الحجار (إذا الشكل إله صور وجهزت)؛ وإلا بينرسم الحجر بالكود.
   final CheckerSprites? sprites;
 
-  /// وضع القصة: خانات بالعتمة (حجارها ما بتنرسم)،
-  /// وعدّاد الجوع (خانة الحجر المحبوس -> كم دور باقي).
-  final Set<int> hidden;
+  /// وضع القصة: عدّاد الجوع (خانة الحجر المحبوس -> كم دور باقي).
   final Map<int, int> hungerMarks;
 
   /// القمقم: الكومة المسجونة (خانة) وكم دور باقي، أو null.
@@ -72,7 +70,6 @@ class BoardPainter extends CustomPainter {
     this.impactBig = false,
     this.impactSeed = 0,
     this.sprites,
-    this.hidden = const <int>{},
     this.hungerMarks = const <int, int>{},
     this.jar,
     this.chainTile,
@@ -93,7 +90,7 @@ class BoardPainter extends CustomPainter {
     Offset? flyStart;
     Offset? flyEnd;
     final f = flight;
-    if (f != null && flightT < 1 && !hidden.contains(f.to)) {
+    if (f != null && flightT < 1) {
       final landed = f.to == bearOff ? board.off[f.player] > 0 : board.tc[f.to] == f.player;
       if (landed && f.before.tc[f.from] == f.player) {
         final b = f.before;
@@ -144,7 +141,6 @@ class BoardPainter extends CustomPainter {
       if (c == none) continue;
       final hasPin = board.pin[p] != none;
       final pos = g.stackPositions(p, board.cnt[p], hasPin);
-      if (hidden.contains(p)) continue; // بالعتمة: ولا شي بيبين
       var idx = 0;
       if (hasPin) {
         final animating = impactPoint == p && impactT > 0 && impactT < 1;
@@ -227,9 +223,7 @@ class BoardPainter extends CustomPainter {
       final opp = board.tc[p] != none && !own;
       final n = own ? board.cnt[p] + 1 : 1;
       final pinnedFlag = own ? board.pin[p] != none : opp;
-      // بالعتمة الحلقة دايمًا بأول الخانة، لحتى ما تفضح إذا في حجر تحبسه.
-      final pos =
-          hidden.contains(p) ? g.stackPositions(p, 1, false) : g.stackPositions(p, n, pinnedFlag);
+      final pos = g.stackPositions(p, n, pinnedFlag);
       // خيال حجر ناعم بيضوي مكان النزول.
       final c = pos.last;
       canvas.drawCircle(c, r * 0.92, Paint()..color = _guide.withAlpha(45));

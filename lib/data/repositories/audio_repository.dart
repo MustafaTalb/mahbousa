@@ -9,7 +9,25 @@ import 'package:mahbousa/data/services/audio_engine.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
 import 'package:mahbousa/domain/i18n/lang.dart';
 
-enum Sound { click, dice, move, pin, grab, smash, khashab, bearoff, win, lose, slap, door, ready }
+enum Sound {
+  click,
+  dice,
+  move,
+  pin,
+  grab,
+  smash,
+  khashab,
+  bearoff,
+  win,
+  lose,
+  slap,
+  door,
+  ready,
+  match,
+  ignite,
+  snuff,
+  fire,
+}
 
 class AudioRepository {
   AudioRepository(

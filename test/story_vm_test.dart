@@ -13,6 +13,7 @@ import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/abyss_chains.dart';
 import 'package:mahbousa/domain/story/collapse.dart';
+import 'package:mahbousa/domain/story/fire.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 
@@ -347,6 +348,65 @@ void main() {
     expect(vm.pits.length, lessThanOrEqualTo(collapseMax));
     expect(said, vm.pits.length);
     expect(bad, 0);
+    await _done(t, vm);
+  });
+
+  testWidgets('fire: a candle falls, the fire walks towards the hero rear, no one lands on it',
+      (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.fire}), hero: 'nimer');
+    expect(vm.fire, isNull);
+    var said = 0;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'fire') said++;
+    };
+    var bad = 0;
+    var heroChecks = 0;
+    var walked = 0;
+    Fire? last;
+    await _drive(t, vm, () {
+      final f = vm.fire;
+      if (f != null) {
+        for (final p in f.points) {
+          if (vm.board.tc[p] != none || vm.board.pin[p] != none) bad++;
+        }
+        if (last != null && f.tail == last!.head) walked++;
+      }
+      last = f;
+      if (vm.phase == Phase.moving && vm.isHumanTurn) {
+        heroChecks++;
+        if (vm.allowed.any((m) => vm.blocked.contains(m.to))) bad++;
+      }
+      return said >= 2 && walked >= 1 && heroChecks > 20 ||
+          vm.phase == Phase.gameOver ||
+          vm.phase == Phase.matchOver;
+    }, steps: 4000);
+    expect(said, greaterThanOrEqualTo(1));
+    expect(walked, greaterThanOrEqualTo(1));
+    expect(bad, 0);
+    await _done(t, vm);
+  });
+
+  testWidgets('candle: eats the charge each villain turn, a hero pin blows it out', (t) async {
+    final vm = _vm(FakeAi(), _chapter(curses: <Curse>{Curse.candle}), hero: 'nimer', seed: 3);
+    expect(vm.candleLit, isTrue);
+    var out = 0;
+    var relit = 0;
+    vm.onEvent = (e) {
+      if (e.type == GameEventType.say && e.tag == 'candle_out') out++;
+      if (e.type == GameEventType.say && e.tag == 'candle') relit++;
+    };
+    var bites = 0;
+    var seq = vm.candleSeq;
+    await _drive(t, vm, () {
+      if (vm.candleSeq != seq) {
+        seq = vm.candleSeq;
+        if (vm.candleLit) bites++;
+      }
+      return out >= 1 && bites >= 2 || vm.phase == Phase.gameOver || vm.phase == Phase.matchOver;
+    }, steps: 4000);
+    expect(bites, greaterThanOrEqualTo(2));
+    expect(out, greaterThanOrEqualTo(1));
+    expect(relit, lessThanOrEqualTo(out));
     await _done(t, vm);
   });
 

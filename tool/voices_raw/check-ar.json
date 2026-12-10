@@ -1,0 +1,30 @@
+{
+"shumu_fire_2_f": {
+"hash": "e119fbcdda7fa869",
+"heard": "النار جايتك، وين بدك تهربي؟"
+},
+"shumu_candle_2": {
+"hash": "097d668b0e89be11",
+"heard": "Schmeckt die Suppe mit oder"
+},
+"shumu_fire_1": {
+"hash": "a1ab57182af0890f",
+"heard": "وقعت شمعة وولعت الطاولة."
+},
+"shumu_candle_out_1": {
+"hash": "3183921616bc54c5",
+"heard": "तो फिर क्लिच है, मादी।"
+},
+"shumu_fire_2": {
+"hash": "26f3971e684b2ea3",
+"heard": "أنار جيتك وين بدك تهرب"
+},
+"shumu_candle_out_2": {
+"hash": "cb1fb5d912c6cece",
+"heard": "ما حد بيطفي شموعي."
+},
+"shumu_candle_1": {
+"hash": "7eb84913c0f1b298",
+"heard": "رجعت ولعتها وقعدت عم بتذوب"
+}
+}

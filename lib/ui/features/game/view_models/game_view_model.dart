@@ -20,7 +20,8 @@ import 'package:mahbousa/domain/story/ability.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/abyss_chains.dart';
 import 'package:mahbousa/domain/story/collapse.dart';
-import 'package:mahbousa/domain/story/darkness.dart';
+import 'package:mahbousa/domain/story/candle.dart';
+import 'package:mahbousa/domain/story/fire.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/jar.dart';
 import 'package:mahbousa/domain/story/stars.dart';
@@ -188,6 +189,22 @@ class GameViewModel extends ChangeNotifier {
   Set<int> pits = const <int>{};
   int _collapseCount = 0;
 
+  /// الحريق: النار (أو null) وكم دور للساكن من ما انطفت (أو من أول الدق).
+  Fire? fire;
+  int _fireWait = 0;
+  bool _fireLit = false;
+
+  /// شمعة البركة: مولعة على عدّادك؟ وكم دور إله من ما طفيتها. [candleSeq] بيزيد كل ما تاكل.
+  bool candleLit = false;
+  int _candleOff = 0;
+  int candleSeq = 0;
+
+  /// الخانات اللي ما حدا بينزل عليها: الحفر والنار.
+  Set<int> get blocked {
+    final f = fire;
+    return f == null ? pits : <int>{...pits, ...f.points};
+  }
+
   /// سلاسل الهاوية: خانات حجارك المربوطة لدورك الجاي.
   Set<int> _chained = const <int>{};
 
@@ -268,7 +285,7 @@ class GameViewModel extends ChangeNotifier {
 
   /// اللوح اللي بتنحسب عليه نقلات البطل: بالشبكة، خاناتها مسكّرة (النقلات صحيحة عاللوح الحقيقي).
   BoardState get _rulesBoard => isHumanTurn
-      ? chainView(jarView(webView(pitView(board, pits, white), webs, white), jarPoint, white),
+      ? chainView(jarView(webView(pitView(board, blocked, white), webs, white), jarPoint, white),
           chained, white)
       : board;
 
@@ -279,14 +296,6 @@ class GameViewModel extends ChangeNotifier {
       };
   bool _has(Curse c) => story?.chapter.has(c) ?? false;
   Ability? get ability => story?.ability;
-
-  /// العتمة: خانات حجار الساكن اللي ما بتنشاف.
-  /// (قبل أول نقلة للساكن بالدق ما في عتمة.)
-  Set<int> get hiddenPoints =>
-      _has(Curse.darkness) && _villainMoved ? darkPoints(board) : const <int>{};
-
-  /// الساكن لعب أول دور إله بهالدق (العتمة بتبلّش بعده).
-  bool _villainMoved = false;
 
   /// الجوع: خانة الحجر المحبوس -> كم دور باقي قبل ما ينأكل.
   Map<int, int> get hungerMarks =>
@@ -370,8 +379,6 @@ class GameViewModel extends ChangeNotifier {
 
   /// أسهم آخر نقلات (للخصم، أو للكمبيوتر وهو عم يلعب).
   List<Move> get trail {
-    // بالعتمة ما منورجي درب الساكن.
-    if (_has(Curse.darkness) && trailPlayer == black) return const <Move>[];
     return phase == Phase.aiThinking ? movesThisTurn : lastMoves;
   }
 
@@ -539,8 +546,12 @@ class GameViewModel extends ChangeNotifier {
     notice = null;
     _autoPlaying = false;
     _hunger.reset();
-    _villainMoved = false;
     abilityCharge = 0;
+    fire = null;
+    _fireWait = 0;
+    _fireLit = false;
+    candleLit = _has(Curse.candle);
+    _candleOff = 0;
     webs = _has(Curse.web) ? spinWebs(BoardState.initial(), white, _rng) : const <int>{};
     _webTurns = 0;
     pits = const <int>{};
@@ -716,8 +727,8 @@ class GameViewModel extends ChangeNotifier {
   Future<void> _runAi() async {
     final id = _token;
     if (level.index < _lowest.index) _lowest = level;
-    final thinking = _think(pitView(board, pits, current), current, List<int>.of(remaining), level,
-        _rng.nextInt(1 << 30));
+    final thinking = _think(pitView(board, blocked, current), current, List<int>.of(remaining),
+        level, _rng.nextInt(1 << 30));
     await _wait(850);
     final choice = await thinking;
     if (_disposed || id != _token) return;
@@ -784,11 +795,63 @@ class GameViewModel extends ChangeNotifier {
         if (_disposed || id != _token) return;
       }
     }
+    if (isStory && _has(Curse.fire)) {
+      if (!await _fireTurn(id)) return;
+    }
+    if (isStory && _has(Curse.candle)) _candleTurn();
     _endTurn();
+  }
+
+  /// الحريق بآخر دور الساكن: النار بتمشي خطوة، أو بتوقع شمعة جديدة. false = الدور انلغى.
+  Future<bool> _fireTurn(int id) async {
+    final f = fire;
+    if (f != null) {
+      fire = fireAdvance(board, f, white, blocked: pits);
+      if (fire == null) {
+        _fireWait = 0;
+        _showNotice(_t('انطفت النار', 'The fire died out'));
+      }
+      _notify();
+      await _wait(fireMoveMs);
+      return !_disposed && id == _token;
+    }
+    if (++_fireWait < (_fireLit ? fireRekindle : fireFirst)) return true;
+    final start = fireStart(board, pits, white, _rng);
+    if (start == null) return true;
+    _fireWait = 0;
+    _fireLit = true;
+    fire = start;
+    _showNotice(
+        _t('$_opp وقّع شمعة... ولعت الطاولة!', '$_opp dropped a candle... the board is on fire!'));
+    _emit(GameEvent(GameEventType.say, player: black, tag: 'fire'));
+    _notify();
+    // الشمعة بتوقع والنار بتولع قبل ما يكمّل الدور
+    await _wait(fireMs);
+    return !_disposed && id == _token;
+  }
+
+  /// شمعة البركة بآخر دور الساكن: بتاكل من شحنتك، أو بيرجع يولّعها.
+  void _candleTurn() {
+    if (candleLit) {
+      final bite = candleBite(abilityCharge, abilityChargeMax);
+      if (bite > 0) {
+        abilityCharge -= bite;
+        candleSeq++;
+      }
+    } else if (++_candleOff >= candleRelight) {
+      candleLit = true;
+      candleSeq++;
+      _showNotice(_t('$_opp رجع ولّع شمعته على قوّتك', '$_opp relit his candle on your power'));
+      _emit(GameEvent(GameEventType.say, player: black, tag: 'candle'));
+    }
   }
 
   /// مدة أنميشن الضربة قبل ما ينتقل الدور.
   static const int collapseMs = 2200;
+
+  /// الحريق: وقعة الشمعة، ومشية النار خطوة.
+  static const int fireMs = 1900;
+  static const int fireMoveMs = 800;
 
   // ---------- لمسات اللاعب ----------
 
@@ -856,6 +919,13 @@ class GameViewModel extends ChangeNotifier {
       res = ap.result;
       if (res != null) break;
     }
+    if (pinned && res == null && candleLit && current == white && _has(Curse.candle)) {
+      // حبسة منك بتطفي شمعة البركة
+      candleLit = false;
+      _candleOff = 0;
+      _showNotice(_t('طفيت شمعته!', 'You blew out his candle!'));
+      _emit(GameEvent(GameEventType.say, player: black, tag: 'candle_out'));
+    }
     if (pinned && res == null && (story?.chapter.tutorial ?? false) && !_tipPin) {
       _tipPin = true;
       _showNotice(_t('حبسته! ما بيتحرك لحتى تقوم عنه', "Pinned! It can't move until you leave"));
@@ -902,7 +972,6 @@ class GameViewModel extends ChangeNotifier {
       _showNotice(_t('$_opp حاكت شباك جديدة', '$_opp spun new webs'));
       _emit(GameEvent(GameEventType.say, player: black, tag: 'web'));
     }
-    if (current == black && movesThisTurn.isNotEmpty) _villainMoved = true;
     _emit(GameEvent(GameEventType.turnEnd, player: current));
     lastMoves = movesThisTurn;
     movesThisTurn = <Move>[];

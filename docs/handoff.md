@@ -13,6 +13,9 @@ current state and how to start.
 
 ## Next
 
+- **Candle Sheikh (2026-12-10):** darkness removed. New curses **candle** (eats the ability charge, a pin blows it
+  out) and **fire** (a dropped candle sets a point on fire that walks towards the hero's rear), plus the cellar
+  entrance (dark board, a match lights 3 bar candles). On the branch, waiting for the owner's review and "مرج".
 - **Intro film (2026-12-09):** finished and kept for marketing only, in `marketing/intro_{ar,en}.mp4` (not bundled:
   the owner did not want the APK to grow). It was wired into the app once (first launch + settings replay with
   `video_player`) and then reverted. Tools: `tool/intro/`.

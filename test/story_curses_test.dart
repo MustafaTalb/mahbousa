@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/domain/game/engine.dart';
-import 'package:mahbousa/domain/story/darkness.dart';
+import 'package:mahbousa/domain/story/candle.dart';
+import 'package:mahbousa/domain/story/collapse.dart';
+import 'package:mahbousa/domain/story/fire.dart';
 import 'package:mahbousa/domain/story/hunger.dart';
 import 'package:mahbousa/domain/story/web.dart';
 import 'dart:math';
@@ -106,29 +108,54 @@ void main() {
     });
   });
 
-  group('darkness', () {
-    test('from the villain\'s rearmost checker to his frontmost', () {
-      expect(darkPoints(BoardState.initial()), <int>{0});
-      final s = BoardState.initial();
-      s.cnt[0] = 13;
-      s.tc[4] = black;
-      s.cnt[4] = 1;
-      s.tc[9] = black;
-      s.cnt[9] = 1;
-      expect(darkPoints(s), <int>{for (var a = 0; a <= 9; a++) a});
+  group('candle', () {
+    test('eats 8 of the charge, never below 0, never a full meter', () {
+      expect(candleBite(50, 100), candleDrain);
+      expect(candleBite(5, 100), 5);
+      expect(candleBite(0, 100), 0);
+      expect(candleBite(100, 100), 0);
+    });
+  });
+
+  group('fire', () {
+    test('starts on an empty middle point and walks towards the hero rear, leaving embers', () {
+      final s = BoardState.empty();
+      s.tc[20] = white;
+      s.cnt[20] = 4;
+      final f = fireStart(s, const <int>{}, white, Random(1))!;
+      expect(relOf(white, f.head), inInclusiveRange(6, 17));
+      expect(f.tail, isNull);
+      final g = fireAdvance(s, f, white)!;
+      expect(g.head, f.head + 1);
+      expect(g.tail, f.head);
+      expect(g.points, <int>{f.head, f.head + 1});
     });
 
-    test('a hero checker lights its point and the ones before and after', () {
+    test('jumps a lone checker, dies on a stack, a pin or the hero start', () {
+      final s = BoardState.empty();
+      s.tc[11] = black;
+      s.cnt[11] = 1;
+      expect(fireAdvance(s, const Fire(10), white), const Fire(12, 10));
+      s.cnt[11] = 2;
+      expect(fireAdvance(s, const Fire(10), white), isNull);
+      s.tc[11] = white;
+      s.cnt[11] = 1;
+      s.pin[11] = black;
+      expect(fireAdvance(s, const Fire(10), white), isNull);
+      expect(fireAdvance(BoardState.empty(), const Fire(22), white), isNull);
+      // ما بتفوت بحفرة
+      expect(fireAdvance(BoardState.empty(), const Fire(10), white, blocked: <int>{11}), isNull);
+    });
+
+    test('no one lands on the fire or the embers', () {
       final s = BoardState.initial();
-      s.cnt[0] = 13;
-      s.tc[4] = black;
-      s.cnt[4] = 1;
-      s.tc[9] = black;
-      s.cnt[9] = 1;
-      s.cnt[23] = 14;
-      s.tc[6] = white;
-      s.cnt[6] = 1;
-      expect(darkPoints(s), <int>{0, 1, 2, 3, 4, 8, 9});
+      final v = pitView(s, const Fire(12, 11).points, black);
+      final turns = allTurnsFromDice(v, black, <int>[6, 5]);
+      for (final t in turns) {
+        for (final m in t.moves) {
+          expect(<int>{11, 12}, isNot(contains(m.to)));
+        }
+      }
     });
   });
 

@@ -351,9 +351,93 @@ def ready():
     return reverb(buf, wet=0.25, decay=0.6)
 
 
+def crackle(dur, rate, lo=1800, hi=6500, seed_amp=1.0):
+    """random tiny wood pops (burning)."""
+    buf = np.zeros(int(SR * dur))
+    n = int(rate * dur)
+    for _ in range(n):
+        at = rng.uniform(0, dur - 0.01)
+        k = int(rng.uniform(0.0006, 0.003) * SR)
+        pop = rng.standard_normal(k) * np.exp(-np.arange(k) / (k / 4)) * rng.uniform(0.2, 1.0)
+        place(buf, pop * seed_amp, at)
+    return bandpass(buf, lo, hi)
+
+
+# ---- match: a match struck on the box (rough scrape), it catches (pff) and burns softly
+def match():
+    buf = np.zeros(int(SR * 1.3))
+    d = 0.16
+    t = t_axis(d)
+    grit = np.zeros(len(t))
+    for _ in range(140):
+        i = int(rng.uniform(0, len(t) - 40))
+        grit[i:i + 30] += rng.standard_normal(30) * np.exp(-np.arange(30) / 6) * rng.uniform(0.3, 1)
+    scrape = bandpass(rng.standard_normal(len(t)) * 0.35 + grit, 1500, 7500) * np.sin(np.pi * t / d) ** 0.6
+    place(buf, scrape * 0.9, 0.0)
+    pff_d = 0.5
+    tt = t_axis(pff_d)
+    pff = lowpass(rng.standard_normal(len(tt)), 2600) * (1 - np.exp(-tt / 0.012)) * np.exp(-tt / 0.12)
+    place(buf, pff * 0.9, 0.13)
+    place(buf, crackle(0.5, 40) * 0.35, 0.15)
+    burn_d = 1.0
+    tb = t_axis(burn_d)
+    burn = lowpass(rng.standard_normal(len(tb)), 700) * np.exp(-tb / 0.35) * 0.18
+    place(buf, burn, 0.25)
+    return reverb(highpass(buf, 120), wet=0.18, decay=0.7)
+
+
+# ---- ignite: a candle wick catches (soft low fwump with a few crackles)
+def ignite():
+    buf = np.zeros(int(SR * 0.9))
+    d = 0.6
+    t = t_axis(d)
+    fw = lowpass(rng.standard_normal(len(t)), 900) * (1 - np.exp(-t / 0.03)) * np.exp(-t / 0.16)
+    place(buf, fw, 0.0)
+    place(buf, np.sin(2 * np.pi * 110 * t) * np.exp(-t / 0.08) * 0.35, 0.0)
+    place(buf, crackle(0.5, 22, 1500, 5000) * 0.25, 0.04)
+    return reverb(highpass(buf, 60), wet=0.25, decay=0.8)
+
+
+# ---- snuff: the candle is blown out (a short breath, a tiny tss, then the wick hisses)
+def snuff():
+    buf = np.zeros(int(SR * 0.9))
+    d = 0.42
+    t = t_axis(d)
+    breath = bandpass(rng.standard_normal(len(t)), 350, 2400) * np.sin(np.pi * np.minimum(t / d, 1)) ** 1.5
+    place(buf, breath, 0.0)
+    td = t_axis(0.35)
+    tss = bandpass(rng.standard_normal(len(td)), 3500, 9000) * np.exp(-td / 0.09) * 0.25
+    place(buf, tss, 0.3)
+    return reverb(buf, wet=0.2, decay=0.6)
+
+
+# ---- fire: a lit candle drops on the board: whoosh, a wooden knock, and the board burns
+def fire():
+    buf = np.zeros(int(SR * 2.4))
+    d = 0.7
+    t = t_axis(d)
+    noise = rng.standard_normal(len(t))
+    # whoosh: lowpass opening up, swelling and dying
+    sos_lo = signal.butter(2, 400, btype="low", fs=SR, output="sos")
+    sos_hi = signal.butter(2, 3000, btype="low", fs=SR, output="sos")
+    k = np.clip(t / d, 0, 1)
+    wh = signal.sosfilt(sos_lo, noise) * (1 - k) + signal.sosfilt(sos_hi, noise) * k
+    wh *= (1 - np.exp(-t / 0.05)) * np.exp(-t / 0.25)
+    place(buf, wh * 1.2, 0.0)
+    knock = modes(0.4, [95, 170, 320], [0.09, 0.06, 0.03], [1.0, 0.6, 0.3])
+    place(buf, knock * 0.8, 0.0)
+    rd = 2.2
+    tr = t_axis(rd)
+    roar = lowpass(rng.standard_normal(len(tr)), 450) * (1 - np.exp(-tr / 0.1)) * np.exp(-tr / 0.8) * 0.5
+    place(buf, roar, 0.05)
+    place(buf, crackle(2.0, 70) * np.exp(-t_axis(2.0) / 0.9)[: int(SR * 2.0)] * 0.6, 0.1)
+    return reverb(highpass(buf, 50), wet=0.3, decay=1.0)
+
+
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
           ("pin", pin), ("grab", grab), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
-          ("door", door), ("ready", ready)]
+          ("door", door), ("ready", ready), ("match", match), ("ignite", ignite), ("snuff", snuff),
+          ("fire", fire)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:
     x = fn()  # always run, so the random sequence (and every other sound) stays the same

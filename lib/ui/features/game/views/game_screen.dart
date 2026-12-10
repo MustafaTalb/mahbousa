@@ -16,6 +16,7 @@ import 'package:mahbousa/domain/game/ai_player.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/ability.dart';
+import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/story_context.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -31,7 +32,8 @@ import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/chain_art.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/checker_sprites.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/collapse_overlay.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/darkness_overlay.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/cellar_candles.dart';
+import 'package:mahbousa/ui/features/game/widgets/board/fire_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/web_overlay.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/dice.dart';
 import 'package:mahbousa/ui/features/game/widgets/candle_flicker.dart';
@@ -89,8 +91,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final LinesRepository _lines;
   late final SettingsRepository _settings;
 
-  /// العتمة: الخانات اللي الدخان فيها كثيف (حجارها ما بتنرسم). DarknessOverlay بيحدّثها مع الأنميشن.
-  final ValueNotifier<Set<int>> _covered = ValueNotifier<Set<int>>(<int>{});
+  /// قبو الشموع: مشهد التوليع أول المباراة (العتمة وعود الكبريت والشموع عالبار)، أو null.
+  AnimationController? _cellar;
+  int _cellarCue = 0;
 
   late final AnimationController _flight;
   late final AnimationController _impact;
@@ -122,7 +125,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _audio = context.read<AudioRepository>();
     _lines = context.read<LinesRepository>();
     _settings = context.read<SettingsRepository>();
-    _covered.addListener(_coveredChanged);
     viewModel = GameViewModel(
       mode: widget.mode,
       level: widget.level,
@@ -134,9 +136,20 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       lang: () => _settings.textLang,
     );
     viewModel.onEvent = _onEvent;
-    // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد.
+    // شيخ الشموع: الطاولة بالعتمة، وهو بيولّع شموعه وحدة ورا التانية.
+    if (widget.story?.chapter.villain.id == 'shumu') {
+      _cellar =
+          AnimationController(vsync: this, duration: const Duration(milliseconds: cellarIntroMs))
+            ..addListener(_cellarSounds)
+            ..addStatusListener((_) {
+              if (mounted) setState(() {});
+            })
+            ..forward();
+    }
+    // ضد الكمبيوتر (القصة أو روبو): الخصم بيرحّب فيك أول ما تقعد (بعد ما تضوي الشموع).
     if (widget.mode == GameMode.vsComputer) {
-      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+      final after = _cellar == null ? 1200 : (cellarIntroMs * cellarLiftFrom).round();
+      Future<void>.delayed(Duration(milliseconds: after), () {
         if (mounted) _react(black, 'intro', Mood.laugh, speak: true, speakDelayMs: 200);
       });
     }
@@ -157,14 +170,35 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
-  void _coveredChanged() {
-    if (mounted) setState(() {});
+  /// اللوحة الجانبية بتغرق بالعتمة مع الطاولة أول مشهد التوليع.
+  Widget _darkPanel(Widget panel) {
+    final c = _cellar;
+    if (c == null || !_cellarDark) return panel;
+    return AbsorbPointer(
+      child: Stack(fit: StackFit.expand, children: [
+        panel,
+        IgnorePointer(
+            child: ColoredBox(color: Colors.black.withValues(alpha: cellarDark(c.value)))),
+      ]),
+    );
   }
+
+  /// أصوات مشهد التوليع: قدحة الكبريت، وولعة كل شمعة.
+  void _cellarSounds() {
+    final v = _cellar?.value ?? 1;
+    final cues = <double>[cellarStrike, ...cellarLights];
+    while (_cellarCue < cues.length && v >= cues[_cellarCue]) {
+      _audio.play(_cellarCue == 0 ? Sound.match : Sound.ignite);
+      _cellarCue++;
+    }
+  }
+
+  /// المشهد لسا شغّال: الطاولة بالعتمة وما في لمس.
+  bool get _cellarDark => (_cellar?.value ?? 1) < cellarLiftTo;
 
   @override
   void dispose() {
-    _covered.removeListener(_coveredChanged);
-    _covered.dispose();
+    _cellar?.dispose();
     _audio.setInGame(false);
     viewModel.onEvent = null;
     viewModel.dispose();
@@ -406,6 +440,20 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 1300);
           break;
         }
+        if (tag == 'fire') {
+          _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 900);
+          break;
+        }
+        if (tag == 'candle_out') {
+          _audio.play(Sound.snuff);
+          _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 500);
+          break;
+        }
+        if (tag == 'candle') {
+          _audio.play(Sound.ignite);
+          _react(e.player, tag, Mood.laugh, speak: true, speakDelayMs: 400);
+          break;
+        }
         if (tag == 'forced_release') {
           _react(e.player, tag, Mood.angry, speak: true, speakDelayMs: 300);
           _reply(1 - e.player, 'freed', Mood.happy, firstSpeakMs: 300, firstPlayer: e.player);
@@ -447,6 +495,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         });
         break;
     }
+  }
+
+  /// شمعة الحريق ضربت الطاولة وولعت.
+  void _fireLand() {
+    if (!mounted) return;
+    _audio.play(Sound.fire);
+    HapticFeedback.mediumImpact();
+    _impactPoint = null;
+    _impactBig = false;
+    _impactSeed++;
+    _impact.forward(from: 0);
   }
 
   /// قبضة الشيطان ضربت الطاولة: رجّة قوية.
@@ -631,6 +690,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               _slap,
               _pop[0],
               _pop[1],
+              if (_cellar != null) _cellar!,
             ]),
             builder: (context, _) {
               return LayoutBuilder(builder: (context, root) {
@@ -644,7 +704,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       children: [
                         SizedBox(
                           width: sidePanelWidth(total),
-                          child: SidePanel(
+                          child: _darkPanel(SidePanel(
                             viewModel: viewModel,
                             theme: widget.theme,
                             players: widget.players,
@@ -653,7 +713,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             slapWinner: _slapWinner,
                             onPause: _openPause,
                             headerAction: _headerButtons(),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: Sp.s),
                         Expanded(
@@ -661,8 +721,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
                             final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
                             return Center(
-                                child:
-                                    SizedBox(width: area.maxWidth, height: h, child: _boardArea()));
+                                child: SizedBox(
+                                    width: area.maxWidth,
+                                    height: h,
+                                    child: AbsorbPointer(
+                                        absorbing: _cellarDark, child: _boardArea())));
                           }),
                         ),
                       ],
@@ -710,39 +773,49 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 child: Stack(
                   children: [
                     BoardBackground(theme: widget.theme, size: size),
-                    // الانهيار: الحفر تحت الحجار، والقبضة والغبرة فوقها
-                    CollapseOverlay(
-                      pits: viewModel.pits,
-                      surface: widget.theme.imageFor(size),
-                      onImpact: _collapseHit,
-                      child: CheckerSpritesBuilder(
-                        theme: widget.theme,
-                        builder: (context, sprites) => AssetImageBuilder(
-                          asset: chainTileAsset,
-                          builder: (context, chainTile) => CustomPaint(
-                            size: size,
-                            painter: BoardPainter(
-                              sprites: sprites,
-                              chainTile: chainTile,
-                              board: viewModel.board,
-                              theme: widget.theme,
-                              current: viewModel.current,
-                              selected: viewModel.selected,
-                              selectable: viewModel.selectablePoints,
-                              destinations: viewModel.destinations,
-                              trail: viewModel.trail,
-                              trailPlayer: viewModel.trailPlayer,
-                              flight: _flight.isAnimating ? _flightInfo : null,
-                              flightT: _flight.value,
-                              impactPoint: _impact.isAnimating ? _impactPoint : null,
-                              impactT: k,
-                              impactBig: _impactBig,
-                              impactSeed: _impactSeed,
-                              hidden: _covered.value,
-                              hungerMarks: viewModel.hungerMarks,
-                              jar: viewModel.jarPoint == null
-                                  ? null
-                                  : (viewModel.jarPoint!, viewModel.jarLeft),
+                    // قبو الشموع: الشموع عالبار وضوها، تحت الحجار
+                    if (_cellar != null)
+                      Positioned.fill(
+                        child: CellarCandles(
+                            key: const Key('cellar_candles'), intro: _cellar!, dark: false),
+                      ),
+                    // الحريق: النار تحت الحجار، والشمعة الواقعة فوقها
+                    FireOverlay(
+                      fire: viewModel.fire,
+                      onLand: _fireLand,
+                      // الانهيار: الحفر تحت الحجار، والقبضة والغبرة فوقها
+                      child: CollapseOverlay(
+                        pits: viewModel.pits,
+                        surface: widget.theme.imageFor(size),
+                        onImpact: _collapseHit,
+                        child: CheckerSpritesBuilder(
+                          theme: widget.theme,
+                          builder: (context, sprites) => AssetImageBuilder(
+                            asset: chainTileAsset,
+                            builder: (context, chainTile) => CustomPaint(
+                              size: size,
+                              painter: BoardPainter(
+                                sprites: sprites,
+                                chainTile: chainTile,
+                                board: viewModel.board,
+                                theme: widget.theme,
+                                current: viewModel.current,
+                                selected: viewModel.selected,
+                                selectable: viewModel.selectablePoints,
+                                destinations: viewModel.destinations,
+                                trail: viewModel.trail,
+                                trailPlayer: viewModel.trailPlayer,
+                                flight: _flight.isAnimating ? _flightInfo : null,
+                                flightT: _flight.value,
+                                impactPoint: _impact.isAnimating ? _impactPoint : null,
+                                impactT: k,
+                                impactBig: _impactBig,
+                                impactSeed: _impactSeed,
+                                hungerMarks: viewModel.hungerMarks,
+                                jar: viewModel.jarPoint == null
+                                    ? null
+                                    : (viewModel.jarPoint!, viewModel.jarLeft),
+                              ),
                             ),
                           ),
                         ),
@@ -754,15 +827,6 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     ),
                     // الشبكة: خيوط عنكبوت، بتنحاك قدامك
                     Positioned.fill(child: WebOverlay(webs: viewModel.webs)),
-                    // العتمة: دخان متحرك فوق الخانات الغرقانة
-                    Positioned.fill(
-                      child: DarknessOverlay(
-                        key: const Key('darkness'),
-                        hidden: viewModel.hiddenPoints,
-                        destinations: viewModel.destinations,
-                        covered: _covered,
-                      ),
-                    ),
                     IgnorePointer(
                       child: CustomPaint(
                         size: size,
@@ -783,6 +847,12 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         child: IgnorePointer(
                           child: CandleFlicker(key: Key('candle_flicker')),
                         ),
+                      ),
+                    // قبو الشموع: العتمة أول المباراة، وعود الكبريت
+                    if (_cellar != null && _cellarDark)
+                      Positioned.fill(
+                        child: CellarCandles(
+                            key: const Key('cellar_dark'), intro: _cellar!, dark: true),
                       ),
                   ],
                 ),
@@ -810,7 +880,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   /// فوق الطاولة: زر الرمي بالصندوق، المساعدة بالزاوية، رسالة قصيرة، وعرض التسليم.
   List<Widget> _hud(BoardGeometry g) {
     final vm = viewModel;
-    final canRoll = vm.isHumanTurn &&
+    final canRoll = !_cellarDark &&
+        vm.isHumanTurn &&
         ((vm.phase == Phase.opening && vm.openingDice == null) || vm.phase == Phase.waitingRoll);
     final rollSize = rollButtonSize(g.trayRect.width);
     final offer = vm.resignOffer;
@@ -863,6 +934,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       key: const Key('ability_button'),
       ability: ability,
       charge: vm.abilityCharge / GameViewModel.abilityChargeMax,
+      candleLit: vm.story?.chapter.has(Curse.candle) ?? false ? vm.candleLit : null,
+      candleSeq: vm.candleSeq,
       enabled: vm.canUseAbility,
       onTap: _useAbility,
     );
