@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:flutter/services.dart';
 
@@ -237,12 +238,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF0E0506),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Sp.m),
-          side: const BorderSide(color: MenuColors.cardEdge),
-        ),
-        title: Text(l.t('بدك تطلع؟', 'Leave?'), style: MenuText.item(24, color: MenuColors.ember)),
+        title: Text(l.t('بدك تطلع؟', 'Leave?')),
         content: Text(
             story
                 ? l.t('الدق ما بينحفظ: إذا طلعت هلأ بتعيده من أوله.',
@@ -251,19 +247,21 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     "Matches aren't saved: leave now and this match is lost."),
             style: MenuText.small(color: MenuColors.bone, size: 17)),
         actions: [
-          TextButton(
+          MenuButton(
+            l.t('ضل والعب', 'Stay'),
+            kind: ButtonKind.main,
             onPressed: () {
               _audio.play(Sound.click);
               Navigator.of(context).pop(false);
             },
-            child: Text(l.t('ضل والعب', 'Stay'), style: MenuText.item(18, color: MenuColors.dim)),
           ),
-          TextButton(
+          MenuButton(
+            l.t('اطلع', 'Leave'),
+            kind: ButtonKind.danger,
             onPressed: () {
               _audio.play(Sound.click);
               Navigator.of(context).pop(true);
             },
-            child: Text(l.t('اطلع', 'Leave'), style: MenuText.item(18, color: MenuColors.ember)),
           ),
         ],
       ),

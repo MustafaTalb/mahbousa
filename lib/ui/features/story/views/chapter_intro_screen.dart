@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
@@ -133,9 +134,7 @@ class ChapterIntroScreen extends StatelessWidget {
                           height: Sp.touch,
                           child: ElevatedButton(
                             key: const Key('chapter_start'),
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF8E1010),
-                                foregroundColor: Colors.white),
+                            style: menuButtonStyle(ButtonKind.main),
                             onPressed: () => _start(context),
                             child: Text(l.t('ادخل', 'Enter'), style: MenuText.item(22)),
                           ),

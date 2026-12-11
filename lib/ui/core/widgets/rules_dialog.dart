@@ -3,10 +3,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
-import 'package:mahbousa/ui/core/theme/spacing.dart';
 
 const String _rulesAr = '• كل لاعب بيبدأ بـ 15 حجر بخانة وحدة، والاتنين بيمشوا باتجاهين معاكسين.\n'
     '• إذا نزلت على حجر وحيد للخصم بتحبسه، وما بيقدر يتحرك لحتى تقوم عنه.\n'
@@ -57,11 +57,6 @@ Future<void> showRules(BuildContext context) {
   return showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF0E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: MenuColors.cardEdge),
-      ),
       title: Text(context.lang.t('القوانين', 'Rules'), style: MenuText.titleStyle(30)),
       content: SingleChildScrollView(
         child: Text(
@@ -70,13 +65,12 @@ Future<void> showRules(BuildContext context) {
         ),
       ),
       actions: [
-        TextButton(
+        MenuButton(
+          context.lang.t('تمام', 'OK'),
           onPressed: () {
             context.read<AudioRepository>().play(Sound.click);
             Navigator.of(context).pop();
           },
-          child:
-              Text(context.lang.t('تمام', 'OK'), style: MenuText.item(18, color: MenuColors.ember)),
         ),
       ],
     ),

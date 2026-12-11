@@ -6,6 +6,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/game/resign.dart';
@@ -55,11 +57,10 @@ class _RollButtonState extends State<RollButton> with SingleTickerProviderStateM
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xE6120707),
-                  border:
-                      Border.all(color: GameColors.gold.withValues(alpha: 0.6 + 0.4 * v), width: 2),
+                  border: Border.all(color: bronzeLight.withValues(alpha: 0.6 + 0.4 * v), width: 2),
                   boxShadow: [
                     BoxShadow(
-                        color: GameColors.gold.withValues(alpha: 0.25 + 0.35 * v),
+                        color: bronzeLight.withValues(alpha: 0.25 + 0.35 * v),
                         blurRadius: 10 + 10 * v)
                   ],
                 ),
@@ -214,9 +215,9 @@ class ResignOfferCard extends StatelessWidget {
                 const SizedBox(height: Sp.s),
                 Row(
                   children: [
-                    _choice(context, l.t('سلّم', 'Resign'), const Color(0xFFD50000), onAccept),
+                    _choice(context, l.t('سلّم', 'Resign'), ButtonKind.danger, onAccept),
                     const SizedBox(width: Sp.s),
-                    _choice(context, l.t('كمّل', 'Play on'), const Color(0xFF3A2A22), onDecline),
+                    _choice(context, l.t('كمّل', 'Play on'), ButtonKind.main, onDecline),
                   ],
                 ),
               ],
@@ -227,16 +228,17 @@ class ResignOfferCard extends StatelessWidget {
     );
   }
 
-  Widget _choice(BuildContext context, String label, Color color, VoidCallback onTap) => Expanded(
+  Widget _choice(BuildContext context, String label, ButtonKind kind, VoidCallback onTap) =>
+      Expanded(
         child: SizedBox(
           height: Sp.touch,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+          child: MenuButton(
+            label,
+            kind: kind,
             onPressed: () {
               context.read<AudioRepository>().play(Sound.click);
               onTap();
             },
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
       );

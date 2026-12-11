@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -187,25 +188,10 @@ class _LengthChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
-      selected: selected,
       label: context.lang.t('الشوط لـ $n', 'Match to $n'),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: Sp.xxl + Sp.s,
-          height: Sp.touch,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Sp.m),
-            border: Border.all(color: selected ? MenuColors.ember : MenuColors.cardEdge, width: 2),
-            boxShadow:
-                selected ? const [BoxShadow(color: Color(0x66FF3B2F), blurRadius: 12)] : null,
-          ),
-          child: Text('$n',
-              style: MenuText.item(22, color: selected ? MenuColors.ember : MenuColors.ash)),
-        ),
+      child: SizedBox(
+        width: Sp.xxl + Sp.s,
+        child: ChoiceTile(label: '$n', selected: selected, onTap: onTap),
       ),
     );
   }
@@ -222,24 +208,19 @@ Future<T?> showMenuDialog<T>(
   return showDialog<T>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF0E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: MenuColors.cardEdge),
-      ),
       title: Text(title, style: MenuText.item(26, color: MenuColors.ember)),
       content:
           body == null ? null : Text(body, style: MenuText.small(color: MenuColors.bone, size: 17)),
       actions: [
         for (final (label, value, primary) in actions)
-          TextButton(
+          MenuButton(
+            label,
             key: Key('dialog_$label'),
+            kind: primary ? ButtonKind.main : ButtonKind.normal,
             onPressed: () {
               audio.play(Sound.click);
               Navigator.of(context).pop(value);
             },
-            child: Text(label,
-                style: MenuText.item(20, color: primary ? MenuColors.ember : MenuColors.dim)),
           ),
       ],
     ),

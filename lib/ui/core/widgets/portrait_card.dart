@@ -23,6 +23,7 @@ class PortraitCard extends StatelessWidget {
     this.extra = const <Widget>[],
     this.footer,
     this.locked = false,
+    this.selected,
   });
 
   /// مسار الصورة (asset)، أو null للمقفول.
@@ -41,6 +42,9 @@ class PortraitCard extends StatelessWidget {
   /// آخر الكرت (مثلًا النجوم).
   final Widget? footer;
   final bool locked;
+
+  /// بالشاشات اللي بتختار فيها (null = ما في اختيار): المختار بحلقة أفتح ووهج، والباقي أهدى.
+  final bool? selected;
 
   /// null = ما بينكبس.
   final VoidCallback? onTap;
@@ -66,13 +70,19 @@ class PortraitCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           // الحلقة النحاسية برّا
-          padding: const EdgeInsets.all(2.5),
+          padding: EdgeInsets.all(selected == true ? 3.5 : 2.5),
           decoration: BoxDecoration(
             borderRadius: outer,
-            gradient: locked ? null : const SweepGradient(colors: bronzeRing),
-            color: locked ? MenuColors.cardEdge : null,
-            boxShadow: const [
-              BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+            gradient: locked || selected == false ? null : const SweepGradient(colors: bronzeRing),
+            color: locked
+                ? MenuColors.cardEdge
+                : selected == false
+                    ? bronzeDeep
+                    : null,
+            boxShadow: [
+              const BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+              if (selected == true)
+                BoxShadow(color: bronzeLight.withValues(alpha: 0.45), blurRadius: 18),
             ],
           ),
           child: ClipRRect(
@@ -135,6 +145,9 @@ class PortraitCard extends StatelessWidget {
                               ),
                             ],
                           ),
+                          // اللي مش مختار بيعتم شوي، فالمختار بيبيّن
+                          if (selected == false)
+                            const IgnorePointer(child: ColoredBox(color: Color(0x73000000))),
                           // خط نحاس رفيع جوّا: إطار صورة قديمة
                           IgnorePointer(
                             child: Padding(

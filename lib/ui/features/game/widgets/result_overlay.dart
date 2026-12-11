@@ -4,6 +4,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -55,9 +57,10 @@ class ResultOverlay extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 constraints: const BoxConstraints(maxWidth: 420),
                 decoration: BoxDecoration(
-                  color: GameColors.panel,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: GameColors.gold, width: khashab ? 3 : 2),
+                  color: dialogFill,
+                  borderRadius: BorderRadius.circular(Sp.m),
+                  border: Border.all(
+                      color: khashab ? bronzeLight : bronzeLine, width: khashab ? 2.5 : 1.5),
                   boxShadow: [
                     BoxShadow(
                       color: (khashab ? GameColors.gold : Colors.black).withAlpha(120),
@@ -122,7 +125,7 @@ class ResultOverlay extends StatelessWidget {
                                           ? l.t('رجوع للبيت', 'Back to the house')
                                           : l.t('القائمة', 'Menu'),
                                       () => Navigator.of(context).maybePop(),
-                                      color: GameColors.muted),
+                                      kind: ButtonKind.normal),
                                 ]
                               : [
                                   ActionButton(

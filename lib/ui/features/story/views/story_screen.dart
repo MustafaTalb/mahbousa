@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
@@ -330,11 +331,14 @@ class _Tile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(Sp.m),
+          // نفس إطار كروت الشخصيات: نحاس على عتمة
           decoration: BoxDecoration(
             color: MenuColors.card,
-            borderRadius: BorderRadius.circular(Sp.m),
-            border: Border.all(color: const Color(0xFF7A1A14), width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x33FF1744), blurRadius: 16)],
+            borderRadius: BorderRadius.circular(Sp.s + 2),
+            border: Border.all(color: bronzeLine, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+            ],
           ),
           child: child,
         ),

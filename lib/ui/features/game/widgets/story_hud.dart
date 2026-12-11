@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
@@ -333,12 +335,7 @@ class _ChoiceDialog<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xF20E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: Color(0xFF80DEEA)),
-      ),
-      title: Text(title, style: const TextStyle(color: GameColors.cream, fontSize: 18)),
+      title: Text(title, style: MenuText.item(20)),
       content: Wrap(
         spacing: Sp.s,
         runSpacing: Sp.s,
@@ -346,20 +343,14 @@ class _ChoiceDialog<T> extends StatelessWidget {
           for (final o in options)
             SizedBox(
               height: Sp.touch,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00838F), foregroundColor: Colors.white),
-                onPressed: () => Navigator.of(context).pop(o),
-                child: Text(label(o),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              ),
+              child: MenuButton(label(o), onPressed: () => Navigator.of(context).pop(o)),
             ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.lang.t('لا', 'No'), style: const TextStyle(color: GameColors.muted)),
+          child: Text(context.lang.t('لا', 'No')),
         ),
       ],
     );

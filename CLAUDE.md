@@ -410,6 +410,15 @@ flutter build apk --release --split-per-abi --target-platform android-arm64
 
 - Menus follow the horror style in `docs/superpowers/specs/2026-12-01-horror-menu-design.md`: dark text menus,
   no cartoon look, spacing only from `Sp`.
+- **One design language** (owner-approved, from the frontend-design skill pass): **bronze is the only accent**
+  (`ui/core/theme/bronze.dart`, the same ring as the in-game medallions); red only for danger (exit, resign) and
+  big titles; gold only for rewards (stars, achievements). Buttons are `MenuButton` / `menuButtonStyle`
+  (main = dark red with a bronze edge, normal, danger), choices are `ChoiceTile`, character cards are
+  `PortraitCard`, dialogs take the theme (`mahbousaTheme()` in `controls.dart`: Amiri, bronze switch/slider/
+  dialog frame). No bright yellow, no cyan, no arrows in button text.
+- **Pictures must show instantly:** every menu picture goes through `ui/core/images.dart` (`cardImage`,
+  `menuCardImage`, `precacheFull`) and is preloaded before its screen opens; keep the preloaded total well under
+  the 300 MB cache (no preloading every avatar mood or every board).
 - UI strings are Levantine Arabic. The app is wrapped in `Directionality(rtl)`; custom painters use physical
   coordinates.
 - Comments in Dart may be Arabic (as in the code base). Commit messages are in English.

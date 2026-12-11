@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
@@ -93,16 +94,30 @@ class _Card extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: Sp.s),
       decoration: BoxDecoration(
         color: on ? const Color(0xFF1A1006) : MenuColors.card,
-        borderRadius: BorderRadius.circular(Sp.m),
+        borderRadius: BorderRadius.circular(Sp.s + 2),
         border: Border.all(
-            color: on ? MenuColors.gold.withValues(alpha: 0.6) : MenuColors.cardEdge,
+            color: on ? MenuColors.gold.withValues(alpha: 0.6) : bronzeDeep.withValues(alpha: 0.7),
             width: on ? 1.5 : 1),
         boxShadow: on ? const [BoxShadow(color: Color(0x33FFB300), blurRadius: 12)] : null,
       ),
       child: Row(
         children: [
-          Icon(on ? Icons.emoji_events_rounded : Icons.lock_outline_rounded,
-              color: on ? MenuColors.gold : MenuColors.dim.withValues(alpha: 0.6), size: 34),
+          // ميدالية نحاس متل ميداليات اللعب: ذهب للمحقّق، وهادية للمقفول
+          Container(
+            width: Sp.xxl,
+            height: Sp.xxl,
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: SweepGradient(
+                  colors: [for (final c in bronzeRing) on ? c : c.withValues(alpha: 0.35)]),
+            ),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF0E0806)),
+              child: Icon(on ? Icons.emoji_events_rounded : Icons.lock_outline_rounded,
+                  color: on ? MenuColors.gold : MenuColors.dim.withValues(alpha: 0.6), size: 24),
+            ),
+          ),
           const SizedBox(width: Sp.m),
           Expanded(
             child: Column(
