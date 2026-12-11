@@ -173,9 +173,13 @@ The house goes ground floor → up to the roof → down to the cellar and under 
   3 villain turns (`webView` gives the hero a board with the webs closed).
 - **jar:** every 3 of his turns the genie locks the hero stack that hurts most (by the net) for 2 hero turns.
   It cannot move and nothing lands on it (`jarView`, works like the web).
-- **Cellar candles** (the shumu board, story or quick match, `cellar_candles.dart`): the 3 candles painted in the
-  board's corners burn all match (flame pictures plus a warm glow; the flames rise past the board's top edge). No
-  intro animation (the owner rejected the dark-then-lighting entrance and the candles on the bar).
+- **Cellar candles** (the shumu board, story or quick match, `cellar_candles.dart`): the board and side panel start
+  dark with the 3 candles painted in the board's corners unlit; a match is struck and lights them one by one
+  (bottom-left, top-left, top-right; each opens a pool of light), then the dark lifts. They burn all match (the flames
+  rise past the board's top edge). There are no candles on the bar (the owner rejected them).
+- **Candle flames** (`drawCandleFlame` in `cellar_art.dart`): the straight flame picture drawn on a mesh that bends
+  and sways continuously (`drawVertices`), plus a faint wild flame that comes and goes. No picture swapping (it
+  looked choppy).
 - **fire** (الحريق): after 2 of his turns a lit candle drops on an empty point of the hero's middle path (picked
   like the collapse target) and catches fire. At the end of each of his turns the fire moves one point towards the
   hero's rear, leaving embers behind for a turn; it jumps a lone checker and dies on a stack, a pin or the hero's
@@ -329,7 +333,7 @@ lib/
     widgets/board/                    board_geometry, board_background, checker_sprites, board_painter (checkers,
                                       trails, flight, sparks, chains, jar, hunger marks), web_overlay (webs
                                       spun by a spider), cellar_art (cellar pictures, flame/fire
-                                      cycling), cellar_candles (flames on the board's
+                                      cycling), cellar_candles (match lighting the board's
                                       painted candles), fire_overlay (falling candle, moving fire), dice
                                       (incl. the steal animation),
                                       chain_art (pin chains), abyss_chains_overlay, collapse_overlay
@@ -357,7 +361,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/data/lines.json` | all character lines + voice settings (`characters.<id>.gemini`: voice + acting style) | edit by hand; Dart shows `text`. A line that addresses the opponent has two forms: `"to": "m"` and `<id>_f` with `"to": "f"`, used when the opponent is a girl (`Character.female`: yasmin, ghoula, ankabut). |
 | `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |
 | `assets/voices_en/<line id>.ogg` | Gemini TTS from `text_en` (light Levantine accent) | `python3 tool/make_voices_gemini.py --lang en <character>` or `--lang en --redo <ids>`. Pieces are transcribed one request each (batched transcription put transcripts on the wrong clips). **Always verify** with `python3 tool/check_voices.py [--lang en|ar] [ids]`: one transcription per clip, cached in `tool/voices_raw/check-<lang>.json`; prints BAD lines and a redo command (Khashab / Shesh Besh are often misheard: listen before redoing). |
-| `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0); `pin.wav` is `chain_03.ogg` from "80 CC0 RPG SFX" by rubberduck (https://opengameart.org/content/80-cc0-rpg-sfx, CC0), pitched down 0.82x, EQ, trimmed, faded, limited; `fire` (the cellar) is synthesized; `smash.wav` (demon fist) layers Kenney Impact Sounds `impactPunch_heavy_000` + `impactWood_heavy_002` (https://kenney.nl/assets/impact-sounds, CC0) with `wood_hit_01`, `wood_breaking_02`, `wood_breaking_01`, `wood_falling_01` from "100 CC0 metal and wood SFX" by rubberduck (https://opengameart.org/content/100-cc0-metal-and-wood-sfx, CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
+| `assets/sounds/*.wav` | synthesized (`tool/make_sounds.py`); CI replaces dice/move/bearoff/door with Kenney (CC0) and `ready` with "Teleport Spell" (OpenGameArt CC0); `pin.wav` is `chain_03.ogg` from "80 CC0 RPG SFX" by rubberduck (https://opengameart.org/content/80-cc0-rpg-sfx, CC0), pitched down 0.82x, EQ, trimmed, faded, limited; `match`, `ignite`, `fire` (the cellar) are synthesized; `smash.wav` (demon fist) layers Kenney Impact Sounds `impactPunch_heavy_000` + `impactWood_heavy_002` (https://kenney.nl/assets/impact-sounds, CC0) with `wood_hit_01`, `wood_breaking_02`, `wood_breaking_01`, `wood_falling_01` from "100 CC0 metal and wood SFX" by rubberduck (https://opengameart.org/content/100-cc0-metal-and-wood-sfx, CC0) | `tool/use_real_sounds.py`; `python3 tool/make_sounds.py assets/sounds [names...]`. |
 | `assets/music/story_<chapter id>.ogg`, `bg.ogg` | original synthesized loops (maqam colours; the garden has shovel strikes; the abyss is the action one: 135 bpm maqsum + toms, pumping Hijaz bass, staccato strings, brass stabs, mids kept present for phone speakers and highs soft) | `python3 tool/make_story_music.py [chapter ...]`, `python3 tool/make_music.py assets/music/bg.ogg`. |
 | `assets/boards/cellar_{candle,flame,fire}_*.webp` (the falling candle, candle flames, burning-point fire) | the owner's Gemini pictures (`tool/cellar/*_src.jpg`): candles cut from flat green, flames and fire on black (drawn additively, cycled for motion in `cellar_art.dart`) | `python3 tool/cellar/make_cellar_art.py` (prints the wick and flame-base anchors used in `cellar_art.dart`). |
 | `marketing/intro_{ar,en}.mp4` (intro film "التلفون", 71 s, 1280x720; **not in the app**, for marketing only) | the owner's TAAFT clips from our character pictures; our voices (Gemini TTS, game prompts), burnt subtitles, score on VSCO-2-CE samples (**CC0 1.0**), Kenney/OpenGameArt CC0 SFX | `tool/intro/` (README there: shots, lip sync, `make_intro_music.py`, `assemble.py --music`). |

@@ -140,17 +140,55 @@ void drawCandleFlame(Canvas c, List<ui.Image?> flames, Offset wick, double h,
           0.4,
           1
         ]).createShader(halo));
-  final w = _cycle(t, const <int>[0, 1, 0, 2, 0, 3, 0, 2, 0, 1, 3], 4, 0.55, 0.3);
-  for (var i = 0; i < 4; i++) {
-    final img = flames[i];
-    if (img == null || w[i] <= 0) continue;
-    final scale = hh / (img.height * _flameBase[i].dy);
-    final iw = img.width * scale;
-    final ih = img.height * scale;
-    final dst =
-        Rect.fromLTWH(wick.dx - _flameBase[i].dx * iw, wick.dy - _flameBase[i].dy * ih, iw, ih);
-    _add(c, img, dst, w[i] * k);
+  // اللهبة المستقيمة على شبكة بتنثني وبتتمايل بشكل متواصل (بلا تبديل صور، فما في قطشات)، ولمسة
+  // خفيفة من اللهبة المتقلّبة بتطلع وبتغيب لتعطي لسعات.
+  _warpedFlame(c, flames[0], _flameBase[0], wick, hh, t, k);
+  final wild = 0.5 + 0.5 * sin(t * 0.9 + seed);
+  _warpedFlame(c, flames[3], _flameBase[3], wick, hh * 1.05, t + 1.3, k * 0.35 * wild * wild);
+}
+
+/// لهبة [img] قاعدتها بنقطة [base] منها (نسبة)، على فتيلة [wick] بطول [hh]: شبكة رؤوسها بتنزاح بموجة
+/// طالعة لفوق وميلة بطيئة، والراس بيتحرك أكتر من القاعدة.
+void _warpedFlame(
+    Canvas c, ui.Image? img, Offset base, Offset wick, double hh, double t, double alpha) {
+  if (img == null || alpha <= 0.003) return;
+  const cols = 4, rows = 14;
+  final iw = img.width.toDouble(), ih = img.height.toDouble();
+  final bx = base.dx * iw, by = base.dy * ih;
+  final scale = hh / by;
+  final widen = scale * (1 + 0.05 * sin(t * 5.3) + 0.03 * sin(t * 8.1 + 2));
+  final lean = 0.10 * sin(t * 1.3) + 0.06 * sin(t * 2.9 + 1) + 0.03 * sin(t * 5.1 + 2);
+  final stretch = 1 + 0.06 * sin(t * 6.7) + 0.04 * sin(t * 11.3 + 1);
+  final pos = <Offset>[];
+  final tex = <Offset>[];
+  for (var r = 0; r <= rows; r++) {
+    final v = ih * r / rows;
+    final s = ((by - v) / by).clamp(0.0, 1.0); // 0 عالقاعدة، 1 عالراس
+    final wave = 0.045 * sin(t * 9.0 - s * 5.5) + 0.025 * sin(t * 14.0 - s * 8.0 + 1);
+    final dx = hh * (lean * s * s + wave * s);
+    final y = wick.dy - (by - v) * scale * (v < by ? stretch : 1);
+    for (var col = 0; col <= cols; col++) {
+      final u = iw * col / cols;
+      // الراس بيضعف شوي لما يطول
+      pos.add(Offset(wick.dx + (u - bx) * widen * (1 - 0.15 * s * (stretch - 1) * 5) + dx, y));
+      tex.add(Offset(u, v));
+    }
   }
+  final idx = <int>[];
+  for (var r = 0; r < rows; r++) {
+    for (var col = 0; col < cols; col++) {
+      final i = r * (cols + 1) + col;
+      idx.addAll(<int>[i, i + 1, i + cols + 1, i + 1, i + cols + 2, i + cols + 1]);
+    }
+  }
+  c.drawVertices(
+      ui.Vertices(ui.VertexMode.triangles, pos, textureCoordinates: tex, indices: idx),
+      BlendMode.modulate,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..filterQuality = FilterQuality.medium
+        ..shader = ui.ImageShader(img, TileMode.clamp, TileMode.clamp, Matrix4.identity().storage)
+        ..color = Color.fromRGBO(255, 255, 255, alpha.clamp(0.0, 1.0)));
 }
 
 /// نار على مثلث الخانة [p] بحرارة [heat] (1 = راس النار، أقل = جمر). الصورة بتنقلب للصف الفوقاني

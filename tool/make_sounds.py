@@ -363,6 +363,41 @@ def crackle(dur, rate, lo=1800, hi=6500, seed_amp=1.0):
     return bandpass(buf, lo, hi)
 
 
+# ---- match: a match struck on the box (rough scrape), it catches (pff) and burns softly
+def match():
+    buf = np.zeros(int(SR * 1.3))
+    d = 0.16
+    t = t_axis(d)
+    grit = np.zeros(len(t))
+    for _ in range(140):
+        i = int(rng.uniform(0, len(t) - 40))
+        grit[i:i + 30] += rng.standard_normal(30) * np.exp(-np.arange(30) / 6) * rng.uniform(0.3, 1)
+    scrape = bandpass(rng.standard_normal(len(t)) * 0.35 + grit, 1500, 7500) * np.sin(np.pi * t / d) ** 0.6
+    place(buf, scrape * 0.9, 0.0)
+    pff_d = 0.5
+    tt = t_axis(pff_d)
+    pff = lowpass(rng.standard_normal(len(tt)), 2600) * (1 - np.exp(-tt / 0.012)) * np.exp(-tt / 0.12)
+    place(buf, pff * 0.9, 0.13)
+    place(buf, crackle(0.5, 40) * 0.35, 0.15)
+    burn_d = 1.0
+    tb = t_axis(burn_d)
+    burn = lowpass(rng.standard_normal(len(tb)), 700) * np.exp(-tb / 0.35) * 0.18
+    place(buf, burn, 0.25)
+    return reverb(highpass(buf, 120), wet=0.18, decay=0.7)
+
+
+# ---- ignite: a candle wick catches (soft low fwump with a few crackles)
+def ignite():
+    buf = np.zeros(int(SR * 0.9))
+    d = 0.6
+    t = t_axis(d)
+    fw = lowpass(rng.standard_normal(len(t)), 900) * (1 - np.exp(-t / 0.03)) * np.exp(-t / 0.16)
+    place(buf, fw, 0.0)
+    place(buf, np.sin(2 * np.pi * 110 * t) * np.exp(-t / 0.08) * 0.35, 0.0)
+    place(buf, crackle(0.5, 22, 1500, 5000) * 0.25, 0.04)
+    return reverb(highpass(buf, 60), wet=0.25, decay=0.8)
+
+
 # ---- fire: a lit candle drops on the board: whoosh, a wooden knock, and the board burns
 def fire():
     buf = np.zeros(int(SR * 2.4))
@@ -388,7 +423,8 @@ def fire():
 
 SOUNDS = [("click", click), ("dice", dice), ("move", move), ("bearoff", bearoff),
           ("pin", pin), ("grab", grab), ("khashab", khashab), ("win", win), ("lose", lose), ("slap", slap),
-          ("door", door), ("ready", ready), ("fire", fire)]
+          ("door", door), ("ready", ready), ("match", match), ("ignite", ignite),
+          ("fire", fire)]
 only = set(sys.argv[2:])  # e.g. `make_sounds.py assets/sounds slap` makes just that one
 for name, fn in SOUNDS:
     x = fn()  # always run, so the random sequence (and every other sound) stays the same
