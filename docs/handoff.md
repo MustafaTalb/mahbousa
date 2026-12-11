@@ -65,6 +65,21 @@ darkens with its candle intro. On phones the board is height-limited, so the boa
 vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. He then picked design 1 of 3 (bronze medallions, no panel box) and asked for the roll button between the board
 and the panel. Waiting for his look on the phone.
 
+## 3D villain trial (2026-12-11, next session)
+
+The owner wants a first-person feel: at big moments (pin, khashab, curse) the camera rises from the board to the
+villain sitting across the table, breathing. A 2.5D HTML mock (layered pictures) was rejected: "looks like stacked
+pictures, not 3D". Plan: try one real 3D villain.
+- Input picture: `tool/model3d/shaitan_bust.png` (FLUX edit of shaitan's base, waist up, grey background).
+  `tool/model3d/fpv_end_frame.jpg` is a cinematic first-person still (for TAAFT video prompts).
+- Tool: TRELLIS (MIT) on Hugging Face (`trellis-community/TRELLIS` space) -> GLB. Then show it in a three.js scene
+  (Chromium here renders WebGL): the demon behind a table with our board, a breathing idle, a camera move from the
+  board up to him; record a video for the owner.
+- Environment: the session must run on the "mahbousa" environment with hosts huggingface.co and
+  trellis-community-trellis.hf.space allowed, plus the Cloudflare and Gemini keys (they were only on Default).
+- If it works, the app route is Unity in Flutter (`flutter_unity_widget`, MIT) or pre-rendered video; decide with
+  the owner. Unreal cannot be embedded in Flutter.
+
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
 - **Difficulty of chapters 1-4:** medium (net 1-ply) is already stronger than the old hard AI. If too hard, make
