@@ -32,7 +32,7 @@ void main() {
       ctx = c;
       return const SizedBox();
     })));
-    await tester.runAsync(() => precacheBoardImages(ctx, const Size(873, 393)));
+    await tester.runAsync(() => precacheTheme(ctx, theme));
     await tester.pumpWidget(MaterialApp(
       home: CheckerSpritesBuilder(
         theme: theme,

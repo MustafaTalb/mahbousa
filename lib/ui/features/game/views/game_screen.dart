@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+
+import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
@@ -117,6 +119,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   int _throwSeed = 0;
   final List<_Reaction?> _reactions = <_Reaction?>[null, null];
   int _reactSeq = 0;
+
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    // كل تعابير اللاعبين التنين، لحتى ما ترمش الصورة أول ما يتغيّر المزاج
+    precacheAvatars(context, who: widget.players);
+  }
 
   @override
   void initState() {

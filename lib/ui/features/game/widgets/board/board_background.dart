@@ -56,32 +56,16 @@ Size estimatedBoardSize(Size screen) {
   return Size(min(w, h * kMaxBoardAspect), h);
 }
 
-/// صور الطاولات والحجار بتنحمّل من الشاشة الرئيسية: أول ما ينفتح الشوط بتكون جاهزة (بلا رمشة).
-Future<void> precacheBoardImages(BuildContext context, Size screen) async {
-  final board = estimatedBoardSize(screen);
-  for (final t in allThemes) {
-    for (final asset in <String?>[
-      t.imageFor(board),
-      t.checkerAsset(light: true),
-      t.checkerAsset(light: false)
-    ]) {
-      if (asset == null || !context.mounted) continue;
-      try {
-        await precacheImage(AssetImage(asset), context, onError: (e, s) {});
-      } catch (_) {}
-    }
-  }
-}
-
 /// صورة طاولة الشوط وحجارها: بتنحمّل من الشاشة اللي قبل الشوط، فبتطلع دغري لما يبلش.
-void precacheTheme(BuildContext context, BoardTheme theme) {
+Future<void> precacheTheme(BuildContext context, BoardTheme theme) {
   final board = estimatedBoardSize(MediaQuery.sizeOf(context));
-  for (final asset in <String?>[
-    theme.imageFor(board),
-    theme.checkerAsset(light: true),
-    theme.checkerAsset(light: false),
-    theme.backdrop,
-  ]) {
-    if (asset != null) precacheImage(AssetImage(asset), context, onError: (e, s) {});
-  }
+  return Future.wait(<Future<void>>[
+    for (final asset in <String?>[
+      theme.imageFor(board),
+      theme.checkerAsset(light: true),
+      theme.checkerAsset(light: false),
+      theme.backdrop,
+    ])
+      if (asset != null) precacheImage(AssetImage(asset), context, onError: (e, s) {}),
+  ]);
 }

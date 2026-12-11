@@ -10,6 +10,7 @@ import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
+import 'package:mahbousa/ui/core/images.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
@@ -130,7 +131,8 @@ class _PlayScreenState extends State<PlayScreen> {
                                   titleSize: 26,
                                   onTap: () => _tap(const TwoPlayerScreen()),
                                   // صورة الكرت (tool/menu_art.json)، وقبل ما تنعمل: وجّين الأبطال
-                                  art: Image.asset('assets/menu/card_two_player.webp',
+                                  art: Image(
+                                      image: menuCardImage(twoPlayerCardAsset),
                                       fit: BoxFit.cover,
                                       errorBuilder: (context, e, s) => const HumansArt()),
                                 ),
@@ -144,7 +146,8 @@ class _PlayScreenState extends State<PlayScreen> {
                                       'Robo and the residents you have beaten'),
                                   titleSize: 26,
                                   onTap: () => _tap(const QuickMatchScreen()),
-                                  art: Image.asset('assets/menu/card_quick_match.webp',
+                                  art: Image(
+                                      image: menuCardImage(quickMatchCardAsset),
                                       fit: BoxFit.cover,
                                       errorBuilder: (context, e, s) => Image.asset(
                                           avatarAsset(robot, Mood.happy),

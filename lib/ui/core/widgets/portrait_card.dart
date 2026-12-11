@@ -3,6 +3,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/images.dart';
 import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
@@ -50,8 +51,8 @@ class PortraitCard extends StatelessWidget {
     const inner = BorderRadius.all(Radius.circular(Sp.s));
     final art = image == null || locked
         ? const _LockedArt()
-        : Image.asset(
-            image!,
+        : Image(
+            image: cardImage(image!),
             fit: BoxFit.cover,
             alignment: imageAlign,
             filterQuality: FilterQuality.medium,
