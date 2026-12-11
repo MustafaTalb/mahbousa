@@ -245,7 +245,7 @@ class _StoryScreenState extends State<StoryScreen> {
             separatorBuilder: (context, i) => const SizedBox(width: Sp.m),
             itemBuilder: (context, i) => LayoutBuilder(
               builder: (context, box) =>
-                  SizedBox(width: box.maxHeight * 0.72, child: _roomCard(rooms[i], i)),
+                  SizedBox(width: box.maxHeight * 0.72, child: _roomCard(rooms[i])),
             ),
           ),
         ),
@@ -253,7 +253,7 @@ class _StoryScreenState extends State<StoryScreen> {
     );
   }
 
-  Widget _roomCard(RoomInfo r, int i) {
+  Widget _roomCard(RoomInfo r) {
     final ch = r.chapter;
     final locked = !r.unlocked;
     final lang = context.lang;
@@ -262,7 +262,6 @@ class _StoryScreenState extends State<StoryScreen> {
       locked: locked,
       image: locked ? null : cardAsset(ch.villain),
       imageAlign: const Alignment(0, -0.4),
-      eyebrow: '${i + 1}. ${ch.room.of(lang)}',
       title: locked ? lang.t('؟؟؟', '???') : ch.villain.name.of(lang),
       titleColor: MenuColors.ember,
       details: [

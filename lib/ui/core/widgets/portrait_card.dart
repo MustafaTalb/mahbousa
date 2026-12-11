@@ -17,7 +17,6 @@ class PortraitCard extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.imageAlign = const Alignment(0, -0.5),
-    this.eyebrow,
     this.titleColor = MenuColors.bone,
     this.details = const <Widget>[],
     this.extra = const <Widget>[],
@@ -29,8 +28,6 @@ class PortraitCard extends StatelessWidget {
   final String? image;
   final Alignment imageAlign;
 
-  /// سطر صغير فوق (مثلًا رقم الغرفة واسمها).
-  final String? eyebrow;
   final String title;
   final Color titleColor;
 
@@ -88,17 +85,6 @@ class PortraitCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // السطر الصغير بشريط لحالو فوق الصورة، لحتى ما يقعد على راس الشخصية
-                              if (eyebrow != null)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(Sp.s + 4, Sp.s, Sp.s + 4, Sp.xs),
-                                  child: Text(eyebrow!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.center,
-                                      style: MenuText.small(color: MenuColors.ash, size: 15)),
-                                ),
                               // الصورة فوق: النص ما بيغطّي الوجه أبدًا، مهما كان طول الكرت
                               Expanded(
                                 child: Stack(
