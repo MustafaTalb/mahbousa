@@ -20,8 +20,8 @@
 "heard": "Come on, man. You pinned me."
 },
 "hajji_gloat_3": {
-"hash": "efd6dff6237b1789",
-"heard": "stay in the while"
+"hash": "bad1d8b75564a6a1",
+"heard": "Stay pinned a while."
 },
 "hajji_khashab_win_1": {
 "hash": "19781ffd45d0b7e1",
@@ -128,8 +128,8 @@
 "heard": "Girl, why like that?"
 },
 "hajji_gloat_3_f": {
-"hash": "efd6dff6237b1789",
-"heard": "Stay in the while."
+"hash": "bad1d8b75564a6a1",
+"heard": "Stay pinned a while."
 },
 "nimer_pinned_3": {
 "hash": "500e12bdd87d0bc0",
@@ -144,8 +144,8 @@
 "heard": "Man! Why like that?"
 },
 "nimer_gloat_1": {
-"hash": "fc3037fbbc143726",
-"heard": "Gotcha."
+"hash": "396aa2b63f1a08c1",
+"heard": "Got you."
 },
 "nimer_gloat_3": {
 "hash": "2b156c230b0f044b",
@@ -216,8 +216,8 @@
 "heard": "No one escapes me."
 },
 "shaitan_gloat_3": {
-"hash": "6060e43ed442cf76",
-"heard": "pined forever"
+"hash": "aca3119e740a63bd",
+"heard": "pinned forever"
 },
 "shaitan_khashab_lose_1": {
 "hash": "95029dbdd23a77bf",
@@ -244,8 +244,8 @@
 "heard": "even a shade gets painted?"
 },
 "shaitan_lose_2": {
-"hash": "823116d47c39205d",
-"heard": "I will"
+"hash": "b4ebaf7a3bfbc80b",
+"heard": "I will return and take my revenge."
 },
 "khayal_pinned_2": {
 "hash": "0e68fec295e8469c",
@@ -412,8 +412,8 @@
 "heard": "Khachhab the stars are my witness."
 },
 "mared_gloat_2_f": {
-"hash": "f6da4c28fa97bbfd",
-"heard": "Bipin Dhataraviv"
+"hash": "b09ec5211c1de8a7",
+"heard": "big-penned daughter of Eve"
 },
 "mared_win_1": {
 "hash": "0feaf377ac7cac53",
@@ -436,8 +436,8 @@
 "heard": "You beat me. But the wind does not forget."
 },
 "abulwaqt_pinned_2": {
-"hash": "04ae83fd555e0767",
-"heard": "Come on, come on. Let it go quickly. Time is ticking."
+"hash": "60bdb167888b0642",
+"heard": "Come on, come on. Let it go quickly"
 },
 "khayal_lose_1_f": {
 "hash": "64354eed052de27b",
@@ -452,8 +452,8 @@
 "heard": "You wasted my time."
 },
 "abulwaqt_pinned_2_f": {
-"hash": "04ae83fd555e0767",
-"heard": "Come on, come on! Let it go quickly. Time is ticking."
+"hash": "9d5f96ab4333a269",
+"heard": "Come on, come on! Let it go quickly."
 },
 "abulwaqt_khashab_win_1": {
 "hash": "2e347a8caea665f9",
@@ -740,8 +740,8 @@
 "heard": "shame the dice made me let it go"
 },
 "hajji_gloat_light_1": {
-"hash": "5ad465cb6add39a3",
-"heard": "A small pen, but a little Tizio."
+"hash": "568e0d6147dd3cf1",
+"heard": "a small pin, but it'll teach you"
 },
 "hajji_freed_1": {
 "hash": "6c40f83e4b97bca9",
@@ -804,8 +804,8 @@
 "heard": "double meat"
 },
 "fahad_double_6_1": {
-"hash": "5260befd6dadf98f",
-"heard": "How double meet, double six, that's how the big boys roll."
+"hash": "985376c8595883dc",
+"heard": "double six. That's how the big boys roll."
 },
 "nimer_pinned_deep_1": {
 "hash": "f2b0738f62d679be",
@@ -908,8 +908,8 @@
 "heard": "daring You will pay for it."
 },
 "shaitan_double_11": {
-"hash": "024f5338fd8e5691",
-"heard": "The dice bowed me."
+"hash": "76e09f30616e7714",
+"heard": "The dice bow to me."
 },
 "shaitan_gloat_light_1": {
 "hash": "3e224c08ee22fee9",
@@ -944,16 +944,16 @@
 "heard": "Where will you walk now?"
 },
 "shaitan_chains_2": {
-"hash": "bb40ca3b0abad6db",
-"heard": "Troy, moving now."
+"hash": "08c41c48a59e094c",
+"heard": "Try moving now."
 },
 "shaitan_chains_2_f": {
-"hash": "bb40ca3b0abad6db",
-"heard": "Troy, move now."
+"hash": "08c41c48a59e094c",
+"heard": "try moving now"
 },
 "shaitan_chains_1": {
-"hash": "da88f3038f92bdaa",
-"heard": "machines of the abyss that no one go"
+"hash": "54a17d764bdf49a8",
+"heard": "The chains of the abyss, let no one go!"
 },
 "khayal_pinned_light_1": {
 "hash": "ac4b11dab76ef4f4",
@@ -1148,8 +1148,8 @@
 "heard": "a calculated pin"
 },
 "abulwaqt_gloat_light_1": {
-"hash": "b02b52f7d766353f",
-"heard": "Tick."
+"hash": "490d316281dda7e8",
+"heard": "dick pinned a while"
 },
 "robot_forced_release_1": {
 "hash": "ef076821ba016434",
@@ -1312,12 +1312,12 @@
 "heard": "Caught in the web, sweetheart? Easy."
 },
 "ankabut_pinned_deep_1": {
-"hash": "000009e96c308942",
-"heard": "I'll spin more around you."
+"hash": "619c24fc57d49974",
+"heard": "By my start, I'll spin more around you."
 },
 "ankabut_gloat_2_f": {
-"hash": "30e41aa2cc98bd1a",
-"heard": "The more you move, the more you're stuck by my start."
+"hash": "8ee4e16408632021",
+"heard": "The more you move, the more you're stuck."
 },
 "ankabut_gloat_2": {
 "hash": "9c328e54815bee1d",
@@ -1382,5 +1382,17 @@
 "ankabut_win_1": {
 "hash": "baf0b7d9ae6f4449",
 "heard": "Sleep in the web forever."
+},
+"shumu_fire_1": {
+"hash": "b6dc99a4ece30c55",
+"heard": "A candle fell and a board is burning."
+},
+"shumu_fire_2": {
+"hash": "af5a97b8042f04f1",
+"heard": "The fire is coming for you. Where will you run?"
+},
+"shumu_fire_2_f": {
+"hash": "af5a97b8042f04f1",
+"heard": "The fire is coming for you. Where will you run?"
 }
 }
