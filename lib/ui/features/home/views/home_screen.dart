@@ -8,9 +8,9 @@ import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/features/achievements/views/achievements_screen.dart';
+import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/images.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
-import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/core/widgets/menu_item.dart';
 import 'package:mahbousa/ui/features/home/view_models/home_view_model.dart';
 import 'package:mahbousa/ui/features/home/widgets/menu_scene.dart';
@@ -47,15 +47,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!_precached) {
       _precached = true;
       // بالترتيب: صورة الغرفة، بعدين صور القوائم (أول شي بينشاف بعدها)، بعدين الوجوه والطاولات.
-      final screen = MediaQuery.sizeOf(context);
       () async {
         await precacheImage(const AssetImage(menuRoomAsset), context);
         if (!mounted) return;
         await precacheMenuImages(context);
         if (!mounted) return;
-        await precacheAvatars(context);
-        if (!mounted) return;
-        await precacheBoardImages(context, screen);
+        // وجوه القوائم بس؛ تعابير الشوط وطاولته بينحمّلوا قبل ما يبلش (precacheTheme)
+        await precacheAvatars(context, moods: const <Mood>[Mood.neutral, Mood.happy]);
       }();
     }
   }

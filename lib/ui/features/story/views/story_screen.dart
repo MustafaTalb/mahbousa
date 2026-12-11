@@ -40,13 +40,18 @@ class _StoryScreenState extends State<StoryScreen> {
     _precached = true;
     // اللي بعد هالشاشة: مشهد الفصل الجاي، وصور بداية الغرف المفتوحة (كبسة عالكرت)
     final repo = context.read<StoryRepository>();
+    final intros = <String>[
+      for (final (i, c) in chapters.indexed)
+        if (repo.unlocked(i)) 'assets/story/intro_${c.villain.id}.webp',
+    ];
+    // شاشة الغرف (وضع التجربة أو بعد النهاية): صور الغرف أول؛ غير هيك مشهد الفصل الجاي أول
+    final roomsFirst = repo.testUnlock || repo.finished;
     () async {
-      await precacheStoryNext(context, repo);
+      if (roomsFirst) await precacheFull(context, intros);
       if (!mounted) return;
-      await precacheFull(context, <String>[
-        for (final (i, c) in chapters.indexed)
-          if (repo.unlocked(i)) 'assets/story/intro_${c.villain.id}.webp',
-      ]);
+      await precacheStoryNext(context, repo);
+      if (!mounted || roomsFirst) return;
+      await precacheFull(context, intros);
     }();
   }
 

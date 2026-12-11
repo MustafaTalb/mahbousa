@@ -10,10 +10,13 @@ String avatarAsset(Character c, Mood mood) => 'assets/avatars/${c.id}_${mood.nam
 String cardAsset(Character c) =>
     villains.contains(c) ? 'assets/story/intro_${c.id}.webp' : 'assets/cards/card_${c.id}.webp';
 
-/// بيحمّل كل الصور بالذاكرة لحتى ما ترمش وقت تغيير التعبير.
-Future<void> precacheAvatars(BuildContext context) async {
-  for (final c in <Character>[...characters, ...computerPlayers, ...demons, ...villains]) {
-    for (final m in Mood.values) {
+/// بيحمّل الوجوه بالذاكرة لحتى ما ترمش. الشاشة الرئيسية بتحمّل وجوه القوائم بس (عادي وفرحان)،
+/// والشوط بيحمّل كل تعابير لاعبينه لما يبلش: كل الـ 78 صورة سوا بتاكل ~90 MB من الكاش.
+Future<void> precacheAvatars(BuildContext context,
+    {Iterable<Character>? who, Iterable<Mood> moods = Mood.values}) async {
+  for (final c in who ?? <Character>[...characters, ...computerPlayers, ...demons, ...villains]) {
+    for (final m in moods) {
+      if (!context.mounted) return;
       try {
         await precacheImage(AssetImage(avatarAsset(c, m)), context, onError: (e, s) {});
       } catch (_) {}
