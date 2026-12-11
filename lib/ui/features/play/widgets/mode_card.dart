@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -40,18 +41,23 @@ class ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(Sp.m);
+    // نفس إطار كروت الشخصيات: حلقة نحاس برّا وخط رفيع جوّا. الكرت الرئيسي (القصة) بوهج أحمر خفيف.
+    const radius = BorderRadius.all(Radius.circular(Sp.s));
     return Semantics(
       button: true,
       label: title,
       child: GestureDetector(
         onTap: onTap,
-        child: DecoratedBox(
+        child: Container(
+          padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
-            color: MenuColors.card,
-            borderRadius: radius,
-            border: Border.all(color: glow ? MenuColors.blood : MenuColors.cardEdge, width: 2),
-            boxShadow: glow ? const [BoxShadow(color: Color(0x59FF1744), blurRadius: 24)] : null,
+            borderRadius: const BorderRadius.all(Radius.circular(Sp.s + 2)),
+            gradient: locked ? null : const SweepGradient(colors: bronzeRing),
+            color: locked ? MenuColors.cardEdge : null,
+            boxShadow: [
+              const BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+              if (glow) const BoxShadow(color: Color(0x40FF1744), blurRadius: 24),
+            ],
           ),
           child: ClipRRect(
             borderRadius: radius,
@@ -85,6 +91,18 @@ class ModeCard extends StatelessWidget {
                     alignment: Alignment(0, -0.25),
                     child: Icon(Icons.lock_outline, size: Sp.xxl, color: MenuColors.dim),
                   ),
+                IgnorePointer(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Sp.xs + 1),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(Radius.circular(Sp.xs)),
+                        border: Border.all(
+                            color: bronzeLine.withValues(alpha: locked ? 0.15 : 0.4), width: 1),
+                      ),
+                    ),
+                  ),
+                ),
                 if (badge != null)
                   Positioned(
                     top: Sp.s,
@@ -93,11 +111,11 @@ class ModeCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xCC000000),
                         borderRadius: BorderRadius.circular(Sp.s),
-                        border: Border.all(color: MenuColors.blood),
+                        border: Border.all(color: bronzeLine),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Sp.s, vertical: Sp.xs),
-                        child: Text(badge!, style: MenuText.small(color: MenuColors.ember)),
+                        child: Text(badge!, style: MenuText.small(color: bronzeLight)),
                       ),
                     ),
                   ),
