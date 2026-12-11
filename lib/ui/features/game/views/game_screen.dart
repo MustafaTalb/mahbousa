@@ -980,18 +980,19 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     ];
   }
 
-  /// زر القدرة (بالقصة)، بالراس جنب الإعدادات.
-  Widget? _headerButtons() {
+  /// زر القدرة (بالقصة) باللوحة الجانبية: زر الإيقاف فوقه والشريط جنبهن.
+  Widget Function(Widget pause)? _headerButtons() {
     final vm = viewModel;
     final ability = vm.ability;
     if (ability == null) return null;
-    return AbilityButton(
-      key: const Key('ability_button'),
-      ability: ability,
-      charge: vm.abilityCharge / GameViewModel.abilityChargeMax,
-      enabled: vm.canUseAbility,
-      onTap: _useAbility,
-    );
+    return (pause) => AbilityButton(
+          key: const Key('ability_button'),
+          leading: pause,
+          ability: ability,
+          charge: vm.abilityCharge / GameViewModel.abilityChargeMax,
+          enabled: vm.canUseAbility,
+          onTap: _useAbility,
+        );
   }
 
   Future<void> _useAbility() async {

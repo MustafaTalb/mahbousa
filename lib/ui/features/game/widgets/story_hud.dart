@@ -18,15 +18,23 @@ IconData abilityIcon(Ability a) => switch (a) {
       Ability.luck => Icons.auto_awesome,
     };
 
-/// زر قدرة البطل: أيقونة وتحتها شريط شحن (0..1) بالطول، باللوحة الجانبية. بينبض ويتوهّج بس لما تقدر تستعملها هلق
+/// زر قدرة البطل باللوحة الجانبية: [leading] (زر الإيقاف) فوق، وأيقونة القدرة بنفس الحجم تحت بآخر الشريط،
+/// وجنبهن عاليمين شريط شحن (0..1) على كل الطول. بينبض ويتوهّج بس لما تقدر تستعملها هلق
 /// (متلًا الحظ قبل الرمي بس): إذا مليانة وما بتنفع هلق بيضل ذهبي هادي.
+/// قطر زر القدرة وزر الإيقاف (نفس الحجم).
+const double abilityButtonSize = 40;
+
 class AbilityButton extends StatefulWidget {
   const AbilityButton(
       {super.key,
       required this.ability,
       required this.charge,
       required this.enabled,
-      required this.onTap});
+      required this.onTap,
+      this.leading});
+
+  /// زر الإيقاف: فوق الأيقونة، والشريط جنب الاتنين.
+  final Widget? leading;
 
   final Ability ability;
 
@@ -83,94 +91,101 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
     final pct = (charge * 100).round();
     final lang = context.lang;
     final name = abilityName(widget.ability, lang);
-    return Semantics(
-      button: true,
-      enabled: widget.enabled,
-      label: full ? lang.t('$name، جاهزة', '$name, ready') : '$name, $pct%',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.enabled
-            ? () {
-                context.read<AudioRepository>().play(Sound.click);
-                widget.onTap();
-              }
-            : null,
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, _) {
-            final t = Curves.easeInOut.transform(_pulse.value);
-            final edge = live
-                ? ready.withValues(alpha: 0.7 + 0.3 * t)
-                : full
-                    ? ready.withValues(alpha: 0.45)
-                    : off;
-            final fg = live
-                ? ready
-                : full
-                    ? ready.withValues(alpha: 0.6)
-                    : const Color(0xFFB8A898);
-            final glow = live
-                ? [
-                    BoxShadow(
-                        color: ready.withValues(alpha: 0.25 + 0.35 * t), blurRadius: 6 + 8 * t)
-                  ]
-                : null;
-            return Column(
-              children: [
-                // أيقونة القدرة
-                Container(
-                  width: 34,
-                  height: 34,
+    void tap() {
+      context.read<AudioRepository>().play(Sound.click);
+      widget.onTap();
+    }
+
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, _) {
+        final t = Curves.easeInOut.transform(_pulse.value);
+        final edge = live
+            ? ready.withValues(alpha: 0.7 + 0.3 * t)
+            : full
+                ? ready.withValues(alpha: 0.45)
+                : off;
+        final fg = live
+            ? ready
+            : full
+                ? ready.withValues(alpha: 0.6)
+                : const Color(0xFFB8A898);
+        final glow = live
+            ? [BoxShadow(color: ready.withValues(alpha: 0.25 + 0.35 * t), blurRadius: 6 + 8 * t)]
+            : null;
+        // أيقونة القدرة: نفس حجم زر الإيقاف
+        final icon = Container(
+          width: abilityButtonSize,
+          height: abilityButtonSize,
+          decoration: BoxDecoration(
+            gradient: const RadialGradient(colors: [Color(0xFF2A1A12), Color(0xFF0E0806)]),
+            shape: BoxShape.circle,
+            border: Border.all(color: edge, width: 2.5),
+            boxShadow: glow ??
+                const [BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2))],
+          ),
+          child: Icon(abilityIcon(widget.ability), size: 22, color: fg),
+        );
+        // الشحنة: شريط بالطول بيتعبّى من تحت
+        final bar = Container(
+          width: 10,
+          decoration: BoxDecoration(
+            color: const Color(0xE6120707),
+            borderRadius: BorderRadius.circular(5),
+            border: Border.all(color: edge, width: 1.2),
+            boxShadow: glow,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: charge,
+                widthFactor: 1,
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: const RadialGradient(colors: [Color(0xFF2A1A12), Color(0xFF0E0806)]),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: edge, width: 2),
-                    boxShadow: glow ??
-                        const [
-                          BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2))
-                        ],
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: full
+                          ? [const Color(0xFFFF8F00), ready]
+                          : [const Color(0xFF8E2A10), const Color(0xFFFF6E40)],
+                    ),
                   ),
-                  child: Icon(abilityIcon(widget.ability), size: 18, color: fg),
                 ),
-                const SizedBox(height: Sp.xs),
-                // الشحنة: شريط بالطول بيتعبّى من تحت
-                Expanded(
-                  child: Container(
-                    width: 12,
-                    decoration: BoxDecoration(
-                      color: const Color(0xE6120707),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: edge, width: 1.2),
-                      boxShadow: glow,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          heightFactor: charge,
-                          widthFactor: 1,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: full
-                                    ? [const Color(0xFFFF8F00), ready]
-                                    : [const Color(0xFF8E2A10), const Color(0xFFFF6E40)],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              ),
+            ),
+          ),
+        );
+        Widget tappable(Widget child) => GestureDetector(
+            behavior: HitTestBehavior.opaque, onTap: widget.enabled ? tap : null, child: child);
+        // الشريط بياخد كل الطول اللي بتعطيه ياه اللوحة (بين الصورتين): الإيقاف بأولو والقدرة بآخرو.
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          // الشريط عاليمين (طرف الشاشة) مهما كانت لغة النص
+          textDirection: TextDirection.ltr,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // موازنة الشريط: الزرّين بيضلّوا بالنص تحت الصورة
+            const SizedBox(width: 10 + Sp.xs),
+            Column(
+              children: [
+                // الإيقاف فوق، والقدرة تحت بآخر الشريط
+                if (widget.leading != null) widget.leading!,
+                const Spacer(),
+                Semantics(
+                  button: true,
+                  enabled: widget.enabled,
+                  label: full ? lang.t('$name، جاهزة', '$name, ready') : '$name, $pct%',
+                  child: tappable(icon),
                 ),
               ],
-            );
-          },
-        ),
-      ),
+            ),
+            const SizedBox(width: Sp.xs),
+            ExcludeSemantics(child: tappable(bar)),
+          ],
+        );
+      },
     );
   }
 }
