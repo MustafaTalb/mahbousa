@@ -3,13 +3,14 @@
 Read `CLAUDE.md` first (the game, the rules you must not break, tech, architecture, pipelines). This file is the
 current state and how to start.
 
-## State (2026-12-07 evening)
-
-- `main` = everything (merged from `ccr-683a761b-2r7582`): pause menu, story levels (picked before the story,
-  changeable in settings with taunts), achievements on the home screen (rules moved to settings), quick match locked
-  until a villain is beaten (stays open across stories), hidden test mode (7 taps on the home title), feminine lines
-  for talking to a girl, new boards (nabbash, abulwaqt), re-recorded genie lines.
-- Tests: 128 passing; `flutter analyze` 0 issues.
+## State (2026-12-11 night)
+- `main` = v1.0.49: character cards (bronze-framed portraits), pictures preloaded before every screen, one bronze
+  design language for every screen (frontend-design skill), side panel and mode cards restyled, home candles that
+  go out per beaten resident, README/licence/versioned releases.
+- On the branch, not merged: speech bubbles restyled (dark panel, thin bronze or red edge).
+- Tests: 134 passing; `flutter analyze` 0 issues.
+- Owner to test on the phone: pictures instant between screens? candle going out after beating الخيال?
+- Owner to do by hand: the repo's About box (description, website, topics); settings writes are blocked here.
 
 ## Next
 
@@ -97,7 +98,6 @@ our own art (as in the marketing intro), played in the app.
 - **Balance of the new curses:**
   - jar: every 3 of his turns, 2 hero turns;
   - steal: every hero double;
-  - darkness range;
   - hunger: 5 turns, 6+ pips setback, max 2.
 - **Sounds:** the door creak (Kenney RPG) and the ability-ready sound. CI takes the *preview* file from the
   OpenGameArt "Teleport Spell" page; replace it with the full file if it sounds cut.
