@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/achievements_repository.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
@@ -49,6 +50,10 @@ class _HomeScreenState extends State<HomeScreen> {
       // بالترتيب: صورة الغرفة، بعدين صور القوائم (أول شي بينشاف بعدها)، بعدين الوجوه والطاولات.
       () async {
         await precacheImage(const AssetImage(menuRoomAsset), context);
+        for (var i = 0; i < 7; i++) {
+          if (!mounted) return;
+          await precacheImage(AssetImage(candleOutAsset(i)), context);
+        }
         if (!mounted) return;
         await precacheMenuImages(context);
         if (!mounted) return;
@@ -81,7 +86,22 @@ class _HomeScreenState extends State<HomeScreen> {
         return Stack(
           children: [
             // الغرفة بتعبّي الشاشة: الطاولة عاليسار، ويمين الصورة معتم أصلاً تحت القائمة
-            Positioned.fill(child: Transform.flip(flipX: ltr, child: const MenuScene())),
+            Positioned.fill(
+              child: Transform.flip(
+                flipX: ltr,
+                // مفتاح بعدد الشموع: إذا ربحت والشاشة مفتوحة تحت اللعب، بيرجع ينبني وبيطفي الجديدة
+                // (الأنيميشن واقف وهي مغطاية، فبتنطفى قدامك لما ترجع)
+                child: ListenableBuilder(
+                  listenable: _viewModel,
+                  builder: (context, _) => MenuScene(
+                    key: ValueKey<int>(_viewModel.candlesOut),
+                    candlesOut: _viewModel.candlesOut,
+                    candlesSeen: _viewModel.candlesSeen,
+                    onCandlesShown: _viewModel.markCandlesSeen,
+                  ),
+                ),
+              ),
+            ),
             // الغرفة بتكمّل ورا القائمة وبتغرق بالعتمة شوي شوي (بلا خط فاصل):
             // تدرّج عريض من نص الشاشة لحد طرفها، والقائمة فوق أعتم جزء.
             Positioned.fill(
@@ -223,13 +243,37 @@ class _HomeScreenState extends State<HomeScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (storyLine != null) ...[
-          MenuItem(
-            key: const Key('menu_continue_story'),
-            label: l.t('كمّل القصة', 'Continue the story'),
-            sub: storyLine,
-            highlight: true,
-            size: itemSize,
-            onTap: _openStory,
+          Row(
+            children: [
+              // ميدالية الساكن اللي ناطرك (شيطان العتمة سر: ميدالية فاضية)
+              Container(
+                width: itemSize * 2.1,
+                height: itemSize * 2.1,
+                padding: const EdgeInsets.all(2.5),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: SweepGradient(colors: bronzeRing),
+                  boxShadow: [BoxShadow(color: Color(0xCC000000), blurRadius: 8)],
+                ),
+                child: ClipOval(
+                  child: _viewModel.taunter == null
+                      ? const ColoredBox(color: Color(0xFF0E0806))
+                      : Image.asset(avatarAsset(_viewModel.taunter!, Mood.neutral),
+                          fit: BoxFit.cover, alignment: const Alignment(0, -0.35)),
+                ),
+              ),
+              const SizedBox(width: Sp.m),
+              Flexible(
+                child: MenuItem(
+                  key: const Key('menu_continue_story'),
+                  label: l.t('كمّل القصة', 'Continue the story'),
+                  sub: storyLine,
+                  highlight: true,
+                  size: itemSize,
+                  onTap: _openStory,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Sp.s),
         ],

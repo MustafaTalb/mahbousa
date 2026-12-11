@@ -26,6 +26,9 @@ class StoryRepository extends ChangeNotifier {
   /// الفصول اللي انربحت ولو مرة (بتضل حتى مع قصة جديدة): بتفتح الساكن بالمباراة السريعة.
   final Set<String> _beaten = <String>{};
 
+  /// كم شمعة مطفية شافها اللاعب بالشاشة الرئيسية (لحتى ينطفوا قدامه مرة وحدة بس).
+  int _candlesSeen = 0;
+
   /// وضع التجربة (زر مخفي): كل الغرف وكل السكان مفتوحين، حتى شيطان العتمة.
   bool _testUnlock = false;
   static const String _testKey = 'test_unlock';
@@ -47,6 +50,7 @@ class StoryRepository extends ChangeNotifier {
       _hard.addAll((j['hard'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
       _beaten.addAll((j['beaten'] as List<dynamic>? ?? const <dynamic>[]).cast<String>());
       _beaten.addAll(_stars.keys.where((k) => (_stars[k] ?? 0) > 0));
+      _candlesSeen = j['candles'] as int? ?? 0;
     } catch (_) {
       _heroId = null;
       _level = null;
@@ -70,6 +74,7 @@ class StoryRepository extends ChangeNotifier {
           'seen': _seen.toList(),
           'hard': _hard.toList(),
           'beaten': _beaten.toList(),
+          'candles': _candlesSeen,
         }));
   }
 
@@ -141,8 +146,21 @@ class StoryRepository extends ChangeNotifier {
   /// كل الفصول انربحت على الصعب بهالقصة.
   bool get allHard => chapters.every((c) => _hard.contains(c.id));
 
+  /// شموع الغرفة: كل ساكن من السبعة اللي غلبته بهالقصة بتنطفى شمعته (الحمرا للسري بتضل).
+  int get candlesOut => chapters.where((c) => c.villain.id != 'shaitan' && stars(c.id) > 0).length;
+
+  /// كم شمعة مطفية انشافت بالشاشة الرئيسية؛ الباقي بينطفى قدام اللاعب.
+  int get candlesSeen => _candlesSeen.clamp(0, candlesOut);
+
+  void markCandlesSeen() {
+    if (_candlesSeen == candlesOut) return;
+    _candlesSeen = candlesOut;
+    _save();
+  }
+
   /// قصة جديدة: بيمسح المستوى والبطل والنجوم والخسارات والمشاهد اللي انشافت.
   void reset() {
+    _candlesSeen = 0;
     _heroId = null;
     _level = null;
     _stars.clear();

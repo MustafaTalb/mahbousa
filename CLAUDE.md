@@ -117,9 +117,13 @@ the AI, architecture, and story or character writing.
 - The first game starts with an opening roll; after that the **winner starts**.
 
 **Menus**
-- Home: [كمّل القصة if the story is started and not finished] + العب + settings + achievements (the rules live in
-  settings). The title stays fixed;
+- Home: [كمّل القصة if the story is started and not finished, with a bronze medallion of the waiting resident;
+  empty for شيطان العتمة] + العب + settings + achievements (the rules live in settings). The title stays fixed;
   only the items scroll.
+- **Home candles = the house's residents:** the room's 7 white candles go out one per resident beaten in the
+  current story (`StoryRepository.candlesOut`; the red one, the secret, never goes out). New ones go out in front of
+  the player when the home shows (`candlesSeen`, saved), with smoke left behind; a new story relights them.
+  Patches `assets/menu/candle_out_<i>.webp` laid over the picture in `menu_scene.dart`.
 - العب opens the mode screen:
   - the story card is the biggest (door creak; if started: continue or new story, new asks to confirm);
   - then the smaller cards "ضد لاعب تاني" (same phone; online locked as "قريبًا") and "مباراة سريعة".
@@ -381,6 +385,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/backdrops/<board image>.webp` (the floor under each picture board, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py --data tool/backdrop_art.json [key ...] [--force]` (top-down floor, no objects). |
 | `assets/menu/card_*.webp` | FLUX.2 (two_player uses hajji's and nimer's bases as references) | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. |
 | `assets/menu/room_scene.webp` | the owner's picture (7 white candles + 1 red for the secret boss) | WebP q88; flames and dust in `menu_scene.dart`. |
+| `assets/menu/candle_out_<i>.webp` (the white candles put out) | cut from `room_scene.webp`: flame filled from the wall, dark wick, cooled wax (scipy) | `python3 tool/menu/make_candles_out.py` (rerun if the room picture changes). |
 | `assets/fonts/` | Aref Ruqaa, Amiri, IM Fell English, New Rocker (English logo only, `MenuText.logoStyle`) (SIL OFL 1.1, licences next to them) | Google Fonts. `python3 tool/make_arabic_fonts.py` makes Arabic-only subsets (`*Arabic-Bold.ttf`, no Latin letters) used as primary families, with IM Fell as `fontFamilyFallback`, so English draws in IM Fell and Arabic metrics stay the same. |
 | `assets/data/lines.json` | all character lines + voice settings (`characters.<id>.gemini`: voice + acting style) | edit by hand; Dart shows `text`. A line that addresses the opponent has two forms: `"to": "m"` and `<id>_f` with `"to": "f"`, used when the opponent is a girl (`Character.female`: yasmin, ghoula, ankabut). |
 | `assets/voices/<line id>.ogg` | Gemini TTS (vorbis 32 kHz) | `python3 tool/make_voices_gemini.py <character>` (one request reads all of a character's lines; the audio is cut at pauses, transcribed and matched; nothing is written unless every line matches) or `--redo <line ids>`. Trim long tails with ffmpeg. Free quota is a few requests a day. A new event needs a mood in `EVENT_MOOD`. CI fills missing lines with edge-tts (unofficial; avoid relying on it for a store release). |

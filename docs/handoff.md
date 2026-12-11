@@ -106,7 +106,6 @@ our own art (as in the marketing intro), played in the app.
 
 ## Ideas offered, not done
 
-- Candles on the home screen go out one by one as chapters are won (the red one stays for the boss).
 - Unreal Engine / Blender version later. The net carries over: same encoding + forward pass + weights file.
 - More strength if wanted: train on from `tool/nn/v2_latest.bin` (lr 0.005), bench against `tool/nn/net.bin`
   with `tool/nn_bench.dart`, and export only if it wins clearly.
