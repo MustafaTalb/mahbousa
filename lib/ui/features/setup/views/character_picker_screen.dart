@@ -65,6 +65,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
     if (!_precached) {
       _precached = true;
       precacheTheme(context, widget.theme);
+      // ضحكة الخصم (وجوه الفرح محمّلة من الشاشة الرئيسية)
+      precacheAvatars(context, who: <Character>[_demon], moods: const <Mood>[Mood.laugh]);
     }
   }
 
@@ -78,10 +80,20 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   bool get _vsComputer => widget.mode == GameMode.vsComputer;
 
+  /// الوجه المؤقت على كرت كل لاعب (فرحان لما ينختار) وعلى الخصم (بيضحك لما تكبسه).
+  final List<int?> _happy = <int?>[null, null];
+  bool _demonLaughs = false;
+
   Character get _demon => widget.opponent;
 
   void _choose(int player, int index) {
-    setState(() => _viewModel.choose(player, index));
+    setState(() {
+      _viewModel.choose(player, index);
+      _happy[player] = index;
+    });
+    Future<void>.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted && _happy[player] == index) setState(() => _happy[player] = null);
+    });
     final line = _lines.pick(characters[index].id, 'gloat');
     if (line != null) {
       _audio.voice(line.id);
@@ -91,6 +103,10 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   }
 
   void _tapDemon() {
+    setState(() => _demonLaughs = true);
+    Future<void>.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _demonLaughs = false);
+    });
     final line = _lines.pick(_demon.id, 'gloat');
     if (line != null) {
       _audio.voice(line.id);
@@ -192,6 +208,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
         imageAlign: const Alignment(0, -0.4),
         title: _demon.name.of(l),
         titleColor: MenuColors.ember,
+        reaction: _demonLaughs ? avatarAsset(_demon, Mood.laugh) : null,
         details: [CardTag(label: l.t('خصمك', 'Your opponent'), color: MenuColors.ash)],
         extra: [CardNote(_demon.desc.of(l), maxLines: 1)],
         onTap: _tapDemon,
@@ -224,6 +241,7 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
                   imageAlign: const Alignment(0, -0.35),
                   title: ch.name.of(l),
                   selected: pick[player] == i,
+                  reaction: _happy[player] == i ? avatarAsset(ch, Mood.happy) : null,
                   extra: [CardNote(ch.desc.of(l), maxLines: 1)],
                   onTap: () => _choose(player, i),
                 ),

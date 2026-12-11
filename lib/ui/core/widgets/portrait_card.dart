@@ -24,6 +24,7 @@ class PortraitCard extends StatelessWidget {
     this.footer,
     this.locked = false,
     this.selected,
+    this.reaction,
   });
 
   /// مسار الصورة (asset)، أو null للمقفول.
@@ -46,6 +47,9 @@ class PortraitCard extends StatelessWidget {
   /// بالشاشات اللي بتختار فيها (null = ما في اختيار): المختار بحلقة أفتح ووهج، والباقي أهدى.
   final bool? selected;
 
+  /// وجه مؤقت (مثلًا الفرحان لما تختاره) بيذوب فوق الصورة وبيرجع.
+  final String? reaction;
+
   /// null = ما بينكبس.
   final VoidCallback? onTap;
 
@@ -53,7 +57,7 @@ class PortraitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const outer = BorderRadius.all(Radius.circular(Sp.s + 2));
     const inner = BorderRadius.all(Radius.circular(Sp.s));
-    final art = image == null || locked
+    final base = image == null || locked
         ? const _LockedArt()
         : Image(
             image: cardImage(image!),
@@ -62,6 +66,19 @@ class PortraitCard extends StatelessWidget {
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, e, s) => const ColoredBox(color: MenuColors.card),
           );
+    final art = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: reaction == null || locked
+          ? KeyedSubtree(key: const ValueKey('base'), child: base)
+          : Image.asset(
+              reaction!,
+              key: ValueKey(reaction),
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.4),
+              gaplessPlayback: true,
+              errorBuilder: (context, e, s) => base,
+            ),
+    );
     return Semantics(
       button: onTap != null,
       enabled: onTap != null,
