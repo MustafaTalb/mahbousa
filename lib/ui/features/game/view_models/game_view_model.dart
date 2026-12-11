@@ -270,7 +270,6 @@ class GameViewModel extends ChangeNotifier {
   // ---------- معلومات للواجهة ----------
 
   bool get isHumanTurn => mode == GameMode.twoPlayers || current == white;
-  bool get hasMoves => allowed.isNotEmpty;
 
   bool get isStory => story != null;
 

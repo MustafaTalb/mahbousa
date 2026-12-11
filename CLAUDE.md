@@ -134,8 +134,9 @@ the AI, architecture, and story or character writing.
 **Saving and resign**
 - No match is saved. Leaving mid-match asks first, and the match is lost.
 - In-game layout: the board stands on a realistic floor picture of its room (`BoardTheme.backdrop`); a narrow side
-  panel on the right (no box) holds two bronze medallion portraits (the score is a coin on the ring), the pause
-  button and the vertical ability bar. The roll button sits between the board and the panel (back on the tray when
+  panel on the right (no box) holds two bronze medallion portraits (the score is a coin on the ring); between them
+  the pause button (top) and the ability button (bottom, same size), with the charge bar beside them on the right
+  running the full height between the portraits. The roll button sits between the board and the panel (back on the tray when
   there is no room, e.g. tablets).
 - In-game header: one pause button (it stops the computer and the clock) plus the ability bar. The pause menu has:
   continue, resign the game, restart the match (scores reset), settings and exit. A resign costs 1 point, or 2 if the

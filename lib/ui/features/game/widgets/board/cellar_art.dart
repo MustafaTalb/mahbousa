@@ -111,12 +111,6 @@ Offset? drawCandle(Canvas c, List<ui.Image?> candles, int i, Offset base, double
   return Offset(dst.left + cellarWickAt[i].dx * w, dst.top + cellarWickAt[i].dy * h);
 }
 
-/// طول الشمعة [i] إذا عرضها [w].
-double candleHeight(List<ui.Image?> candles, int i, double w) {
-  final img = candles[i];
-  return img == null ? w * 2 : w * img.height / img.width;
-}
-
 /// لهبة شمعة قاعدتها عـ[wick] وطولها [h]، مع هالة دافية. [k] قدّيش مولعة (0..1).
 void drawCandleFlame(Canvas c, List<ui.Image?> flames, Offset wick, double h,
     {required double time, double seed = 0, double k = 1}) {

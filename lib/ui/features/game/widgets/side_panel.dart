@@ -1,5 +1,6 @@
 // اللوحة الجانبية الضيقة: ميداليتين بحلقة نحاس للشخصيتين (فوق وتحت، النتيجة قطعة نقد عطرفها)،
-// وبالنص زر الإيقاف وشريط القدرة بالطول (مع الكف بآخر الدق).
+// وبين الصورتين زر الإيقاف (فوق) وزر القدرة (تحت، نفس الحجم)، وجنبهن شريط الشحنة على كل الطول
+// (مع الكف بآخر الدق).
 
 import 'dart:math';
 
@@ -14,6 +15,7 @@ import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
+import 'package:mahbousa/ui/features/game/widgets/story_hud.dart' show abilityButtonSize;
 
 /// نحاس قديم: حلقات الصور والأزرار.
 const List<Color> _bronze = [
@@ -31,8 +33,8 @@ class SidePanel extends StatelessWidget {
   final List<Mood> moods;
   final VoidCallback onPause;
 
-  /// شريط القدرة بالقصة، تحت زر الإيقاف: برّا الطاولة لحتى ما يغطّي حجر.
-  final Widget? headerAction;
+  /// زر القدرة بالقصة: بياخد زر الإيقاف وبيحطه فوق، والقدرة تحت، والشريط جنبهن على كل الطول.
+  final Widget Function(Widget pause)? headerAction;
 
   /// 0..1 أثناء الكف، 0 باقي الوقت.
   final double slapT;
@@ -60,13 +62,18 @@ class SidePanel extends StatelessWidget {
         children: [
           _slap(_medallion(c, white, d), white, d),
           const SizedBox(height: Sp.s),
-          _pauseButton(context),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Sp.xs),
-              child: headerAction ?? const SizedBox.shrink(),
-            ),
-          ),
+          if (headerAction case final h?)
+            // زر الإيقاف وزر القدرة، وجنبهن شريط الشحنة على كل الطول بين الصورتين
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: Sp.m),
+                child: h(_pauseButton(context)),
+              ),
+            )
+          else ...[
+            _pauseButton(context),
+            const Spacer(),
+          ],
           _slap(_medallion(c, black, d), black, d),
         ],
       );
@@ -83,8 +90,8 @@ class SidePanel extends StatelessWidget {
         key: const Key('pause_button'),
         onTap: onPause,
         child: Container(
-          width: 40,
-          height: 40,
+          width: abilityButtonSize,
+          height: abilityButtonSize,
           padding: const EdgeInsets.all(2.5),
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
