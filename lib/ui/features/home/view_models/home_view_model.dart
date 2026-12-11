@@ -35,6 +35,11 @@ class HomeViewModel extends ChangeNotifier {
     return _story.started && ch != null ? '${ch.villain.name.of(l)} • ${ch.room.of(l)}' : null;
   }
 
+  /// الشموع المطفية بالغرفة (ساكن مغلوب = شمعة)، وكم منهن انطفوا قبل (الباقي بينطفى قدامك).
+  int get candlesOut => _story.candlesOut;
+  int get candlesSeen => _story.candlesSeen;
+  void markCandlesSeen() => _story.markCandlesSeen();
+
   /// ساكن القصة الحالي (بيحكي لما يتغيّر المستوى)، إلا شيطان العتمة: سر.
   Character? get taunter {
     final ch = _story.currentChapter;
