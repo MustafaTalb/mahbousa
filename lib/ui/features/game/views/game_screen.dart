@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:flutter/services.dart';
@@ -1063,18 +1064,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // نفس لغة اللعبة: لوح عتمة بحافة رفيعة (البطل نحاس، الشرير أحمر غامق)، بلا وهج
               Container(
-                constraints: BoxConstraints(maxWidth: total.width * 0.36),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                constraints: BoxConstraints(maxWidth: total.width * 0.3),
+                padding: const EdgeInsets.fromLTRB(Sp.m, Sp.s, Sp.m, Sp.s + 2),
                 decoration: BoxDecoration(
-                  color: demon ? const Color(0xF21A0507) : const Color(0xF7FFFFFF),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                      color: demon ? const Color(0xFFFF1744) : GameColors.gold, width: 2.5),
-                  boxShadow: [
-                    BoxShadow(
-                        color: (demon ? const Color(0xFFFF1744) : Colors.black).withAlpha(110),
-                        blurRadius: 14),
+                  color: _bubbleFill,
+                  borderRadius: BorderRadius.circular(Sp.m),
+                  border: Border.all(color: demon ? _bubbleBlood : bronzeLine, width: 1.5),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xB3000000), blurRadius: 12, offset: Offset(0, 4)),
                   ],
                 ),
                 child: Column(
@@ -1083,23 +1082,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   children: [
                     Text(ch.name.of(lang),
                         textDirection: lang.isAr ? TextDirection.rtl : TextDirection.ltr,
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: demon ? const Color(0xFFFF8A80) : const Color(0xFF8D6E63),
-                            fontWeight: FontWeight.bold)),
+                        style: MenuText.small(
+                            color: demon ? MenuColors.ember : bronzeLight, size: 13)),
                     Text(text,
                         textDirection: lang.isAr ? TextDirection.rtl : TextDirection.ltr,
-                        style: TextStyle(
-                            fontSize: 18,
-                            color: demon ? const Color(0xFFFFEBEE) : const Color(0xFF2B1B12),
-                            fontWeight: FontWeight.bold)),
+                        style: MenuText.item(17).copyWith(height: 1.35)),
                   ],
                 ),
               ),
               CustomPaint(
-                size: const Size(14, 22),
-                painter: TailPainter(demon ? const Color(0xFFFF1744) : GameColors.gold,
-                    demon ? const Color(0xF21A0507) : const Color(0xF7FFFFFF)),
+                size: const Size(12, 20),
+                painter: TailPainter(demon ? _bubbleBlood : bronzeLine, _bubbleFill),
               ),
             ],
           ),
@@ -1120,6 +1113,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 }
+
+/// فقاعات الكلام: نفس عتمة النوافذ، وحافة الشرير أحمر غامق.
+const Color _bubbleFill = Color(0xF20E0806);
+const Color _bubbleBlood = Color(0xFFA3201A);
 
 /// الأرض اللي تحت الطاولة: صورة بتعبّي الشاشة، مغمّقة شوي عالأطراف لتبين الطاولة.
 class _Backdrop extends StatelessWidget {

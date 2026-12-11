@@ -11,17 +11,22 @@ class TailPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // التعبئة بتغطي حافة الفقاعة عند الذيل، والخط بس عالضلعين الطالعين
     final path = Path()
-      ..moveTo(0, size.height * 0.2)
+      ..moveTo(-2, size.height * 0.15)
       ..lineTo(size.width, size.height * 0.5)
-      ..lineTo(0, size.height * 0.8)
+      ..lineTo(-2, size.height * 0.85)
       ..close();
+    final edge = Path()
+      ..moveTo(0, size.height * 0.15)
+      ..lineTo(size.width, size.height * 0.5)
+      ..lineTo(0, size.height * 0.85);
     canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
-        path,
+        edge,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
+          ..strokeWidth = 1.5
           ..color = border);
   }
 

@@ -25,7 +25,8 @@ class TestApp {
   final AchievementsRepository achievements;
 
   /// الاختبارات القديمة مكتوبة عالنص العربي، فالأساس هون عربي (التطبيق نفسه بيبلش إنجليزي).
-  static Future<TestApp> create({Lang lang = Lang.ar}) async {
+  /// [lines]: جمل الشخصيات (فاضية بالأساس؛ اختبار بيحتاج الفقاعات بيعطي LinesRepository(rootBundle)).
+  static Future<TestApp> create({Lang lang = Lang.ar, LinesRepository? lines}) async {
     final store = InMemoryKeyValueStore();
     final settings = SettingsRepository(store);
     await settings.load();
@@ -37,7 +38,8 @@ class TestApp {
     // بدون جمل محمّلة: الشخصيات بتتفاعل بالوجه بس (الاختبارات ما بتحتاج النصوص).
     final achievements = AchievementsRepository(store);
     await achievements.load();
-    return TestApp._(store, settings, LinesRepository(_EmptyBundle()), audio, story, achievements);
+    return TestApp._(
+        store, settings, lines ?? LinesRepository(_EmptyBundle()), audio, story, achievements);
   }
 
   AppDependencies get dependencies => AppDependencies(
