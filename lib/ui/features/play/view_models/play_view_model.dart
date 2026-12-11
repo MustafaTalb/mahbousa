@@ -44,9 +44,6 @@ class PlayViewModel extends ChangeNotifier {
   /// بلّش القصة (اختار بطل).
   bool get storyStarted => _story.started;
 
-  /// في فصل لسا ما انربح، فزر "كمّل" بيوصل عليه.
-  bool get canContinueStory => storyStarted && !_story.finished;
-
   /// مثلًا: "الغولة • المطبخ"، أو null إذا ما في شي يتكمّل.
   String? continueLine(Lang l) {
     final ch = _story.currentChapter;
