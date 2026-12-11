@@ -31,7 +31,7 @@ current state and how to start.
 - **Shaitan curses (2026-12-07):** darkness and possession removed; new **collapse** (bone fist smashes a point
   into a pit) and **chains** (a pin binds the neighbours one turn). Pin sound = real CC0 chain recording.
   Fist impact = `Sound.smash` (CC0 wood hit + splintering). Both sounds approved by the owner.
-- **Shaitan board:** not redone yet.
+- **Shaitan board:** redone 2026-12-11 from the owner's Gemini pictures (board + skull checkers), via `PICTURES` in `tool/make_board.py`.
 - **Online (idea, not built):** Cloudflare Workers + Durable Objects free plan, dart2js engine, server dice. A test
   worker `mahbousa-online` exists on the owner's account.
 

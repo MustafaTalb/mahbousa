@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Board background images from the owner's Gemini pictures (Damascene tawla, demon board).
+"""Board background images from the owner's Gemini pictures (Damascene tawla, villain boards).
 
     python3 tool/make_board.py [name ...]   # writes assets/boards/<name>_{wide,tall}.webp (default: all)
 
@@ -110,27 +110,6 @@ def shami(src):
         strip=fields.crop((10, 272, 400, 340)), divider=flat(src.crop((1178, 364, 1288, 404)), 20, 0.8),
         # one soft candle light over the whole board (top left), like the source
         light=lambda xx, yy, W, H: 1.12 - 0.32 * np.clip(np.hypot((xx - W * 0.1) / W, (yy - H * 0.05) / H), 0, 1.2))
-
-
-def shaitan(src):
-    """Demon board: pieces of tool/boards/shaitan_src.jpg (1312 x 816). Its triangles already
-    alternate correctly (and, after the owner's Gemini fix, all carry the mosaic band), so both fields are used as they are. The top band is cut off by the
-    picture's edge and the sides are smoky, so the frame is made of the clean rune strip of the
-    centre divider."""
-    # the strip's colour drifts along its length (charred grey at the top, candle-lit below):
-    # one even segment, repeated mirrored (no seams), so every side of the frame matches
-    seg = level(src.crop((553, 380, 612, 620)), target=46)
-    side = Image.new("RGB", (seg.width, seg.height * 4))
-    for k in range(4):
-        side.paste(seg if k % 2 == 0 else seg.transpose(Image.FLIP_TOP_BOTTOM), (0, k * seg.height))
-    top_r = side.rotate(90, expand=True)
-    return dict(
-        side=side, top_r=top_r, bot_r=top_r.transpose(Image.FLIP_TOP_BOTTOM),
-        field_l=flat(src.crop((31, 31, 549, 775)), 45, 0.8), field_r=flat(src.crop((610, 31, 1129, 775)), 45, 0.8),
-        bar=src.crop((548, 31, 614, 775)), wall=src.crop((1129, 40, 1162, 770)),
-        strip=flat(src.crop((45, 360, 545, 448)), 45, 0.8), divider=flat(src.crop((1160, 390, 1285, 428)), 20, 0.8),
-        # a dim glow from below, like embers under the board
-        light=lambda xx, yy, W, H: 0.9 + 0.28 * (yy / H) - 0.18 * np.clip(np.hypot((xx - W / 2) / W, (yy - H / 2) / H) - 0.35, 0, 1))
 
 
 def geometry(W, H):
@@ -373,6 +352,12 @@ PICTURES = {
         y=(0, 32, 772, 810),
         patches=[],
     ),
+    # the demon board (the owner's second Gemini picture, 1280 x 789: chains, horned skulls)
+    "shaitan": dict(
+        x=(0, 30, 538, 594, 1106, 1132, 1246, 1280),
+        y=(0, 31, 750, 789),
+        patches=[],
+    ),
 }
 
 
@@ -469,5 +454,5 @@ if __name__ == "__main__":
                     break
                 p = villain(name, W, 1000)
             else:
-                p = {"shami": shami, "shaitan": shaitan}[name](Image.open(boards / f"{name}_src.jpg").convert("RGB"))
+                p = {"shami": shami}[name](Image.open(boards / f"{name}_src.jpg").convert("RGB"))
             build(W, 1000, OUT / f"{name}_{kind}.webp", p)
