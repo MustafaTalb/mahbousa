@@ -689,13 +689,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   final total = Size(root.maxWidth, root.maxHeight);
                   return Stack(children: [
                     Padding(
-                      padding: const EdgeInsets.all(Sp.s),
+                      // الطاولة بتاخد كل طول الشاشة (هي محدودة بالطول)، واللوحة بس إلها هامش.
+                      padding: const EdgeInsets.symmetric(horizontal: Sp.s),
                       // اللوحة عاليمين والطاولة عاليسار بكل اللغات (الفقاعات والكف محسوبين هيك).
                       child: Row(
                         textDirection: TextDirection.rtl,
                         children: [
-                          SizedBox(
+                          Container(
                             width: sidePanelWidth(total),
+                            padding: const EdgeInsets.symmetric(vertical: Sp.s),
                             child: _darkPanel(SidePanel(
                               viewModel: viewModel,
                               theme: widget.theme,
@@ -709,30 +711,34 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           ),
                           const SizedBox(width: Sp.s),
                           Expanded(
-                            child: LayoutBuilder(builder: (context, area) {
-                              // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
-                              final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
-                              // وما بتنمطّ أعرض من صورها: الباقي بيبين فيه اللي تحتها.
-                              final w = min(area.maxWidth, h * kMaxBoardAspect);
-                              return Center(
-                                  child: DecoratedBox(
-                                      // ظل الطاولة على الأرض
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(h * 0.04),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                              color: Color(0xCC000000),
-                                              blurRadius: 24,
-                                              spreadRadius: 4,
-                                              offset: Offset(0, 6)),
-                                        ],
-                                      ),
-                                      child: SizedBox(
-                                          width: w,
-                                          height: h,
-                                          child: AbsorbPointer(
-                                              absorbing: _cellarDark, child: _boardArea()))));
-                            }),
+                            child: Padding(
+                              // لهب شموع القبو بيطلع فوق حافة الطاولة: إلها هامش فوق.
+                              padding: EdgeInsets.only(top: _cellar != null ? Sp.m : 0),
+                              child: LayoutBuilder(builder: (context, area) {
+                                // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+                                final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
+                                // وما بتنمطّ أعرض من صورها: الباقي بيبين فيه اللي تحتها.
+                                final w = min(area.maxWidth, h * kMaxBoardAspect);
+                                return Center(
+                                    child: DecoratedBox(
+                                        // ظل الطاولة على الأرض
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(h * 0.04),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                                color: Color(0xCC000000),
+                                                blurRadius: 24,
+                                                spreadRadius: 4,
+                                                offset: Offset(0, 6)),
+                                          ],
+                                        ),
+                                        child: SizedBox(
+                                            width: w,
+                                            height: h,
+                                            child: AbsorbPointer(
+                                                absorbing: _cellarDark, child: _boardArea()))));
+                              }),
+                            ),
                           ),
                         ],
                       ),

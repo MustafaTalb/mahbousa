@@ -52,7 +52,8 @@ class BoardBackground extends StatelessWidget {
 /// تقدير حجم الطاولة من حجم الشاشة (ناقص لوحة الشخصيات والهوامش)، لنحمّل الصورة الصح مسبقاً.
 Size estimatedBoardSize(Size screen) {
   final w = screen.width - sidePanelWidth(screen) - 24;
-  return Size(w, min(screen.height - 16, w / kMinBoardAspect));
+  final h = min(screen.height, w / kMinBoardAspect);
+  return Size(min(w, h * kMaxBoardAspect), h);
 }
 
 /// صور الطاولات والحجار بتنحمّل من الشاشة الرئيسية: أول ما ينفتح الشوط بتكون جاهزة (بلا رمشة).

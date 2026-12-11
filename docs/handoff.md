@@ -61,8 +61,8 @@ current state and how to start.
 Owner's mockup: narrow right panel (round portraits, pause, vertical ability bar) and a realistic floor under the
 board. Done: `sidePanelWidth` 128 dp on phones (15% up to 220 on tablets), board aspect capped at
 `kMaxBoardAspect` 1.66, 9 floor pictures in `assets/backdrops/` (`tool/backdrop_art.json`), the cellar's floor
-darkens with its candle intro. On phones the board is height-limited, so it barely grows; the freed space shows the
-floor. Waiting for his look.
+darkens with its candle intro. On phones the board is height-limited, so the board now takes the full screen height (no
+vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. Waiting for his look.
 
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
