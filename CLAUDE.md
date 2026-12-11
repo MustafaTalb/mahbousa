@@ -40,6 +40,7 @@ It is Android-first, landscape only, with an Arabic RTL UI in Levantine dialect 
   `main` builds and publishes an APK.
 - Docs-only commits to `main` must carry `[skip ci]`.
 - Never commit `pubspec.lock` (put it in `.git/info/exclude`).
+- The repo is public but **all rights reserved** (`LICENSE`): never add an open-source licence without asking.
 
 **Signing and APK**
 - Never change the signing key: `tool/signing/mahbousa.keystore`, cert SHA-256 starts `64:1F:21:BC`.
@@ -298,7 +299,11 @@ Story duels are not saved.
 2. fetches the CC0 sounds and fills any missing voices (edge-tts / Piper);
 3. `flutter create` + `android_overlay/` (icon);
 4. builds a signed arm64 split APK;
-5. publishes a release and deletes the older ones.
+5. publishes a release and deletes the older ones. The release is professional and always the same shape:
+   version `<major.minor from pubspec>.<run number>` (e.g. 1.0.49, also the app's versionName), tag `v1.0.49`,
+   name `Mahbousa v1.0.49`, notes = "What's new" (every commit subject since the previous release, `[skip ci]`
+   stripped) + install lines in English and Arabic + a compare link. So **commit subjects are release notes**:
+   write them clear and user-facing. Bump major.minor in `pubspec.yaml` only for a big release.
 
 If Maven Central answers 429, rerun the failed jobs.
 

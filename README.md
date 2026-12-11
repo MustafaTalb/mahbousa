@@ -14,6 +14,7 @@ played against the residents of a haunted house.
 ![Platform](https://img.shields.io/badge/platform-Android-3ddc84?logo=android&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203-02569B?logo=flutter&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-العربية%20·%20English-555)
+[![License](https://img.shields.io/badge/license-all%20rights%20reserved-555)](LICENSE)
 
 [English](#the-game) · [بالعربي](#بالعربي)
 
@@ -93,7 +94,8 @@ flutter analyze && flutter test
 flutter run                                                     # with your phone connected
 ```
 
-Every push to `main` is analyzed, tested, built and published as a release by GitHub Actions.
+Every push to `main` is analyzed, tested, built and published by GitHub Actions as a versioned release
+(`v1.0.<build>`) with release notes listing what changed.
 
 <details>
 <summary><b>Under the hood</b></summary>
@@ -117,6 +119,12 @@ Every push to `main` is analyzed, tested, built and published as a release by Gi
 - **Sounds:** [Kenney](https://kenney.nl) (CC0) and OpenGameArt (CC0); the rest synthesized.
 - **Music:** original synthesized loops on maqam scales.
 - **Fonts:** Aref Ruqaa, Amiri, IM Fell English, New Rocker (SIL Open Font License).
+
+## License
+
+© 2026 MustafaTalb. All rights reserved: the code and the game's art, story, voices and music may not be copied,
+redistributed or published without permission. Third-party fonts and sounds keep their own licences. See
+[LICENSE](LICENSE).
 
 ---
 
