@@ -91,6 +91,13 @@ the AI, architecture, and story or character writing.
 - Run long jobs (training, benches, art and voice generation, CI waits) in the background.
 - Report briefly. Don't poll.
 
+**Skills (standing rule from the owner):**
+- Before a task in a new area (Blender, 3D, video, a new tool), look for a ready skill: `npx skills find <query>`
+  or https://skills.sh/ (the find-skills skill, vercel-labs/skills).
+- Install only well-known, strong ones: official sources (anthropics, vercel-labs, microsoft) or 1K+ installs
+  and a source repo with 100+ stars. Read its SKILL.md before using it. Skip anything below that bar.
+- If the search fails here (the host may be blocked in the cloud), say so and carry on without it.
+
 ## 5. Game rules (house rules: do not change without asking)
 
 **Board play**
