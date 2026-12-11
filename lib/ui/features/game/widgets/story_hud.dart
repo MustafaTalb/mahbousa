@@ -5,6 +5,9 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/domain/story/ability.dart';
@@ -83,7 +86,7 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    const ready = Color(0xFFFFD54F);
+    const ready = bronzeLight;
     const off = Color(0xFF9A7740); // نحاس، متل حلقات اللوحة
     final full = _full;
     final live = _live;
@@ -100,10 +103,11 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
       animation: _pulse,
       builder: (context, _) {
         final t = Curves.easeInOut.transform(_pulse.value);
+        // حافة الشريط: نحاس هادي وهو عم يتعبّى، وفاتح بينبض لما تقدر تستعملها
         final edge = live
             ? ready.withValues(alpha: 0.7 + 0.3 * t)
             : full
-                ? ready.withValues(alpha: 0.45)
+                ? ready.withValues(alpha: 0.6)
                 : off;
         final fg = live
             ? ready
@@ -113,18 +117,27 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
         final glow = live
             ? [BoxShadow(color: ready.withValues(alpha: 0.25 + 0.35 * t), blurRadius: 6 + 8 * t)]
             : null;
-        // أيقونة القدرة: نفس حجم زر الإيقاف
+        // أيقونة القدرة: نفس زر الإيقاف بالحجم والحلقة النحاسية
         final icon = Container(
           width: abilityButtonSize,
           height: abilityButtonSize,
+          padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
-            gradient: const RadialGradient(colors: [Color(0xFF2A1A12), Color(0xFF0E0806)]),
             shape: BoxShape.circle,
-            border: Border.all(color: edge, width: 2.5),
+            gradient: SweepGradient(
+                colors: live
+                    ? [for (final c in bronzeRing) Color.lerp(c, ready, 0.35 + 0.35 * t)!]
+                    : bronzeRing),
             boxShadow: glow ??
                 const [BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2))],
           ),
-          child: Icon(abilityIcon(widget.ability), size: 22, color: fg),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [Color(0xFF2A1A12), Color(0xFF0E0806)]),
+            ),
+            child: Icon(abilityIcon(widget.ability), size: 22, color: fg),
+          ),
         );
         // الشحنة: شريط بالطول بيتعبّى من تحت
         final bar = Container(
@@ -147,8 +160,9 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
+                      // بتتعبّى نار، ولما تكمل بتصير نحاس
                       colors: full
-                          ? [const Color(0xFFFF8F00), ready]
+                          ? [bronzeDeep, ready]
                           : [const Color(0xFF8E2A10), const Color(0xFFFF6E40)],
                     ),
                   ),
@@ -333,12 +347,7 @@ class _ChoiceDialog<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xF20E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: Color(0xFF80DEEA)),
-      ),
-      title: Text(title, style: const TextStyle(color: GameColors.cream, fontSize: 18)),
+      title: Text(title, style: MenuText.item(20)),
       content: Wrap(
         spacing: Sp.s,
         runSpacing: Sp.s,
@@ -346,20 +355,14 @@ class _ChoiceDialog<T> extends StatelessWidget {
           for (final o in options)
             SizedBox(
               height: Sp.touch,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00838F), foregroundColor: Colors.white),
-                onPressed: () => Navigator.of(context).pop(o),
-                child: Text(label(o),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              ),
+              child: MenuButton(label(o), onPressed: () => Navigator.of(context).pop(o)),
             ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.lang.t('لا', 'No'), style: const TextStyle(color: GameColors.muted)),
+          child: Text(context.lang.t('لا', 'No')),
         ),
       ],
     );

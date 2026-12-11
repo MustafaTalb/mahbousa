@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
@@ -132,7 +133,8 @@ class SidePanel extends StatelessWidget {
   Widget _medallion(GameViewModel c, int p, double d) {
     final ch = players[p];
     final active = _active(c, p);
-    final accent = ch.isDemon ? const Color(0xFFFF1744) : GameColors.gold;
+    // لون كل طرف: الأشرار أحمر، والبطل نحاس (متل باقي اللعبة)
+    final accent = ch.isDemon ? MenuColors.ember : bronzeLight;
     return SizedBox(
       width: d,
       height: d,

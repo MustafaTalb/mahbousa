@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -30,11 +31,6 @@ class PauseMenu extends StatelessWidget {
     const gap = SizedBox(height: Sp.s);
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: Sp.xl, vertical: Sp.m),
-      backgroundColor: const Color(0xF20E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: MenuColors.cardEdge),
-      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 300),
         child: SingleChildScrollView(
@@ -99,7 +95,7 @@ class PauseMenu extends StatelessWidget {
   }
 }
 
-/// زر بالقائمة: إطار غامق والكتابة بالنص، و[note] صغيرة ذهبية جنبها.
+/// زر بالقائمة: نفس لغة MenuButton (نحاس، والرئيسي عتمة حمرا)، و[note] صغيرة جنبها.
 class _PauseButton extends StatefulWidget {
   const _PauseButton({
     super.key,
@@ -126,10 +122,10 @@ class _PauseButtonState extends State<_PauseButton> {
   @override
   Widget build(BuildContext context) {
     final edge = widget.main
-        ? MenuColors.gold.withValues(alpha: 0.8)
+        ? bronzeLight
         : widget.danger
             ? MenuColors.blood.withValues(alpha: 0.7)
-            : MenuColors.cardEdge;
+            : bronzeLine.withValues(alpha: 0.45);
     final text = widget.danger ? MenuColors.ember : MenuColors.bone;
     final note = widget.note;
     return Semantics(
@@ -156,7 +152,7 @@ class _PauseButtonState extends State<_PauseButton> {
             color: _down
                 ? const Color(0xFF2A1210)
                 : widget.main
-                    ? const Color(0xFF241A0C)
+                    ? const Color(0xFF4A0C09)
                     : MenuColors.card,
             borderRadius: BorderRadius.circular(Sp.s),
             border: Border.all(color: edge, width: widget.main ? 1.5 : 1),
@@ -169,7 +165,7 @@ class _PauseButtonState extends State<_PauseButton> {
                 if (note != null)
                   TextSpan(
                     text: '  $note',
-                    style: MenuText.small(color: MenuColors.gold, size: 14),
+                    style: MenuText.small(color: bronzeLight, size: 14),
                   ),
               ],
             ),

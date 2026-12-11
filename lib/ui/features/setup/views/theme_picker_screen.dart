@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/settings_repository.dart';
@@ -16,12 +20,6 @@ import 'package:mahbousa/ui/features/game/widgets/board/board_painter.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
-
-const _bg = Color(0xFF1B1210);
-const _panel = Color(0xFF2A1D19);
-const _cream = Color(0xFFF3E5C8);
-const _muted = Color(0xFFBCAAA4);
-const _gold = Color(0xFFFFCA28);
 
 /// آخر شكل اختاره اللاعب.
 
@@ -94,57 +92,44 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) => Scaffold(
-        backgroundColor: _bg,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(Sp.l),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        _audio.play(Sound.click);
-                        Navigator.of(context).maybePop();
-                      },
-                      icon: const Icon(Icons.arrow_back),
-                      color: _cream,
-                    ),
-                    Expanded(
-                      child: Text(context.lang.t('اختار شكل الطاولة', 'Choose a board'),
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _gold,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+        backgroundColor: MenuColors.bg,
+        body: DecoratedBox(
+          decoration: menuBackdrop,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Sp.l),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: MenuHeader(
+                            title: context.lang.t('اختار شكل الطاولة', 'Choose a board')),
                       ),
-                      onPressed: _start,
-                      child: Text(context.lang.t('التالي ←', 'Next →'),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Sp.m),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
-                      final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
-                      final cardW = previewH * 1.7 + Sp.m;
-                      final shown = _viewModel.available;
-                      return ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: shown.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
-                        itemBuilder: (context, k) => _card(shown[k], cardW),
-                      );
-                    },
+                      const SizedBox(width: Sp.m),
+                      MenuButton(context.lang.t('التالي', 'Next'),
+                          kind: ButtonKind.main, onPressed: _start),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: Sp.m),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // الاسم والوصف تحت حوالي 56، والباقي للمعاينة
+                        final previewH = (constraints.maxHeight - 72).clamp(40.0, 600.0);
+                        final cardW = previewH * 1.7 + Sp.m;
+                        final shown = _viewModel.available;
+                        return ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: shown.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
+                          itemBuilder: (context, k) => _card(shown[k], cardW),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -169,12 +154,11 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
         width: w,
         padding: const EdgeInsets.all(Sp.s),
         decoration: BoxDecoration(
-          color: _panel,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: selected ? _gold : const Color(0xFF4E342E), width: selected ? 3 : 1),
+          color: MenuColors.card,
+          borderRadius: BorderRadius.circular(Sp.s + 2),
+          border: Border.all(color: selected ? bronzeLight : bronzeDeep, width: selected ? 2.5 : 1),
           boxShadow: selected
-              ? [BoxShadow(color: _gold.withAlpha(90), blurRadius: 16)]
+              ? [BoxShadow(color: bronzeLight.withValues(alpha: 0.4), blurRadius: 18)]
               : const <BoxShadow>[],
         ),
         child: Column(
@@ -214,18 +198,13 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
               children: [
                 Expanded(
                   child: Text(theme.label(context.lang),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(18)),
                 ),
-                if (selected) const Icon(Icons.check_circle, color: _gold, size: 20),
+                if (selected) const Icon(Icons.check_circle, color: bronzeLight, size: 20),
               ],
             ),
             Text(theme.sub(context.lang),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: _muted, fontSize: 12)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.small(size: 13)),
           ],
         ),
       ),

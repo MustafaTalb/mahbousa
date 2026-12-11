@@ -10,17 +10,14 @@ import 'package:mahbousa/data/repositories/story_repository.dart';
 import 'package:mahbousa/domain/game/ai.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/difficulty.dart';
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/rules_dialog.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/features/settings/view_models/settings_view_model.dart';
-
-const _bg = Color(0xFF1B1210);
-const _panel = Color(0xFF2A1D19);
-const _cream = Color(0xFFF3E5C8);
-const _muted = Color(0xFFBCAAA4);
-const _gold = Color(0xFFFFCA28);
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.taunter});
@@ -54,91 +51,82 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _build(BuildContext context, AudioSettings a) {
     final l = context.lang;
     return Scaffold(
-      backgroundColor: _bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
+      backgroundColor: MenuColors.bg,
+      body: DecoratedBox(
+        decoration: menuBackdrop,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, 0),
+            child: Column(
               children: [
-                IconButton(
-                  onPressed: () {
-                    _audio.play(Sound.click);
-                    Navigator.of(context).maybePop();
-                  },
-                  icon: const Icon(Icons.arrow_back),
-                  color: _cream,
+                MenuHeader(title: l.t('الإعدادات', 'Settings')),
+                const SizedBox(height: Sp.s),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: Sp.m),
+                    children: [
+                      _language(),
+                      _voiceLanguage(),
+                      _levels(),
+                      _section(
+                        icon: Icons.music_note,
+                        title: l.t('الموسيقى', 'Music'),
+                        on: a.musicOn,
+                        volume: a.musicVolume,
+                        onToggle: _viewModel.setMusicOn,
+                        onVolume: _viewModel.setMusicVolume,
+                        onVolumeEnd: (_) {},
+                      ),
+                      _section(
+                        icon: Icons.graphic_eq,
+                        title: l.t('المؤثرات (الزهر، الحجار، الأزرار)',
+                            'Effects (dice, checkers, buttons)'),
+                        on: a.sfxOn,
+                        volume: a.sfxVolume,
+                        onToggle: (v) {
+                          _viewModel.setSfxOn(v);
+                          _audio.play(Sound.click);
+                        },
+                        onVolume: _viewModel.setSfxVolume,
+                        onVolumeEnd: (_) => _audio.play(Sound.move),
+                      ),
+                      _section(
+                        icon: Icons.record_voice_over,
+                        title: l.t('أصوات الشخصيات', 'Character voices'),
+                        on: a.voiceOn,
+                        volume: a.voiceVolume,
+                        onToggle: _viewModel.setVoiceOn,
+                        onVolume: _viewModel.setVoiceVolume,
+                        onVolumeEnd: (_) {
+                          final line = context.read<LinesRepository>().pick('hajji', 'gloat');
+                          if (line != null) _audio.voice(line.id);
+                        },
+                      ),
+                      const SizedBox(height: Sp.s),
+                      Text(
+                        l.t('أصوات الشخصيات أصوات أصلية بالذكاء الاصطناعي. الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
+                            'Character voices are original AI voices. The evil laughs and dice sounds come from free CC0 libraries.'),
+                        style: MenuText.small(size: 13),
+                      ),
+                      const SizedBox(height: Sp.s),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('settings_rules'),
+                          onPressed: () {
+                            _audio.play(Sound.click);
+                            showRules(context);
+                          },
+                          icon: const Icon(Icons.menu_book_rounded, color: bronzeLight),
+                          label: Text(l.t('القوانين', 'Rules'), style: MenuText.item(18)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text(l.t('الإعدادات', 'Settings'),
-                    style:
-                        const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
               ],
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(Sp.m, 0, Sp.m, Sp.m),
-                children: [
-                  _language(),
-                  _voiceLanguage(),
-                  _levels(),
-                  _section(
-                    icon: Icons.music_note,
-                    title: l.t('الموسيقى', 'Music'),
-                    on: a.musicOn,
-                    volume: a.musicVolume,
-                    onToggle: _viewModel.setMusicOn,
-                    onVolume: _viewModel.setMusicVolume,
-                    onVolumeEnd: (_) {},
-                  ),
-                  _section(
-                    icon: Icons.graphic_eq,
-                    title: l.t(
-                        'المؤثرات (الزهر، الحجار، الأزرار)', 'Effects (dice, checkers, buttons)'),
-                    on: a.sfxOn,
-                    volume: a.sfxVolume,
-                    onToggle: (v) {
-                      _viewModel.setSfxOn(v);
-                      _audio.play(Sound.click);
-                    },
-                    onVolume: _viewModel.setSfxVolume,
-                    onVolumeEnd: (_) => _audio.play(Sound.move),
-                  ),
-                  _section(
-                    icon: Icons.record_voice_over,
-                    title: l.t('أصوات الشخصيات', 'Character voices'),
-                    on: a.voiceOn,
-                    volume: a.voiceVolume,
-                    onToggle: _viewModel.setVoiceOn,
-                    onVolume: _viewModel.setVoiceVolume,
-                    onVolumeEnd: (_) {
-                      final line = context.read<LinesRepository>().pick('hajji', 'gloat');
-                      if (line != null) _audio.voice(line.id);
-                    },
-                  ),
-                  const SizedBox(height: Sp.s),
-                  Text(
-                    l.t('أصوات الشخصيات أصوات أصلية بالذكاء الاصطناعي. الضحكات الشريرة وأصوات الزهر من مكتبات مجانية CC0.',
-                        'Character voices are original AI voices. The evil laughs and dice sounds come from free CC0 libraries.'),
-                    style: const TextStyle(color: _muted, fontSize: 12),
-                  ),
-                  const SizedBox(height: Sp.s),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      key: const Key('settings_rules'),
-                      onPressed: () {
-                        _audio.play(Sound.click);
-                        showRules(context);
-                      },
-                      icon: const Icon(Icons.menu_book_rounded, color: _gold),
-                      label: Text(l.t('القوانين', 'Rules'),
-                          style: const TextStyle(
-                              color: _cream, fontSize: 16, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -185,22 +173,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required void Function(Lang) onPick,
   }) {
     return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF4E342E)),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: Sp.m),
+      decoration: _divider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: _gold),
-              const SizedBox(width: 10),
-              Text(title,
-                  style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+              Icon(icon, color: bronzeLight, size: 22),
+              const SizedBox(width: Sp.s),
+              Text(title, style: MenuText.item(18)),
             ],
           ),
           const SizedBox(height: Sp.s),
@@ -219,57 +201,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// زر اختيار (اللغة).
-  Widget _choice(String key, String label, bool on, VoidCallback onTap) {
-    return Semantics(
-      button: true,
-      selected: on,
-      child: GestureDetector(
-        key: Key(key),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? const Color(0xFF3A1410) : const Color(0xFF1E1412),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: on ? MenuColors.ember : const Color(0xFF4E342E), width: on ? 1.5 : 1),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  color: on ? _cream : _muted, fontSize: 16, fontWeight: FontWeight.bold)),
-        ),
-      ),
-    );
-  }
+  Widget _choice(String key, String label, bool on, VoidCallback onTap) =>
+      ChoiceTile(key: Key(key), label: label, selected: on, onTap: onTap);
 
   /// مستوى سكان البيت: 3 أزرار، والتغيير بيصير فورًا (حتى بنص الدق).
   Widget _levels() {
     final lang = context.lang;
     return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF4E342E)),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: Sp.m),
+      decoration: _divider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.local_fire_department, color: _gold),
-              const SizedBox(width: 10),
-              Text(lang.t('مستوى سكان البيت', "The residents' level"),
-                  style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
+              const Icon(Icons.local_fire_department, color: bronzeLight, size: 22),
+              const SizedBox(width: Sp.s),
+              Text(lang.t('مستوى سكان البيت', "The residents' level"), style: MenuText.item(18)),
               const SizedBox(width: Sp.s),
               Flexible(
                 child: Text(
                     lang.t('بيتغيّر فورًا، حتى بنص الدق', 'Takes effect at once, even mid-game'),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _muted, fontSize: 12)),
+                    style: MenuText.small(size: 13)),
               ),
             ],
           ),
@@ -289,39 +243,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _levelButton(AiLevel l) {
     final on = _viewModel.level == l;
-    return Semantics(
-      button: true,
+    return ChoiceTile(
+      key: Key('settings_level_${l.name}'),
+      label: levelName(l, context.lang),
       selected: on,
-      child: GestureDetector(
-        key: Key('settings_level_${l.name}'),
-        onTap: () => _chooseLevel(l),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? const Color(0xFF3A1410) : const Color(0xFF1E1412),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: on ? MenuColors.ember : const Color(0xFF4E342E), width: on ? 1.5 : 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i <= l.index; i++)
-                Icon(Icons.local_fire_department,
-                    size: 16, color: on ? MenuColors.ember : _muted.withValues(alpha: 0.6)),
-              const SizedBox(width: Sp.xs),
-              Flexible(
-                child: Text(levelName(l, context.lang),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: on ? _cream : _muted, fontSize: 15, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-        ),
+      onTap: () => _chooseLevel(l),
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i <= l.index; i++)
+            Icon(Icons.local_fire_department,
+                size: 16, color: on ? MenuColors.ember : MenuColors.dim.withValues(alpha: 0.6)),
+        ],
       ),
     );
   }
@@ -353,38 +286,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required ValueChanged<double> onVolumeEnd,
   }) {
     return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF4E342E)),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: Sp.s),
+      decoration: _divider,
       child: Row(
         children: [
-          Icon(icon, color: _gold),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 220,
-            child: Text(title,
-                style: const TextStyle(color: _cream, fontSize: 15, fontWeight: FontWeight.bold)),
-          ),
-          Switch(
-            value: on,
-            activeThumbColor: _gold,
-            onChanged: onToggle,
-          ),
+          Icon(icon, color: bronzeLight, size: 22),
+          const SizedBox(width: Sp.s),
+          SizedBox(width: 240, child: Text(title, style: MenuText.item(18))),
+          Switch(value: on, onChanged: onToggle),
           Expanded(
             child: Slider(
               value: volume,
               onChanged: on ? onVolume : null,
               onChangeEnd: onVolumeEnd,
-              activeColor: _gold,
             ),
           ),
           SizedBox(
-            width: 44,
-            child: Text('${(volume * 100).round()}%', style: const TextStyle(color: _muted)),
+            width: 48,
+            child: Text('${(volume * 100).round()}%', style: MenuText.small(size: 15)),
           ),
         ],
       ),
@@ -407,11 +326,6 @@ class _TauntDialog extends StatelessWidget {
     return Dialog(
       key: const Key('level_taunt'),
       insetPadding: const EdgeInsets.symmetric(horizontal: Sp.xl, vertical: Sp.m),
-      backgroundColor: const Color(0xF20E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: BorderSide(color: easier ? MenuColors.cardEdge : const Color(0xFF7A1A14)),
-      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
@@ -462,3 +376,8 @@ class _TauntDialog extends StatelessWidget {
     );
   }
 }
+
+/// خط نحاسي رفيع بين أقسام الإعدادات (بدل الصناديق).
+final BoxDecoration _divider = BoxDecoration(
+  border: Border(bottom: BorderSide(color: bronzeLine.withValues(alpha: 0.25))),
+);

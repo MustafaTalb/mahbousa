@@ -1,6 +1,8 @@
 // التطبيق: الحقن (provider)، الثيم، الاتجاه من اليمين لليسار، ودورة حياة الموسيقى.
 
 import 'package:material_ui/material_ui.dart';
+
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/ui/core/lang.dart';
@@ -85,13 +87,7 @@ class _MahbousaAppState extends State<MahbousaApp> with WidgetsBindingObserver {
       child: MaterialApp(
         title: 'Mahbousa',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF6D4C41),
-            brightness: Brightness.dark,
-          ),
-        ),
+        theme: mahbousaTheme(),
         builder: (context, child) => Directionality(
           textDirection: context.lang.isAr ? TextDirection.rtl : TextDirection.ltr,
           child: child ?? const SizedBox.shrink(),

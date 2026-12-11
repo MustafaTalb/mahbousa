@@ -23,6 +23,8 @@ class PortraitCard extends StatelessWidget {
     this.extra = const <Widget>[],
     this.footer,
     this.locked = false,
+    this.selected,
+    this.reaction,
   });
 
   /// مسار الصورة (asset)، أو null للمقفول.
@@ -42,6 +44,12 @@ class PortraitCard extends StatelessWidget {
   final Widget? footer;
   final bool locked;
 
+  /// بالشاشات اللي بتختار فيها (null = ما في اختيار): المختار بحلقة أفتح ووهج، والباقي أهدى.
+  final bool? selected;
+
+  /// وجه مؤقت (مثلًا الفرحان لما تختاره) بيذوب فوق الصورة وبيرجع.
+  final String? reaction;
+
   /// null = ما بينكبس.
   final VoidCallback? onTap;
 
@@ -49,7 +57,7 @@ class PortraitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const outer = BorderRadius.all(Radius.circular(Sp.s + 2));
     const inner = BorderRadius.all(Radius.circular(Sp.s));
-    final art = image == null || locked
+    final base = image == null || locked
         ? const _LockedArt()
         : Image(
             image: cardImage(image!),
@@ -58,6 +66,19 @@ class PortraitCard extends StatelessWidget {
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, e, s) => const ColoredBox(color: MenuColors.card),
           );
+    final art = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: reaction == null || locked
+          ? KeyedSubtree(key: const ValueKey('base'), child: base)
+          : Image.asset(
+              reaction!,
+              key: ValueKey(reaction),
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.4),
+              gaplessPlayback: true,
+              errorBuilder: (context, e, s) => base,
+            ),
+    );
     return Semantics(
       button: onTap != null,
       enabled: onTap != null,
@@ -66,13 +87,19 @@ class PortraitCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           // الحلقة النحاسية برّا
-          padding: const EdgeInsets.all(2.5),
+          padding: EdgeInsets.all(selected == true ? 3.5 : 2.5),
           decoration: BoxDecoration(
             borderRadius: outer,
-            gradient: locked ? null : const SweepGradient(colors: bronzeRing),
-            color: locked ? MenuColors.cardEdge : null,
-            boxShadow: const [
-              BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+            gradient: locked || selected == false ? null : const SweepGradient(colors: bronzeRing),
+            color: locked
+                ? MenuColors.cardEdge
+                : selected == false
+                    ? bronzeDeep
+                    : null,
+            boxShadow: [
+              const BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+              if (selected == true)
+                BoxShadow(color: bronzeLight.withValues(alpha: 0.45), blurRadius: 18),
             ],
           ),
           child: ClipRRect(
@@ -135,6 +162,9 @@ class PortraitCard extends StatelessWidget {
                               ),
                             ],
                           ),
+                          // اللي مش مختار بيعتم شوي، فالمختار بيبيّن
+                          if (selected == false)
+                            const IgnorePointer(child: ColoredBox(color: Color(0x73000000))),
                           // خط نحاس رفيع جوّا: إطار صورة قديمة
                           IgnorePointer(
                             child: Padding(

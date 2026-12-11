@@ -13,3 +13,9 @@ const List<Color> bronzeRing = [
 
 /// نحاس هادي للخطوط الرفيعة جوّا الإطار.
 const Color bronzeLine = Color(0xFFB08D57);
+
+/// النحاس الفاتح: حافة الشي المختار والزر الرئيسي.
+const Color bronzeLight = Color(0xFFE6C47A);
+
+/// النحاس الغامق: مسار المفتاح والسلايدر.
+const Color bronzeDeep = Color(0xFF5E4020);

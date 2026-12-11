@@ -2,6 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/widgets/portrait_card.dart';
+import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
+import 'package:mahbousa/ui/core/theme/menu_theme.dart';
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/lines_repository.dart';
@@ -17,12 +22,6 @@ import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/views/game_screen.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_background.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
-
-const _bg = Color(0xFF1B1210);
-const _panel = Color(0xFF2A1D19);
-const _cream = Color(0xFFF3E5C8);
-const _muted = Color(0xFFBCAAA4);
-const _gold = Color(0xFFFFCA28);
 
 /// آخر اختيار للشخصيات.
 
@@ -66,6 +65,8 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
     if (!_precached) {
       _precached = true;
       precacheTheme(context, widget.theme);
+      // ضحكة الخصم (وجوه الفرح محمّلة من الشاشة الرئيسية)
+      precacheAvatars(context, who: <Character>[_demon], moods: const <Mood>[Mood.laugh]);
     }
   }
 
@@ -76,38 +77,42 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
   }
 
   List<int> get pick => _viewModel.picks;
-  final List<Mood> _moods = <Mood>[Mood.neutral, Mood.neutral];
-  Mood _demonMood = Mood.neutral;
 
   bool get _vsComputer => widget.mode == GameMode.vsComputer;
+
+  /// الوجه المؤقت على كرت كل لاعب (فرحان لما ينختار) وعلى الخصم (بيضحك لما تكبسه).
+  final List<int?> _happy = <int?>[null, null];
+  bool _demonLaughs = false;
 
   Character get _demon => widget.opponent;
 
   void _choose(int player, int index) {
-    _viewModel.choose(player, index);
-    setState(() => _moods[player] = Mood.happy);
+    setState(() {
+      _viewModel.choose(player, index);
+      _happy[player] = index;
+    });
+    Future<void>.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted && _happy[player] == index) setState(() => _happy[player] = null);
+    });
     final line = _lines.pick(characters[index].id, 'gloat');
     if (line != null) {
       _audio.voice(line.id);
     } else {
       _audio.play(Sound.click);
     }
-    Future<void>.delayed(const Duration(milliseconds: 1600), () {
-      if (mounted) setState(() => _moods[player] = Mood.neutral);
-    });
   }
 
   void _tapDemon() {
-    setState(() => _demonMood = Mood.laugh);
+    setState(() => _demonLaughs = true);
+    Future<void>.delayed(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _demonLaughs = false);
+    });
     final line = _lines.pick(_demon.id, 'gloat');
     if (line != null) {
       _audio.voice(line.id);
     } else {
       _audio.play(Sound.click);
     }
-    Future<void>.delayed(const Duration(milliseconds: 1800), () {
-      if (mounted) setState(() => _demonMood = Mood.neutral);
-    });
   }
 
   void _start() {
@@ -137,129 +142,90 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.lang;
     return Scaffold(
-      backgroundColor: _bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Sp.l, vertical: Sp.m),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      _audio.play(Sound.click);
-                      Navigator.of(context).maybePop();
-                    },
-                    icon: const Icon(Icons.arrow_back),
-                    color: _cream,
-                  ),
-                  Expanded(
-                    child: Text(
-                        _vsComputer
-                            ? context.lang.t('اختار شخصيتك', 'Choose your character')
-                            : context.lang.t('اختار الشخصيات', 'Choose the characters'),
-                        style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold, color: _cream)),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(0, Sp.touch),
-                      backgroundColor: _gold,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      backgroundColor: MenuColors.bg,
+      body: DecoratedBox(
+        decoration: menuBackdrop,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Sp.l, Sp.m, Sp.l, Sp.m),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: MenuHeader(
+                          title: _vsComputer
+                              ? l.t('اختار شخصيتك', 'Choose your character')
+                              : l.t('اختار الشخصيات', 'Choose the characters')),
                     ),
-                    onPressed: _start,
-                    child: Text(context.lang.t('يلا نلعب', "Let's play"),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Sp.m),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (_vsComputer) {
-                      return Row(
+                    const SizedBox(width: Sp.m),
+                    MenuButton(l.t('يلا نلعب', "Let's play"),
+                        kind: ButtonKind.main, onPressed: _start),
+                  ],
+                ),
+                const SizedBox(height: Sp.m),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (_vsComputer) {
+                        return Row(
+                          children: [
+                            Expanded(child: _row(0, constraints.maxHeight)),
+                            const SizedBox(width: Sp.l),
+                            _demonCard(constraints.maxHeight),
+                          ],
+                        );
+                      }
+                      final rowH = (constraints.maxHeight - Sp.s) / 2;
+                      return Column(
                         children: [
-                          Expanded(child: _row(0, constraints.maxHeight)),
-                          const SizedBox(width: Sp.m),
-                          _demonCard(constraints.maxHeight),
+                          SizedBox(height: rowH, child: _row(0, rowH)),
+                          const SizedBox(height: Sp.s),
+                          SizedBox(height: rowH, child: _row(1, rowH)),
                         ],
                       );
-                    }
-                    final rowH = (constraints.maxHeight - Sp.s) / 2;
-                    return Column(
-                      children: [
-                        SizedBox(height: rowH, child: _row(0, rowH)),
-                        const SizedBox(height: Sp.s),
-                        SizedBox(height: rowH, child: _row(1, rowH)),
-                      ],
-                    );
-                  },
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  /// خصم الكمبيوتر: نفس الكرت، باسمه بالأحمر (بتكبس عليه بيحكي).
   Widget _demonCard(double h) {
-    final size = (h - 100).clamp(48.0, 200.0).toDouble();
-    return GestureDetector(
-      key: const Key('picker_demon_card'),
-      onTap: _tapDemon,
-      child: Container(
-        width: size + Sp.xl,
-        padding: const EdgeInsets.all(Sp.s),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0E1A1F),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF4FC3D7), width: 2),
-          boxShadow: const [
-            BoxShadow(color: Color(0x554FC3D7), blurRadius: 18),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(context.lang.t('خصمك', 'Your opponent'),
-                style: const TextStyle(color: Color(0xFF9FE3EE), fontSize: 13)),
-            const SizedBox(height: Sp.xs),
-            Flexible(
-              child: FittedBox(
-                child: Avatar(character: _demon, mood: _demonMood, size: size, circle: false),
-              ),
-            ),
-            const SizedBox(height: Sp.xs),
-            Text(_demon.name.of(context.lang),
-                style: const TextStyle(
-                    color: Color(0xFF4FC3D7), fontSize: 17, fontWeight: FontWeight.bold)),
-            Text(_demon.desc.of(context.lang),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: _muted, fontSize: 11)),
-          ],
-        ),
+    final l = context.lang;
+    return SizedBox(
+      width: h * 0.72,
+      child: PortraitCard(
+        key: const Key('picker_demon_card'),
+        image: cardAsset(_demon),
+        imageAlign: const Alignment(0, -0.4),
+        title: _demon.name.of(l),
+        titleColor: MenuColors.ember,
+        reaction: _demonLaughs ? avatarAsset(_demon, Mood.laugh) : null,
+        details: [CardTag(label: l.t('خصمك', 'Your opponent'), color: MenuColors.ash)],
+        extra: [CardNote(_demon.desc.of(l), maxLines: 1)],
+        onTap: _tapDemon,
       ),
     );
   }
 
   Widget _row(int player, double h) {
-    final avatarSize = (h - 72).clamp(36.0, 150.0).toDouble();
-    final label = _vsComputer
-        ? null
-        : (player == 0 ? context.lang.t('الأبيض', 'White') : context.lang.t('الأسود', 'Black'));
+    final l = context.lang;
+    final label =
+        _vsComputer ? null : (player == 0 ? l.t('الأبيض', 'White') : l.t('الأسود', 'Black'));
     return Row(
       children: [
         if (label != null)
           SizedBox(
-            width: 70,
-            child: Text(label,
-                style: const TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+            width: 72,
+            child: Text(label, style: MenuText.item(18, color: bronzeLight)),
           ),
         Expanded(
           child: ListView.separated(
@@ -267,50 +233,17 @@ class _CharacterPickerScreenState extends State<CharacterPickerScreen> {
             itemCount: characters.length,
             separatorBuilder: (_, __) => const SizedBox(width: Sp.m),
             itemBuilder: (context, i) {
-              final selected = pick[player] == i;
               final ch = characters[i];
-              return GestureDetector(
-                onTap: () => _choose(player, i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: avatarSize + Sp.l,
-                  padding: const EdgeInsets.all(Sp.s),
-                  decoration: BoxDecoration(
-                    color: _panel,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: selected ? _gold : const Color(0xFF4E342E), width: selected ? 3 : 1),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          child: AnimatedScale(
-                            scale: selected ? 1.0 : 0.88,
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOutBack,
-                            child: Avatar(
-                              character: ch,
-                              mood: selected ? _moods[player] : Mood.neutral,
-                              size: avatarSize,
-                              circle: false,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Sp.xs),
-                      Text(ch.name.of(context.lang),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: _cream, fontSize: 13, fontWeight: FontWeight.bold)),
-                      Text(ch.desc.of(context.lang),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: _muted, fontSize: 10)),
-                    ],
-                  ),
+              return SizedBox(
+                width: h * 0.72,
+                child: PortraitCard(
+                  image: cardAsset(ch),
+                  imageAlign: const Alignment(0, -0.35),
+                  title: ch.name.of(l),
+                  selected: pick[player] == i,
+                  reaction: _happy[player] == i ? avatarAsset(ch, Mood.happy) : null,
+                  extra: [CardNote(ch.desc.of(l), maxLines: 1)],
+                  onTap: () => _choose(player, i),
                 ),
               );
             },

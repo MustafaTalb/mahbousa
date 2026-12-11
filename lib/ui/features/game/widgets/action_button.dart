@@ -4,29 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'package:mahbousa/data/repositories/audio_repository.dart';
-import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 
-/// زر بستايل اللعبة، مع صوت كبسة.
+/// زر بستايل اللعبة (نفس أزرار القوائم)، مع صوت كبسة.
 class ActionButton extends StatelessWidget {
-  const ActionButton(this.label, this.onTap, {super.key, this.color = GameColors.gold});
+  const ActionButton(this.label, this.onTap, {super.key, this.kind = ButtonKind.main});
 
   final String label;
   final VoidCallback onTap;
-  final Color color;
+  final ButtonKind kind;
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.black,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      ),
+    return MenuButton(
+      label,
+      kind: kind,
       onPressed: () {
         context.read<AudioRepository>().play(Sound.click);
         onTap();
       },
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
     );
   }
 }

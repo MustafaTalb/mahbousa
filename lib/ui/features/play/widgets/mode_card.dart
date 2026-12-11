@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
+import 'package:mahbousa/ui/core/widgets/controls.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
@@ -39,18 +41,23 @@ class ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(Sp.m);
+    // نفس إطار كروت الشخصيات: حلقة نحاس برّا وخط رفيع جوّا. الكرت الرئيسي (القصة) بوهج أحمر خفيف.
+    const radius = BorderRadius.all(Radius.circular(Sp.s));
     return Semantics(
       button: true,
       label: title,
       child: GestureDetector(
         onTap: onTap,
-        child: DecoratedBox(
+        child: Container(
+          padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
-            color: MenuColors.card,
-            borderRadius: radius,
-            border: Border.all(color: glow ? MenuColors.blood : MenuColors.cardEdge, width: 2),
-            boxShadow: glow ? const [BoxShadow(color: Color(0x59FF1744), blurRadius: 24)] : null,
+            borderRadius: const BorderRadius.all(Radius.circular(Sp.s + 2)),
+            gradient: locked ? null : const SweepGradient(colors: bronzeRing),
+            color: locked ? MenuColors.cardEdge : null,
+            boxShadow: [
+              const BoxShadow(color: Color(0xCC000000), blurRadius: 14, offset: Offset(0, 6)),
+              if (glow) const BoxShadow(color: Color(0x40FF1744), blurRadius: 24),
+            ],
           ),
           child: ClipRRect(
             borderRadius: radius,
@@ -84,6 +91,18 @@ class ModeCard extends StatelessWidget {
                     alignment: Alignment(0, -0.25),
                     child: Icon(Icons.lock_outline, size: Sp.xxl, color: MenuColors.dim),
                   ),
+                IgnorePointer(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Sp.xs + 1),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(Radius.circular(Sp.xs)),
+                        border: Border.all(
+                            color: bronzeLine.withValues(alpha: locked ? 0.15 : 0.4), width: 1),
+                      ),
+                    ),
+                  ),
+                ),
                 if (badge != null)
                   Positioned(
                     top: Sp.s,
@@ -92,11 +111,11 @@ class ModeCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xCC000000),
                         borderRadius: BorderRadius.circular(Sp.s),
-                        border: Border.all(color: MenuColors.blood),
+                        border: Border.all(color: bronzeLine),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: Sp.s, vertical: Sp.xs),
-                        child: Text(badge!, style: MenuText.small(color: MenuColors.ember)),
+                        child: Text(badge!, style: MenuText.small(color: bronzeLight)),
                       ),
                     ),
                   ),
@@ -187,25 +206,10 @@ class _LengthChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
-      selected: selected,
       label: context.lang.t('الشوط لـ $n', 'Match to $n'),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: Sp.xxl + Sp.s,
-          height: Sp.touch,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Sp.m),
-            border: Border.all(color: selected ? MenuColors.ember : MenuColors.cardEdge, width: 2),
-            boxShadow:
-                selected ? const [BoxShadow(color: Color(0x66FF3B2F), blurRadius: 12)] : null,
-          ),
-          child: Text('$n',
-              style: MenuText.item(22, color: selected ? MenuColors.ember : MenuColors.ash)),
-        ),
+      child: SizedBox(
+        width: Sp.xxl + Sp.s,
+        child: ChoiceTile(label: '$n', selected: selected, onTap: onTap),
       ),
     );
   }
@@ -222,24 +226,19 @@ Future<T?> showMenuDialog<T>(
   return showDialog<T>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF0E0506),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Sp.m),
-        side: const BorderSide(color: MenuColors.cardEdge),
-      ),
       title: Text(title, style: MenuText.item(26, color: MenuColors.ember)),
       content:
           body == null ? null : Text(body, style: MenuText.small(color: MenuColors.bone, size: 17)),
       actions: [
         for (final (label, value, primary) in actions)
-          TextButton(
+          MenuButton(
+            label,
             key: Key('dialog_$label'),
+            kind: primary ? ButtonKind.main : ButtonKind.normal,
             onPressed: () {
               audio.play(Sound.click);
               Navigator.of(context).pop(value);
             },
-            child: Text(label,
-                style: MenuText.item(20, color: primary ? MenuColors.ember : MenuColors.dim)),
           ),
       ],
     ),
