@@ -88,13 +88,24 @@ class PortraitCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              // السطر الصغير بشريط لحالو فوق الصورة، لحتى ما يقعد على راس الشخصية
+                              if (eyebrow != null)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(Sp.s + 4, Sp.s, Sp.s + 4, Sp.xs),
+                                  child: Text(eyebrow!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: MenuText.small(color: MenuColors.ash, size: 15)),
+                                ),
                               // الصورة فوق: النص ما بيغطّي الوجه أبدًا، مهما كان طول الكرت
                               Expanded(
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
                                     art,
-                                    // الصورة بتذوب بشريط النص تحت، وعتمة خفيفة فوق للسطر الصغير
+                                    // الصورة بتذوب بشريط النص تحت، وشوي من فوق
                                     const DecoratedBox(
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
@@ -104,24 +115,13 @@ class PortraitCard extends StatelessWidget {
                                             _panel,
                                             Color(0x00070405),
                                             Color(0x00070405),
-                                            Color(0x99000000)
+                                            Color(0x66070405)
                                           ],
-                                          stops: [0, 0.3, 0.8, 1],
+                                          stops: [0, 0.3, 0.85, 1],
                                         ),
                                       ),
                                     ),
                                     if (locked) const Center(child: _LockMedallion()),
-                                    if (eyebrow != null)
-                                      Positioned(
-                                        top: Sp.s + 2,
-                                        left: Sp.s + 4,
-                                        right: Sp.s + 4,
-                                        child: Text(eyebrow!,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.center,
-                                            style: MenuText.small(color: MenuColors.ash, size: 15)),
-                                      ),
                                   ],
                                 ),
                               ),
