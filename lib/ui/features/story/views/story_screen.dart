@@ -13,6 +13,7 @@ import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/difficulty.dart';
 import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
+import 'package:mahbousa/ui/core/images.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
 import 'package:mahbousa/ui/core/widgets/portrait_card.dart';
@@ -30,6 +31,24 @@ class StoryScreen extends StatefulWidget {
 
 class _StoryScreenState extends State<StoryScreen> {
   late final StoryViewModel _vm = StoryViewModel(context.read<StoryRepository>());
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    // اللي بعد هالشاشة: مشهد الفصل الجاي، وصور بداية الغرف المفتوحة (كبسة عالكرت)
+    final repo = context.read<StoryRepository>();
+    () async {
+      await precacheStoryNext(context, repo);
+      if (!mounted) return;
+      await precacheFull(context, <String>[
+        for (final (i, c) in chapters.indexed)
+          if (repo.unlocked(i)) 'assets/story/intro_${c.villain.id}.webp',
+      ]);
+    }();
+  }
 
   @override
   void dispose() {

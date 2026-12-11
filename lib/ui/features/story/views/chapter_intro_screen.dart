@@ -60,6 +60,9 @@ class ChapterIntroScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ch = story.chapter;
     precacheTheme(context, _theme); // الطاولة جاهزة قبل ما يبلش الشوط (من الكاش إذا انحمّلت)
+    // مشهد الفصل اللي بعدو وصورته: بينحمّلوا وقت الدق، فبيطلعوا فورًا لما يربح
+    final next = chapters.indexOf(ch) + 1;
+    if (!story.quick && next < chapters.length) precacheChapter(context, chapters[next]);
     final l = context.lang;
     final length = ch.target == 1
         ? l.t('دق واحد', 'One game')
