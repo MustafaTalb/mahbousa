@@ -23,8 +23,6 @@ enum Sound {
   slap,
   door,
   ready,
-  match,
-  ignite,
   fire,
 }
 
