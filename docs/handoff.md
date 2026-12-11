@@ -62,7 +62,8 @@ Owner's mockup: narrow right panel (round portraits, pause, vertical ability bar
 board. Done: `sidePanelWidth` 128 dp on phones (15% up to 220 on tablets), board aspect capped at
 `kMaxBoardAspect` 1.66, 9 floor pictures in `assets/backdrops/` (`tool/backdrop_art.json`), the cellar's floor
 darkens with its candle intro. On phones the board is height-limited, so the board now takes the full screen height (no
-vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. Waiting for his look.
+vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. He then picked design 1 of 3 (bronze medallions, no panel box) and asked for the roll button between the board
+and the panel. Waiting for his look on the phone.
 
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
