@@ -16,6 +16,19 @@ void main() {
     for (final t in allTurns(v, white, 6, 5)) {
       expect(t.moves.every((m) => m.from != 8 && m.to != 8 && m.to != bearOff), isTrue);
     }
-    expect(jarTarget(s, white), isNotNull);
+    // الكومة الكبيرة (14) ما بتنسجن: بيختار الحجر الوحيد.
+    expect(jarTarget(s, white), 8);
+  });
+
+  test('jar: never locks a stack of more than $jarMaxStack (the start stack)', () {
+    expect(jarTarget(BoardState.initial(), white), isNull);
+    final s = BoardState.empty();
+    s.tc[23] = white;
+    s.cnt[23] = 10;
+    s.tc[12] = white;
+    s.cnt[12] = jarMaxStack;
+    s.tc[0] = black;
+    s.cnt[0] = 15;
+    expect(jarTarget(s, white), 12);
   });
 }

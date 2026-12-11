@@ -8,6 +8,9 @@ import 'package:mahbousa/domain/game/engine.dart';
 const int jarEvery = 3;
 const int jarTurns = 2;
 
+/// ما بيسجن كومة فيها أكتر من هيك حجار (متل حجار البداية): سجنها بيخنق اللعبة كلها.
+const int jarMaxStack = 5;
+
 /// اللوح متل ما بيشوفه [hero] والكومة على [point] بالقمقم: ما بتتحرك ولا حدا بينزل عليها.
 /// (الحجار بتنحسب إله بـ pin، لحتى "كل حجارك بالبيت" والشيل يضلوا صح.)
 BoardState jarView(BoardState s, int? point, int hero) {
@@ -25,11 +28,12 @@ final List<(int, int, int)> _rolls = <(int, int, int)>[
 ];
 
 /// الكومة اللي سجنها بيضرّ [hero] أكتر: أقل معدّل لأحسن دور إله على كل الرميات.
+/// الكوَم الأكبر من [jarMaxStack] ما بتنحسب؛ إذا ما في غيرها بيرجع null.
 int? jarTarget(BoardState s, int hero) {
   int? pick;
   var pickV = double.infinity;
   for (var p = 0; p < 24; p++) {
-    if (s.tc[p] != hero) continue;
+    if (s.tc[p] != hero || s.cnt[p] > jarMaxStack) continue;
     final view = jarView(s, p, hero);
     var total = 0.0;
     for (final (a, b, w) in _rolls) {

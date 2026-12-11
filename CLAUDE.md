@@ -183,7 +183,8 @@ The house goes ground floor → up to the roof → down to the cellar and under 
 - **web:** 2 webs on empty points of the hero's middle path; the hero cannot land there. They are re-spun every
   3 villain turns (`webView` gives the hero a board with the webs closed).
 - **jar:** every 3 of his turns the genie locks the hero stack that hurts most (by the net) for 2 hero turns.
-  It cannot move and nothing lands on it (`jarView`, works like the web).
+  It cannot move and nothing lands on it (`jarView`, works like the web). Never a stack of more than 5
+  (`jarMaxStack`, so never the start stack); with none to lock he tries again next turn.
 - **Cellar candles** (the shumu board, story or quick match, `cellar_candles.dart`): the board and side panel start
   dark with the 3 candles painted in the board's corners unlit; a match is struck and lights them one by one
   (bottom-left, top-left, top-right; each opens a pool of light), then the dark lifts. They burn all match (the flames
