@@ -687,6 +687,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               builder: (context, _) {
                 return LayoutBuilder(builder: (context, root) {
                   final total = Size(root.maxWidth, root.maxHeight);
+                  final box = _boardBox(total);
+                  final roll = _rollSpot(total, box);
                   return Stack(children: [
                     Padding(
                       // الطاولة بتاخد كل طول الشاشة (هي محدودة بالطول)، واللوحة بس إلها هامش.
@@ -713,36 +715,40 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           Expanded(
                             child: Padding(
                               // لهب شموع القبو بيطلع فوق حافة الطاولة: إلها هامش فوق.
-                              padding: EdgeInsets.only(top: _cellar != null ? Sp.m : 0),
-                              child: LayoutBuilder(builder: (context, area) {
-                                // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
-                                final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
-                                // وما بتنمطّ أعرض من صورها: الباقي بيبين فيه اللي تحتها.
-                                final w = min(area.maxWidth, h * kMaxBoardAspect);
-                                return Center(
-                                    child: DecoratedBox(
-                                        // ظل الطاولة على الأرض
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(h * 0.04),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                                color: Color(0xCC000000),
-                                                blurRadius: 24,
-                                                spreadRadius: 4,
-                                                offset: Offset(0, 6)),
-                                          ],
-                                        ),
-                                        child: SizedBox(
-                                            width: w,
-                                            height: h,
-                                            child: AbsorbPointer(
-                                                absorbing: _cellarDark, child: _boardArea()))));
-                              }),
+                              padding: EdgeInsets.only(top: box.top),
+                              child: Align(
+                                alignment: roll == null ? Alignment.center : Alignment.centerLeft,
+                                child: DecoratedBox(
+                                    // ظل الطاولة على الأرض
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(box.h * 0.04),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                            color: Color(0xCC000000),
+                                            blurRadius: 24,
+                                            spreadRadius: 4,
+                                            offset: Offset(0, 6)),
+                                      ],
+                                    ),
+                                    child: SizedBox(
+                                        width: box.w,
+                                        height: box.h,
+                                        child: AbsorbPointer(
+                                            absorbing: _cellarDark,
+                                            child: _boardArea(rollInTray: roll == null)))),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
+                    // زر الرمي بين الطاولة واللوحة (لما في محل)
+                    if (roll != null && _canRoll && viewModel.resignOffer == null)
+                      Positioned(
+                        left: roll.left,
+                        top: roll.top,
+                        child: _rollButton(roll.size),
+                      ),
                     _bubble(white, total),
                     _bubble(black, total),
                   ]);
@@ -755,7 +761,48 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _boardArea() {
+  /// حجم الطاولة: كل طول الشاشة (ناقص هامش القبو)، وما بتنمطّ أعرض من صورها.
+  ({double w, double h, double top}) _boardBox(Size total) {
+    final top = _cellar != null ? Sp.m : 0.0;
+    final room = total.width - 3 * Sp.s - sidePanelWidth(total);
+    // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+    final h = min(total.height - top, room / kMinBoardAspect);
+    return (w: min(room, h * kMaxBoardAspect), h: h, top: top);
+  }
+
+  /// محل زر الرمي بين الطاولة واللوحة، أو null إذا ما في محل (بيرجع عالصندوق).
+  ({double left, double top, double size})? _rollSpot(
+      Size total, ({double w, double h, double top}) box) {
+    final from = Sp.s + box.w;
+    // لحد طرف صور اللوحة (اللوحة إلها حافة فاضية Sp.s)
+    final to = total.width - Sp.s - sidePanelWidth(total) + Sp.s;
+    final tray = BoardGeometry(Size(box.w, box.h)).trayRect.width;
+    final size = min(rollButtonSize(tray), to - from - Sp.xs);
+    if (size < 44) return null;
+    return (
+      left: (from + to - size) / 2,
+      top: box.top + box.h / 2 - size / 2,
+      size: size,
+    );
+  }
+
+  bool get _canRoll {
+    final vm = viewModel;
+    return !_cellarDark &&
+        vm.isHumanTurn &&
+        ((vm.phase == Phase.opening && vm.openingDice == null) || vm.phase == Phase.waitingRoll);
+  }
+
+  Widget _rollButton(double size) {
+    final vm = viewModel;
+    return RollButton(
+      key: const Key('roll_button'),
+      size: size,
+      onRoll: vm.phase == Phase.opening ? vm.rollOpening : vm.rollDice,
+    );
+  }
+
+  Widget _boardArea({required bool rollInTray}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -870,7 +917,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            ..._hud(g),
+            ..._hud(g, rollInTray: rollInTray),
             ResultOverlay(
               viewModel: viewModel,
               players: widget.players,
@@ -890,23 +937,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   /// فوق الطاولة: زر الرمي بالصندوق، المساعدة بالزاوية، رسالة قصيرة، وعرض التسليم.
-  List<Widget> _hud(BoardGeometry g) {
+  List<Widget> _hud(BoardGeometry g, {required bool rollInTray}) {
     final vm = viewModel;
-    final canRoll = !_cellarDark &&
-        vm.isHumanTurn &&
-        ((vm.phase == Phase.opening && vm.openingDice == null) || vm.phase == Phase.waitingRoll);
     final rollSize = rollButtonSize(g.trayRect.width);
     final offer = vm.resignOffer;
     return <Widget>[
-      if (canRoll && offer == null)
+      if (rollInTray && _canRoll && offer == null)
         Positioned(
           left: g.trayRect.center.dx - rollSize / 2,
           top: g.trayRect.center.dy - rollSize / 2,
-          child: RollButton(
-            key: const Key('roll_button'),
-            size: rollSize,
-            onRoll: vm.phase == Phase.opening ? vm.rollOpening : vm.rollDice,
-          ),
+          child: _rollButton(rollSize),
         ),
       if (vm.clockMs > 0)
         Positioned(

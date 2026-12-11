@@ -76,7 +76,7 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     const ready = Color(0xFFFFD54F);
-    const off = Color(0xFF4A3A30);
+    const off = Color(0xFF9A7740); // نحاس، متل حلقات اللوحة
     final full = _full;
     final live = _live;
     final charge = widget.charge.clamp(0.0, 1.0);
@@ -122,10 +122,13 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: const Color(0xE6120707),
+                    gradient: const RadialGradient(colors: [Color(0xFF2A1A12), Color(0xFF0E0806)]),
                     shape: BoxShape.circle,
-                    border: Border.all(color: edge, width: live ? 2 : 1.5),
-                    boxShadow: glow,
+                    border: Border.all(color: edge, width: 2),
+                    boxShadow: glow ??
+                        const [
+                          BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2))
+                        ],
                   ),
                   child: Icon(abilityIcon(widget.ability), size: 18, color: fg),
                 ),
