@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: the release notes list the commits since the last release
 
       - uses: actions/setup-java@v5
         with:
@@ -161,11 +163,18 @@ jobs:
       # N = the CI run number, so every build has a higher versionCode than the one
       # before (2000 + run number). With a fixed N every build was 2001 and some phones
       # refused to install a new build over an old one with the same code.
+      # Version: major.minor from pubspec.yaml + the run number, e.g. 1.0.49. The app shows it
+      # (versionName), and the release is tagged v1.0.49 and named "Mahbousa v1.0.49".
+      - name: Version
+        run: |
+          base=$(sed -nE 's/^version: *([0-9]+\.[0-9]+).*/\1/p' pubspec.yaml)
+          echo "VERSION=$base.${{ github.run_number }}" >> "$GITHUB_ENV"
+
       - name: Build APK
         # Up to 3 tries: a 429 from Maven Central is temporary.
         run: |
           for i in 1 2 3; do
-            flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=${{ github.run_number }} && exit 0
+            flutter build apk --release --split-per-abi --target-platform android-arm64 --build-number=${{ github.run_number }} --build-name=$VERSION && exit 0
             echo "build failed (try $i), waiting before retrying"; sleep $((60 * i))
           done
           exit 1
@@ -183,12 +192,43 @@ jobs:
           name: mahbousa-apk
           path: mahbousa.apk
 
+      # Release notes: every commit since the previous release (commit subjects are written to be
+      # read here), then how to install, in English and Arabic.
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev" >/dev/null; then
+            range="$prev..HEAD"
+          else
+            git fetch --tags -q || true
+            if [ -n "$prev" ] && git rev-parse -q --verify "refs/tags/$prev" >/dev/null; then range="$prev..HEAD"; else range="-10"; fi
+          fi
+          {
+            echo "## What's new"
+            echo
+            git log --no-merges --pretty='- %s (%h)' $range | sed -E 's/ ?\[skip ci\]//'
+            echo
+            echo "## Install"
+            echo
+            echo "Download **mahbousa.apk** below and open it on your Android phone. It updates the installed game."
+            echo
+            echo "حمّل **mahbousa.apk** وافتحه على جوالك، وبيتحدّث فوق النسخة اللي عندك."
+            # Tags are deleted when a newer release comes, so link by commits, not by tags.
+            if [ "$range" != "-10" ]; then
+              prev_sha=$(git rev-parse --short "$prev^{commit}")
+              echo; echo "**Full changes:** https://github.com/$GITHUB_REPOSITORY/compare/$prev_sha...${GITHUB_SHA::7}"
+            fi
+          } > release_notes.md
+          cat release_notes.md
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: المحبوسة - نسخة ${{ github.run_number }}
-          body: حمّل mahbousa.apk وثبّته على جوالك.
+          tag_name: v${{ env.VERSION }}
+          name: Mahbousa v${{ env.VERSION }}
+          body_path: release_notes.md
           files: mahbousa.apk
           make_latest: true
 
@@ -197,7 +237,7 @@ jobs:
       - name: Delete older releases
         env:
           GH_TOKEN: ${{ github.token }}
-          KEEP: build-${{ github.run_number }}
+          KEEP: v${{ env.VERSION }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.tag_name != \"$KEEP\") | \"\(.id) \(.tag_name)\"" |
