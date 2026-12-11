@@ -126,6 +126,8 @@ the AI, architecture, and story or character writing.
 
 **Saving and resign**
 - No match is saved. Leaving mid-match asks first, and the match is lost.
+- In-game layout: the board stands on a realistic floor picture of its room (`BoardTheme.backdrop`); a narrow side
+  panel on the right holds the two round portraits (score badge), the pause button and the vertical ability bar.
 - In-game header: one pause button (it stops the computer and the clock) plus the ability bar. The pause menu has:
   continue, resign the game, restart the match (scores reset), settings and exit. A resign costs 1 point, or 2 if the
   net gives the opponent P(mars or khashab) >= 0.5 (`resignPoints`). In two-player mode the side to play resigns.
@@ -355,6 +357,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/boards/<villain>_{wide,tall}.webp`, `..._checker_{light,dark}.webp` | FLUX.2 material pictures | `python3 tool/make_board_sources.py <id>` (prompts in `tool/board_sources.json`; the model cannot draw clean triangles), then `make_board.py <id>` and `make_checkers.py <id> [--thresh=N]` (raise N if a drop shadow is caught). |
 | `assets/story/<key>.webp` (cutscenes, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py [key ...] [--force]`, prompts in `tool/story_scenes.json`. The final boss stays secret (only abyss_3: two red eyes). |
 | `assets/story/intro_<id>.webp` (1200x1200) | FLUX.2 edits of each base picture | `python3 tool/make_story_scenes.py --data tool/intro_art.json [key]`. |
+| `assets/backdrops/<board image>.webp` (the floor under each picture board, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py --data tool/backdrop_art.json [key ...] [--force]` (top-down floor, no objects). |
 | `assets/menu/card_*.webp` | FLUX.2 (two_player uses hajji's and nimer's bases as references) | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. |
 | `assets/menu/room_scene.webp` | the owner's picture (7 white candles + 1 red for the secret boss) | WebP q88; flames and dust in `menu_scene.dart`. |
 | `assets/fonts/` | Aref Ruqaa, Amiri, IM Fell English, New Rocker (English logo only, `MenuText.logoStyle`) (SIL OFL 1.1, licences next to them) | Google Fonts. `python3 tool/make_arabic_fonts.py` makes Arabic-only subsets (`*Arabic-Bold.ttf`, no Latin letters) used as primary families, with IM Fell as `fontFamilyFallback`, so English draws in IM Fell and Arabic metrics stay the same. |

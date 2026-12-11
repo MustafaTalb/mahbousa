@@ -1,0 +1,23 @@
+{
+  "out": "assets/backdrops",
+  "size": [
+    1536,
+    864
+  ],
+  "out_size": [
+    1600,
+    900
+  ],
+  "style": "Seamless ground texture seen straight from above, flat top-down orthographic view, even framing, no horizon, no perspective, no objects, no people, no text, photorealistic, dark horror, high detail.",
+  "panels": {
+    "shaitan": "The floor of a deep volcanic cavern: rough cracked black basalt rock and scattered broken stones, a few thin cracks glowing with red-orange lava, tiny glowing embers and grey ash, thin wisps of smoke near the edges. Mostly very dark, the light is low and warm red, coming from the cracks.",
+    "shami": "A dark antique walnut wooden table top filling the whole frame, deep wood grain, faint old scratches and worn polish, a little dust, soft warm light in the middle, edges falling into darkness. Only the wood surface, nothing on it.",
+    "khayal": "An old faded Persian carpet on a dark floor, deep red and indigo patterns, worn threads, dust, a cold pale moonlight, edges falling into darkness.",
+    "ghoula": "An old stone kitchen floor of rough dark slabs, spilled flour, scattered onion skins and a few dried dark red stains, dim warm light, edges falling into darkness.",
+    "nabbash": "Dark damp graveyard soil seen from above, dead brown leaves, small roots and pebbles, a little moss, cold blue moonlight, edges falling into darkness.",
+    "abulwaqt": "Old dark wooden floor planks with scattered small brass clock gears, springs and dust, dim amber light, edges falling into darkness.",
+    "ankabut": "Dusty old attic floor boards covered with thick grey cobwebs and dust, a few dead insects, dim cold light, edges falling into darkness.",
+    "mared": "Old cracked rooftop terrace tiles of dull grey clay at night, sand and dust, a few dry leaves, dim cold moonlight, muted colours, edges falling into darkness.",
+    "shumu": "Old cellar stone floor of rough dark flagstones, puddles of melted candle wax, wax drips and soot, dim warm candle light, edges falling into darkness."
+  }
+}

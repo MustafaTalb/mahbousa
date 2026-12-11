@@ -30,6 +30,7 @@ flutter:
     - assets/avatars/
     - assets/menu/
     - assets/boards/
+    - assets/backdrops/
     - assets/story/
   fonts:
     - family: ArefRuqaa

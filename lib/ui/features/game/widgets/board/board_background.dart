@@ -79,6 +79,7 @@ void precacheTheme(BuildContext context, BoardTheme theme) {
     theme.imageFor(board),
     theme.checkerAsset(light: true),
     theme.checkerAsset(light: false),
+    theme.backdrop,
   ]) {
     if (asset != null) precacheImage(AssetImage(asset), context, onError: (e, s) {});
   }

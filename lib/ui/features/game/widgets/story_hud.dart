@@ -18,7 +18,7 @@ IconData abilityIcon(Ability a) => switch (a) {
       Ability.luck => Icons.auto_awesome,
     };
 
-/// زر قدرة البطل: شريط شحن (0..1) فيه اسم القدرة. بينبض ويتوهّج بس لما تقدر تستعملها هلق
+/// زر قدرة البطل: أيقونة وتحتها شريط شحن (0..1) بالطول، باللوحة الجانبية. بينبض ويتوهّج بس لما تقدر تستعملها هلق
 /// (متلًا الحظ قبل الرمي بس): إذا مليانة وما بتنفع هلق بيضل ذهبي هادي.
 class AbilityButton extends StatefulWidget {
   const AbilityButton(
@@ -76,7 +76,6 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     const ready = Color(0xFFFFD54F);
-    const ring = Color(0xFF80DEEA);
     const off = Color(0xFF4A3A30);
     final full = _full;
     final live = _live;
@@ -96,76 +95,77 @@ class _AbilityButtonState extends State<AbilityButton> with SingleTickerProvider
                 widget.onTap();
               }
             : null,
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _pulse,
-            builder: (context, _) {
-              final t = Curves.easeInOut.transform(_pulse.value);
-              final edge = live
-                  ? ready.withValues(alpha: 0.7 + 0.3 * t)
-                  : full
-                      ? ready.withValues(alpha: 0.45)
-                      : off;
-              final fg = live
-                  ? ready
-                  : full
-                      ? ready.withValues(alpha: 0.6)
-                      : const Color(0xFFB8A898);
-              final radius = BorderRadius.circular(20);
-              return Container(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xE6120707),
-                  borderRadius: radius,
-                  border: Border.all(color: edge, width: live ? 2 : 1.5),
-                  boxShadow: live
-                      ? [
-                          BoxShadow(
-                              color: ready.withValues(alpha: 0.2 + 0.3 * t), blurRadius: 6 + 6 * t)
-                        ]
-                      : null,
+        child: AnimatedBuilder(
+          animation: _pulse,
+          builder: (context, _) {
+            final t = Curves.easeInOut.transform(_pulse.value);
+            final edge = live
+                ? ready.withValues(alpha: 0.7 + 0.3 * t)
+                : full
+                    ? ready.withValues(alpha: 0.45)
+                    : off;
+            final fg = live
+                ? ready
+                : full
+                    ? ready.withValues(alpha: 0.6)
+                    : const Color(0xFFB8A898);
+            final glow = live
+                ? [
+                    BoxShadow(
+                        color: ready.withValues(alpha: 0.25 + 0.35 * t), blurRadius: 6 + 8 * t)
+                  ]
+                : null;
+            return Column(
+              children: [
+                // أيقونة القدرة
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: const Color(0xE6120707),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: edge, width: live ? 2 : 1.5),
+                    boxShadow: glow,
+                  ),
+                  child: Icon(abilityIcon(widget.ability), size: 18, color: fg),
                 ),
-                child: ClipRRect(
-                  borderRadius: radius,
-                  child: Stack(
-                    children: [
-                      // الشحنة: تعبئة من البداية
-                      Positioned.fill(
+                const SizedBox(height: Sp.xs),
+                // الشحنة: شريط بالطول بيتعبّى من تحت
+                Expanded(
+                  child: Container(
+                    width: 12,
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6120707),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: edge, width: 1.2),
+                      boxShadow: glow,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
                         child: FractionallySizedBox(
-                          alignment: AlignmentDirectional.centerStart,
-                          widthFactor: charge,
-                          child: ColoredBox(
-                              color: (full ? ready : ring).withValues(alpha: full ? 0.16 : 0.22)),
-                        ),
-                      ),
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Sp.s),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(abilityIcon(widget.ability), size: 20, color: fg),
-                              const SizedBox(width: Sp.s),
-                              Flexible(
-                                child: Text(
-                                  full ? name : '$name $pct%',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.fade,
-                                  softWrap: false,
-                                  style: TextStyle(
-                                      color: fg, fontSize: 15, fontWeight: FontWeight.bold),
-                                ),
+                          heightFactor: charge,
+                          widthFactor: 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: full
+                                    ? [const Color(0xFFFF8F00), ready]
+                                    : [const Color(0xFF8E2A10), const Color(0xFFFF6E40)],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              );
-            },
-          ),
+              ],
+            );
+          },
         ),
       ),
     );

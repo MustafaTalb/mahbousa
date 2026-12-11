@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -11,6 +13,13 @@ void main() {
         shami.imageFor(estimatedBoardSize(const Size(873, 393))), 'assets/boards/shami_wide.webp');
     expect(
         shami.imageFor(estimatedBoardSize(const Size(1280, 800))), 'assets/boards/shami_tall.webp');
+  });
+
+  test('every picture board has a backdrop file', () {
+    for (final t in allThemes) {
+      final b = t.backdrop;
+      if (b != null) expect(File(b).existsSync(), isTrue, reason: b);
+    }
   });
 
   testWidgets('precached checker images are there on the first frame (no painted flash)',

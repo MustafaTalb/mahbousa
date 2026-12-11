@@ -32,15 +32,17 @@ Future<(Size card, Size board)> _layout(WidgetTester tester, Size screen, double
 }
 
 void main() {
-  testWidgets('phones keep the 215 wide character cards', (tester) async {
-    final (card, _) = await _layout(tester, const Size(2340, 1080), 2.75);
-    expect(card.width, 215);
+  testWidgets('phones get a narrow panel with round portraits', (tester) async {
+    final (card, board) = await _layout(tester, const Size(2340, 1080), 2.75);
+    expect(card.width, card.height);
+    expect(card.width, greaterThan(100));
+    expect(board.width / board.height, lessThanOrEqualTo(1.67));
   });
 
   testWidgets('tablets get bigger character cards and a board that is not too tall',
       (tester) async {
     final (card, board) = await _layout(tester, const Size(2560, 1600), 2.0);
-    expect(card.width, greaterThan(280));
+    expect(card.width, greaterThan(150));
     expect(board.width / board.height, greaterThanOrEqualTo(1.3));
   });
 }

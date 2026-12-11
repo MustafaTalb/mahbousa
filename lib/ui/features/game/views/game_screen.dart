@@ -667,66 +667,84 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       ),
       child: Scaffold(
         backgroundColor: GameColors.bg,
-        body: SafeArea(
-          child: AnimatedBuilder(
-            animation: Listenable.merge(<Listenable>[
-              viewModel,
-              _flight,
-              _impact,
-              _overlay,
-              _diceThrow,
-              _steal,
-              _slap,
-              _pop[0],
-              _pop[1],
-              if (_cellar != null) _cellar!,
-            ]),
-            builder: (context, _) {
-              return LayoutBuilder(builder: (context, root) {
-                final total = Size(root.maxWidth, root.maxHeight);
-                return Stack(children: [
-                  Padding(
-                    padding: const EdgeInsets.all(Sp.s),
-                    // اللوحة عاليمين والطاولة عاليسار بكل اللغات (الفقاعات والكف محسوبين هيك).
-                    child: Row(
-                      textDirection: TextDirection.rtl,
-                      children: [
-                        SizedBox(
-                          width: sidePanelWidth(total),
-                          child: _darkPanel(SidePanel(
-                            viewModel: viewModel,
-                            theme: widget.theme,
-                            players: widget.players,
-                            moods: <Mood>[_moodOf(0), _moodOf(1)],
-                            slapT: _slap.isAnimating ? _slap.value : 0,
-                            slapWinner: _slapWinner,
-                            onPause: _openPause,
-                            headerAction: _headerButtons(),
-                          )),
-                        ),
-                        const SizedBox(width: Sp.s),
-                        Expanded(
-                          child: LayoutBuilder(builder: (context, area) {
-                            // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
-                            final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
-                            return Center(
-                                child: SizedBox(
-                                    width: area.maxWidth,
-                                    height: h,
-                                    child: AbsorbPointer(
-                                        absorbing: _cellarDark, child: _boardArea())));
-                          }),
-                        ),
-                      ],
+        body: Stack(fit: StackFit.expand, children: [
+          if (widget.theme.backdrop != null)
+            _Backdrop(asset: widget.theme.backdrop!, dark: _cellar),
+          SafeArea(
+            child: AnimatedBuilder(
+              animation: Listenable.merge(<Listenable>[
+                viewModel,
+                _flight,
+                _impact,
+                _overlay,
+                _diceThrow,
+                _steal,
+                _slap,
+                _pop[0],
+                _pop[1],
+                if (_cellar != null) _cellar!,
+              ]),
+              builder: (context, _) {
+                return LayoutBuilder(builder: (context, root) {
+                  final total = Size(root.maxWidth, root.maxHeight);
+                  return Stack(children: [
+                    Padding(
+                      padding: const EdgeInsets.all(Sp.s),
+                      // اللوحة عاليمين والطاولة عاليسار بكل اللغات (الفقاعات والكف محسوبين هيك).
+                      child: Row(
+                        textDirection: TextDirection.rtl,
+                        children: [
+                          SizedBox(
+                            width: sidePanelWidth(total),
+                            child: _darkPanel(SidePanel(
+                              viewModel: viewModel,
+                              theme: widget.theme,
+                              players: widget.players,
+                              moods: <Mood>[_moodOf(0), _moodOf(1)],
+                              slapT: _slap.isAnimating ? _slap.value : 0,
+                              slapWinner: _slapWinner,
+                              onPause: _openPause,
+                              headerAction: _headerButtons(),
+                            )),
+                          ),
+                          const SizedBox(width: Sp.s),
+                          Expanded(
+                            child: LayoutBuilder(builder: (context, area) {
+                              // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
+                              final h = min(area.maxHeight, area.maxWidth / kMinBoardAspect);
+                              // وما بتنمطّ أعرض من صورها: الباقي بيبين فيه اللي تحتها.
+                              final w = min(area.maxWidth, h * kMaxBoardAspect);
+                              return Center(
+                                  child: DecoratedBox(
+                                      // ظل الطاولة على الأرض
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(h * 0.04),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                              color: Color(0xCC000000),
+                                              blurRadius: 24,
+                                              spreadRadius: 4,
+                                              offset: Offset(0, 6)),
+                                        ],
+                                      ),
+                                      child: SizedBox(
+                                          width: w,
+                                          height: h,
+                                          child: AbsorbPointer(
+                                              absorbing: _cellarDark, child: _boardArea()))));
+                            }),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  _bubble(white, total),
-                  _bubble(black, total),
-                ]);
-              });
-            },
+                    _bubble(white, total),
+                    _bubble(black, total),
+                  ]);
+                });
+              },
+            ),
           ),
-        ),
+        ]),
       ),
     );
   }
@@ -1038,6 +1056,43 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           child: child,
         ),
       ),
+    );
+  }
+}
+
+/// الأرض اللي تحت الطاولة: صورة بتعبّي الشاشة، مغمّقة شوي عالأطراف لتبين الطاولة.
+class _Backdrop extends StatelessWidget {
+  const _Backdrop({required this.asset, this.dark});
+
+  final String asset;
+
+  /// مشهد توليع القبو: الأرض كمان بتبلّش بالعتمة.
+  final Animation<double>? dark;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(fit: StackFit.expand, children: [
+        Image.asset(asset,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (context, error, stack) => const SizedBox.shrink()),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              radius: 1.1,
+              colors: [Color(0x33000000), Color(0xB3000000)],
+            ),
+          ),
+        ),
+        if (dark != null)
+          AnimatedBuilder(
+            animation: dark!,
+            builder: (context, _) =>
+                ColoredBox(color: Colors.black.withValues(alpha: cellarDark(dark!.value))),
+          ),
+      ]),
     );
   }
 }

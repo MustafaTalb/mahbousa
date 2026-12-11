@@ -47,6 +47,10 @@ class BoardTheme {
   /// صور جاهزة للحجار بدل الرسم (`assets/boards/<checkers>_checker_light.webp` و `_dark.webp`، tool/make_checkers.py).
   final String? checkers;
 
+  /// الأرض اللي الطاولة محطوطة عليها، بتعبّي الشاشة ورا الطاولة واللوحة
+  /// (`assets/backdrops/<image>.webp`، tool/backdrop_art.json)، بس للطاولات المصوّرة.
+  String? get backdrop => image == null ? null : 'assets/backdrops/$image.webp';
+
   const BoardTheme({
     required this.name,
     required this.subtitle,

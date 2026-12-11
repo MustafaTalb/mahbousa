@@ -56,6 +56,14 @@ current state and how to start.
 
 - Nothing temporary: quick match is locked again; the owner uses the hidden test mode (7 taps on the home title).
 
+## Game layout (2026-12-11, on the branch, not merged)
+
+Owner's mockup: narrow right panel (round portraits, pause, vertical ability bar) and a realistic floor under the
+board. Done: `sidePanelWidth` 128 dp on phones (15% up to 220 on tablets), board aspect capped at
+`kMaxBoardAspect` 1.66, 9 floor pictures in `assets/backdrops/` (`tool/backdrop_art.json`), the cellar's floor
+darkens with its candle intro. On phones the board is height-limited, so it barely grows; the freed space shows the
+floor. Waiting for his look.
+
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
 - **Difficulty of chapters 1-4:** medium (net 1-ply) is already stronger than the old hard AI. If too hard, make
