@@ -65,20 +65,29 @@ darkens with its candle intro. On phones the board is height-limited, so the boa
 vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. He then picked design 1 of 3 (bronze medallions, no panel box) and asked for the roll button between the board
 and the panel. Waiting for his look on the phone.
 
-## 3D villain trial (2026-12-11, next session)
+## 3D villain trial (2026-12-11, REJECTED by the owner: "the worst model I've seen")
 
-The owner wants a first-person feel: at big moments (pin, khashab, curse) the camera rises from the board to the
-villain sitting across the table, breathing. A 2.5D HTML mock (layered pictures) was rejected: "looks like stacked
-pictures, not 3D". Plan: try one real 3D villain.
-- Input picture: `tool/model3d/shaitan_bust.png` (FLUX edit of shaitan's base, waist up, grey background).
-  `tool/model3d/fpv_end_frame.jpg` is a cinematic first-person still (for TAAFT video prompts).
-- Tool: TRELLIS (MIT) on Hugging Face (`trellis-community/TRELLIS` space) -> GLB. Then show it in a three.js scene
-  (Chromium here renders WebGL): the demon behind a table with our board, a breathing idle, a camera move from the
-  board up to him; record a video for the owner.
-- Environment: the session must run on the "mahbousa" environment with hosts huggingface.co and
-  trellis-community-trellis.hf.space allowed, plus the Cloudflare and Gemini keys (they were only on Default).
-- If it works, the app route is Unity in Flutter (`flutter_unity_widget`, MIT) or pre-rendered video; decide with
-  the owner. Unreal cannot be embedded in Flutter.
+Goal: at big moments (pin, khashab, curse) the camera rises from the board to the villain across the table, breathing.
+The 2.5D layered mock was rejected. A TRELLIS single-image 3D model in a three.js scene was also rejected (GLB and scene deleted; only
+`make_glb.py` kept). Single-image 3D is far below the quality bar. Next step offered: AI image-to-video clips from
+our own art (as in the marketing intro), played in the app.
+- `tool/model3d/make_glb.py <picture> <out.glb> [--seed --steps --simplify --tex]`: TRELLIS space (MIT) via
+  gradio_client. Anonymous ZeroGPU quota here is 0; the "mahbousa" environment has the owner's Hugging Face token as a
+  network secret for huggingface.co and trellis-community-trellis.hf.space. The script sends it as `Authorization`
+  (gradio_client's own `token=` uses `x-hf-authorization`, which the proxy does not fill). Each run costs ~2 min of
+  the free daily GPU quota.
+- `tool/model3d/shaitan.glb`: from `shaitan_bust.png`, seed 1, simplify 0.85, texture 2048 (0.95 baked visible
+  triangles into the skull). TRELLIS turns his curled horns into round "ears" on every seed, so the scene folds those
+  vertices into the hood and adds procedural spiral ram horns.
+- `tool/model3d/scene/scene.html` (three.js 0.170): dark table + `shaitan_wide.webp` board; breathing and head sway in
+  a vertex shader (no rig), hot texture colours (eyes, ember cracks) glow and pulse, eye sprites, embers, smoke, a
+  camera that starts on the board and rises to him. `record.js` renders frames in Chromium; the audio for the trial
+  was a synthesized drone + breathing synced to the chest + `shaitan_gloat_1`.
+- If the owner likes it, the app route is Unity in Flutter (`flutter_unity_widget`, MIT) or pre-rendered clips per
+  villain; decide with him. Unreal cannot be embedded in Flutter.
+- Environment: "mahbousa" has hosts huggingface.co and trellis-community-trellis.hf.space and the Cloudflare key.
+  The Gemini key (header `x-goog-api-key`) cannot be saved from the credential card; the owner must add it in the
+  environment settings (Network secrets) for voice work.
 
 ## Waiting for the owner's feedback (ask after he plays the new build)
 
