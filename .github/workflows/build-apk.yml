@@ -215,7 +215,11 @@ jobs:
             echo "Download **mahbousa.apk** below and open it on your Android phone. It updates the installed game."
             echo
             echo "حمّل **mahbousa.apk** وافتحه على جوالك، وبيتحدّث فوق النسخة اللي عندك."
-            [ -n "$prev" ] && { echo; echo "**Full changes:** https://github.com/$GITHUB_REPOSITORY/compare/$prev...v$VERSION"; }
+            # Tags are deleted when a newer release comes, so link by commits, not by tags.
+            if [ "$range" != "-10" ]; then
+              prev_sha=$(git rev-parse --short "$prev^{commit}")
+              echo; echo "**Full changes:** https://github.com/$GITHUB_REPOSITORY/compare/$prev_sha...${GITHUB_SHA::7}"
+            fi
           } > release_notes.md
           cat release_notes.md
 
