@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/data/repositories/audio_repository.dart';
 import 'package:mahbousa/data/repositories/story_repository.dart';
-import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/domain/story/chapter.dart';
 import 'package:mahbousa/domain/story/difficulty.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
@@ -16,9 +15,10 @@ import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/core/widgets/portrait_card.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/play/view_models/play_view_model.dart';
-import 'package:mahbousa/ui/features/play/widgets/mode_card.dart';
+import 'package:mahbousa/ui/features/play/widgets/mode_card.dart' show LengthChips;
 import 'package:mahbousa/ui/features/setup/views/character_picker_screen.dart';
 
 class QuickMatchScreen extends StatefulWidget {
@@ -99,7 +99,7 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                     const SizedBox(height: Sp.m),
                     Expanded(
                       child: LayoutBuilder(builder: (context, c) {
-                        final w = (c.maxHeight * 0.85).clamp(140.0, 320.0);
+                        final w = (c.maxHeight * 0.72).clamp(140.0, 320.0);
                         return ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: opponents.length,
@@ -108,23 +108,25 @@ class _QuickMatchScreenState extends State<QuickMatchScreen> {
                             final o = opponents[i];
                             return SizedBox(
                               width: w,
-                              child: ModeCard(
+                              child: PortraitCard(
                                 key: Key('quick_${o.character.id}'),
+                                locked: !o.unlocked,
+                                image: o.unlocked ? cardAsset(o.character) : null,
+                                imageAlign: const Alignment(0, -0.4),
                                 title: o.unlocked
                                     ? o.character.name.of(context.lang)
                                     : context.lang.t('؟؟؟', '???'),
-                                sub: o.unlocked
-                                    ? _levelName(o, context.lang)
-                                    : context.lang.t('كمّل القصة لتفتحه', 'Unlock in the story'),
-                                titleSize: 24,
-                                locked: !o.unlocked,
+                                titleColor: MenuColors.ember,
+                                details: [
+                                  CardNote(
+                                      o.unlocked
+                                          ? _levelName(o, context.lang)
+                                          : context.lang
+                                              .t('كمّل القصة لتفتحه', 'Unlock in the story'),
+                                      maxLines: 1),
+                                ],
+                                // المقفول كمان بينكبس: بيقول ليش مقفول
                                 onTap: () => _pick(o),
-                                art: o.unlocked
-                                    ? Image.asset(avatarAsset(o.character, Mood.neutral),
-                                        fit: BoxFit.cover,
-                                        alignment: Alignment.topCenter,
-                                        errorBuilder: (context, e, s) => const SizedBox.shrink())
-                                    : const ColoredBox(color: Color(0xFF080506)),
                               ),
                             );
                           },

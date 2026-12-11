@@ -1,0 +1,45 @@
+{
+  "_comment": "Tall portraits for the character cards (hero picker, quick match): python3 tool/make_story_scenes.py --data tool/hero_card_art.json (each edits the character's base picture). Villains use assets/story/intro_<id>.webp.",
+  "out": "assets/cards",
+  "size": [
+    1152,
+    1536
+  ],
+  "out_size": [
+    900,
+    1200
+  ],
+  "style": "Keep the exact same character, face, clothes, colours, lighting, art style and background as the reference image. High detail, sharp focus, no text.",
+  "panels": {
+    "card_hajji": {
+      "text": "Show the same character from the waist up, centred, larger and in more detail, the background extended to a tall portrait frame with space above the head. Expression: calm, confident and brave, ready for a dangerous game.",
+      "refs": [
+        "tool/boss_art/hajji_base.jpg"
+      ]
+    },
+    "card_fahad": {
+      "text": "Show the same character from the waist up, centred, larger and in more detail, the background extended to a tall portrait frame with space above the head. Expression: calm, confident and brave, ready for a dangerous game.",
+      "refs": [
+        "tool/boss_art/fahad_base.jpg"
+      ]
+    },
+    "card_nimer": {
+      "text": "Show the same character from the waist up, centred, larger and in more detail, the background extended to a tall portrait frame with space above the head. Expression: calm, confident and brave, ready for a dangerous game.",
+      "refs": [
+        "tool/boss_art/nimer_base.jpg"
+      ]
+    },
+    "card_yasmin": {
+      "text": "Show the same character from the waist up, centred, larger and in more detail, the background extended to a tall portrait frame with space above the head. Expression: calm, confident and brave, ready for a dangerous game.",
+      "refs": [
+        "tool/boss_art/yasmin_base.jpg"
+      ]
+    },
+    "card_robot": {
+      "text": "Show the same character from the waist up, centred, larger and in more detail, the background extended to a tall portrait frame with space above the head. Expression: cheeky and smug, ready to win.",
+      "refs": [
+        "tool/boss_art/robot_base.jpg"
+      ]
+    }
+  }
+}

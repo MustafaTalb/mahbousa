@@ -6,6 +6,10 @@ import 'package:mahbousa/domain/models/character.dart';
 
 String avatarAsset(Character c, Mood mood) => 'assets/avatars/${c.id}_${mood.name}.webp';
 
+/// صورة كرت الشخصية الطولية: سكّان البيت صورة مقدّمة الفصل (1200)، والباقي assets/cards (900x1200).
+String cardAsset(Character c) =>
+    villains.contains(c) ? 'assets/story/intro_${c.id}.webp' : 'assets/cards/card_${c.id}.webp';
+
 /// بيحمّل كل الصور بالذاكرة لحتى ما ترمش وقت تغيير التعبير.
 Future<void> precacheAvatars(BuildContext context) async {
   for (final c in <Character>[...characters, ...computerPlayers, ...demons, ...villains]) {
