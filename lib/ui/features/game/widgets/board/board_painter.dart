@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
 import 'package:mahbousa/ui/features/game/widgets/board/board_colors.dart';
@@ -76,8 +77,9 @@ class BoardPainter extends CustomPainter {
   });
 
   /// لون دليل النقلات: ضو شمعة دهبي دافي (بدل الأخضر).
-  static const _guide = Color(0xFFFFC46B);
-  static const _gold = Color(0xFFFFCA28);
+  // دليل النزول وحلقة الحجر المختار: نحاس فاتح متل باقي اللعبة (لعنات اللعب إلها ألوانها)
+  static const _guide = Color(0xFFF0D08E);
+  static const _gold = bronzeLight;
 
   @override
   void paint(Canvas canvas, Size size) {
