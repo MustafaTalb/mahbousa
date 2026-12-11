@@ -18,11 +18,12 @@ current state and how to start.
 - **Intro film (2026-12-09):** finished and kept for marketing only, in `marketing/intro_{ar,en}.mp4` (not bundled:
   the owner did not want the APK to grow). It was wired into the app once (first launch + settings replay with
   `video_player`) and then reverted. Tools: `tool/intro/`.
-- **English (2026-12-07):** all texts done (Arabic is the default, English from settings). Voice language in settings (follows the text language
-  until set). **English voices: 247 of 346 clips verified** (`tool/check_voices.py`); the rest were removed (the old
-  batched transcription had put many clips on the wrong lines) and play in Arabic until redone. Redo them when the
-  Gemini quota resets, then run `tool/check_voices.py` on them:
-  `python3 tool/make_voices_gemini.py --lang en --redo hajji_gloat_3 hajji_gloat_3_f hajji_win_2 fahad_gloat_3 nimer_pinned_1 nimer_pinned_2_f nimer_gloat_1 nimer_khashab_win_1 nimer_double_1 nimer_win_1 nimer_lose_2 shaitan_pinned_3 shaitan_gloat_3 shaitan_win_1 shaitan_lose_1 shaitan_lose_2 khayal_khashab_win_1 khayal_double_1 ghoula_khashab_win_1 mared_pinned_1 mared_pinned_1_f mared_gloat_2_f mared_khashab_win_1 mared_khashab_lose_1 abulwaqt_gloat_1 abulwaqt_gloat_2 abulwaqt_win_1 abulwaqt_lose_1 abulwaqt_lose_1_f nabbash_khashab_win_1 nabbash_khashab_lose_1 nabbash_sheshbesh_1 nimer_ability_1 nimer_ability_2 ghoula_eat_1 abulwaqt_intro_1 robot_intro_1 hajji_pinned_deep_2 hajji_pinned_light_1 hajji_gloat_deep_1 hajji_gloat_deep_1_f hajji_gloat_deep_2 hajji_gloat_light_1 hajji_forced_release_1 hajji_freed_1 hajji_double_11 hajji_double_6_1 hajji_sheshbesh_1 fahad_sheshbesh_1 nimer_pinned_deep_2 nimer_forced_release_1 nimer_freed_1 nimer_double_11 nimer_sheshbesh_1 shaitan_pinned_light_1 shaitan_gloat_deep_2 shaitan_gloat_deep_2_f shaitan_gloat_light_1 shaitan_gloat_light_1_f shaitan_double_11 shaitan_double_6_1 shaitan_sheshbesh_1 shaitan_collapse_1 shaitan_collapse_2 shaitan_collapse_3 shaitan_collapse_3_f shaitan_chains_1 shaitan_chains_2 shaitan_chains_2_f khayal_freed_1 khayal_sheshbesh_1 ghoula_gloat_deep_1 ghoula_forced_release_1 ghoula_freed_1 ghoula_double_6_1 ghoula_sheshbesh_1 shumu_sheshbesh_1 mared_forced_release_1 mared_sheshbesh_1 abulwaqt_pinned_deep_1 abulwaqt_gloat_light_1 abulwaqt_forced_release_1 yasmin_gloat_1 yasmin_gloat_2 yasmin_gloat_3 yasmin_sheshbesh_1 yasmin_win_1 yasmin_pinned_deep_1 yasmin_pinned_light_1 ankabut_web_1_f ankabut_pinned_1_f ankabut_gloat_2 ankabut_pinned_light_1 ankabut_gloat_deep_1 ankabut_gloat_light_1 ankabut_forced_release_1 ankabut_double_1 ankabut_double_6_1 ankabut_sheshbesh_1`
+- **English (2026-12-07, voices finished 2026-12-11):** all texts done (Arabic is the default, English from settings).
+  Voice language in settings (follows the text language until set). **All 349 English clips exist.** The 99 that
+  were missing were recorded again; split errors (a neighbour's words at the start or end of a clip) were fixed
+  by cutting at the pauses. `tool/check_voices.py --lang en` still lists about 45 BAD: they are the transcriber
+  mishearing "Shesh Besh" / "Khashab" / "Double six" (66) / the accent, or stopping after the first pause.
+  Listen before redoing any of them.
 
 - **Ankabut board:** done (the owner's Gemini picture). Its web curse is now drawn by `web_overlay.dart`: wispy silk
   spun by a spider each time the webs move.
