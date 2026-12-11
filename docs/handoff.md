@@ -65,10 +65,12 @@ darkens with its candle intro. On phones the board is height-limited, so the boa
 vertical margin; the cellar keeps 16 dp on top for its flames): about 637x384 dp instead of 593x368 on his phone. He then picked design 1 of 3 (bronze medallions, no panel box) and asked for the roll button between the board
 and the panel. Waiting for his look on the phone.
 
-## 3D villain trial (2026-12-11, done; waiting for the owner's verdict)
+## 3D villain trial (2026-12-11, REJECTED by the owner: "the worst model I've seen")
 
 Goal: at big moments (pin, khashab, curse) the camera rises from the board to the villain across the table, breathing.
-The 2.5D layered mock was rejected. A real 3D trial is done and sent to the owner as a 12 s video.
+The 2.5D layered mock was rejected. A TRELLIS single-image 3D model in a three.js scene was also rejected (GLB and scene deleted; only
+`make_glb.py` kept). Single-image 3D is far below the quality bar. Next step offered: AI image-to-video clips from
+our own art (as in the marketing intro), played in the app.
 - `tool/model3d/make_glb.py <picture> <out.glb> [--seed --steps --simplify --tex]`: TRELLIS space (MIT) via
   gradio_client. Anonymous ZeroGPU quota here is 0; the "mahbousa" environment has the owner's Hugging Face token as a
   network secret for huggingface.co and trellis-community-trellis.hf.space. The script sends it as `Authorization`
