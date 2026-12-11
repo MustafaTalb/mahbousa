@@ -32,6 +32,7 @@ flutter:
     - assets/boards/
     - assets/backdrops/
     - assets/story/
+    - assets/cards/
   fonts:
     - family: ArefRuqaa
       fonts:

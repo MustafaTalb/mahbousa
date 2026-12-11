@@ -10,21 +10,13 @@ import 'package:mahbousa/ui/core/lang.dart';
 import 'package:mahbousa/domain/game/engine.dart';
 import 'package:mahbousa/domain/models/character.dart';
 import 'package:mahbousa/ui/core/theme/board_theme.dart';
+import 'package:mahbousa/ui/core/theme/bronze.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/features/game/view_models/game_view_model.dart';
 import 'package:mahbousa/ui/features/game/widgets/game_colors.dart';
 import 'package:mahbousa/ui/features/game/widgets/slap_hand.dart';
 import 'package:mahbousa/ui/features/game/widgets/story_hud.dart' show abilityButtonSize;
-
-/// نحاس قديم: حلقات الصور والأزرار.
-const List<Color> _bronze = [
-  Color(0xFF7A5A30),
-  Color(0xFFE6C47A),
-  Color(0xFF5E4020),
-  Color(0xFFD2AE62),
-  Color(0xFF7A5A30),
-];
 
 class SidePanel extends StatelessWidget {
   final GameViewModel viewModel;
@@ -95,7 +87,7 @@ class SidePanel extends StatelessWidget {
           padding: const EdgeInsets.all(2.5),
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: SweepGradient(colors: _bronze),
+            gradient: SweepGradient(colors: bronzeRing),
             boxShadow: [BoxShadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(0, 2))],
           ),
           child: const DecoratedBox(
@@ -155,7 +147,7 @@ class SidePanel extends StatelessWidget {
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const SweepGradient(colors: _bronze),
+              gradient: const SweepGradient(colors: bronzeRing),
               boxShadow: active
                   ? [BoxShadow(color: accent.withAlpha(170), blurRadius: 20, spreadRadius: 2)]
                   : const [
@@ -189,7 +181,7 @@ class SidePanel extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: SweepGradient(colors: _bronze),
+        gradient: SweepGradient(colors: bronzeRing),
         boxShadow: [BoxShadow(color: Color(0xCC000000), blurRadius: 4, offset: Offset(0, 2))],
       ),
       child: DecoratedBox(

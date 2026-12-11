@@ -336,7 +336,9 @@ lib/
   data/repositories/             settings, lines, audio (Sound enum, music), story (hero, level, stars, losses, hard wins),
                                  achievements
   ui/core/theme/                 board_theme.dart (themes incl. each villain's board), menu_theme.dart, spacing.dart (Sp tokens)
-  ui/core/widgets/               avatar.dart, menu_item.dart, menu_header.dart
+  ui/core/theme/bronze.dart      the bronze ring (in-game medallions, buttons, card frames)
+  ui/core/widgets/               avatar.dart (avatarAsset, cardAsset), menu_item.dart, menu_header.dart,
+                                 portrait_card.dart (character cards: hero picker, house rooms, quick match)
   ui/features/home/              title screen, widgets/menu_scene.dart (room picture, candles, dust)
   ui/features/play/              PlayScreen (modes), TwoPlayerScreen, QuickMatchScreen; PlayViewModel
   ui/features/setup/             theme and character pickers
@@ -375,6 +377,7 @@ to 23 (home 18..23). `relOf` and `absOf` convert to player-relative points.
 | `assets/boards/<villain>_{wide,tall}.webp`, `..._checker_{light,dark}.webp` | FLUX.2 material pictures | `python3 tool/make_board_sources.py <id>` (prompts in `tool/board_sources.json`; the model cannot draw clean triangles), then `make_board.py <id>` and `make_checkers.py <id> [--thresh=N]` (raise N if a drop shadow is caught). |
 | `assets/story/<key>.webp` (cutscenes, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py [key ...] [--force]`, prompts in `tool/story_scenes.json`. The final boss stays secret (only abyss_3: two red eyes). |
 | `assets/story/intro_<id>.webp` (1200x1200) | FLUX.2 edits of each base picture | `python3 tool/make_story_scenes.py --data tool/intro_art.json [key]`. |
+| `assets/cards/card_<id>.webp` (900x1200, heroes and robot; villains' cards use `intro_<id>`) | FLUX.2 edits of each base picture | `python3 tool/make_story_scenes.py --data tool/hero_card_art.json [key]`. Character cards (`PortraitCard`): picture on top fading into a dark text band, bronze frame; locked = no face, no name. |
 | `assets/backdrops/<board image>.webp` (the floor under each picture board, 1600x900) | FLUX.2 | `python3 tool/make_story_scenes.py --data tool/backdrop_art.json [key ...] [--force]` (top-down floor, no objects). |
 | `assets/menu/card_*.webp` | FLUX.2 (two_player uses hajji's and nimer's bases as references) | `python3 tool/make_story_scenes.py --data tool/menu_art.json`. |
 | `assets/menu/room_scene.webp` | the owner's picture (7 white candles + 1 red for the secret boss) | WebP q88; flames and dust in `menu_scene.dart`. |

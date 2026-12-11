@@ -15,6 +15,7 @@ import 'package:mahbousa/ui/core/theme/menu_theme.dart';
 import 'package:mahbousa/ui/core/theme/spacing.dart';
 import 'package:mahbousa/ui/core/widgets/avatar.dart';
 import 'package:mahbousa/ui/core/widgets/menu_header.dart';
+import 'package:mahbousa/ui/core/widgets/portrait_card.dart';
 import 'package:mahbousa/ui/features/game/widgets/story_hud.dart';
 import 'package:mahbousa/ui/features/story/view_models/story_view_model.dart';
 import 'package:mahbousa/ui/features/story/story_flow.dart';
@@ -184,8 +185,14 @@ class _StoryScreenState extends State<StoryScreen> {
 
   Widget _heroCard(Character c) {
     final a = abilityOf(c.id);
-    return _Tile(
+    final lang = context.lang;
+    return PortraitCard(
       key: Key('hero_${c.id}'),
+      image: cardAsset(c),
+      imageAlign: const Alignment(0, -0.35),
+      title: c.name.of(lang),
+      details: [CardTag(label: abilityName(a, lang), icon: abilityIcon(a))],
+      extra: [CardNote(abilityDesc(a, lang), maxLines: 3)],
       onTap: () {
         _click();
         _vm.chooseHero(c);
@@ -196,31 +203,6 @@ class _StoryScreenState extends State<StoryScreen> {
               .pushReplacement(MaterialPageRoute<void>(builder: (_) => storyFlowScreen(repo)));
         }
       },
-      child: LayoutBuilder(builder: (context, box) {
-        final size = (box.maxHeight * 0.42).clamp(40.0, 120.0);
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              Avatar(character: c, mood: Mood.happy, size: size, circle: false),
-              const SizedBox(height: Sp.s),
-              Text(c.name.of(context.lang),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: MenuText.item(20)),
-              const SizedBox(height: Sp.xs),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(abilityIcon(a), size: 18, color: const Color(0xFF80DEEA)),
-                  const SizedBox(width: Sp.xs),
-                  Text(abilityName(a, context.lang),
-                      style: MenuText.small(color: const Color(0xFF80DEEA), size: 16)),
-                ],
-              ),
-              Text(abilityDesc(a, context.lang),
-                  textAlign: TextAlign.center, style: MenuText.small(size: 14)),
-            ],
-          ),
-        );
-      }),
     );
   }
 
@@ -274,9 +256,31 @@ class _StoryScreenState extends State<StoryScreen> {
   Widget _roomCard(RoomInfo r, int i) {
     final ch = r.chapter;
     final locked = !r.unlocked;
-    return _Tile(
+    final lang = context.lang;
+    return PortraitCard(
       key: Key('room_${ch.id}'),
-      dim: locked,
+      locked: locked,
+      image: locked ? null : cardAsset(ch.villain),
+      imageAlign: const Alignment(0, -0.4),
+      eyebrow: '${i + 1}. ${ch.room.of(lang)}',
+      title: locked ? lang.t('؟؟؟', '???') : ch.villain.name.of(lang),
+      titleColor: MenuColors.ember,
+      details: [
+        if (!locked)
+          CardTag(
+              label: ch.curses.isEmpty
+                  ? lang.t('بدون لعنة', 'No curse')
+                  : ch.curses.map((c) => curseName(c, lang)).join(' + '),
+              color: MenuColors.ash),
+      ],
+      footer: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var s = 0; s < 3; s++)
+            Icon(s < r.stars ? Icons.star : Icons.star_border,
+                size: 20, color: s < r.stars ? MenuColors.gold : MenuColors.cardEdge),
+        ],
+      ),
       onTap: locked
           ? null
           : () {
@@ -284,56 +288,15 @@ class _StoryScreenState extends State<StoryScreen> {
               Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => ChapterIntroScreen(story: _vm.contextFor(ch), replay: true)));
             },
-      child: LayoutBuilder(builder: (context, box) {
-        final size = (box.maxHeight * 0.4).clamp(40.0, 140.0);
-        return Column(
-          children: [
-            Text('${i + 1}. ${ch.room.of(context.lang)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MenuText.item(18, color: MenuColors.ash)),
-            const SizedBox(height: Sp.s),
-            if (locked)
-              SizedBox(
-                  height: size,
-                  child: Icon(Icons.lock, size: size * 0.5, color: MenuColors.cardEdge))
-            else
-              Avatar(character: ch.villain, size: size, circle: false),
-            const SizedBox(height: Sp.s),
-            Text(locked ? context.lang.t('؟؟؟', '???') : ch.villain.name.of(context.lang),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MenuText.item(20, color: locked ? MenuColors.dim : MenuColors.ember)),
-            if (!locked)
-              Text(
-                  ch.curses.isEmpty
-                      ? context.lang.t('بدون لعنة', 'No curse')
-                      : ch.curses.map((c) => curseName(c, context.lang)).join(' + '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MenuText.small(size: 14)),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var s = 0; s < 3; s++)
-                  Icon(s < r.stars ? Icons.star : Icons.star_border,
-                      size: 22, color: s < r.stars ? MenuColors.gold : MenuColors.cardEdge),
-              ],
-            ),
-          ],
-        );
-      }),
     );
   }
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.child, required this.onTap, this.dim = false});
+  const _Tile({super.key, required this.child, required this.onTap});
 
   final Widget child;
   final VoidCallback? onTap;
-  final bool dim;
 
   @override
   Widget build(BuildContext context) {
@@ -347,9 +310,8 @@ class _Tile extends StatelessWidget {
           decoration: BoxDecoration(
             color: MenuColors.card,
             borderRadius: BorderRadius.circular(Sp.m),
-            border:
-                Border.all(color: dim ? MenuColors.cardEdge : const Color(0xFF7A1A14), width: 2),
-            boxShadow: dim ? null : const [BoxShadow(color: Color(0x33FF1744), blurRadius: 16)],
+            border: Border.all(color: const Color(0xFF7A1A14), width: 2),
+            boxShadow: const [BoxShadow(color: Color(0x33FF1744), blurRadius: 16)],
           ),
           child: child,
         ),
