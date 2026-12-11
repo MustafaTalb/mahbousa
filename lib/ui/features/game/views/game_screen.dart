@@ -715,7 +715,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           Expanded(
                             child: Padding(
                               // لهب شموع القبو بيطلع فوق حافة الطاولة: إلها هامش فوق.
-                              padding: EdgeInsets.only(top: box.top),
+                              padding:
+                                  EdgeInsets.only(top: box.top, left: roll == null ? 0 : box.lead),
                               child: Align(
                                 alignment: roll == null ? Alignment.center : Alignment.centerLeft,
                                 child: DecoratedBox(
@@ -762,20 +763,22 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   /// حجم الطاولة: كل طول الشاشة (ناقص هامش القبو)، وما بتنمطّ أعرض من صورها.
-  ({double w, double h, double top}) _boardBox(Size total) {
+  ({double w, double h, double top, double lead}) _boardBox(Size total) {
     final top = _cellar != null ? Sp.m : 0.0;
     final room = total.width - 3 * Sp.s - sidePanelWidth(total);
     // عالتابلت المساحة عالية: الطاولة ما بتصير أطول من kMinBoardAspect.
     final h = min(total.height - top, room / kMinBoardAspect);
-    return (w: min(room, h * kMaxBoardAspect), h: h, top: top);
+    final w = min(room, h * kMaxBoardAspect);
+    // شوية أرضية بتبين عشمال الطاولة (من المحل الفاضي جنبها)
+    return (w: w, h: h, top: top, lead: min(Sp.m, room - w));
   }
 
   /// محل زر الرمي بين الطاولة واللوحة، أو null إذا ما في محل (بيرجع عالصندوق).
   ({double left, double top, double size})? _rollSpot(
-      Size total, ({double w, double h, double top}) box) {
-    final from = Sp.s + box.w;
-    // لحد طرف صور اللوحة (اللوحة إلها حافة فاضية Sp.s)
-    final to = total.width - Sp.s - sidePanelWidth(total) + Sp.s;
+      Size total, ({double w, double h, double top, double lead}) box) {
+    final from = Sp.s + box.lead + box.w;
+    // بيفوت شوي عحافة اللوحة: بالنص (قد الزر) ما في غير زر الإيقاف والقدرة، وهني ضعاف بالنص.
+    final to = total.width - Sp.s - sidePanelWidth(total) + 30;
     final tray = BoardGeometry(Size(box.w, box.h)).trayRect.width;
     final size = min(rollButtonSize(tray), to - from - Sp.xs);
     if (size < 44) return null;
